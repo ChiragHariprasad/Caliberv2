@@ -106,8 +106,8 @@ def compute_stats(samples: list[float]) -> dict[str, Any]:
     if n == 0:
         return {"min": 0.0, "max": 0.0, "avg": 0.0, "median": 0.0, "range": 0.0, "stdev": 0.0, "p95": None, "p99": None, "count": 0}
     s = sorted(samples)
-    p95 = round(s[min(int(math.ceil(0.95 * n)) - 1, n - 1)], 4) if n >= 20 else None
-    p99 = round(s[min(int(math.ceil(0.99 * n)) - 1, n - 1)], 4) if n >= 100 else None
+    p95 = round(s[min(math.ceil(0.95 * n) - 1, n - 1)], 4) if n >= 20 else None
+    p99 = round(s[min(math.ceil(0.99 * n) - 1, n - 1)], 4) if n >= 100 else None
     return {
         "min": round(s[0], 4),
         "median": round(statistics.median(s), 4),

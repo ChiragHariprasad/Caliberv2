@@ -194,6 +194,7 @@ async def test_kafka_consumer_restart():
 
         # Receive Event 1 on consumer 1
         msg1 = await asyncio.wait_for(consumer_1.getone(), timeout=4.0)
+        assert isinstance(msg1.value, dict), f"Expected dict payload, got {type(msg1.value).__name__}: {msg1.value!r}"
         assert msg1.value["event_id"] == event_1.event_id
 
         # Commit offset for Event 1
@@ -220,6 +221,7 @@ async def test_kafka_consumer_restart():
         try:
             # Consumer 2 must resume from committed offset and receive Event 2 without message loss
             msg2 = await asyncio.wait_for(consumer_2.getone(), timeout=4.0)
+            assert isinstance(msg2.value, dict), f"Expected dict payload, got {type(msg2.value).__name__}: {msg2.value!r}"
             assert msg2.value["event_id"] == event_2.event_id, (
                 f"Expected event {event_2.event_id}, received {msg2.value['event_id']}"
             )

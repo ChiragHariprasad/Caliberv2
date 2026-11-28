@@ -119,7 +119,7 @@ def run_producer_batch(
     n = len(latencies)
     if n > 0:
         s_lat = sorted(latencies)
-        p95_idx = min(int(math.ceil(0.95 * n)) - 1, n - 1)
+        p95_idx = min(math.ceil(0.95 * n) - 1, n - 1)
         lat_avg = statistics.mean(s_lat)
         lat_p95 = s_lat[p95_idx]
         lat_max = s_lat[-1]

@@ -445,7 +445,7 @@ async def _tier2_sustained_flink_e2e(bootstrap: str, flink_url: str, tmp_dir: Pa
                     processed_count += 1
                     per_session_processed[sid_msg] += 1
                     try:
-                        sent_ep = float(str(env.event_id).rsplit("|", 1)[-1])
+                        sent_ep = float(env.event_id.rsplit("|", 1)[-1])
                         e2e_latencies_ms.append((time.time() - sent_ep) * 1000.0)
                     except Exception:
                         pass
@@ -514,7 +514,7 @@ async def _tier2_sustained_flink_e2e(bootstrap: str, flink_url: str, tmp_dir: Pa
                 processed_count += 1
                 per_session_processed[sid_msg] += 1
                 try:
-                    sent_ep = float(str(env.event_id).rsplit("|", 1)[-1])
+                    sent_ep = float(env.event_id.rsplit("|", 1)[-1])
                     e2e_latencies_ms.append((time.time() - sent_ep) * 1000.0)
                 except Exception:
                     pass

@@ -350,7 +350,7 @@ class IntegrityAgent(BaseAgent):
         if self._session_t0_official or (self._session_t0_admitted and not is_official):
             return
 
-        scope = {"session_id": str(envelope.session.session_id or envelope.run.session_instance_id)}
+        scope = {"session_id": envelope.session.session_id or envelope.run.session_instance_id}
         t0_us = parse_instant(envelope.time.event_time_utc.isoformat())
         if is_official and self._session_t0_admitted and self._session_t0_value == t0_us:
             self._session_t0_official = True
@@ -435,7 +435,7 @@ class IntegrityAgent(BaseAgent):
             fact = make_fact(
                 fact_type="lap_start",
                 scope=scope,
-                value=int(value),
+                value=value,
                 origins=["PULSE_PIPELINE"],
                 unit="us",
             )
@@ -470,7 +470,7 @@ class IntegrityAgent(BaseAgent):
             # while admitting immediately on lap transitions, rank/status changes, anomalies, or >=12s heartbeats.
             if set(roles) <= {"position_report", "vehicle_speed"}:
                 p = event.payload or {}
-                sid = str(event.session.session_id or event.run.session_instance_id or "")
+                sid = event.session.session_id or event.run.session_instance_id or ""
                 dn = event.subject.driver_number
                 if dn is not None:
                     lap_raw = p.get("lap_number") or p.get("lap") or p.get("current_lap") or 1
@@ -487,7 +487,7 @@ class IntegrityAgent(BaseAgent):
                         or (isinstance(spd_val, (int, float)) and (spd_val < 0 or spd_val > 375))
                     )
                     kt_us = parse_instant(kt)
-                    state_key = (sid, int(dn), lap_i)
+                    state_key = (sid, dn, lap_i)
                     prev_state = self._last_pos_state.get(state_key)
                     if (
                         not is_anomalous
@@ -633,7 +633,7 @@ class IntegrityAgent(BaseAgent):
             scope_map = inst.scope_dict if hasattr(inst, "scope_dict") else dict(inst.scope)
             if inst.contract_id == cid or cid in inst.contract_id:
                 if dnum is not None:
-                    if str(scope_map.get("driver_id")) == str(dnum):
+                    if str(scope_map.get("driver_id")) == dnum:
                         return iid
                 else:
                     return iid
@@ -671,9 +671,9 @@ class IntegrityAgent(BaseAgent):
                 if c.scope_class == ScopeClass.SESSION:
                     scope = {"session_id": sid}
                 elif c.scope_class in (ScopeClass.DRIVER_SESSION, ScopeClass.DRIVER_LAP):
-                    scope = {"session_id": sid, "driver_id": str(dnum), "lap_number": "1"}
+                    scope = {"session_id": sid, "driver_id": dnum, "lap_number": "1"}
                 else:
-                    scope = {"session_id": sid, "driver_id": str(dnum), "lap_number": "1", "sector_number": "1"}
+                    scope = {"session_id": sid, "driver_id": dnum, "lap_number": "1", "sector_number": "1"}
                 try:
                     iid = self._engine.open_decision(avail_cid, scope, K, auto=True)
                     try:

@@ -327,7 +327,7 @@ def acquire_race(race_id: str, cfg: dict[str, Any], include_telemetry: bool = Fa
         for d in session.drivers:
             info = session.get_driver(d)
             entry_list.append({
-                "driver_number": str(d),
+                "driver_number": d,
                 "code": str(info.get("Abbreviation", "")),
                 "full_name": str(info.get("FullName", "")),
                 "team_name": str(info.get("TeamName", "")),
