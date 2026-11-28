@@ -12,35 +12,11 @@ Validates:
 
 from __future__ import annotations
 
-import asyncio
 from datetime import datetime, timezone
-from pathlib import Path
-import sys
 
 import pytest
 from fastapi.testclient import TestClient
 
-# Ensure SIA Core v3 is importable
-repo_root = Path(__file__).resolve().parents[2]
-sia_path = repo_root / "sia_core_v3"
-if str(sia_path) not in sys.path:
-    sys.path.insert(0, str(sia_path))
-
-from sia_core.contract import parse_contract, validate_contract
-from pulse.integrity.contracts import (
-    get_default_contracts,
-    get_contract_by_id,
-    load_contracts_for_session,
-)
-from pulse.integrity.bridge import (
-    envelope_to_atom,
-    extract_scope,
-    map_event_to_roles,
-    quality_grade,
-    sia_assessment_to_dict,
-    build_origin_registry,
-)
-from pulse.integrity.agent import IntegrityAgent
 from pulse.contracts import (
     Completeness,
     EventEnvelope,
@@ -53,10 +29,18 @@ from pulse.contracts import (
     SourceRef,
     Subject,
     UnitValidation,
-    utc_now,
 )
+from pulse.integrity.agent import IntegrityAgent
+from pulse.integrity.bridge import (
+    envelope_to_atom,
+    extract_scope,
+    map_event_to_roles,
+    quality_grade,
+)
+from pulse.integrity.contracts import get_default_contracts
 from pulse.main import app
 from pulse.state.store import get_state_store
+from sia_core.contract import parse_contract, validate_contract
 
 client = TestClient(app)
 

@@ -122,14 +122,14 @@ def test_four_state_lattice_axioms_and_scalar_masking_vs_multidim_fidelity():
     eng.admit_atom(make_atom("branch_a", 90.0, t0, scope, ["SRC_1"], time=tt), t0)
     eng.admit_atom(make_atom("branch_a", 95.0, t0, scope, ["SRC_2"], time=tt), t0)
 
-    a = eng.evaluate(iid, "2026-01-01T12:00:05Z")
+    assessment = eng.evaluate(iid, "2026-01-01T12:00:05Z")
     # Scalar verdict collapses min(SUSPECT, UNKNOWN) -> UNKNOWN
-    assert a.integrity_state == S.UNKNOWN
+    assert assessment.integrity_state == S.UNKNOWN
     # Yet EvalOutput.content preserves exact per-role state + UNRESOLVED_CONFLICT witness!
-    assert a.content["roles"]["branch_a"]["timeline"][0]["state"] == "SUSPECT"
-    assert a.content["roles"]["branch_b"]["timeline"][0]["state"] == "UNKNOWN"
-    assert any(w["code"] == "UNRESOLVED_CONFLICT" for w in a.content["witnesses"])
-    md = _project_multidim(a.content)
+    assert assessment.content["roles"]["branch_a"]["timeline"][0]["state"] == "SUSPECT"
+    assert assessment.content["roles"]["branch_b"]["timeline"][0]["state"] == "UNKNOWN"
+    assert any(w["code"] == "UNRESOLVED_CONFLICT" for w in assessment.content["witnesses"])
+    md = _project_multidim(assessment.content)
     assert md == {
         "availability": "PARTIAL",
         "consistency": "CONFLICTED",

@@ -32,10 +32,6 @@ import { TacticalDrawer } from './components/trackside/TacticalDrawer';
 import { IntegrityMatrix } from './components/integrity/IntegrityMatrix';
 import { DecisionInspector } from './components/integrity/DecisionInspector';
 import { SiaLogicLabView } from './components/logic_lab/SiaLogicLabView';
-import { SuperpositionView } from './components/logic_lab/SuperpositionView';
-import { EntanglementGraph } from './components/logic_lab/EntanglementGraph';
-import { ContextualityDag } from './components/logic_lab/ContextualityDag';
-import { StateAlgebraTree } from './components/logic_lab/StateAlgebraTree';
 import { AgentsPipelineView } from './components/agents/AgentsPipelineView';
 import { ReplayAuditView } from './components/replay/ReplayAuditView';
 import { fallbackSnapshot } from './data';
@@ -395,7 +391,7 @@ export default function App() {
   };
 
   // Open Decision Inspector from circuit map timing gate
-  const handleSelectGate = (gateId: string, sectorNum: number) => {
+  const handleSelectGate = (_gateId: string, sectorNum: number) => {
     const driverNum = selectedDriverNumber ?? 16;
     const instId = `dec-sector_time-d${driverNum}-s${sectorNum}`;
     handleSelectDecision(instId);
@@ -413,16 +409,12 @@ export default function App() {
 
       {/* Primary Epistemic Navigation Header with 5 Views, Regime Pill, and Dual-Time Readouts */}
       <AppHeader
-        sessionName={snapshot.sessionName}
         lap={replayStatusData?.currentLap ?? snapshot.lap}
         totalLaps={replayStatusData?.totalLaps ?? snapshot.totalLaps}
         elapsed={replayStatusData?.elapsed ?? snapshot.elapsed}
         activeEvent={snapshot.activeEvent}
-        mode={snapshot.mode}
-        pipelineStatus={snapshot.pipelineStatus ?? (connected ? 'CONNECTED' : 'DEGRADED')}
-        status={snapshot.status}
         connected={connected}
-        circuitId={circuitId}
+        connectionStatus={connectionStatus}
         onChangeCircuit={(newCircuit) => setCircuitId(newCircuit)}
         sessionId={sessionId}
         onChangeSession={handleSessionChange}
@@ -559,7 +551,6 @@ export default function App() {
             <IntegrityMatrix
               drivers={snapshot.drivers}
               contracts={contracts}
-              decisions={decisions}
               verdicts={verdicts}
               onSelectDecision={handleSelectDecision}
               selectedInstanceId={selectedDecisionInstanceId}
@@ -578,7 +569,6 @@ export default function App() {
               decisions={decisions}
               verdicts={verdicts}
               contracts={contracts}
-              drivers={snapshot.drivers}
               sessionId={sessionId}
               sessionName={snapshot.sessionName}
               selectedDecisionId={selectedDecisionInstanceId}

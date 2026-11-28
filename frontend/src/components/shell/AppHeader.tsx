@@ -1,37 +1,28 @@
 import React from 'react';
-import type { DataMode, PipelineStatus } from '../../types';
 import type { PulseView } from '../../types/calibre';
 import {
   AlertTriangleIcon,
   BrainIcon,
   ClockIcon,
   FlagIcon,
-  FlaskIcon,
-  ScaleIcon,
   ShieldIcon,
   ZapIcon,
 } from '../icons';
 import { RegimePill, type DataRegime } from '../shared/RegimePill';
 
 export interface AppHeaderProps {
-  sessionName: string;
   lap: number;
   totalLaps: number;
   elapsed: string;
   activeEvent: string;
-  mode: DataMode;
-  pipelineStatus: PipelineStatus;
-  status: string;
   connected: boolean;
-  circuitId?: string;
+  connectionStatus?: 'CONNECTED' | 'RECONNECTING' | 'DISCONNECTED';
   onChangeCircuit?: (circuitId: string) => void;
   sessionId?: string;
   onChangeSession?: (sessionId: string) => void;
   activeView: PulseView;
   onChangeView: (view: PulseView) => void;
   dataRegime?: DataRegime | string;
-  validTimeUtc?: string | null;
-  knowledgeTimeUtc?: string | null;
   transportMode?: string;
 }
 
@@ -52,23 +43,18 @@ export const SESSION_OPTIONS = [
 ];
 
 export const AppHeader: React.FC<AppHeaderProps> = ({
-  sessionName,
   lap,
   totalLaps,
   elapsed,
   activeEvent,
-  mode,
-  pipelineStatus,
   connected,
-  circuitId = 'monaco',
+  connectionStatus = 'DISCONNECTED',
   onChangeCircuit,
   sessionId = 'f1-2026-monaco-sim',
   onChangeSession,
   activeView,
   onChangeView,
   dataRegime = 'PUBLIC',
-  validTimeUtc,
-  knowledgeTimeUtc,
   transportMode = 'IN-MEMORY BUS',
 }) => {
   const isVSC = activeEvent.toLowerCase().includes('vsc') || activeEvent.toLowerCase().includes('virtual');
@@ -201,7 +187,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           <div className="time-coord">
             <span className="time-coord__label">TRANSPORT:</span>
             <span className={`time-coord__status ${connected ? 'is-connected' : 'is-disconnected'}`}>
-              {connected ? transportMode : 'DISCONNECTED'}
+              {connected ? transportMode : connectionStatus === 'RECONNECTING' ? 'RECONNECTING' : 'DISCONNECTED'}
             </span>
           </div>
         </div>

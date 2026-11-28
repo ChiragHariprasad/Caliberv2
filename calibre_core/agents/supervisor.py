@@ -16,7 +16,7 @@ from __future__ import annotations
 import time
 from typing import Any, Mapping, Optional, Sequence
 
-from sia_core import EvidenceAtom, GuardFact, IntegrityState, TimeClass, TypedTime, make_guard, parse_instant
+from sia_core import EvidenceAtom, GuardFact, TimeClass, TypedTime, make_guard, parse_instant
 from calibre_core.agents.base import AgentArchetype, RawSpanReference
 
 

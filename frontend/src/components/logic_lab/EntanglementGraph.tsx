@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import type { SIAAssessment } from '../../types/calibre';
-import { InfoIcon, ShieldIcon, AlertTriangleIcon, CheckCircleIcon } from '../icons';
+import { ShieldIcon } from '../icons';
 
 interface EntanglementGraphProps {
   decisionId?: string;
@@ -160,7 +160,7 @@ export const EntanglementGraph: React.FC<EntanglementGraphProps> = ({
               className={`axis-toggle-btn ${axis === 'SOURCE' ? 'is-active-axis' : ''}`}
               onClick={() => {
                 setAxis('SOURCE');
-                setSelectedNodeId('src-fom');
+                setSelectedNodeId('orig-0');
               }}
             >
               Source Origin Axis
@@ -170,7 +170,7 @@ export const EntanglementGraph: React.FC<EntanglementGraphProps> = ({
               className={`axis-toggle-btn ${axis === 'PROCESSING' ? 'is-active-axis' : ''}`}
               onClick={() => {
                 setAxis('PROCESSING');
-                setSelectedNodeId('proc-flink');
+                setSelectedNodeId('orig-0');
               }}
             >
               Processing Origin Axis

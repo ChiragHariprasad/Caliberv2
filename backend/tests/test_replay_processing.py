@@ -111,6 +111,12 @@ async def test_connected_broker_publish_failure_is_visible_to_the_caller() -> No
     class FailingBroker:
         is_connected = True
 
+        async def start(self) -> None:
+            pass
+
+        async def stop(self) -> None:
+            pass
+
         async def publish(self, topic: str, key: str, value: object) -> None:
             raise RuntimeError("broker unavailable")
 
@@ -127,6 +133,12 @@ async def test_local_only_rebuild_dispatches_handlers_without_transport_publicat
 
         def __init__(self) -> None:
             self.publish_calls = 0
+
+        async def start(self) -> None:
+            pass
+
+        async def stop(self) -> None:
+            pass
 
         async def publish(self, topic: str, key: str, value: object) -> None:
             self.publish_calls += 1

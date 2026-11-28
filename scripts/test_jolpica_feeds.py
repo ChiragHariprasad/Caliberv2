@@ -19,8 +19,8 @@ for endpoint, label in [("pitstops.json?limit=100", "Pit Stops"), ("laps.json?li
                 elif "Laps" in race:
                     laps = race["Laps"]
                     print(f"[+] Total {label}: {len(laps)} lap entries found.")
-                    for l in laps[:2]:
-                        print(f"    Lap {l['number']} has {len(l['Timings'])} driver timings.")
+                    for lap_item in laps[:2]:
+                        print(f"    Lap {lap_item['number']} has {len(lap_item['Timings'])} driver timings.")
     except Exception as e:
         print(f"[-] {label} failed: {e}")
 

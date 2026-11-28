@@ -9,6 +9,6 @@ with urllib.request.urlopen(req, timeout=15) as resp:
     if races and "Laps" in races[0]:
         laps = races[0]["Laps"]
         print(f"Laps count returned with limit=1000: {len(laps)} laps!")
-        total_timings = sum(len(l["Timings"]) for l in laps)
+        total_timings = sum(len(lap_item["Timings"]) for lap_item in laps)
         print(f"Total timings returned in single request: {total_timings} / 970!")
 

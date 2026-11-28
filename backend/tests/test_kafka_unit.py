@@ -12,10 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-import threading
 from concurrent.futures import ThreadPoolExecutor
-
-import pytest
 
 from pulse.stream.kafka_io import (
     DriverSlots,
@@ -65,6 +62,8 @@ def test_driver_slots_thread_safety():
     with ThreadPoolExecutor(max_workers=10) as executor:
         results = list(executor.map(register, drivers * 5))
 
+    assert len(results) == 500
+    assert set(results) == set(range(100))
     final_map = slots.mapping()
     assert len(final_map) == 100
     assert sorted(final_map.values()) == list(range(100))

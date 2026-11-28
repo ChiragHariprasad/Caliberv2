@@ -8,11 +8,11 @@ from __future__ import annotations
 import json
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, Iterable, Iterator, Mapping, Sequence
+from typing import Any, Mapping, Sequence
 
 from calibre_core.durable import canonical_json, digest_bytes, validate_digest
-from sia_core_v3.sia_core.engine import IntegrityEngine, parse_contract
-from sia_core_v3.sia_core.model import EvidenceAtom, GuardFact, ReferenceFact
+from sia_core.engine import IntegrityEngine, parse_contract
+from sia_core.model import EvidenceAtom, GuardFact, ReferenceFact
 
 GENESIS_DIGEST = "sha256:" + "0" * 64
 VALID_ENTRY_TYPES = frozenset({"ATOM", "FACT", "GUARD", "TICK", "CONFIG", "SCHEDULE", "VOID"})

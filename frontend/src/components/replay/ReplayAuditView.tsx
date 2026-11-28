@@ -17,7 +17,6 @@ import {
   ResetIcon,
   ShieldIcon,
   SpeedIcon,
-  ZapIcon,
 } from '../icons';
 import { MonoHash } from '../shared/MonoHash';
 import { StateBadge } from '../shared/StateBadge';
@@ -71,10 +70,20 @@ export const ReplayAuditView: React.FC<ReplayAuditViewProps> = ({
       if (vList && vList.length > 0) {
         setAvailableDecisions(vList);
         const firstId = vList[0].decision_instance_id;
-        setSelectedLedgerDecisionId((prev) => prev || firstId);
-        setQueryInstanceId((prev) => prev || firstId);
+        setSelectedLedgerDecisionId((prev) =>
+          prev && vList.some((v) => v.decision_instance_id === prev) ? prev : firstId
+        );
+        setQueryInstanceId((prev) =>
+          prev && vList.some((v) => v.decision_instance_id === prev) ? prev : firstId
+        );
         const defaultK = vList[0].knowledge_time || replayStatus?.lastEventTimeUtc || '';
         if (defaultK) setKnowledgeTimeIso((prev) => prev || defaultK);
+      } else {
+        setAvailableDecisions([]);
+        setSelectedLedgerDecisionId('');
+        setDecisionHistory([]);
+        setQueryInstanceId('');
+        setAsOfVerdict(null);
       }
     };
     loadDecisions();
@@ -167,6 +176,10 @@ export const ReplayAuditView: React.FC<ReplayAuditViewProps> = ({
 
   // Selected live decision for comparison
   const currentLiveDecision = availableDecisions.find((d) => d.decision_instance_id === queryInstanceId);
+  const failedChains = verificationResult
+    ? Object.values(verificationResult.results || {}).filter((v) => v !== 'OK').length
+    : 0;
+  const hasChainFailures = verificationResult?.verified === false || failedChains > 0;
 
   return (
     <div className={`replay-audit-view ${className}`} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -239,8 +252,12 @@ export const ReplayAuditView: React.FC<ReplayAuditViewProps> = ({
           <span style={{ fontSize: '0.68rem', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase' }}>
             FAILURES / TAMPERING
           </span>
-          <strong style={{ fontSize: '1.25rem', color: '#10b981', display: 'block', margin: '4px 0' }}>0</strong>
-          <span style={{ fontSize: '0.65rem', color: '#64748b' }}>Zero Chain Breaks</span>
+          <strong style={{ fontSize: '1.25rem', color: hasChainFailures ? '#ef4444' : '#10b981', display: 'block', margin: '4px 0' }}>
+            {failedChains}
+          </strong>
+          <span style={{ fontSize: '0.65rem', color: hasChainFailures ? '#ef4444' : '#64748b' }}>
+            {hasChainFailures ? `${failedChains} chain break(s) detected` : 'Zero Chain Breaks'}
+          </span>
         </div>
 
         <div className="kpi-mini-card panel" style={{ padding: '12px 14px' }}>
@@ -424,10 +441,18 @@ export const ReplayAuditView: React.FC<ReplayAuditViewProps> = ({
           <div
             style={{
               padding: '12px 16px',
-              background: verificationResult?.verified
-                ? 'rgba(16, 185, 129, 0.08)'
-                : 'rgba(56, 189, 248, 0.08)',
-              border: `1px solid ${verificationResult?.verified ? 'rgba(16, 185, 129, 0.3)' : 'rgba(56, 189, 248, 0.3)'}`,
+              background: hasChainFailures
+                ? 'rgba(239, 68, 68, 0.1)'
+                : verificationResult?.verified
+                  ? 'rgba(16, 185, 129, 0.08)'
+                  : 'rgba(56, 189, 248, 0.08)',
+              border: `1px solid ${
+                hasChainFailures
+                  ? 'rgba(239, 68, 68, 0.4)'
+                  : verificationResult?.verified
+                    ? 'rgba(16, 185, 129, 0.3)'
+                    : 'rgba(56, 189, 248, 0.3)'
+              }`,
               borderRadius: '6px',
               marginBottom: '16px',
               display: 'flex',
@@ -435,14 +460,21 @@ export const ReplayAuditView: React.FC<ReplayAuditViewProps> = ({
               gap: '12px',
             }}
           >
-            <CheckCircleIcon size={22} style={{ color: '#10b981', flexShrink: 0 }} />
+            {hasChainFailures ? (
+              <AlertTriangleIcon size={22} style={{ color: '#ef4444', flexShrink: 0 }} />
+            ) : (
+              <CheckCircleIcon size={22} style={{ color: '#10b981', flexShrink: 0 }} />
+            )}
             <div>
-              <strong style={{ color: '#f8fafc', fontSize: '0.85rem', display: 'block' }}>
-                ALL DECISION CHAINS CRYPTOGRAPHICALLY VERIFIED
+              <strong style={{ color: hasChainFailures ? '#fca5a5' : '#f8fafc', fontSize: '0.85rem', display: 'block' }}>
+                {hasChainFailures
+                  ? 'HASH-CHAIN INTEGRITY FAILURE DETECTED'
+                  : 'ALL DECISION CHAINS CRYPTOGRAPHICALLY VERIFIED'}
               </strong>
               <span style={{ fontSize: '0.74rem', color: '#94a3b8' }}>
-                {verificationResult?.chain_count ?? availableDecisions.length} decision instance chains inspected ·
-                Continuous SHA-256 hash-chain continuity confirmed &middot; Zero tampering detected.
+                {hasChainFailures
+                  ? `${failedChains} decision chain(s) failed SHA-256 verification out of ${verificationResult?.chain_count ?? availableDecisions.length}.`
+                  : `${verificationResult?.chain_count ?? availableDecisions.length} decision instance chains inspected · Continuous SHA-256 hash-chain continuity confirmed · Zero tampering detected.`}
               </span>
             </div>
           </div>

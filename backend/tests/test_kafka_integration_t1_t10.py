@@ -15,20 +15,15 @@ Validates the 3-broker KRaft cluster against production requirements:
 
 from __future__ import annotations
 
-import asyncio
 import json
-import os
 import subprocess
 import time
 from collections import defaultdict
-from pathlib import Path
 from uuid import uuid4
 
 import pytest
 from confluent_kafka import (
     Consumer,
-    KafkaError,
-    KafkaException,
     Producer,
     TopicPartition,
 )
@@ -36,18 +31,11 @@ from confluent_kafka.admin import AdminClient
 
 from pulse.config import get_settings
 from pulse.stream.kafka_io import (
-    CalibreConsumer,
     CalibreProducer,
-    DriverSlots,
     IdempotentVerdictSink,
     PoisonRecord,
-    TopicSpec,
-    TransactionalProcessor,
-    TransformOutput,
     build_topic_catalogue,
-    driver_partition,
     ensure_topics,
-    get_driver_slots,
     verify_topics,
 )
 
@@ -90,7 +78,6 @@ def test_t1_driver_affine_partitioning_and_ordering(admin_client):
     settings = get_settings()
     topic = "calibre.raw.fastf1.car_data"
     producer = CalibreProducer(bootstrap_servers=settings.kafka_bootstrap_servers)
-    slots = get_driver_slots()
     drivers = [1, 11, 44, 16, 55, 63, 4, 81, 14, 10]
     run_id = f"run-t1-{uuid4().hex[:8]}"
 
@@ -129,8 +116,11 @@ def test_t1_driver_affine_partitioning_and_ordering(admin_client):
         if msg.error():
             continue
 
+        raw_val = msg.value()
+        if raw_val is None:
+            continue
         try:
-            data = json.loads(msg.value().decode("utf-8"))
+            data = json.loads(raw_val.decode("utf-8"))
         except Exception:
             continue
 
@@ -139,7 +129,9 @@ def test_t1_driver_affine_partitioning_and_ordering(admin_client):
 
         d = data["driver"]
         seq = data["seq"]
-        driver_partitions[d].add(msg.partition())
+        part = msg.partition()
+        if part is not None:
+            driver_partitions[d].add(part)
         driver_sequences[d].append(seq)
 
         if all(len(driver_sequences[d]) >= 10 for d in drivers):
@@ -172,7 +164,6 @@ def test_t2_single_broker_failure_zero_data_loss(admin_client):
 
     # 1. Start background ingest
     sent_count = 0
-    errors = 0
 
     try:
         # Publish initial batch
@@ -346,7 +337,6 @@ def test_t4_cooperative_rebalance_takeover():
 def test_t5_eos_transactional_isolation_read_committed():
     """T5: Transactional producer fencing and read_committed vs read_uncommitted isolation."""
     settings = get_settings()
-    topic_in = "calibre.evidence.timing"
     topic_out = "calibre.core.verdict_history"
     tx_id = f"t5-tx-{uuid4().hex[:6]}"
 
@@ -524,9 +514,12 @@ def test_t8_clock_watermark_and_replay_isolation(tmp_path):
     deadline = time.time() + 10.0
     while time.time() < deadline and (len(epochs_seen) < 2 or len(runs_seen) < 2):
         msg = probe.poll(0.3)
-        if msg is None or msg.error() or msg.value() is None:
+        if msg is None or msg.error():
             continue
-        data = json.loads(msg.value().decode("utf-8"))
+        raw_val = msg.value()
+        if raw_val is None:
+            continue
+        data = json.loads(raw_val.decode("utf-8"))
         if msg.topic() == clock_topic and data.get("tag") == tag:
             epochs_seen.append(int(data["epoch"]))
         elif msg.topic() == raw_topic and isinstance(data.get("run"), dict):
@@ -647,7 +640,6 @@ def test_t10_partition_count_invariance():
     topic_p11 = "calibre.evidence.timing"   # 11 partitions in catalogue
     drivers = [1, 11, 44, 16, 55, 63]
     run_tag = uuid4().hex[:8]
-    slots = DriverSlots()
 
     probe = Consumer({
         "bootstrap.servers": settings.kafka_bootstrap_servers,
@@ -690,13 +682,18 @@ def test_t10_partition_count_invariance():
         deadline = time.time() + 12.0
         while seen < expected_total and time.time() < deadline:
             msg = c.poll(0.3)
-            if msg is None or msg.error() or msg.value() is None:
+            if msg is None or msg.error():
                 continue
-            row = json.loads(msg.value().decode("utf-8"))
+            raw_val = msg.value()
+            if raw_val is None:
+                continue
+            row = json.loads(raw_val.decode("utf-8"))
             if row.get("tag") != run_tag:
                 continue
             per_driver[row["driver"]].append({"lap": row["lap"], "pit_loss": row["pit_loss"]})
-            partitions_used.add(msg.partition())
+            part = msg.partition()
+            if part is not None:
+                partitions_used.add(part)
             seen += 1
         c.close()
         assert seen == expected_total, f"Missing records on {topic}: {seen}/{expected_total}"
@@ -711,5 +708,5 @@ def test_t10_partition_count_invariance():
 
     assert parts_p1 == {0}, f"1-partition topic should only use partition 0, got {parts_p1}"
     assert len(parts_p11) >= 3, f"Expected driver spreading across >= 3 of 11 partitions, got {parts_p11}"
-    assert digests_p1 == digests_p11, f"Per-driver Kafka digests diverged across 1 vs 11 partitions!"
+    assert digests_p1 == digests_p11, "Per-driver Kafka digests diverged across 1 vs 11 partitions!"
 

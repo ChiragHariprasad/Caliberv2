@@ -18,7 +18,7 @@ from __future__ import annotations
 import re
 from typing import Any, Mapping, Optional, Sequence
 
-from sia_core import EvidenceAtom, IntegrityState, TimeClass, TypedTime, parse_instant
+from sia_core import EvidenceAtom, TimeClass, TypedTime, parse_instant
 from calibre_core.agents.base import AgentArchetype, RawSpanReference
 
 
@@ -111,7 +111,6 @@ class SessionContextAgent(AgentArchetype):
         # 2. Weather Reading Processing
         elif "air_temp_c" in raw_record or "AirTemp" in raw_record:
             air_temp = float(raw_record.get("air_temp_c", raw_record.get("AirTemp", 20.0)))
-            track_temp = float(raw_record.get("track_temp_c", raw_record.get("TrackTemp", 25.0)))
             scope = {"session_id": session_id}
             atoms.append(
                 self.emit_atom(

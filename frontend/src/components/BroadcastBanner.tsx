@@ -2,7 +2,6 @@ import type { DataMode, PipelineStatus } from '../types';
 import { AlertTriangleIcon, BrainIcon, FlagIcon, FlaskIcon, ScaleIcon } from './icons';
 
 interface BroadcastBannerProps {
-  sessionName: string;
   lap: number;
   totalLaps: number;
   elapsed: string;
@@ -11,7 +10,6 @@ interface BroadcastBannerProps {
   pipelineStatus: PipelineStatus;
   status: string;
   connected: boolean;
-  circuitId?: string;
   onChangeCircuit?: (circuitId: string) => void;
   sessionId?: string;
   onChangeSession?: (sessionId: string) => void;
@@ -20,7 +18,6 @@ interface BroadcastBannerProps {
 }
 
 export function BroadcastBanner({
-  sessionName,
   lap,
   totalLaps,
   elapsed,
@@ -28,7 +25,6 @@ export function BroadcastBanner({
   mode,
   pipelineStatus,
   connected,
-  circuitId = 'monaco',
   onChangeCircuit,
   sessionId = 'f1-2026-monaco-sim',
   onChangeSession,

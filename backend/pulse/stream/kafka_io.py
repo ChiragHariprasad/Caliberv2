@@ -24,7 +24,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, Generator
+from typing import Any, Callable, Generator, Protocol
 from uuid import uuid4
 
 from confluent_kafka import (
@@ -313,6 +313,15 @@ class ProducerStats:
         return self.latency_max_s * 1000.0
 
 
+class _DLQMessageProtocol(Protocol):
+    def headers(self) -> Any: ...
+    def topic(self) -> str | None: ...
+    def partition(self) -> int | None: ...
+    def offset(self) -> int | None: ...
+    def key(self) -> bytes | str | None: ...
+    def value(self) -> bytes | str | None: ...
+
+
 class CalibreProducer:
     """Production-grade Kafka producer with idempotence, gzip compression, and stats tracking."""
 
@@ -442,7 +451,7 @@ class CalibreProducer:
         self.stats.enqueued += 1
         self._p.poll(0)
 
-    def publish_dlq(self, msg: Message, err: Exception, topic: str = "calibre.dlq") -> None:
+    def publish_dlq(self, msg: Message | _DLQMessageProtocol, err: Exception, topic: str = "calibre.dlq") -> None:
         """Publishes poisoned/failed record to DLQ preserving coordinates and error details."""
         orig: dict[str, Any] = {}
         raw_headers = msg.headers()

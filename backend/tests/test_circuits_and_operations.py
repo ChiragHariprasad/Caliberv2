@@ -160,6 +160,7 @@ def test_api_driver_telemetry():
 
 def test_api_race_control_notices():
     from datetime import UTC, datetime
+    from typing import Any
     from pulse.contracts import Completeness, EventEnvelope, EventTime, Interpretation, Quality, RunContext, RunMode, SessionRef, SourceRef, Subject, UnitValidation
     from pulse.state.store import get_state_store
 
@@ -171,10 +172,11 @@ def test_api_race_control_notices():
     # Ingest genuine session start & VSC events -> honest notices created
     store = get_state_store()
     t0 = datetime(2026, 5, 24, 13, 0, tzinfo=UTC)
-    for eid, etype, pay in [
+    rc_specs: list[tuple[str, str, dict[str, Any]]] = [
         ("rc-start-1", "SESSION_STARTED", {"lap": 1, "total_laps": 78}),
         ("rc-vsc-1", "VSC_DEPLOYED", {"reason": "Stopped car Turn 10", "affected_drivers": [16, 4]}),
-    ]:
+    ]
+    for eid, etype, pay in rc_specs:
         env = EventEnvelope(
             event_id=eid,
             event_type=etype,

@@ -11,9 +11,7 @@ Uses Playwright Chromium to test and capture screenshots across:
 """
 from __future__ import annotations
 
-import os
 import shutil
-import sys
 import time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -22,7 +20,7 @@ ARTIFACT_DIR = Path(r"C:\Users\chira\.gemini\antigravity\brain\9bf23c90-aac3-4e5
 SHOTS_DIR = ARTIFACT_DIR / "screenshots"
 SHOTS_DIR.mkdir(parents=True, exist_ok=True)
 
-REPORT_ITEMS = []
+REPORT_ITEMS: list[str] = []
 
 def log(msg: str):
     print(f"[BROWSER VERIFICATION] {msg}")

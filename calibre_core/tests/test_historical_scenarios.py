@@ -10,29 +10,18 @@ actual historical controversies from the 10-race corpus:
 """
 from __future__ import annotations
 
-import json
 from datetime import datetime, timezone
-import pytest
 
-from calibre_core.admission import AdmissionLogWriter, AdmissionLogReader
-from calibre_core.agents.context import SessionContextAgent
 from calibre_core.agents.spatial import SpatialAgent
 from calibre_core.agents.telemetry import VehicleTelemetryAgent
-from calibre_core.agents.timing import TimingAgent
 from calibre_core.contracts.catalogue import (
     get_c01_lap_time,
-    get_c03_pit_speed,
-    get_c04_vehicle_kinematics,
     get_c07_session_status,
 )
 from calibre_core.durable import threshold_witness
-from sia_core_v3.sia_core.algebra import IntegrityState
-from sia_core_v3.sia_core.engine import IntegrityEngine, parse_contract
-from sia_core_v3.sia_core.model import (
-    EvidenceAtom,
-    GuardFact,
-    ReferenceFact,
-    S,
+from sia_core.algebra import IntegrityState
+from sia_core.engine import IntegrityEngine, parse_contract
+from sia_core.model import (
     TimeClass,
     TypedTime,
     make_atom,
@@ -67,7 +56,6 @@ def test_scenario_abu_dhabi_2021_safety_car_restart_timing():
 
     # 1. Admit session start reference fact
     t_session_start = parse_instant("2021-12-12T13:00:00Z")
-    from sia_core_v3.sia_core.model import make_fact
     engine.admit_fact(
         make_fact(
             fact_type="session_t0",
@@ -231,6 +219,7 @@ def test_scenario_austria_2023_post_finality_amendment_invariance():
 
     # Advance clock past lateness deadline to finalize
     assms = engine.tick(t_open + 200_000_000)
+    assert any(a.content["decision_instance_id"] == inst_id and a.content["finality_status"] == "FINAL" for a in assms)
     final_verdict = engine.as_of(inst_id, t_open + 200_000_000)
     assert final_verdict is not None
     assert final_verdict.content["finality_status"] == "FINAL"

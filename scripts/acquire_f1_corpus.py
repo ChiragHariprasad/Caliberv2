@@ -20,12 +20,10 @@ import hashlib
 import json
 import logging
 import math
-import os
-import sys
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any
 
 import fastf1
 import numpy as np
@@ -58,7 +56,7 @@ CACHE_DIR = WORKSPACE_ROOT / "data" / "fastf1_cache"
 
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
 CORPUS_DIR.mkdir(parents=True, exist_ok=True)
-fastf1.Cache.enable_cache(str(CACHE_DIR))
+fastf1.Cache.configure(cache_dir=str(CACHE_DIR))
 
 # The 10 Target Landmark Controversial Races (2021+)
 CORPUS_RACES: dict[str, dict[str, Any]] = {
@@ -220,7 +218,6 @@ def acquire_from_jolpica(race_id: str, cfg: dict[str, Any]) -> dict[str, Any]:
             "team_name": str(c.get("name", "")),
         })
         laps_completed = int(r.get("laps", 0))
-        time_info = r.get("Time", {})
         fastest_lap = r.get("FastestLap", {})
         fastest_time = fastest_lap.get("Time", {}).get("time")
         laps_summary.append({
@@ -339,7 +336,7 @@ def acquire_race(race_id: str, cfg: dict[str, Any], include_telemetry: bool = Fa
         # 3. Laps summary
         laps_summary = []
         for idx, row in session.laps.iterrows():
-            lap_time_s = row["LapTime"].total_seconds() if hasattr(row.get("LapTime"), "total_seconds") and not row["LapTime"] is None else None
+            lap_time_s = row["LapTime"].total_seconds() if hasattr(row.get("LapTime"), "total_seconds") and row["LapTime"] is not None else None
             laps_summary.append({
                 "driver_number": str(row.get("DriverNumber", "")),
                 "lap_number": int(row.get("LapNumber", 0)),

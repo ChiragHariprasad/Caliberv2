@@ -4,7 +4,6 @@ import { StateBadge } from '../shared/StateBadge';
 import { AlertTriangleIcon, CheckCircleIcon, ClockIcon, InfoIcon, ShieldIcon } from '../icons';
 
 interface SuperpositionViewProps {
-  decisionId?: string;
   contractId?: string;
   lowerBound?: IntegrityState;
   upperBound?: IntegrityState;
@@ -19,8 +18,6 @@ interface SuperpositionViewProps {
     timestamp: string;
     isLimiting: boolean;
   }>;
-  availableDecisions?: string[];
-  onSelectDecision?: (decisionId: string) => void;
   className?: string;
 }
 
@@ -56,15 +53,12 @@ const ORDERED_LATTICE = [
 ];
 
 export const SuperpositionView: React.FC<SuperpositionViewProps> = ({
-  decisionId = 'dec-pit_speed-d16',
   contractId = 'pit_speed v1.0.0',
   lowerBound = 'UNKNOWN',
   upperBound = 'HEALTHY',
   currentState = 'UNKNOWN',
   maturity = 'OPEN',
   openSlots,
-  availableDecisions = [],
-  onSelectDecision,
   className = '',
 }) => {
   const slots = useMemo(() => {

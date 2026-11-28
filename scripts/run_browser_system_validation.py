@@ -6,8 +6,6 @@ and view on http://localhost:5173/ and capture screenshot evidence.
 
 from __future__ import annotations
 
-import json
-import sys
 import time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -280,7 +278,7 @@ def run_validation():
         print("       Selected Silverstone Grand Prix session. Waiting for state load...")
         time.sleep(3.5)
 
-        silverstone_header = page.locator(".broadcast-banner").text_content()
+        silverstone_header = page.locator(".broadcast-banner").text_content() or ""
         print(f"       Banner Text: {silverstone_header[:100]}...")
 
         shot_11 = SCREENSHOTS_DIR / "11_silverstone_session.png"

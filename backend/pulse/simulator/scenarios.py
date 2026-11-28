@@ -16,7 +16,6 @@ from pulse.contracts import (
     Subject,
     UnitValidation,
 )
-from pulse.topics import raw_topic_for_event
 
 
 def create_envelope(

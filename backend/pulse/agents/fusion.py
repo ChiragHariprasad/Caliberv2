@@ -50,7 +50,7 @@ class ConsequenceFusionEngine(BaseAgent):
         # Latest assessments per driver (latest session) + scoped lookup
         self.latest_assessments: dict[int, Assessment] = {}
         self._scoped_assessments: dict[tuple[str, int], Assessment] = {}
-        self.assessment_history: deque[Assessment] = deque(maxlen=max_history)  # type: ignore[assignment]
+        self.assessment_history: deque[Assessment] = deque(maxlen=max_history)
 
     def reset(self) -> None:
         """Resets correlation buffer and assessment history on scenario restart."""

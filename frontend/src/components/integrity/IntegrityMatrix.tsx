@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import type { Driver } from '../../types';
 import type {
   ContractDefinition,
-  DecisionInstance,
   IntegrityState,
   SIAAssessment,
 } from '../../types/calibre';
@@ -19,7 +18,6 @@ import {
 interface IntegrityMatrixProps {
   drivers: Driver[];
   contracts: ContractDefinition[];
-  decisions: DecisionInstance[];
   verdicts: SIAAssessment[];
   onSelectDecision: (instanceId: string) => void;
   selectedInstanceId?: string | null;
@@ -48,7 +46,6 @@ const LIBRARY_CONTRACTS = [
 export const IntegrityMatrix: React.FC<IntegrityMatrixProps> = ({
   drivers,
   contracts,
-  decisions,
   verdicts,
   onSelectDecision,
   selectedInstanceId,

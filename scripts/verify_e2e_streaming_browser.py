@@ -12,10 +12,10 @@ Validates in a real Chromium browser context:
 """
 
 import json
-import os
 import sys
 import time
 from pathlib import Path
+from typing import Any
 from playwright.sync_api import sync_playwright
 
 WORKSPACE_ROOT = Path(__file__).resolve().parent.parent
@@ -26,7 +26,7 @@ BACKEND_URL = "http://127.0.0.1:8000"
 
 def run_browser_verification():
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    report = {
+    report: dict[str, Any] = {
         "suite": "PULSE V1 Browser End-to-End Verification",
         "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "frontend_url": FRONTEND_URL,
@@ -83,9 +83,9 @@ def run_browser_verification():
             page.wait_for_timeout(1000)
 
             # Assert elements
-            banner_text = page.locator(".broadcast-banner").text_content()
-            conn_pill = page.locator(".pipeline-indicator").text_content()
-            mode_badge = page.locator(".mode-badge").text_content()
+            banner_text = page.locator(".broadcast-banner").text_content() or ""
+            conn_pill = page.locator(".pipeline-indicator").text_content() or ""
+            mode_badge = page.locator(".mode-badge").text_content() or ""
             row_count = page.locator(".f1-leaderboard-table tbody tr").count()
 
             step1_snap = OUTPUT_DIR / "01_initial_load.png"
@@ -133,7 +133,7 @@ def run_browser_verification():
             page.screenshot(path=str(step2_snap), full_page=True)
 
             silverstone_rows = page.locator(".f1-leaderboard-table tbody tr").count()
-            silverstone_mode = page.locator(".mode-badge").text_content()
+            silverstone_mode = page.locator(".mode-badge").text_content() or ""
 
             step2_passed = silverstone_rows == 20 and "REPLAY" in silverstone_mode
             report["steps"].append({
@@ -187,8 +187,8 @@ def run_browser_verification():
             page.wait_for_timeout(8000)
 
             # Check status and progress
-            status_text = page.locator(".status-text").text_content()
-            scrubber_readout = page.locator(".scrubber-progress-readout").text_content()
+            status_text = page.locator(".status-text").text_content() or ""
+            scrubber_readout = page.locator(".scrubber-progress-readout").text_content() or ""
             print(f" -> Status: {status_text.strip()}, Scrubber: {scrubber_readout.strip()}")
 
             step4_snap = OUTPUT_DIR / "04_playback_running.png"
@@ -217,23 +217,23 @@ def run_browser_verification():
             play_btn.click()
             page.wait_for_timeout(1500)
 
-            paused_status = page.locator(".status-text").text_content()
-            scrubber_paused = page.locator(".scrubber-progress-readout").text_content()
+            paused_status = page.locator(".status-text").text_content() or ""
+            scrubber_paused = page.locator(".scrubber-progress-readout").text_content() or ""
             step5_pause_snap = OUTPUT_DIR / "05_paused.png"
             page.screenshot(path=str(step5_pause_snap), full_page=True)
             print(f" -> Paused status: {paused_status.strip()}, Readout: {scrubber_paused.strip()}")
 
             # Wait 2 seconds, verify no movement
             page.wait_for_timeout(2000)
-            scrubber_paused_check = page.locator(".scrubber-progress-readout").text_content()
+            scrubber_paused_check = page.locator(".scrubber-progress-readout").text_content() or ""
             pause_held = scrubber_paused == scrubber_paused_check
 
             # Click Resume
             play_btn.click()
             page.wait_for_timeout(3000)
 
-            resumed_status = page.locator(".status-text").text_content()
-            scrubber_resumed = page.locator(".scrubber-progress-readout").text_content()
+            resumed_status = page.locator(".status-text").text_content() or ""
+            scrubber_resumed = page.locator(".scrubber-progress-readout").text_content() or ""
             step5_resume_snap = OUTPUT_DIR / "06_resumed.png"
             page.screenshot(path=str(step5_resume_snap), full_page=True)
             print(f" -> Resumed status: {resumed_status.strip()}, Readout: {scrubber_resumed.strip()}")
@@ -264,7 +264,6 @@ def run_browser_verification():
             # -------------------------------------------------------------
             print("\n[STEP 6] Testing Seek / Timeline Scrubber to Event 50...")
             t0 = time.time()
-            slider = page.locator("input.timeline-slider")
             # Seek using slider evaluation to trigger proper input/change event
             page.evaluate("""() => {
                 const slider = document.querySelector('input.timeline-slider');
@@ -280,7 +279,7 @@ def run_browser_verification():
 
             step6_snap = OUTPUT_DIR / "07_seek.png"
             page.screenshot(path=str(step6_snap), full_page=True)
-            scrubber_after_seek = page.locator(".scrubber-progress-readout").text_content()
+            scrubber_after_seek = page.locator(".scrubber-progress-readout").text_content() or ""
 
             step6_passed = "50" in scrubber_after_seek or "Event" in scrubber_after_seek
             report["steps"].append({
@@ -304,8 +303,8 @@ def run_browser_verification():
             reset_btn.click()
             page.wait_for_timeout(2000)
 
-            reset_status = page.locator(".status-text").text_content()
-            reset_scrubber = page.locator(".scrubber-progress-readout").text_content()
+            reset_status = page.locator(".status-text").text_content() or ""
+            reset_scrubber = page.locator(".scrubber-progress-readout").text_content() or ""
             step7_snap = OUTPUT_DIR / "08_reset.png"
             page.screenshot(path=str(step7_snap), full_page=True)
 

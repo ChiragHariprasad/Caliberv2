@@ -5,18 +5,11 @@ import {
   BrainIcon,
   CarIcon,
   CircleDotIcon,
-  ClockIcon,
   CloudRainIcon,
-  CpuIcon,
   FlagIcon,
-  ScaleIcon,
   ShieldIcon,
-  ZapIcon,
   CheckCircleIcon,
-  AlertTriangleIcon,
-  InfoIcon,
 } from '../icons';
-import { MonoHash } from '../shared/MonoHash';
 import { PipelineLabView } from '../PipelineLabView';
 
 interface AgentMeta {

@@ -5,7 +5,7 @@ import time
 from typing import Any
 
 from pulse.agents.base import BaseAgent
-from pulse.contracts import EventEnvelope, Finding, FindingStatus, Interpretation, Subject, utc_now
+from pulse.contracts import EventEnvelope, Finding, FindingStatus, Interpretation, Subject
 from pulse.topics import AGENT_TOPICS
 
 logger = logging.getLogger("pulse.agent.event_control")

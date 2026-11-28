@@ -2,9 +2,8 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from typing import Any
 
-from pulse.contracts import EventEnvelope, RunMode, RunRecord, RunStatus, utc_now
+from pulse.contracts import EventEnvelope, RunMode, RunRecord, RunStatus
 from pulse.simulator.scenarios import build_vsc_scenario
 from pulse.stream.bus import PulseEventBus, get_event_bus
 from pulse.topics import raw_topic_for_event, routing_key

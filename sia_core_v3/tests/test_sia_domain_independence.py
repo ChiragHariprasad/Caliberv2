@@ -18,7 +18,6 @@ from sia_core import (  # noqa: E402
     OriginRegistry,
     SIAWALStore,
     make_atom,
-    make_fact,
 )
 from sia_core.evaluator import EngineConfig  # noqa: E402
 

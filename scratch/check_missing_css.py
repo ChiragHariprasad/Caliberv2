@@ -20,7 +20,7 @@ for f in files:
         raw = m.group(1) or m.group(2)
         # split by whitespace and filter template interpolations
         for c in raw.split():
-            if not c.startswith('$') and not '${' in c:
+            if not c.startswith('$') and '${' not in c:
                 classes.add(c)
     
     missing = [c for c in sorted(classes) if f".{c}" not in styles]

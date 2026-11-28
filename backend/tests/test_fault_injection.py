@@ -13,7 +13,6 @@ from pulse.contracts import (
     Completeness,
     EventEnvelope,
     EventTime,
-    Finding,
     Interpretation,
     Quality,
     RunContext,
@@ -27,7 +26,7 @@ from pulse.contracts import (
 from pulse.stream.bus import PulseEventBus
 from pulse.stream.flink.manager import get_flink_manager
 from pulse.stream.kafka_client import KafkaBroker
-from pulse.topics import AGENT_TOPICS, NORMALISED_TOPICS, RAW_TOPICS
+from pulse.topics import NORMALISED_TOPICS, RAW_TOPICS
 
 
 @pytest.fixture(autouse=True)

@@ -11,8 +11,6 @@ from __future__ import annotations
 
 import asyncio
 import json
-import os
-import sqlite3
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from uuid import uuid4
@@ -147,6 +145,8 @@ async def test_cross_partition_out_of_order_session_t0_supersession_invariance(t
     assert t0_ooo[-1].fact.supersedes == t0_ooo[0].fact.fact_id
     assert t0_ooo[-1].fact.value == t0_seq[0].fact.value
     assert ia_ooo._session_t0_official is True
+    assert ia_seq._wal is not None
+    assert ia_ooo._wal is not None
     ia_seq._wal.close()
     ia_ooo._wal.close()
 
@@ -185,6 +185,7 @@ async def test_sia_wal_pause_sync_engine_and_crash_restart_recovery(tmp_path: Pa
     assert orig_counts["facts"] >= 2
     assert len(orig_verdicts) >= 1
     assert all(res == "OK" for res in orig_verify.values())
+    assert ia1._wal is not None
     ia1._wal.close()
 
     # Simulate clean restart into brand-new IntegrityAgent bound to same WAL
@@ -195,6 +196,7 @@ async def test_sia_wal_pause_sync_engine_and_crash_restart_recovery(tmp_path: Pa
     restored_verdicts = {v["decision_instance_id"]: v["record_hash"] for v in ia2.get_all_verdicts()}
     assert restored_verdicts == orig_verdicts
     assert ia2._session_t0_admitted is True
+    assert ia2._wal is not None
     ia2._wal.close()
 
 
@@ -268,7 +270,6 @@ async def test_flink_v3_normalizes_telemetry_car_and_session_status() -> None:
     if not flink_mgr.client.is_cluster_online():
         pytest.skip("Flink cluster offline")
 
-    settings = get_flink_manager()  # reuse manager
     from pulse.config import get_settings
     cfg = get_settings()
     jid = flink_mgr.ensure_normalizer_job_running()
@@ -318,10 +319,11 @@ async def test_flink_v3_normalizes_telemetry_car_and_session_status() -> None:
     while len(found_ids) < 2 and asyncio.get_event_loop().time() < deadline:
         msgs = probe.consume(num_messages=200, timeout=0.5)
         for m in msgs:
-            if m.error() or m.value() is None:
+            raw_val = m.value()
+            if m.error() or raw_val is None:
                 continue
             try:
-                data = json.loads(m.value().decode("utf-8"))
+                data = json.loads(raw_val.decode("utf-8"))
             except Exception:
                 continue
             eid = data.get("event_id")

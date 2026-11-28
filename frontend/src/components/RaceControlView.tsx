@@ -1,14 +1,13 @@
 import { useState } from 'react';
-import type { Assessment, OfficialNotice, RaceEvent } from '../types';
+import type { Assessment, OfficialNotice } from '../types';
 import { BrainIcon, CheckCircleIcon, ScaleIcon } from './icons';
 
 interface RaceControlViewProps {
   notices: OfficialNotice[];
-  timeline: RaceEvent[];
   assessments: Assessment[];
 }
 
-export function RaceControlView({ notices, timeline, assessments }: RaceControlViewProps) {
+export function RaceControlView({ notices, assessments }: RaceControlViewProps) {
   const [activeTab, setActiveTab] = useState<'OFFICIAL' | 'PULSE_AI' | 'ALL'>('OFFICIAL');
   const [categoryFilter, setCategoryFilter] = useState<string>('ALL');
 

@@ -153,7 +153,7 @@ def load_fastf1_causal_laps(cache_dir: str | Path, year: int, gp_name: str) -> d
     """Load cached FastF1 race offline and reconstruct strictly causal lap records + intervals."""
     import fastf1
 
-    fastf1.Cache.enable_cache(str(cache_dir))
+    fastf1.Cache.configure(cache_dir=str(cache_dir))
     session = fastf1.get_session(year, gp_name, "R")
     session.load(laps=True, telemetry=False, weather=True, messages=False)
     laps_df = session.laps.copy()

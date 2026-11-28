@@ -3,10 +3,6 @@ import { fetchAgentsMetrics, fetchFindings } from '../api';
 import type { AgentFinding, AgentTelemetry } from '../types';
 import { BrainIcon, CarIcon, CircleDotIcon, CloseIcon, CloudRainIcon, FlagIcon, ScaleIcon } from './icons';
 
-interface AgentOperationsViewProps {
-  onSelectAgentFinding?: (finding: AgentFinding) => void;
-}
-
 const AGENT_METADATA: Record<string, { title: string; role: string; renderIcon: () => ReactNode }> = {
   'agent-01-event-control': {
     title: 'Race Event & Control Intelligence',
@@ -40,7 +36,7 @@ const AGENT_METADATA: Record<string, { title: string; role: string; renderIcon: 
   },
 };
 
-export function AgentOperationsView({ onSelectAgentFinding }: AgentOperationsViewProps) {
+export function AgentOperationsView() {
   const [metrics, setMetrics] = useState<Record<string, AgentTelemetry>>({});
   const [selectedAgentId, setSelectedAgentId] = useState<string | null>(null);
   const [agentFindings, setAgentFindings] = useState<AgentFinding[]>([]);

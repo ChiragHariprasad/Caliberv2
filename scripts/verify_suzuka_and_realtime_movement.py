@@ -1,7 +1,5 @@
 """Verification script for Japanese Grand Prix and real-time car track movement."""
 
-import json
-import time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -33,7 +31,7 @@ def run_suzuka_and_movement_test():
         page.wait_for_timeout(3000)
 
         # Verify circuit geometry is Suzuka
-        header_text = page.locator(".panel-heading").first.text_content()
+        header_text = page.locator(".panel-heading").first.text_content() or ""
         print(f" -> Header text: {header_text.strip()}")
 
         # Verify all 20 drivers are present in leaderboard
@@ -42,7 +40,7 @@ def run_suzuka_and_movement_test():
         assert row_count == 20, f"Expected 20 drivers, got {row_count}"
 
         # Verify Pit Window Card is dynamic (Green flag)
-        pit_badge = page.locator(".pit-badge-group").text_content()
+        pit_badge = page.locator(".pit-badge-group").text_content() or ""
         print(f" -> Pit window badge: {pit_badge.strip()}")
         assert "GREEN FLAG" in pit_badge or "STANDARD" in pit_badge, f"Unexpected pit badge: {pit_badge}"
 
@@ -65,7 +63,7 @@ def run_suzuka_and_movement_test():
         page.wait_for_timeout(4000)
 
         t1_transform = car_1.get_attribute("style") or ""
-        scrubber_text = page.locator(".scrubber-progress-readout").text_content()
+        scrubber_text = page.locator(".scrubber-progress-readout").text_content() or ""
         print(f" -> Car #1 transform at t=4s: {t1_transform}")
         print(f" -> Scrubber readout: {scrubber_text.strip()}")
 

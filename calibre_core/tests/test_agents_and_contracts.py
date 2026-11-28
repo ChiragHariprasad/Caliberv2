@@ -10,16 +10,15 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import pytest
 
-from calibre_core.admission import AdmissionEntry, AdmissionLogReader, AdmissionLogWriter, GENESIS_DIGEST
+from calibre_core.admission import AdmissionLogReader, AdmissionLogWriter, GENESIS_DIGEST
 from calibre_core.agents.context import SessionContextAgent
 from calibre_core.agents.spatial import SpatialAgent
 from calibre_core.agents.supervisor import FeedSupervisorAgent
 from calibre_core.agents.telemetry import VehicleTelemetryAgent
 from calibre_core.agents.timing import TimingAgent
-from calibre_core.circuits.geometry import get_circuit_layout
-from calibre_core.contracts.catalogue import list_all_contracts, get_contract
-from sia_core_v3.sia_core.engine import IntegrityEngine, parse_contract, validate_contract
-from sia_core_v3.sia_core.model import EvidenceAtom, GuardFact, ReferenceFact, S, TimeClass, TypedTime, make_atom, parse_instant
+from calibre_core.contracts.catalogue import list_all_contracts
+from sia_core.engine import parse_contract, validate_contract
+from sia_core.model import TimeClass, TypedTime, make_atom, parse_instant
 
 
 # ---------------------------------------------------------------------------

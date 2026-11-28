@@ -15,32 +15,25 @@ event stream, making live and replay runs bit-for-bit comparable.
 from __future__ import annotations
 
 import logging
-import sys
 import time
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-# Ensure sia_core_v3 is importable
-_SIA_ROOT = str(Path(__file__).resolve().parents[3] / "sia_core_v3")
-if _SIA_ROOT not in sys.path:
-    sys.path.insert(0, _SIA_ROOT)
-
 from sia_core import (
+    ContractRejected,
     IntegrityEngine,
-    OriginRegistry,
     IntegrityState,
+    OriginRegistry,
     SIAWALStore,
+    ScopeClass,
+    explain as sia_explain,
+    fmt_instant,
     make_atom,
     make_fact,
     make_guard,
-    explain as sia_explain,
     parse_instant,
-    fmt_instant,
     sec_to_us,
-    ScopeClass,
-    ContractRejected,
 )
 from sia_core.evaluator import EngineConfig
 from sia_core.verdict import Assessment as SIAAssessment
@@ -51,19 +44,15 @@ from pulse.contracts import (
     Finding,
     FindingStatus,
     Interpretation,
-    Subject,
-    utc_now,
 )
 from pulse.integrity.bridge import (
+    DEFAULT_ORIGINS,
     build_origin_registry,
-    build_scope_for_contract,
     envelope_to_atom,
     extract_scope,
     map_event_to_roles,
     quality_grade,
-    role_to_contract,
     sia_assessment_to_dict,
-    DEFAULT_ORIGINS,
 )
 from pulse.integrity.contracts import load_contracts_for_session
 
@@ -125,7 +114,7 @@ class IntegrityAgent(BaseAgent):
         self._knowledge_time_us: int = 0
         self._contract_ids: list[str] = []
         self._last_emitted_sigs: dict[str, tuple[str, int]] = {}
-        self._cached_chain_rev_sig: int = -1
+        self._cached_chain_rev_sig: tuple[int, int, int] = (-1, -1, -1)
         self._cached_chain_verified: bool = True
         self._verified_chain_lengths: dict[str, int] = {}
         self._last_pos_state: dict[tuple[str, int, int], tuple[Any, str | None, int]] = {}
@@ -180,7 +169,7 @@ class IntegrityAgent(BaseAgent):
         self._knowledge_time_us = 0
         self._contract_ids.clear()
         self._last_emitted_sigs.clear()
-        self._cached_chain_rev_sig = -1
+        self._cached_chain_rev_sig = (-1, -1, -1)
         self._cached_chain_verified = True
         self._verified_chain_lengths.clear()
         self._last_pos_state.clear()
@@ -217,7 +206,7 @@ class IntegrityAgent(BaseAgent):
                 self._session_t0_official = False
                 self._session_t0_fact_id = None
                 self._session_t0_value = None
-            self._cached_chain_rev_sig = -1
+            self._cached_chain_rev_sig = (-1, -1, -1)
             self._verified_chain_lengths.clear()
             self._last_pos_state.clear()
             return True
@@ -288,7 +277,12 @@ class IntegrityAgent(BaseAgent):
         self._knowledge_time_us = ckpt["knowledge_time_us"]
         self._contract_ids = list(ckpt["contract_ids"])
         self._last_emitted_sigs = dict(ckpt["last_emitted_sigs"])
-        self._cached_chain_rev_sig = ckpt["cached_chain_rev_sig"]
+        raw_sig = ckpt.get("cached_chain_rev_sig")
+        self._cached_chain_rev_sig = (
+            (int(raw_sig[0]), int(raw_sig[1]), int(raw_sig[2]))
+            if isinstance(raw_sig, (list, tuple)) and len(raw_sig) == 3
+            else (-1, -1, -1)
+        )
         self._cached_chain_verified = ckpt["cached_chain_verified"]
         self._verified_chain_lengths = dict(ckpt.get("verified_chain_lengths", {}))
         self._last_pos_state = dict(ckpt.get("last_pos_state", {}))
@@ -455,7 +449,7 @@ class IntegrityAgent(BaseAgent):
 
     async def on_event(self, topic: str, key: str, event: EventEnvelope) -> None:
         """Process an incoming normalised event through the integrity engine."""
-        t0 = time.monotonic()
+        t0 = time.perf_counter()
         self.record_input(event.event_id, eligible=True, run_id=event.run.run_id)
 
         try:
@@ -466,7 +460,7 @@ class IntegrityAgent(BaseAgent):
             # Map event to roles
             roles = map_event_to_roles(event.event_type)
             if not roles:
-                self.record_outcome("FILTERED", (time.monotonic() - t0) * 1000)
+                self.record_outcome("FILTERED", (time.perf_counter() - t0) * 1000)
                 return
 
             kt = self._event_knowledge_time(event)
@@ -502,7 +496,7 @@ class IntegrityAgent(BaseAgent):
                         and prev_state[1] == status_val
                         and (kt_us - prev_state[2]) < 12_000_000
                     ):
-                        self.record_outcome("NO_FINDING", (time.monotonic() - t0) * 1000)
+                        self.record_outcome("NO_FINDING", (time.perf_counter() - t0) * 1000)
                         return
                     self._last_pos_state[state_key] = (pos_val, status_val, kt_us)
 
@@ -519,7 +513,7 @@ class IntegrityAgent(BaseAgent):
                     atoms_admitted += 1
 
             if atoms_admitted == 0:
-                self.record_outcome("NO_FINDING", (time.monotonic() - t0) * 1000)
+                self.record_outcome("NO_FINDING", (time.perf_counter() - t0) * 1000)
                 return
 
             # Evaluate all open decisions (tick)
@@ -531,7 +525,7 @@ class IntegrityAgent(BaseAgent):
                 if await self._emit_integrity_finding(assessment, event):
                     emitted_any = True
 
-            latency = (time.monotonic() - t0) * 1000
+            latency = (time.perf_counter() - t0) * 1000
             if emitted_any:
                 self.record_outcome("FINDING_EMITTED", latency)
             else:
@@ -539,7 +533,7 @@ class IntegrityAgent(BaseAgent):
 
         except Exception as exc:
             logger.error("IntegrityAgent error processing event %s: %s", event.event_id, exc, exc_info=True)
-            self.record_outcome("ERROR", (time.monotonic() - t0) * 1000)
+            self.record_outcome("ERROR", (time.perf_counter() - t0) * 1000)
 
     # ------------------------------------------------------------------
     # Finding emission
@@ -858,7 +852,7 @@ class IntegrityAgent(BaseAgent):
         elif state_counts["UNKNOWN"] > 0:
             overall = "UNKNOWN"
 
-        cache_sig = hash((total_decisions, rev_sig, len(self._engine.finality_violations)))
+        cache_sig = (total_decisions, rev_sig, len(self._engine.finality_violations))
         if self._cached_chain_rev_sig != cache_sig:
             if hasattr(self._engine, "verify_incremental"):
                 self._cached_chain_verified = self._engine.verify_incremental(self._verified_chain_lengths) if total_decisions else True

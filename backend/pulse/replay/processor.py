@@ -2,11 +2,14 @@
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
-from typing import Any
+from typing import Protocol
 
 from pulse.contracts import EventEnvelope
-from pulse.stream.normalizer import StreamNormalizer
 from pulse.topics import raw_topic_for_event, routing_key
+
+
+class _NormalizerProtocol(Protocol):
+    def process(self, raw_data: EventEnvelope) -> tuple[EventEnvelope | None, str | None]: ...
 
 
 class ReplayProcessingError(RuntimeError):
@@ -23,7 +26,7 @@ class ReplayEventProcessor:
 
     def __init__(
         self,
-        normalizer: StreamNormalizer,
+        normalizer: _NormalizerProtocol,
         dispatch: Callable[[str, str, EventEnvelope], Awaitable[None]],
         raw_publisher: Callable[[str, str, EventEnvelope], Awaitable[None]] | None = None,
     ) -> None:

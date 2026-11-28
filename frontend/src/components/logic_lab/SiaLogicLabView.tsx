@@ -1,5 +1,4 @@
 import React, { useMemo, useState } from 'react';
-import type { Driver } from '../../types';
 import type {
   ContractDefinition,
   DecisionInstance,
@@ -16,7 +15,6 @@ interface SiaLogicLabViewProps {
   decisions: DecisionInstance[];
   verdicts: SIAAssessment[];
   contracts: ContractDefinition[];
-  drivers: Driver[];
   sessionId?: string;
   sessionName?: string;
   selectedDecisionId?: string | null;
@@ -30,7 +28,6 @@ export const SiaLogicLabView: React.FC<SiaLogicLabViewProps> = ({
   decisions,
   verdicts,
   contracts,
-  drivers,
   sessionId = 'f1-2026-monaco-sim',
   sessionName = 'Monaco Grand Prix (Simulation)',
   selectedDecisionId,
@@ -231,15 +228,12 @@ export const SiaLogicLabView: React.FC<SiaLogicLabViewProps> = ({
       <main className="logic-lab-workspace-content">
         {activeTab === 'ENVELOPE' && (
           <SuperpositionView
-            decisionId={currentDecisionId || 'Awaiting active decision'}
             contractId={`${currentContractId} v${activeVerdict?.contract?.version || '1.0.0'}`}
             lowerBound={lowerBound}
             upperBound={upperBound}
             currentState={currentState}
             maturity={maturity}
             openSlots={realSlots}
-            availableDecisions={availableDecisionIds}
-            onSelectDecision={handleDecisionChange}
           />
         )}
 
@@ -264,7 +258,6 @@ export const SiaLogicLabView: React.FC<SiaLogicLabViewProps> = ({
 
         {activeTab === 'EVALUATOR' && (
           <StateAlgebraTree
-            decisionId={currentDecisionId || 'Awaiting active decision'}
             contractId={currentContractId}
             verdict={activeVerdict}
           />

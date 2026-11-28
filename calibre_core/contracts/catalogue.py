@@ -6,7 +6,8 @@ and Contract Patterns P1–P9.
 """
 from __future__ import annotations
 
-from typing import Any, Dict, List, Mapping
+from collections.abc import Callable
+from typing import Any
 
 _VERSION = "1.0.0"
 _EPOCH = 1
@@ -502,7 +503,7 @@ def get_c13_rule_regime() -> dict[str, Any]:
     }
 
 
-_CATALOGUE: Dict[str, callable] = {
+_CATALOGUE: dict[str, Callable[[], dict[str, Any]]] = {
     "C01": get_c01_lap_time,
     "C02": get_c02_sector_sum,
     "C03": get_c03_pit_speed,

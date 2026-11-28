@@ -1,4 +1,3 @@
-import pytest
 from pulse.simulator.scenarios import build_vsc_scenario
 from pulse.simulator.runner import ScenarioRunner
 from pulse.contracts import RunStatus

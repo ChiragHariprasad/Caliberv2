@@ -38,7 +38,7 @@ RACES = [
 
 
 def evaluate() -> dict:
-    fastf1.Cache.enable_cache(str(CACHE_DIR))
+    fastf1.Cache.configure(cache_dir=str(CACHE_DIR))
     fastf1.Cache.offline_mode(True)
 
     results = []
@@ -90,6 +90,7 @@ def evaluate() -> dict:
                     err_legacy_76.append(abs(lap_sec - 76.0))
                     if pred.baseline_sec is not None and pred.status == "STINT_ROLLING_CALIBRATED":
                         err_model.append(abs(lap_sec - pred.baseline_sec))
+                        assert pred.ci95_low_sec is not None and pred.ci95_high_sec is not None
                         cov_95.append(1 if (pred.ci95_low_sec <= lap_sec <= pred.ci95_high_sec) else 0)
 
                 if is_pit_in or is_pit_out:

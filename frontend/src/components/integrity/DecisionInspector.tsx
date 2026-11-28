@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { fetchVerdictHistory } from '../../api';
 import type { SIAAssessment } from '../../types/calibre';
-import { CloseIcon, HistoryIcon, InfoIcon, ShieldIcon } from '../icons';
-import { MonoHash } from '../shared/MonoHash';
+import { CloseIcon, InfoIcon, ShieldIcon } from '../icons';
 import { StateBadge } from '../shared/StateBadge';
 import { ThresholdMarginGauge } from './ThresholdMarginGauge';
 
@@ -23,7 +22,6 @@ export const DecisionInspector: React.FC<DecisionInspectorProps> = ({
   onClose,
   className = '',
 }) => {
-  const [selectedRoleId, setSelectedRoleId] = useState<string | null>(null);
   const [revisions, setRevisions] = useState<SIAAssessment[]>([]);
   const [loadingHistory, setLoadingHistory] = useState<boolean>(false);
   const [copiedHash, setCopiedHash] = useState<string | null>(null);

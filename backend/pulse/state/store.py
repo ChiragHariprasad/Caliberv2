@@ -13,15 +13,9 @@ from uuid import uuid4
 
 from pulse.contracts import (
     Assessment,
-    Completeness,
-    DriverState,
     EventEnvelope,
     Finding,
     FindingStatus,
-    PipelineHealth,
-    RunMode,
-    RunRecord,
-    RunStatus,
     utc_now,
 )
 from pulse.sessions.registry import get_session_by_id

@@ -85,8 +85,8 @@ def es6_format_float(val: float) -> str:
         return "0"
     sign = "-" if val < 0 else ""
     r = repr(abs(val))
-    mant, exp = (r.split("e") + ["0"])[:2] if "e" in r else (r, "0")
-    exp = int(exp)
+    mant, exp_s = (r.split("e") + ["0"])[:2] if "e" in r else (r, "0")
+    exp = int(exp_s)
     ip, fp = mant.split(".") if "." in mant else (mant, "")
     raw = ip + fp
     stripped = len(raw) - len(raw.lstrip("0"))
@@ -104,38 +104,12 @@ def es6_format_float(val: float) -> str:
     return sign + (digits if k == 1 else digits[0] + "." + digits[1:]) + "e" + es
 
 
-def _jstr(s: str) -> str:
-    out = ['"']
-    for c in s:
-        o = ord(c)
-        if c == '"':
-            out.append('\\"')
-        elif c == "\\":
-            out.append("\\\\")
-        elif c == "\b":
-            out.append("\\b")
-        elif c == "\t":
-            out.append("\\t")
-        elif c == "\n":
-            out.append("\\n")
-        elif c == "\f":
-            out.append("\\f")
-        elif c == "\r":
-            out.append("\\r")
-        elif o < 0x20:
-            out.append(f"\\u{o:04x}")
-        else:
-            out.append(c)
-    out.append('"')
-    return "".join(out)
-
-
-_SAFE_STR_RE = re.compile(r'^[^\x00-\x1f"\\]{0,256}$')
+_SAFE_STR_RE = re.compile(r'[^\x00-\x1f"\\]{0,256}')
 _KEY_CACHE: dict[str, str] = {}
 
 
 def _jstr(s: str) -> str:
-    if _SAFE_STR_RE.match(s) is not None:
+    if _SAFE_STR_RE.fullmatch(s) is not None:
         return f'"{s}"'
     return json.dumps(s, ensure_ascii=False)
 

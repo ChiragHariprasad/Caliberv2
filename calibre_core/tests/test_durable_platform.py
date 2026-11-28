@@ -46,8 +46,12 @@ def test_effective_references_select_by_date_and_reject_ambiguity() -> None:
     current = EffectiveReference("limit-60", "pit_speed_limit", {"event": "monaco"}, 60, "kph", at + timedelta(days=10))
     registry.add(old)
     registry.add(current)
-    assert registry.resolve("pit_speed_limit", {"event": "monaco", "session": "race"}, at).value == 80
-    assert registry.resolve("pit_speed_limit", {"event": "monaco"}, at + timedelta(days=10)).value == 60
+    res_old = registry.resolve("pit_speed_limit", {"event": "monaco", "session": "race"}, at)
+    assert res_old is not None
+    assert res_old.value == 80
+    res_new = registry.resolve("pit_speed_limit", {"event": "monaco"}, at + timedelta(days=10))
+    assert res_new is not None
+    assert res_new.value == 60
     with pytest.raises(ValueError, match="ambiguous"):
         registry.add(EffectiveReference("duplicate-window", "pit_speed_limit", {"event": "monaco"}, 70, "kph", at))
         registry.resolve("pit_speed_limit", {"event": "monaco"}, at + timedelta(days=10))

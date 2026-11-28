@@ -9,32 +9,19 @@ rather than crashing the pipeline.
 from __future__ import annotations
 
 import logging
-import sys
-from datetime import datetime, timezone
-from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
-# Ensure sia_core_v3 is importable
-_SIA_ROOT = str(Path(__file__).resolve().parents[3] / "sia_core_v3")
-if _SIA_ROOT not in sys.path:
-    sys.path.insert(0, _SIA_ROOT)
-
-from sia_core import (  # noqa: E402
+from sia_core import (
     IntegrityState,
     OriginRegistry,
     TimeClass,
     TypedTime,
-    make_atom,
-    make_fact,
-    make_guard,
     fmt_instant,
-    parse_instant,
-    sec_to_us,
-    ScopeClass,
+    make_atom,
 )
-from sia_core.verdict import Assessment as SIAAssessment  # noqa: E402
+from sia_core.verdict import Assessment as SIAAssessment
 
-from pulse.contracts import EventEnvelope, Finding, Interpretation, Completeness  # noqa: E402
+from pulse.contracts import Completeness, EventEnvelope, Finding, Interpretation
 
 logger = logging.getLogger("pulse.integrity.bridge")
 

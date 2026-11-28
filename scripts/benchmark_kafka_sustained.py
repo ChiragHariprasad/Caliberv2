@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import json
-import math
 import statistics
 import tempfile
 import time
@@ -36,7 +35,7 @@ def _get_rss_mb() -> float:
 def _inspect_cluster(admin: AdminClient) -> dict[str, Any]:
     md = admin.list_topics(timeout=10.0)
     brokers = [{"id": b.id, "host": b.host, "port": b.port} for b in md.brokers.values()]
-    pulse_topics = [t for t in md.topics.values() if t.topic.startswith(("pulse.", "calibre."))]
+    pulse_topics = [t for t in md.topics.values() if (t.topic or "").startswith(("pulse.", "calibre."))]
     under_replicated = 0
     total_parts = 0
     for t in pulse_topics:
@@ -47,7 +46,7 @@ def _inspect_cluster(admin: AdminClient) -> dict[str, Any]:
     return {
         "broker_count": len(brokers),
         "brokers": brokers,
-        "pulse_topic_count": len([t for t in pulse_topics if t.topic.startswith("pulse.")]),
+        "pulse_topic_count": len([t for t in pulse_topics if (t.topic or "").startswith("pulse.")]),
         "total_partitions_checked": total_parts,
         "under_replicated_partitions": under_replicated,
     }
@@ -186,16 +185,22 @@ def _run_consumer_lag_and_dedup_recovery(
                 for msg in msgs:
                     if msg.error():
                         continue
+                    msg_val = msg.value()
+                    msg_topic = msg.topic()
+                    msg_part = msg.partition()
+                    msg_off = msg.offset()
+                    if msg_val is None or msg_topic is None or msg_part is None or msg_off is None:
+                        continue
                     consumed += 1
-                    raw_val = msg.value().decode("utf-8")
+                    raw_val = msg_val.decode("utf-8")
                     data = json.loads(raw_val)
                     sid = data["session"]["session_id"]
                     if sid in seen_sessions:
                         seen_sessions[sid] += 1
                     key_str = (msg.key() or b"").decode("utf-8", errors="ignore")
                     if len(first_10_msgs) < 10:
-                        first_10_msgs.append((msg.topic(), msg.partition(), msg.offset(), key_str, data["event_id"]))
-                    sink.insert_verdict(msg.topic(), msg.partition(), msg.offset(), key_str, data["event_id"])
+                        first_10_msgs.append((msg_topic, msg_part, msg_off, key_str, data["event_id"]))
+                    sink.insert_verdict(msg_topic, msg_part, msg_off, key_str, data["event_id"])
                 c.commit(asynchronous=False)
             drain_s = time.perf_counter() - t0
 

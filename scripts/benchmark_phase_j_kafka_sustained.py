@@ -187,8 +187,15 @@ def _tier1_broker_and_drain(bootstrap: str, tmp_dir: Path) -> dict[str, Any]:
             for m in msgs:
                 if m.error():
                     continue
-                data = json.loads(m.value().decode("utf-8"))
-                sink.insert_verdict(m.topic(), m.partition(), m.offset(), m.key().decode("utf-8"), data["event_id"])
+                m_val = m.value()
+                m_topic = m.topic()
+                m_part = m.partition()
+                m_off = m.offset()
+                if m_val is None or m_topic is None or m_part is None or m_off is None:
+                    continue
+                data = json.loads(m_val.decode("utf-8"))
+                m_key = (m.key() or b"").decode("utf-8")
+                sink.insert_verdict(m_topic, m_part, m_off, m_key, data["event_id"])
                 consumed += 1
             c.commit(asynchronous=False)
         drain_dur = time.perf_counter() - t_dr0
@@ -415,19 +422,26 @@ async def _tier2_sustained_flink_e2e(bootstrap: str, flink_url: str, tmp_dir: Pa
             batch = cons.consume(num_messages=300, timeout=0.05)
             if batch:
                 for msg in batch:
-                    if msg.error() or msg.value() is None:
+                    msg_val = msg.value()
+                    msg_topic = msg.topic()
+                    msg_part = msg.partition()
+                    msg_off = msg.offset()
+                    if msg.error() or msg_val is None or msg_topic is None or msg_part is None or msg_off is None:
                         continue
-                    val = json.loads(msg.value().decode("utf-8"))
+                    val = json.loads(msg_val.decode("utf-8"))
                     rb = val.get("run") or {}
                     if rb.get("run_id") not in run_ids:
                         continue
-                    if sink.has_verdict(msg.topic(), msg.partition(), msg.offset()):
+                    if sink.has_verdict(msg_topic, msg_part, msg_off):
                         continue
                     env = EventEnvelope.model_validate(val)
                     sid_msg = rb.get("session_instance_id")
-                    key_s = msg.key().decode("utf-8") if msg.key() else ""
-                    await _dispatch_norm(sid_msg, msg.topic(), key_s, env)
-                    sink.insert_verdict(msg.topic(), msg.partition(), msg.offset(), key_s, env.event_id)
+                    if not isinstance(sid_msg, str) or sid_msg not in pipelines:
+                        continue
+                    msg_key = msg.key()
+                    key_s = msg_key.decode("utf-8") if msg_key else ""
+                    await _dispatch_norm(sid_msg, msg_topic, key_s, env)
+                    sink.insert_verdict(msg_topic, msg_part, msg_off, key_s, env.event_id)
                     processed_count += 1
                     per_session_processed[sid_msg] += 1
                     try:
@@ -477,19 +491,26 @@ async def _tier2_sustained_flink_e2e(bootstrap: str, flink_url: str, tmp_dir: Pa
                 continue
             quiet = 0
             for msg in batch:
-                if msg.error() or msg.value() is None:
+                msg_val = msg.value()
+                msg_topic = msg.topic()
+                msg_part = msg.partition()
+                msg_off = msg.offset()
+                if msg.error() or msg_val is None or msg_topic is None or msg_part is None or msg_off is None:
                     continue
-                val = json.loads(msg.value().decode("utf-8"))
+                val = json.loads(msg_val.decode("utf-8"))
                 rb = val.get("run") or {}
                 if rb.get("run_id") not in run_ids:
                     continue
-                if sink.has_verdict(msg.topic(), msg.partition(), msg.offset()):
+                if sink.has_verdict(msg_topic, msg_part, msg_off):
                     continue
                 env = EventEnvelope.model_validate(val)
                 sid_msg = rb.get("session_instance_id")
-                key_s = msg.key().decode("utf-8") if msg.key() else ""
-                await _dispatch_norm(sid_msg, msg.topic(), key_s, env)
-                sink.insert_verdict(msg.topic(), msg.partition(), msg.offset(), key_s, env.event_id)
+                if not isinstance(sid_msg, str) or sid_msg not in pipelines:
+                    continue
+                msg_key = msg.key()
+                key_s = msg_key.decode("utf-8") if msg_key else ""
+                await _dispatch_norm(sid_msg, msg_topic, key_s, env)
+                sink.insert_verdict(msg_topic, msg_part, msg_off, key_s, env.event_id)
                 processed_count += 1
                 per_session_processed[sid_msg] += 1
                 try:
