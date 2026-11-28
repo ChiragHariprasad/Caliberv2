@@ -1,0 +1,1536 @@
+{
+  "console_errors": [],
+  "console_warnings": [],
+  "console_total_count": 0,
+  "page_errors": [],
+  "http_errors_400_plus": [],
+  "api_calls_sample": [
+    {
+      "url": "http://127.0.0.1:5173/api/circuit/monaco",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/integrity/contracts",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/integrity/decisions",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/integrity/verdicts",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/snapshot",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/replay/status",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/replay/status",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/snapshot",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/sessions/select",
+      "status": 200,
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/circuit/silverstone",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/replay/status",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/snapshot",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/integrity/contracts",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/integrity/decisions",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/integrity/verdicts",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/snapshot",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/replay/status",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/integrity/contracts",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/integrity/decisions",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/integrity/verdicts",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/replay/status",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/snapshot",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/replay/speed",
+      "status": 200,
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/replay/start",
+      "status": 200,
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/replay/status",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/snapshot",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/replay/status",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/snapshot",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/integrity/contracts",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/integrity/decisions",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/integrity/verdicts",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/replay/status",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/snapshot",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/replay/status",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/snapshot",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/integrity/contracts",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/integrity/decisions",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/integrity/verdicts",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/replay/status",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/snapshot",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/replay/status",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/snapshot",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/replay/status",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/snapshot",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/integrity/contracts",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/integrity/decisions",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/integrity/verdicts",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/replay/status",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/snapshot",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/telemetry/1",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/replay/status",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/snapshot",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/telemetry/1",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/agents/metrics",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/pipeline/status",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/findings?agent_id=agent-01-event-control",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/integrity/contracts",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/integrity/decisions",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/integrity/verdicts",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/replay/status",
+      "status": 200,
+      "method": "GET"
+    }
+  ],
+  "sse_events_received": [
+    {
+      "type": "snapshot",
+      "ts": 1795861430187,
+      "len": 34621,
+      "sample": "{\"mode\": \"SIMULATED\", \"pipelineStatus\": \"CONNECTED\", \"circuitId\": \"monaco\", \"sessionName\": \"Formula 1 Grand Prix de Monaco\", \"sessionType\": \"RACE\", \"sessionId\": \"f1-2026-monaco-sim"
+    },
+    {
+      "type": "heartbeat",
+      "ts": 1795861432196,
+      "len": 78,
+      "sample": "{\"status\": \"ALIVE\", \"timestamp\": \"2026-11-28T10:23:52.192497+00:00\", \"seq\": 2}"
+    },
+    {
+      "type": "SESSION_STATE_UPDATED",
+      "ts": 1795861438272,
+      "len": 1037,
+      "sample": "{\"id\": \"sse-evt-3\", \"seq\": 3, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-init-d02457d0\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2026-11-28T10:23:52.288977+00:00\", "
+    },
+    {
+      "type": "DRIVER_STATE_UPDATED",
+      "ts": 1795861438280,
+      "len": 32346,
+      "sample": "{\"id\": \"sse-evt-4\", \"seq\": 4, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-init-d02457d0\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2026-11-28T10:23:52.289052+00:00\", "
+    },
+    {
+      "type": "REPLAY_STATUS_UPDATED",
+      "ts": 1795861438283,
+      "len": 788,
+      "sample": "{\"id\": \"sse-evt-5\", \"seq\": 5, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2026-11-28T10:23:"
+    },
+    {
+      "type": "heartbeat",
+      "ts": 1795861440295,
+      "len": 78,
+      "sample": "{\"status\": \"ALIVE\", \"timestamp\": \"2026-11-28T10:24:00.293460+00:00\", \"seq\": 5}"
+    },
+    {
+      "type": "REPLAY_STATUS_UPDATED",
+      "ts": 1795861440547,
+      "len": 788,
+      "sample": "{\"id\": \"sse-evt-6\", \"seq\": 6, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2026-11-28T10:24:"
+    },
+    {
+      "type": "REPLAY_STATUS_UPDATED",
+      "ts": 1795861441195,
+      "len": 792,
+      "sample": "{\"id\": \"sse-evt-7\", \"seq\": 7, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2026-11-28T10:24:"
+    },
+    {
+      "type": "SESSION_STATE_UPDATED",
+      "ts": 1795861441340,
+      "len": 1070,
+      "sample": "{\"id\": \"sse-evt-9\", \"seq\": 9, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14:00:"
+    },
+    {
+      "type": "DRIVER_STATE_UPDATED",
+      "ts": 1795861441342,
+      "len": 32359,
+      "sample": "{\"id\": \"sse-evt-10\", \"seq\": 10, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14:0"
+    },
+    {
+      "type": "SESSION_STATE_UPDATED",
+      "ts": 1795861441438,
+      "len": 1072,
+      "sample": "{\"id\": \"sse-evt-12\", \"seq\": 12, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14:0"
+    },
+    {
+      "type": "DRIVER_STATE_UPDATED",
+      "ts": 1795861441439,
+      "len": 32359,
+      "sample": "{\"id\": \"sse-evt-13\", \"seq\": 13, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14:0"
+    },
+    {
+      "type": "TRACK_STATE_UPDATED",
+      "ts": 1795861441736,
+      "len": 654,
+      "sample": "{\"id\": \"sse-evt-21\", \"seq\": 21, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14:0"
+    },
+    {
+      "type": "TRACK_STATE_UPDATED",
+      "ts": 1795861441838,
+      "len": 666,
+      "sample": "{\"id\": \"sse-evt-26\", \"seq\": 26, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14:0"
+    },
+    {
+      "type": "SESSION_STATE_UPDATED",
+      "ts": 1795861442042,
+      "len": 1072,
+      "sample": "{\"id\": \"sse-evt-35\", \"seq\": 35, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14:0"
+    },
+    {
+      "type": "DRIVER_STATE_UPDATED",
+      "ts": 1795861442043,
+      "len": 32650,
+      "sample": "{\"id\": \"sse-evt-36\", \"seq\": 36, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14:0"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861442046,
+      "len": 1975,
+      "sample": "{\"id\": \"sse-evt-37\", \"seq\": 37, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14:0"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861442146,
+      "len": 1979,
+      "sample": "{\"id\": \"sse-evt-43\", \"seq\": 43, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14:0"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861442215,
+      "len": 1984,
+      "sample": "{\"id\": \"sse-evt-49\", \"seq\": 49, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14:0"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861442269,
+      "len": 1984,
+      "sample": "{\"id\": \"sse-evt-55\", \"seq\": 55, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14:0"
+    },
+    {
+      "type": "REPLAY_STATUS_UPDATED",
+      "ts": 1795861442291,
+      "len": 829,
+      "sample": "{\"id\": \"sse-evt-56\", \"seq\": 56, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14:0"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861442355,
+      "len": 1982,
+      "sample": "{\"id\": \"sse-evt-62\", \"seq\": 62, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14:0"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861442417,
+      "len": 1984,
+      "sample": "{\"id\": \"sse-evt-68\", \"seq\": 68, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14:0"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861442480,
+      "len": 1981,
+      "sample": "{\"id\": \"sse-evt-74\", \"seq\": 74, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14:0"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861442541,
+      "len": 1989,
+      "sample": "{\"id\": \"sse-evt-80\", \"seq\": 80, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14:0"
+    },
+    {
+      "type": "SESSION_STATE_UPDATED",
+      "ts": 1795861442611,
+      "len": 1086,
+      "sample": "{\"id\": \"sse-evt-86\", \"seq\": 86, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14:0"
+    },
+    {
+      "type": "DRIVER_STATE_UPDATED",
+      "ts": 1795861442613,
+      "len": 34778,
+      "sample": "{\"id\": \"sse-evt-87\", \"seq\": 87, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14:0"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861442613,
+      "len": 1986,
+      "sample": "{\"id\": \"sse-evt-88\", \"seq\": 88, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14:0"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861442647,
+      "len": 1989,
+      "sample": "{\"id\": \"sse-evt-94\", \"seq\": 94, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14:0"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861442716,
+      "len": 1989,
+      "sample": "{\"id\": \"sse-evt-100\", \"seq\": 100, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861442782,
+      "len": 1983,
+      "sample": "{\"id\": \"sse-evt-106\", \"seq\": 106, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861442858,
+      "len": 1983,
+      "sample": "{\"id\": \"sse-evt-112\", \"seq\": 112, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "REPLAY_STATUS_UPDATED",
+      "ts": 1795861442904,
+      "len": 831,
+      "sample": "{\"id\": \"sse-evt-113\", \"seq\": 113, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861442914,
+      "len": 1984,
+      "sample": "{\"id\": \"sse-evt-119\", \"seq\": 119, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861442973,
+      "len": 1987,
+      "sample": "{\"id\": \"sse-evt-125\", \"seq\": 125, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861443041,
+      "len": 1984,
+      "sample": "{\"id\": \"sse-evt-131\", \"seq\": 131, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861443101,
+      "len": 1986,
+      "sample": "{\"id\": \"sse-evt-137\", \"seq\": 137, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "SESSION_STATE_UPDATED",
+      "ts": 1795861443165,
+      "len": 1088,
+      "sample": "{\"id\": \"sse-evt-143\", \"seq\": 143, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "DRIVER_STATE_UPDATED",
+      "ts": 1795861443166,
+      "len": 37165,
+      "sample": "{\"id\": \"sse-evt-144\", \"seq\": 144, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861443167,
+      "len": 1990,
+      "sample": "{\"id\": \"sse-evt-145\", \"seq\": 145, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861443254,
+      "len": 1985,
+      "sample": "{\"id\": \"sse-evt-151\", \"seq\": 151, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861443318,
+      "len": 1988,
+      "sample": "{\"id\": \"sse-evt-157\", \"seq\": 157, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861443382,
+      "len": 2086,
+      "sample": "{\"id\": \"sse-evt-163\", \"seq\": 163, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861443383,
+      "len": 2095,
+      "sample": "{\"id\": \"sse-evt-165\", \"seq\": 165, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861443386,
+      "len": 2090,
+      "sample": "{\"id\": \"sse-evt-167\", \"seq\": 167, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861443439,
+      "len": 2095,
+      "sample": "{\"id\": \"sse-evt-169\", \"seq\": 169, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "REPLAY_STATUS_UPDATED",
+      "ts": 1795861443472,
+      "len": 831,
+      "sample": "{\"id\": \"sse-evt-170\", \"seq\": 170, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861443540,
+      "len": 2093,
+      "sample": "{\"id\": \"sse-evt-172\", \"seq\": 172, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861443540,
+      "len": 2095,
+      "sample": "{\"id\": \"sse-evt-174\", \"seq\": 174, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861443639,
+      "len": 2100,
+      "sample": "{\"id\": \"sse-evt-176\", \"seq\": 176, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861443644,
+      "len": 2092,
+      "sample": "{\"id\": \"sse-evt-178\", \"seq\": 178, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "SESSION_STATE_UPDATED",
+      "ts": 1795861443742,
+      "len": 1088,
+      "sample": "{\"id\": \"sse-evt-180\", \"seq\": 180, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "DRIVER_STATE_UPDATED",
+      "ts": 1795861443742,
+      "len": 38784,
+      "sample": "{\"id\": \"sse-evt-181\", \"seq\": 181, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861443743,
+      "len": 2100,
+      "sample": "{\"id\": \"sse-evt-182\", \"seq\": 182, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861443747,
+      "len": 2097,
+      "sample": "{\"id\": \"sse-evt-184\", \"seq\": 184, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861443839,
+      "len": 2098,
+      "sample": "{\"id\": \"sse-evt-186\", \"seq\": 186, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861443940,
+      "len": 2092,
+      "sample": "{\"id\": \"sse-evt-188\", \"seq\": 188, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861443941,
+      "len": 2092,
+      "sample": "{\"id\": \"sse-evt-190\", \"seq\": 190, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861444045,
+      "len": 2096,
+      "sample": "{\"id\": \"sse-evt-192\", \"seq\": 192, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861444045,
+      "len": 2093,
+      "sample": "{\"id\": \"sse-evt-194\", \"seq\": 194, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "REPLAY_STATUS_UPDATED",
+      "ts": 1795861444108,
+      "len": 831,
+      "sample": "{\"id\": \"sse-evt-195\", \"seq\": 195, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861444142,
+      "len": 2093,
+      "sample": "{\"id\": \"sse-evt-197\", \"seq\": 197, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861444241,
+      "len": 2095,
+      "sample": "{\"id\": \"sse-evt-199\", \"seq\": 199, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "SESSION_STATE_UPDATED",
+      "ts": 1795861444241,
+      "len": 1088,
+      "sample": "{\"id\": \"sse-evt-201\", \"seq\": 201, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "DRIVER_STATE_UPDATED",
+      "ts": 1795861444245,
+      "len": 39655,
+      "sample": "{\"id\": \"sse-evt-202\", \"seq\": 202, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861444245,
+      "len": 2099,
+      "sample": "{\"id\": \"sse-evt-203\", \"seq\": 203, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861444341,
+      "len": 2094,
+      "sample": "{\"id\": \"sse-evt-205\", \"seq\": 205, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861444346,
+      "len": 2097,
+      "sample": "{\"id\": \"sse-evt-207\", \"seq\": 207, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861444442,
+      "len": 2195,
+      "sample": "{\"id\": \"sse-evt-209\", \"seq\": 209, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861444544,
+      "len": 2199,
+      "sample": "{\"id\": \"sse-evt-211\", \"seq\": 211, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861444544,
+      "len": 2204,
+      "sample": "{\"id\": \"sse-evt-213\", \"seq\": 213, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861444642,
+      "len": 2204,
+      "sample": "{\"id\": \"sse-evt-215\", \"seq\": 215, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "REPLAY_STATUS_UPDATED",
+      "ts": 1795861444715,
+      "len": 831,
+      "sample": "{\"id\": \"sse-evt-216\", \"seq\": 216, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "SESSION_STATE_UPDATED",
+      "ts": 1795861444746,
+      "len": 1088,
+      "sample": "{\"id\": \"sse-evt-218\", \"seq\": 218, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "DRIVER_STATE_UPDATED",
+      "ts": 1795861444746,
+      "len": 40528,
+      "sample": "{\"id\": \"sse-evt-219\", \"seq\": 219, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861444747,
+      "len": 2204,
+      "sample": "{\"id\": \"sse-evt-220\", \"seq\": 220, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861444747,
+      "len": 2202,
+      "sample": "{\"id\": \"sse-evt-222\", \"seq\": 222, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861444844,
+      "len": 2201,
+      "sample": "{\"id\": \"sse-evt-224\", \"seq\": 224, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861444943,
+      "len": 2206,
+      "sample": "{\"id\": \"sse-evt-226\", \"seq\": 226, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861444947,
+      "len": 2209,
+      "sample": "{\"id\": \"sse-evt-228\", \"seq\": 228, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861444948,
+      "len": 2209,
+      "sample": "{\"id\": \"sse-evt-230\", \"seq\": 230, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861445042,
+      "len": 2207,
+      "sample": "{\"id\": \"sse-evt-232\", \"seq\": 232, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861445144,
+      "len": 2201,
+      "sample": "{\"id\": \"sse-evt-234\", \"seq\": 234, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "SESSION_STATE_UPDATED",
+      "ts": 1795861445247,
+      "len": 1088,
+      "sample": "{\"id\": \"sse-evt-236\", \"seq\": 236, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "DRIVER_STATE_UPDATED",
+      "ts": 1795861445248,
+      "len": 41401,
+      "sample": "{\"id\": \"sse-evt-237\", \"seq\": 237, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861445248,
+      "len": 2201,
+      "sample": "{\"id\": \"sse-evt-238\", \"seq\": 238, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861445248,
+      "len": 2205,
+      "sample": "{\"id\": \"sse-evt-240\", \"seq\": 240, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861445347,
+      "len": 2202,
+      "sample": "{\"id\": \"sse-evt-242\", \"seq\": 242, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "REPLAY_STATUS_UPDATED",
+      "ts": 1795861445385,
+      "len": 831,
+      "sample": "{\"id\": \"sse-evt-243\", \"seq\": 243, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861445447,
+      "len": 2202,
+      "sample": "{\"id\": \"sse-evt-245\", \"seq\": 245, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861445447,
+      "len": 2208,
+      "sample": "{\"id\": \"sse-evt-247\", \"seq\": 247, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861445545,
+      "len": 2204,
+      "sample": "{\"id\": \"sse-evt-249\", \"seq\": 249, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861445644,
+      "len": 2206,
+      "sample": "{\"id\": \"sse-evt-251\", \"seq\": 251, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861445652,
+      "len": 2203,
+      "sample": "{\"id\": \"sse-evt-253\", \"seq\": 253, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861445746,
+      "len": 2304,
+      "sample": "{\"id\": \"sse-evt-255\", \"seq\": 255, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "SESSION_STATE_UPDATED",
+      "ts": 1795861445843,
+      "len": 1088,
+      "sample": "{\"id\": \"sse-evt-257\", \"seq\": 257, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "DRIVER_STATE_UPDATED",
+      "ts": 1795861445846,
+      "len": 42379,
+      "sample": "{\"id\": \"sse-evt-258\", \"seq\": 258, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861445846,
+      "len": 2308,
+      "sample": "{\"id\": \"sse-evt-259\", \"seq\": 259, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861445846,
+      "len": 2313,
+      "sample": "{\"id\": \"sse-evt-261\", \"seq\": 261, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861445944,
+      "len": 2313,
+      "sample": "{\"id\": \"sse-evt-263\", \"seq\": 263, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "REPLAY_STATUS_UPDATED",
+      "ts": 1795861445996,
+      "len": 831,
+      "sample": "{\"id\": \"sse-evt-264\", \"seq\": 264, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861446043,
+      "len": 2311,
+      "sample": "{\"id\": \"sse-evt-266\", \"seq\": 266, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861446048,
+      "len": 2313,
+      "sample": "{\"id\": \"sse-evt-268\", \"seq\": 268, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861446143,
+      "len": 2310,
+      "sample": "{\"id\": \"sse-evt-270\", \"seq\": 270, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861446244,
+      "len": 2315,
+      "sample": "{\"id\": \"sse-evt-272\", \"seq\": 272, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861446244,
+      "len": 2318,
+      "sample": "{\"id\": \"sse-evt-274\", \"seq\": 274, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861446248,
+      "len": 2318,
+      "sample": "{\"id\": \"sse-evt-276\", \"seq\": 276, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "SESSION_STATE_UPDATED",
+      "ts": 1795861446345,
+      "len": 1088,
+      "sample": "{\"id\": \"sse-evt-278\", \"seq\": 278, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "DRIVER_STATE_UPDATED",
+      "ts": 1795861446345,
+      "len": 43251,
+      "sample": "{\"id\": \"sse-evt-279\", \"seq\": 279, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861446345,
+      "len": 2316,
+      "sample": "{\"id\": \"sse-evt-280\", \"seq\": 280, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861446444,
+      "len": 2310,
+      "sample": "{\"id\": \"sse-evt-282\", \"seq\": 282, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861446544,
+      "len": 2314,
+      "sample": "{\"id\": \"sse-evt-284\", \"seq\": 284, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861446548,
+      "len": 2310,
+      "sample": "{\"id\": \"sse-evt-286\", \"seq\": 286, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861446645,
+      "len": 2311,
+      "sample": "{\"id\": \"sse-evt-288\", \"seq\": 288, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "REPLAY_STATUS_UPDATED",
+      "ts": 1795861446645,
+      "len": 831,
+      "sample": "{\"id\": \"sse-evt-289\", \"seq\": 289, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861446745,
+      "len": 2317,
+      "sample": "{\"id\": \"sse-evt-291\", \"seq\": 291, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861446747,
+      "len": 2311,
+      "sample": "{\"id\": \"sse-evt-293\", \"seq\": 293, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861446845,
+      "len": 2313,
+      "sample": "{\"id\": \"sse-evt-295\", \"seq\": 295, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "SESSION_STATE_UPDATED",
+      "ts": 1795861446847,
+      "len": 1088,
+      "sample": "{\"id\": \"sse-evt-297\", \"seq\": 297, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "DRIVER_STATE_UPDATED",
+      "ts": 1795861446849,
+      "len": 44121,
+      "sample": "{\"id\": \"sse-evt-298\", \"seq\": 298, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861446850,
+      "len": 2312,
+      "sample": "{\"id\": \"sse-evt-299\", \"seq\": 299, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861446944,
+      "len": 2315,
+      "sample": "{\"id\": \"sse-evt-301\", \"seq\": 301, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861447046,
+      "len": 2417,
+      "sample": "{\"id\": \"sse-evt-303\", \"seq\": 303, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861447046,
+      "len": 2413,
+      "sample": "{\"id\": \"sse-evt-305\", \"seq\": 305, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861447146,
+      "len": 2422,
+      "sample": "{\"id\": \"sse-evt-307\", \"seq\": 307, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861447147,
+      "len": 2422,
+      "sample": "{\"id\": \"sse-evt-309\", \"seq\": 309, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "REPLAY_STATUS_UPDATED",
+      "ts": 1795861447240,
+      "len": 831,
+      "sample": "{\"id\": \"sse-evt-310\", \"seq\": 310, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861447245,
+      "len": 2420,
+      "sample": "{\"id\": \"sse-evt-312\", \"seq\": 312, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861447344,
+      "len": 2419,
+      "sample": "{\"id\": \"sse-evt-314\", \"seq\": 314, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "SESSION_STATE_UPDATED",
+      "ts": 1795861447348,
+      "len": 1088,
+      "sample": "{\"id\": \"sse-evt-316\", \"seq\": 316, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "DRIVER_STATE_UPDATED",
+      "ts": 1795861447349,
+      "len": 44996,
+      "sample": "{\"id\": \"sse-evt-317\", \"seq\": 317, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861447349,
+      "len": 2422,
+      "sample": "{\"id\": \"sse-evt-318\", \"seq\": 318, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861447446,
+      "len": 2427,
+      "sample": "{\"id\": \"sse-evt-320\", \"seq\": 320, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861447446,
+      "len": 2427,
+      "sample": "{\"id\": \"sse-evt-322\", \"seq\": 322, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861447547,
+      "len": 2425,
+      "sample": "{\"id\": \"sse-evt-324\", \"seq\": 324, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861447551,
+      "len": 2424,
+      "sample": "{\"id\": \"sse-evt-326\", \"seq\": 326, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861447644,
+      "len": 2419,
+      "sample": "{\"id\": \"sse-evt-328\", \"seq\": 328, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861447745,
+      "len": 2419,
+      "sample": "{\"id\": \"sse-evt-330\", \"seq\": 330, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861447746,
+      "len": 2423,
+      "sample": "{\"id\": \"sse-evt-332\", \"seq\": 332, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861447846,
+      "len": 2420,
+      "sample": "{\"id\": \"sse-evt-334\", \"seq\": 334, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "REPLAY_STATUS_UPDATED",
+      "ts": 1795861447872,
+      "len": 833,
+      "sample": "{\"id\": \"sse-evt-335\", \"seq\": 335, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "SESSION_STATE_UPDATED",
+      "ts": 1795861447945,
+      "len": 1088,
+      "sample": "{\"id\": \"sse-evt-337\", \"seq\": 337, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "DRIVER_STATE_UPDATED",
+      "ts": 1795861447947,
+      "len": 46085,
+      "sample": "{\"id\": \"sse-evt-338\", \"seq\": 338, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861447948,
+      "len": 2420,
+      "sample": "{\"id\": \"sse-evt-339\", \"seq\": 339, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861447950,
+      "len": 2426,
+      "sample": "{\"id\": \"sse-evt-341\", \"seq\": 341, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861448045,
+      "len": 2422,
+      "sample": "{\"id\": \"sse-evt-343\", \"seq\": 343, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861448148,
+      "len": 2421,
+      "sample": "{\"id\": \"sse-evt-345\", \"seq\": 345, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861448152,
+      "len": 2424,
+      "sample": "{\"id\": \"sse-evt-347\", \"seq\": 347, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861448246,
+      "len": 2522,
+      "sample": "{\"id\": \"sse-evt-349\", \"seq\": 349, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861448347,
+      "len": 2526,
+      "sample": "{\"id\": \"sse-evt-351\", \"seq\": 351, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861448348,
+      "len": 2531,
+      "sample": "{\"id\": \"sse-evt-353\", \"seq\": 353, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861448445,
+      "len": 2531,
+      "sample": "{\"id\": \"sse-evt-355\", \"seq\": 355, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "SESSION_STATE_UPDATED",
+      "ts": 1795861448449,
+      "len": 1088,
+      "sample": "{\"id\": \"sse-evt-357\", \"seq\": 357, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "DRIVER_STATE_UPDATED",
+      "ts": 1795861448451,
+      "len": 46958,
+      "sample": "{\"id\": \"sse-evt-358\", \"seq\": 358, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861448451,
+      "len": 2529,
+      "sample": "{\"id\": \"sse-evt-359\", \"seq\": 359, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "REPLAY_STATUS_UPDATED",
+      "ts": 1795861448471,
+      "len": 833,
+      "sample": "{\"id\": \"sse-evt-360\", \"seq\": 360, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861448546,
+      "len": 2531,
+      "sample": "{\"id\": \"sse-evt-362\", \"seq\": 362, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861448646,
+      "len": 2528,
+      "sample": "{\"id\": \"sse-evt-364\", \"seq\": 364, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861448647,
+      "len": 2536,
+      "sample": "{\"id\": \"sse-evt-366\", \"seq\": 366, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861448747,
+      "len": 2536,
+      "sample": "{\"id\": \"sse-evt-368\", \"seq\": 368, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861448747,
+      "len": 2533,
+      "sample": "{\"id\": \"sse-evt-370\", \"seq\": 370, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861448847,
+      "len": 2534,
+      "sample": "{\"id\": \"sse-evt-372\", \"seq\": 372, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861448850,
+      "len": 2528,
+      "sample": "{\"id\": \"sse-evt-374\", \"seq\": 374, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861448946,
+      "len": 2528,
+      "sample": "{\"id\": \"sse-evt-376\", \"seq\": 376, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "SESSION_STATE_UPDATED",
+      "ts": 1795861449047,
+      "len": 1088,
+      "sample": "{\"id\": \"sse-evt-378\", \"seq\": 378, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "DRIVER_STATE_UPDATED",
+      "ts": 1795861449049,
+      "len": 48049,
+      "sample": "{\"id\": \"sse-evt-379\", \"seq\": 379, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861449049,
+      "len": 2529,
+      "sample": "{\"id\": \"sse-evt-380\", \"seq\": 380, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861449049,
+      "len": 2532,
+      "sample": "{\"id\": \"sse-evt-382\", \"seq\": 382, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "REPLAY_STATUS_UPDATED",
+      "ts": 1795861449121,
+      "len": 833,
+      "sample": "{\"id\": \"sse-evt-383\", \"seq\": 383, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861449145,
+      "len": 2529,
+      "sample": "{\"id\": \"sse-evt-385\", \"seq\": 385, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861449249,
+      "len": 2531,
+      "sample": "{\"id\": \"sse-evt-387\", \"seq\": 387, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861449251,
+      "len": 2535,
+      "sample": "{\"id\": \"sse-evt-389\", \"seq\": 389, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861449346,
+      "len": 2530,
+      "sample": "{\"id\": \"sse-evt-391\", \"seq\": 391, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861449447,
+      "len": 2631,
+      "sample": "{\"id\": \"sse-evt-393\", \"seq\": 393, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861449452,
+      "len": 2533,
+      "sample": "{\"id\": \"sse-evt-395\", \"seq\": 395, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "SESSION_STATE_UPDATED",
+      "ts": 1795861449547,
+      "len": 1088,
+      "sample": "{\"id\": \"sse-evt-397\", \"seq\": 397, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "DRIVER_STATE_UPDATED",
+      "ts": 1795861449548,
+      "len": 48921,
+      "sample": "{\"id\": \"sse-evt-398\", \"seq\": 398, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861449549,
+      "len": 2640,
+      "sample": "{\"id\": \"sse-evt-399\", \"seq\": 399, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861449550,
+      "len": 2635,
+      "sample": "{\"id\": \"sse-evt-401\", \"seq\": 401, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861449646,
+      "len": 2640,
+      "sample": "{\"id\": \"sse-evt-403\", \"seq\": 403, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "REPLAY_STATUS_UPDATED",
+      "ts": 1795861449719,
+      "len": 833,
+      "sample": "{\"id\": \"sse-evt-404\", \"seq\": 404, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861449748,
+      "len": 2638,
+      "sample": "{\"id\": \"sse-evt-406\", \"seq\": 406, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861449749,
+      "len": 2640,
+      "sample": "{\"id\": \"sse-evt-408\", \"seq\": 408, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861449847,
+      "len": 2637,
+      "sample": "{\"id\": \"sse-evt-410\", \"seq\": 410, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861449948,
+      "len": 2645,
+      "sample": "{\"id\": \"sse-evt-412\", \"seq\": 412, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861449950,
+      "len": 2645,
+      "sample": "{\"id\": \"sse-evt-414\", \"seq\": 414, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "SESSION_STATE_UPDATED",
+      "ts": 1795861450048,
+      "len": 1088,
+      "sample": "{\"id\": \"sse-evt-416\", \"seq\": 416, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "DRIVER_STATE_UPDATED",
+      "ts": 1795861450050,
+      "len": 49793,
+      "sample": "{\"id\": \"sse-evt-417\", \"seq\": 417, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861450051,
+      "len": 2643,
+      "sample": "{\"id\": \"sse-evt-418\", \"seq\": 418, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861450052,
+      "len": 2642,
+      "sample": "{\"id\": \"sse-evt-420\", \"seq\": 420, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861450148,
+      "len": 2637,
+      "sample": "{\"id\": \"sse-evt-422\", \"seq\": 422, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861450248,
+      "len": 2641,
+      "sample": "{\"id\": \"sse-evt-424\", \"seq\": 424, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861450252,
+      "len": 2637,
+      "sample": "{\"id\": \"sse-evt-426\", \"seq\": 426, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861450349,
+      "len": 2638,
+      "sample": "{\"id\": \"sse-evt-428\", \"seq\": 428, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "REPLAY_STATUS_UPDATED",
+      "ts": 1795861450368,
+      "len": 833,
+      "sample": "{\"id\": \"sse-evt-429\", \"seq\": 429, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861450449,
+      "len": 2644,
+      "sample": "{\"id\": \"sse-evt-431\", \"seq\": 431, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861450453,
+      "len": 2638,
+      "sample": "{\"id\": \"sse-evt-433\", \"seq\": 433, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "SESSION_STATE_UPDATED",
+      "ts": 1795861450549,
+      "len": 1088,
+      "sample": "{\"id\": \"sse-evt-435\", \"seq\": 435, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "DRIVER_STATE_UPDATED",
+      "ts": 1795861450551,
+      "len": 50555,
+      "sample": "{\"id\": \"sse-evt-436\", \"seq\": 436, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    },
+    {
+      "type": "TELEMETRY_UPDATED",
+      "ts": 1795861450552,
+      "len": 2640,
+      "sample": "{\"id\": \"sse-evt-437\", \"seq\": 437, \"session_id\": \"f1-2023-silverstone-race\", \"run_id\": \"run-f1-2023-silverstone-race-db591a\", \"data_mode\": \"REPLAY\", \"event_time_utc\": \"2023-07-09T14"
+    }
+  ],
+  "api_calls_count": 401,
+  "api_calls_unique_endpoints": [
+    "http://127.0.0.1:5173/api/agents/metrics",
+    "http://127.0.0.1:5173/api/circuit/monaco",
+    "http://127.0.0.1:5173/api/circuit/silverstone",
+    "http://127.0.0.1:5173/api/findings",
+    "http://127.0.0.1:5173/api/integrity/contracts",
+    "http://127.0.0.1:5173/api/integrity/decisions",
+    "http://127.0.0.1:5173/api/integrity/lab-scenario",
+    "http://127.0.0.1:5173/api/integrity/verdicts",
+    "http://127.0.0.1:5173/api/integrity/verdicts/driver_position%40f1-2023-silverstone-race%7C10%7C1/as-of",
+    "http://127.0.0.1:5173/api/integrity/verdicts/driver_position%40f1-2023-silverstone-race%7C10%7C1/history",
+    "http://127.0.0.1:5173/api/integrity/verdicts/driver_position%40f1-2023-silverstone-race%7C10%7C9/explain",
+    "http://127.0.0.1:5173/api/integrity/verdicts/driver_position%40f1-2023-silverstone-race%7C10%7C9/history",
+    "http://127.0.0.1:5173/api/integrity/verify",
+    "http://127.0.0.1:5173/api/pipeline/status",
+    "http://127.0.0.1:5173/api/replay/pause",
+    "http://127.0.0.1:5173/api/replay/seek",
+    "http://127.0.0.1:5173/api/replay/speed",
+    "http://127.0.0.1:5173/api/replay/start",
+    "http://127.0.0.1:5173/api/replay/status",
+    "http://127.0.0.1:5173/api/sessions/select",
+    "http://127.0.0.1:5173/api/snapshot",
+    "http://127.0.0.1:5173/api/telemetry/1"
+  ]
+}

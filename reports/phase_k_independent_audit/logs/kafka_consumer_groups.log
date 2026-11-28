@@ -1,0 +1,129 @@
+--- GROUP: pulse-backend-normalised-consumer-v2 ---
+Consumer group 'pulse-backend-normalised-consumer-v2' has no active members.
+
+GROUP                                TOPIC                        PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+pulse-backend-normalised-consumer-v2 pulse.norm.tyre_stints.v1    5          202             208             6               -               -               -
+pulse-backend-normalised-consumer-v2 pulse.norm.driver_state.v1   1          171311          184342          13031           -               -               -
+pulse-backend-normalised-consumer-v2 pulse.norm.tyre_stints.v1    6          195             208             13              -               -               -
+pulse-backend-normalised-consumer-v2 pulse.norm.driver_state.v1   0          170924          184024          13100           -               -               -
+pulse-backend-normalised-consumer-v2 pulse.norm.driver_laps.v1    2          1986            2109            123             -               -               -
+pulse-backend-normalised-consumer-v2 pulse.norm.driver_state.v1   10         170849          183982          13133           -               -               -
+pulse-backend-normalised-consumer-v2 pulse.norm.driver_laps.v1    4          2035            2147            112             -               -               -
+pulse-backend-normalised-consumer-v2 pulse.norm.track_segments.v1 0          322             338             16              -               -               -
+pulse-backend-normalised-consumer-v2 pulse.norm.driver_state.v1   8          171290          184487          13197           -               -               -
+pulse-backend-normalised-consumer-v2 pulse.norm.tyre_stints.v1    4          181             198             17              -               -               -
+pulse-backend-normalised-consumer-v2 pulse.norm.driver_state.v1   5          172122          185172          13050           -               -               -
+pulse-backend-normalised-consumer-v2 pulse.norm.driver_state.v1   2          170370          183289          12919           -               -               -
+pulse-backend-normalised-consumer-v2 pulse.norm.driver_laps.v1    0          1888            1995            107             -               -               -
+pulse-backend-normalised-consumer-v2 pulse.norm.driver_state.v1   6          171212          184238          13026           -               -               -
+pulse-backend-normalised-consumer-v2 pulse.norm.tyre_stints.v1    8          234             245             11              -               -               -
+pulse-backend-normalised-consumer-v2 pulse.norm.tyre_stints.v1    2          193             204             11              -               -               -
+pulse-backend-normalised-consumer-v2 pulse.norm.driver_laps.v1    8          2136            2243            107             -               -               -
+pulse-backend-normalised-consumer-v2 pulse.norm.driver_state.v1   3          169850          182986          13136           -               -               -
+pulse-backend-normalised-consumer-v2 pulse.norm.race_events.v1    0          1025            1065            40              -               -               -
+pulse-backend-normalised-consumer-v2 pulse.norm.tyre_stints.v1    3          205             210             5               -               -               -
+pulse-backend-normalised-consumer-v2 pulse.norm.driver_laps.v1    3          1905            2008            103             -               -               -
+pulse-backend-normalised-consumer-v2 pulse.norm.driver_state.v1   7          171364          184367          13003           -               -               -
+pulse-backend-normalised-consumer-v2 pulse.norm.tyre_stints.v1    9          166             179             13              -               -               -
+pulse-backend-normalised-consumer-v2 pulse.norm.driver_laps.v1    10         2032            2167            135             -               -               -
+pulse-backend-normalised-consumer-v2 pulse.norm.tyre_stints.v1    1          209             224             15              -               -               -
+pulse-backend-normalised-consumer-v2 pulse.norm.driver_laps.v1    5          2121            2221            100             -               -               -
+pulse-backend-normalised-consumer-v2 pulse.norm.driver_state.v1   4          172015          185070          13055           -               -               -
+pulse-backend-normalised-consumer-v2 pulse.norm.driver_laps.v1    1          2060            2159            99              -               -               -
+pulse-backend-normalised-consumer-v2 pulse.norm.driver_laps.v1    7          2075            2188            113             -               -               -
+pulse-backend-normalised-consumer-v2 pulse.norm.tyre_stints.v1    0          177             182             5               -               -               -
+pulse-backend-normalised-consumer-v2 pulse.norm.tyre_stints.v1    7          155             167             12              -               -               -
+pulse-backend-normalised-consumer-v2 pulse.norm.tyre_stints.v1    10         223             235             12              -               -               -
+pulse-backend-normalised-consumer-v2 pulse.norm.driver_state.v1   9          171531          184806          13275           -               -               -
+pulse-backend-normalised-consumer-v2 pulse.norm.driver_laps.v1    6          1996            2093            97              -               -               -
+pulse-backend-normalised-consumer-v2 pulse.norm.driver_laps.v1    9          2071            2175            104             -               -               -
+--- GROUP: pulse-flink-pit-events-v2 ---
+Consumer group 'pulse-flink-pit-events-v2' has no active members.
+
+GROUP                     TOPIC                   PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+pulse-flink-pit-events-v2 pulse.raw.pit.events.v1 3          132             132             0               -               -               -
+pulse-flink-pit-events-v2 pulse.raw.pit.events.v1 7          120             120             0               -               -               -
+pulse-flink-pit-events-v2 pulse.raw.pit.events.v1 6          132             132             0               -               -               -
+pulse-flink-pit-events-v2 pulse.raw.pit.events.v1 2          132             132             0               -               -               -
+pulse-flink-pit-events-v2 pulse.raw.pit.events.v1 10         82              82              0               -               -               -
+pulse-flink-pit-events-v2 pulse.raw.pit.events.v1 5          116             116             0               -               -               -
+pulse-flink-pit-events-v2 pulse.raw.pit.events.v1 0          132             132             0               -               -               -
+pulse-flink-pit-events-v2 pulse.raw.pit.events.v1 9          82              82              0               -               -               -
+pulse-flink-pit-events-v2 pulse.raw.pit.events.v1 8          132             132             0               -               -               -
+pulse-flink-pit-events-v2 pulse.raw.pit.events.v1 4          128             128             0               -               -               -
+pulse-flink-pit-events-v2 pulse.raw.pit.events.v1 1          132             132             0               -               -               -
+--- GROUP: pulse-flink-positions-v2 ---
+Consumer group 'pulse-flink-positions-v2' has no active members.
+
+GROUP                    TOPIC                         PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+pulse-flink-positions-v2 pulse.raw.timing.positions.v1 8          151760          151760          0               -               -               -
+pulse-flink-positions-v2 pulse.raw.timing.positions.v1 10         83076           83076           0               -               -               -
+pulse-flink-positions-v2 pulse.raw.timing.positions.v1 6          151766          151766          0               -               -               -
+pulse-flink-positions-v2 pulse.raw.timing.positions.v1 3          151765          151765          0               -               -               -
+pulse-flink-positions-v2 pulse.raw.timing.positions.v1 5          144569          144569          0               -               -               -
+pulse-flink-positions-v2 pulse.raw.timing.positions.v1 0          151781          151781          0               -               -               -
+pulse-flink-positions-v2 pulse.raw.timing.positions.v1 2          151768          151768          0               -               -               -
+pulse-flink-positions-v2 pulse.raw.timing.positions.v1 9          83079           83079           0               -               -               -
+pulse-flink-positions-v2 pulse.raw.timing.positions.v1 7          151759          151759          0               -               -               -
+pulse-flink-positions-v2 pulse.raw.timing.positions.v1 1          151772          151772          0               -               -               -
+pulse-flink-positions-v2 pulse.raw.timing.positions.v1 4          144575          144575          0               -               -               -
+--- GROUP: pulse-flink-race-control-v2 ---
+Consumer group 'pulse-flink-race-control-v2' has no active members.
+
+GROUP                       TOPIC                     PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+pulse-flink-race-control-v2 pulse.raw.race_control.v1 0          926             926             0               -               -               -
+--- GROUP: pulse-flink-session-status-v3 ---
+Consumer group 'pulse-flink-session-status-v3' has no active members.
+
+GROUP                         TOPIC                       PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+pulse-flink-session-status-v3 pulse.raw.session_status.v1 0          12              12              0               -               -               -
+--- GROUP: pulse-flink-telemetry-car-v3 ---
+Consumer group 'pulse-flink-telemetry-car-v3' has no active members.
+
+GROUP                        TOPIC                      PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+pulse-flink-telemetry-car-v3 pulse.raw.telemetry.car.v1 10         25224           25224           0               -               -               -
+pulse-flink-telemetry-car-v3 pulse.raw.telemetry.car.v1 3          50448           50448           0               -               -               -
+pulse-flink-telemetry-car-v3 pulse.raw.telemetry.car.v1 9          25224           25224           0               -               -               -
+pulse-flink-telemetry-car-v3 pulse.raw.telemetry.car.v1 2          50449           50449           0               -               -               -
+pulse-flink-telemetry-car-v3 pulse.raw.telemetry.car.v1 5          50449           50449           0               -               -               -
+pulse-flink-telemetry-car-v3 pulse.raw.telemetry.car.v1 8          50448           50448           0               -               -               -
+pulse-flink-telemetry-car-v3 pulse.raw.telemetry.car.v1 7          50449           50449           0               -               -               -
+pulse-flink-telemetry-car-v3 pulse.raw.telemetry.car.v1 1          50448           50448           0               -               -               -
+pulse-flink-telemetry-car-v3 pulse.raw.telemetry.car.v1 6          50449           50449           0               -               -               -
+pulse-flink-telemetry-car-v3 pulse.raw.telemetry.car.v1 0          50453           50453           0               -               -               -
+pulse-flink-telemetry-car-v3 pulse.raw.telemetry.car.v1 4          50448           50448           0               -               -               -
+--- GROUP: pulse-flink-timing-laps-v2 ---
+Consumer group 'pulse-flink-timing-laps-v2' has no active members.
+
+GROUP                      TOPIC                    PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+pulse-flink-timing-laps-v2 pulse.raw.timing.laps.v1 6          2149            2149            0               -               -               -
+pulse-flink-timing-laps-v2 pulse.raw.timing.laps.v1 9          1332            1332            0               -               -               -
+pulse-flink-timing-laps-v2 pulse.raw.timing.laps.v1 2          2150            2150            0               -               -               -
+pulse-flink-timing-laps-v2 pulse.raw.timing.laps.v1 7          1952            1952            0               -               -               -
+pulse-flink-timing-laps-v2 pulse.raw.timing.laps.v1 10         1336            1336            0               -               -               -
+pulse-flink-timing-laps-v2 pulse.raw.timing.laps.v1 3          2151            2151            0               -               -               -
+pulse-flink-timing-laps-v2 pulse.raw.timing.laps.v1 4          2089            2089            0               -               -               -
+pulse-flink-timing-laps-v2 pulse.raw.timing.laps.v1 5          1890            1890            0               -               -               -
+pulse-flink-timing-laps-v2 pulse.raw.timing.laps.v1 1          2151            2151            0               -               -               -
+pulse-flink-timing-laps-v2 pulse.raw.timing.laps.v1 0          2153            2153            0               -               -               -
+pulse-flink-timing-laps-v2 pulse.raw.timing.laps.v1 8          2152            2152            0               -               -               -
+--- GROUP: pulse-flink-tyres-v2 ---
+Consumer group 'pulse-flink-tyres-v2' has no active members.
+
+GROUP                TOPIC                     PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+pulse-flink-tyres-v2 pulse.raw.tyres.stints.v1 10         45              45              0               -               -               -
+pulse-flink-tyres-v2 pulse.raw.tyres.stints.v1 3          74              74              0               -               -               -
+pulse-flink-tyres-v2 pulse.raw.tyres.stints.v1 7          68              68              0               -               -               -
+pulse-flink-tyres-v2 pulse.raw.tyres.stints.v1 6          74              74              0               -               -               -
+pulse-flink-tyres-v2 pulse.raw.tyres.stints.v1 0          74              74              0               -               -               -
+pulse-flink-tyres-v2 pulse.raw.tyres.stints.v1 4          72              72              0               -               -               -
+pulse-flink-tyres-v2 pulse.raw.tyres.stints.v1 1          74              74              0               -               -               -
+pulse-flink-tyres-v2 pulse.raw.tyres.stints.v1 9          45              45              0               -               -               -
+pulse-flink-tyres-v2 pulse.raw.tyres.stints.v1 2          74              74              0               -               -               -
+pulse-flink-tyres-v2 pulse.raw.tyres.stints.v1 5          66              66              0               -               -               -
+pulse-flink-tyres-v2 pulse.raw.tyres.stints.v1 8          74              74              0               -               -               -
+--- GROUP: pulse-flink-weather-v2 ---
+Consumer group 'pulse-flink-weather-v2' has no active members.
+
+GROUP                  TOPIC                PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+pulse-flink-weather-v2 pulse.raw.weather.v1 0          314             314             0               -               -               -

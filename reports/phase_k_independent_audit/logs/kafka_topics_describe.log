@@ -1,0 +1,640 @@
+Topic: calibre.bench.p6	TopicId: KK-rngSJQhSZYHjpOd2ccQ	PartitionCount: 6	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=86400000,unclean.leader.election.enable=false
+	Topic: calibre.bench.p6	Partition: 0	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.bench.p6	Partition: 1	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.bench.p6	Partition: 2	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.bench.p6	Partition: 3	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.bench.p6	Partition: 4	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.bench.p6	Partition: 5	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+Topic: pulse.ops.agent_health.v1	TopicId: g-2YDABUQFuA5wG6bQT1ng	PartitionCount: 3	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: pulse.ops.agent_health.v1	Partition: 0	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.ops.agent_health.v1	Partition: 1	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.ops.agent_health.v1	Partition: 2	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+Topic: pulse.bench.phasej.drain	TopicId: D87JfXXjQ2y_MdNqQOZEPw	PartitionCount: 11	ReplicationFactor: 3	Configs: min.insync.replicas=2,unclean.leader.election.enable=false
+	Topic: pulse.bench.phasej.drain	Partition: 0	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.bench.phasej.drain	Partition: 1	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: pulse.bench.phasej.drain	Partition: 2	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.bench.phasej.drain	Partition: 3	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: pulse.bench.phasej.drain	Partition: 4	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.bench.phasej.drain	Partition: 5	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.bench.phasej.drain	Partition: 6	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.bench.phasej.drain	Partition: 7	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: pulse.bench.phasej.drain	Partition: 8	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.bench.phasej.drain	Partition: 9	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: pulse.bench.phasej.drain	Partition: 10	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+Topic: calibre.dlq	TopicId: _bVGWKGbSC6MXxdRdYaRIg	PartitionCount: 3	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=2592000000,unclean.leader.election.enable=false
+	Topic: calibre.dlq	Partition: 0	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.dlq	Partition: 1	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.dlq	Partition: 2	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+Topic: calibre.config.contracts	TopicId: VmUbVwuFSHGIKLCRXfyt7Q	PartitionCount: 1	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=compact,segment.bytes=134217728,min.cleanable.dirty.ratio=0.1,unclean.leader.election.enable=false,segment.ms=3600000
+	Topic: calibre.config.contracts	Partition: 0	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+Topic: calibre.raw.f1_signalr.race_control	TopicId: iISgC0e9TcmiDFOgLI5H1A	PartitionCount: 1	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: calibre.raw.f1_signalr.race_control	Partition: 0	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+Topic: calibre.raw.openf1.laps	TopicId: 3hz3DO_3QseHXSNN13HTZA	PartitionCount: 11	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: calibre.raw.openf1.laps	Partition: 0	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.raw.openf1.laps	Partition: 1	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.raw.openf1.laps	Partition: 2	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.raw.openf1.laps	Partition: 3	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.raw.openf1.laps	Partition: 4	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.raw.openf1.laps	Partition: 5	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.raw.openf1.laps	Partition: 6	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: calibre.raw.openf1.laps	Partition: 7	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: calibre.raw.openf1.laps	Partition: 8	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: calibre.raw.openf1.laps	Partition: 9	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.raw.openf1.laps	Partition: 10	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+Topic: calibre.raw.fastf1.laps	TopicId: H2A8cne-SRubrT1LfccJJQ	PartitionCount: 11	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: calibre.raw.fastf1.laps	Partition: 0	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.laps	Partition: 1	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.laps	Partition: 2	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.laps	Partition: 3	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.laps	Partition: 4	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.laps	Partition: 5	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.laps	Partition: 6	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.laps	Partition: 7	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.laps	Partition: 8	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.laps	Partition: 9	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.laps	Partition: 10	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+Topic: calibre.bench.p1	TopicId: NJEf9ZMiQ6K6rPtKjBOL6w	PartitionCount: 1	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=86400000,unclean.leader.election.enable=false
+	Topic: calibre.bench.p1	Partition: 0	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+Topic: pulse.raw.timing.laps.v1	TopicId: tAZgbCquTbqrDqsXt7mYyg	PartitionCount: 11	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: pulse.raw.timing.laps.v1	Partition: 0	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.raw.timing.laps.v1	Partition: 1	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.raw.timing.laps.v1	Partition: 2	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: pulse.raw.timing.laps.v1	Partition: 3	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.raw.timing.laps.v1	Partition: 4	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: pulse.raw.timing.laps.v1	Partition: 5	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.raw.timing.laps.v1	Partition: 6	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.raw.timing.laps.v1	Partition: 7	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: pulse.raw.timing.laps.v1	Partition: 8	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.raw.timing.laps.v1	Partition: 9	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: pulse.raw.timing.laps.v1	Partition: 10	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+Topic: calibre.bench.p3	TopicId: PWA32KBMQOWVYWoDD6_XEA	PartitionCount: 3	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=86400000,unclean.leader.election.enable=false
+	Topic: calibre.bench.p3	Partition: 0	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.bench.p3	Partition: 1	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.bench.p3	Partition: 2	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+Topic: pulse.agent.vehicle_response.findings.v1	TopicId: LHf1NvTFQQyHW13eYO96cw	PartitionCount: 11	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: pulse.agent.vehicle_response.findings.v1	Partition: 0	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.agent.vehicle_response.findings.v1	Partition: 1	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: pulse.agent.vehicle_response.findings.v1	Partition: 2	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.agent.vehicle_response.findings.v1	Partition: 3	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.agent.vehicle_response.findings.v1	Partition: 4	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: pulse.agent.vehicle_response.findings.v1	Partition: 5	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.agent.vehicle_response.findings.v1	Partition: 6	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: pulse.agent.vehicle_response.findings.v1	Partition: 7	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: pulse.agent.vehicle_response.findings.v1	Partition: 8	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: pulse.agent.vehicle_response.findings.v1	Partition: 9	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: pulse.agent.vehicle_response.findings.v1	Partition: 10	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+Topic: pulse.norm.driver_state.v1	TopicId: M1gNm9_bSjuDhk6oPGvzrQ	PartitionCount: 11	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: pulse.norm.driver_state.v1	Partition: 0	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: pulse.norm.driver_state.v1	Partition: 1	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.norm.driver_state.v1	Partition: 2	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.norm.driver_state.v1	Partition: 3	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: pulse.norm.driver_state.v1	Partition: 4	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: pulse.norm.driver_state.v1	Partition: 5	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: pulse.norm.driver_state.v1	Partition: 6	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: pulse.norm.driver_state.v1	Partition: 7	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.norm.driver_state.v1	Partition: 8	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.norm.driver_state.v1	Partition: 9	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: pulse.norm.driver_state.v1	Partition: 10	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+Topic: calibre.raw.fastf1.car_data	TopicId: a8BsOTCIR0OjfS_Vmj32eg	PartitionCount: 11	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: calibre.raw.fastf1.car_data	Partition: 0	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.car_data	Partition: 1	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.car_data	Partition: 2	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.car_data	Partition: 3	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.car_data	Partition: 4	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.car_data	Partition: 5	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.car_data	Partition: 6	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.car_data	Partition: 7	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.car_data	Partition: 8	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.car_data	Partition: 9	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.car_data	Partition: 10	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+Topic: pulse.agent.event_context.findings.v1	TopicId: BGAI8g1ASIChGhG-lCQMEQ	PartitionCount: 1	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: pulse.agent.event_context.findings.v1	Partition: 0	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+Topic: calibre.out.database	TopicId: sBPnW5qrSFaesXrLesmAzA	PartitionCount: 11	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=2592000000,unclean.leader.election.enable=false
+	Topic: calibre.out.database	Partition: 0	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.out.database	Partition: 1	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.out.database	Partition: 2	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.out.database	Partition: 3	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.out.database	Partition: 4	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.out.database	Partition: 5	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.out.database	Partition: 6	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.out.database	Partition: 7	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.out.database	Partition: 8	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.out.database	Partition: 9	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.out.database	Partition: 10	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+Topic: pulse.intelligence.driver_impact.v1	TopicId: ZwQ2iIxmQmeP2VSQCEnFRA	PartitionCount: 11	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: pulse.intelligence.driver_impact.v1	Partition: 0	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.intelligence.driver_impact.v1	Partition: 1	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: pulse.intelligence.driver_impact.v1	Partition: 2	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.intelligence.driver_impact.v1	Partition: 3	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.intelligence.driver_impact.v1	Partition: 4	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: pulse.intelligence.driver_impact.v1	Partition: 5	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.intelligence.driver_impact.v1	Partition: 6	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: pulse.intelligence.driver_impact.v1	Partition: 7	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: pulse.intelligence.driver_impact.v1	Partition: 8	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: pulse.intelligence.driver_impact.v1	Partition: 9	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.intelligence.driver_impact.v1	Partition: 10	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+Topic: pulse.norm.track_segments.v1	TopicId: 6rm9cDvIQ_yd6znnoL-i2w	PartitionCount: 1	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: pulse.norm.track_segments.v1	Partition: 0	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+Topic: pulse.features.race_context.v1	TopicId: CYlXJcdZQayWHC9VTcFXlw	PartitionCount: 1	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: pulse.features.race_context.v1	Partition: 0	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+Topic: calibre.guard.clock	TopicId: JATUON8lSuSUMiybjpR5Ew	PartitionCount: 1	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: calibre.guard.clock	Partition: 0	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+Topic: calibre.out.dashboard	TopicId: esEpV-zXTTS43IwD3HGoHg	PartitionCount: 11	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=86400000,unclean.leader.election.enable=false
+	Topic: calibre.out.dashboard	Partition: 0	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.out.dashboard	Partition: 1	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.out.dashboard	Partition: 2	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.out.dashboard	Partition: 3	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.out.dashboard	Partition: 4	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.out.dashboard	Partition: 5	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.out.dashboard	Partition: 6	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: calibre.out.dashboard	Partition: 7	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: calibre.out.dashboard	Partition: 8	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: calibre.out.dashboard	Partition: 9	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: calibre.out.dashboard	Partition: 10	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+Topic: pulse.ops.pipeline_metrics.v1	TopicId: _SM3Px1dR5aYbjJwv1AUEQ	PartitionCount: 3	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: pulse.ops.pipeline_metrics.v1	Partition: 0	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.ops.pipeline_metrics.v1	Partition: 1	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.ops.pipeline_metrics.v1	Partition: 2	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+Topic: calibre.guard.liveness	TopicId: OGEoTI0hTCS8VutK_XNRDw	PartitionCount: 1	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: calibre.guard.liveness	Partition: 0	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+Topic: calibre.raw.f1_signalr.position	TopicId: U4Ha7X3aQ96z2XYtr1JuPQ	PartitionCount: 1	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: calibre.raw.f1_signalr.position	Partition: 0	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+Topic: calibre.evidence.incident	TopicId: 5vvxEpVlQXuBv2480Lt3gw	PartitionCount: 11	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: calibre.evidence.incident	Partition: 0	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.evidence.incident	Partition: 1	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.evidence.incident	Partition: 2	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.evidence.incident	Partition: 3	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.evidence.incident	Partition: 4	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.evidence.incident	Partition: 5	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.evidence.incident	Partition: 6	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: calibre.evidence.incident	Partition: 7	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: calibre.evidence.incident	Partition: 8	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: calibre.evidence.incident	Partition: 9	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: calibre.evidence.incident	Partition: 10	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+Topic: calibre.raw.openf1.stints	TopicId: DBeQdL5zQ6CaRaxht27Q_w	PartitionCount: 11	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: calibre.raw.openf1.stints	Partition: 0	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.raw.openf1.stints	Partition: 1	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.raw.openf1.stints	Partition: 2	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.raw.openf1.stints	Partition: 3	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.raw.openf1.stints	Partition: 4	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.raw.openf1.stints	Partition: 5	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.raw.openf1.stints	Partition: 6	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.raw.openf1.stints	Partition: 7	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.raw.openf1.stints	Partition: 8	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.raw.openf1.stints	Partition: 9	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.raw.openf1.stints	Partition: 10	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+Topic: calibre.raw.fastf1.stints	TopicId: fGZM10ISRiOfJtdppnHoJQ	PartitionCount: 11	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: calibre.raw.fastf1.stints	Partition: 0	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.stints	Partition: 1	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.stints	Partition: 2	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.stints	Partition: 3	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.stints	Partition: 4	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.stints	Partition: 5	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.stints	Partition: 6	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.stints	Partition: 7	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.stints	Partition: 8	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.stints	Partition: 9	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.stints	Partition: 10	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+Topic: pulse.raw.weather.v1	TopicId: Q-wQXJLfRAGmyPFvJKFf7g	PartitionCount: 1	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: pulse.raw.weather.v1	Partition: 0	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+Topic: calibre.raw.fastf1.position	TopicId: azBG9ikPR6y2qT0hbwW4vA	PartitionCount: 11	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: calibre.raw.fastf1.position	Partition: 0	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.position	Partition: 1	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.position	Partition: 2	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.position	Partition: 3	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.position	Partition: 4	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.position	Partition: 5	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.position	Partition: 6	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.position	Partition: 7	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.position	Partition: 8	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.position	Partition: 9	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.position	Partition: 10	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+Topic: pulse.intelligence.race_timeline.v1	TopicId: 8POy1gdURiG6UlKbWx6QYA	PartitionCount: 1	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: pulse.intelligence.race_timeline.v1	Partition: 0	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+Topic: pulse.intelligence.track_alerts.v1	TopicId: GRhXcs_2Sz6zG5YBC0ICfQ	PartitionCount: 1	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: pulse.intelligence.track_alerts.v1	Partition: 0	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+Topic: pulse.raw.pit.events.v1	TopicId: N9-6xwGrSHeupQVVHe2Kaw	PartitionCount: 11	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: pulse.raw.pit.events.v1	Partition: 0	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.raw.pit.events.v1	Partition: 1	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.raw.pit.events.v1	Partition: 2	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: pulse.raw.pit.events.v1	Partition: 3	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: pulse.raw.pit.events.v1	Partition: 4	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: pulse.raw.pit.events.v1	Partition: 5	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: pulse.raw.pit.events.v1	Partition: 6	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.raw.pit.events.v1	Partition: 7	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.raw.pit.events.v1	Partition: 8	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: pulse.raw.pit.events.v1	Partition: 9	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: pulse.raw.pit.events.v1	Partition: 10	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+Topic: calibre.raw.f1_signalr.timing	TopicId: uLnyVwyYTka3xaHAYjl5Wg	PartitionCount: 1	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: calibre.raw.f1_signalr.timing	Partition: 0	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+Topic: calibre.raw.openf1.weather	TopicId: yEhQoPYuQD6CkjTZps4nCA	PartitionCount: 1	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: calibre.raw.openf1.weather	Partition: 0	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+Topic: calibre.evidence.environment	TopicId: oA9FXj5yQ1ec2MBKvQRSxw	PartitionCount: 1	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: calibre.evidence.environment	Partition: 0	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+Topic: calibre.raw.openf1.race_control	TopicId: 1ppTdFqOSI6uVciGpevVFw	PartitionCount: 1	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: calibre.raw.openf1.race_control	Partition: 0	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+Topic: pulse.norm.tyre_stints.v1	TopicId: KGOxT7onQeq4P2gqHfqy1Q	PartitionCount: 11	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: pulse.norm.tyre_stints.v1	Partition: 0	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: pulse.norm.tyre_stints.v1	Partition: 1	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.norm.tyre_stints.v1	Partition: 2	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.norm.tyre_stints.v1	Partition: 3	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: pulse.norm.tyre_stints.v1	Partition: 4	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.norm.tyre_stints.v1	Partition: 5	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.norm.tyre_stints.v1	Partition: 6	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: pulse.norm.tyre_stints.v1	Partition: 7	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: pulse.norm.tyre_stints.v1	Partition: 8	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: pulse.norm.tyre_stints.v1	Partition: 9	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: pulse.norm.tyre_stints.v1	Partition: 10	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+Topic: calibre.alerts	TopicId: syZ09MbxSYGdCHzgEJZlvg	PartitionCount: 1	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: calibre.alerts	Partition: 0	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+Topic: pulse.agent.integrity.findings.v1	TopicId: ODSSMjQ9QWKxHgCSDK-W6A	PartitionCount: 1	ReplicationFactor: 1	Configs: min.insync.replicas=2,unclean.leader.election.enable=false
+	Topic: pulse.agent.integrity.findings.v1	Partition: 0	Leader: 3	Replicas: 3	Isr: 3
+Topic: calibre.raw.openf1.car_data	TopicId: 80WcU4PdQ06QMEPuNKvwHg	PartitionCount: 11	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: calibre.raw.openf1.car_data	Partition: 0	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.raw.openf1.car_data	Partition: 1	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.raw.openf1.car_data	Partition: 2	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.raw.openf1.car_data	Partition: 3	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.raw.openf1.car_data	Partition: 4	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.raw.openf1.car_data	Partition: 5	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.raw.openf1.car_data	Partition: 6	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: calibre.raw.openf1.car_data	Partition: 7	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: calibre.raw.openf1.car_data	Partition: 8	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: calibre.raw.openf1.car_data	Partition: 9	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.raw.openf1.car_data	Partition: 10	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+Topic: calibre.bench.p22	TopicId: p7k2lXz6Tv2JFhdeI_shDg	PartitionCount: 22	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=86400000,unclean.leader.election.enable=false
+	Topic: calibre.bench.p22	Partition: 0	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.bench.p22	Partition: 1	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.bench.p22	Partition: 2	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.bench.p22	Partition: 3	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.bench.p22	Partition: 4	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.bench.p22	Partition: 5	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.bench.p22	Partition: 6	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: calibre.bench.p22	Partition: 7	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: calibre.bench.p22	Partition: 8	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: calibre.bench.p22	Partition: 9	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.bench.p22	Partition: 10	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.bench.p22	Partition: 11	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.bench.p22	Partition: 12	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.bench.p22	Partition: 13	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.bench.p22	Partition: 14	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.bench.p22	Partition: 15	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.bench.p22	Partition: 16	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.bench.p22	Partition: 17	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.bench.p22	Partition: 18	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: calibre.bench.p22	Partition: 19	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: calibre.bench.p22	Partition: 20	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: calibre.bench.p22	Partition: 21	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+Topic: pulse.agent.tyre_strategy.findings.v1	TopicId: hrO5SpbZSAyys5woT_Xfww	PartitionCount: 11	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: pulse.agent.tyre_strategy.findings.v1	Partition: 0	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: pulse.agent.tyre_strategy.findings.v1	Partition: 1	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.agent.tyre_strategy.findings.v1	Partition: 2	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.agent.tyre_strategy.findings.v1	Partition: 3	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.agent.tyre_strategy.findings.v1	Partition: 4	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.agent.tyre_strategy.findings.v1	Partition: 5	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: pulse.agent.tyre_strategy.findings.v1	Partition: 6	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: pulse.agent.tyre_strategy.findings.v1	Partition: 7	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: pulse.agent.tyre_strategy.findings.v1	Partition: 8	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: pulse.agent.tyre_strategy.findings.v1	Partition: 9	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: pulse.agent.tyre_strategy.findings.v1	Partition: 10	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+Topic: pulse.intelligence.strategy_alerts.v1	TopicId: FpcR9WeARD-3jhGyZrWhPQ	PartitionCount: 1	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: pulse.intelligence.strategy_alerts.v1	Partition: 0	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+Topic: calibre.evidence.system	TopicId: Ez3BpsGiRt-kMYdI9awYbw	PartitionCount: 1	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: calibre.evidence.system	Partition: 0	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+Topic: pulse.raw.tyres.stints.v1	TopicId: t1RUFXWiSlSqkTUSbTvk4w	PartitionCount: 11	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: pulse.raw.tyres.stints.v1	Partition: 0	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.raw.tyres.stints.v1	Partition: 1	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: pulse.raw.tyres.stints.v1	Partition: 2	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.raw.tyres.stints.v1	Partition: 3	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.raw.tyres.stints.v1	Partition: 4	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: pulse.raw.tyres.stints.v1	Partition: 5	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.raw.tyres.stints.v1	Partition: 6	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.raw.tyres.stints.v1	Partition: 7	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: pulse.raw.tyres.stints.v1	Partition: 8	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.raw.tyres.stints.v1	Partition: 9	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.raw.tyres.stints.v1	Partition: 10	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+Topic: calibre.raw.fastf1.track_status	TopicId: kXvvn1h4SaSKDI_-20kL3A	PartitionCount: 1	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: calibre.raw.fastf1.track_status	Partition: 0	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+Topic: pulse.norm.driver_laps.v1	TopicId: vSGVXCG3QSqDIboc5-0dLQ	PartitionCount: 11	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: pulse.norm.driver_laps.v1	Partition: 0	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.norm.driver_laps.v1	Partition: 1	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: pulse.norm.driver_laps.v1	Partition: 2	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.norm.driver_laps.v1	Partition: 3	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: pulse.norm.driver_laps.v1	Partition: 4	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.norm.driver_laps.v1	Partition: 5	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.norm.driver_laps.v1	Partition: 6	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: pulse.norm.driver_laps.v1	Partition: 7	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: pulse.norm.driver_laps.v1	Partition: 8	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: pulse.norm.driver_laps.v1	Partition: 9	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.norm.driver_laps.v1	Partition: 10	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+Topic: calibre.raw.openf1.track_status	TopicId: IXRyxPI_Sx6sGZHo73m11A	PartitionCount: 1	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: calibre.raw.openf1.track_status	Partition: 0	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+Topic: pulse.dlq	TopicId: nps9h4cARhG8sXE37hBvTg	PartitionCount: 3	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=2592000000,unclean.leader.election.enable=false
+	Topic: pulse.dlq	Partition: 0	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.dlq	Partition: 1	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.dlq	Partition: 2	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+Topic: calibre.evidence.vehicle	TopicId: et5281RxTIqZ6WQOyHMQNA	PartitionCount: 11	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: calibre.evidence.vehicle	Partition: 0	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.evidence.vehicle	Partition: 1	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.evidence.vehicle	Partition: 2	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.evidence.vehicle	Partition: 3	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.evidence.vehicle	Partition: 4	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.evidence.vehicle	Partition: 5	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.evidence.vehicle	Partition: 6	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.evidence.vehicle	Partition: 7	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.evidence.vehicle	Partition: 8	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.evidence.vehicle	Partition: 9	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.evidence.vehicle	Partition: 10	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+Topic: pulse.raw.race_control.v1	TopicId: R9kAJq07QsKUPYcKnXKReg	PartitionCount: 1	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: pulse.raw.race_control.v1	Partition: 0	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+Topic: calibre.raw.openf1.session_status	TopicId: tFmq2-rqTp6I9_irj9nwpQ	PartitionCount: 1	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: calibre.raw.openf1.session_status	Partition: 0	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+Topic: pulse.bench.phasej.tier1	TopicId: x-IjQ-rQTheTM9l1Li_iQA	PartitionCount: 11	ReplicationFactor: 3	Configs: min.insync.replicas=2,unclean.leader.election.enable=false
+	Topic: pulse.bench.phasej.tier1	Partition: 0	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.bench.phasej.tier1	Partition: 1	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: pulse.bench.phasej.tier1	Partition: 2	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.bench.phasej.tier1	Partition: 3	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: pulse.bench.phasej.tier1	Partition: 4	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: pulse.bench.phasej.tier1	Partition: 5	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: pulse.bench.phasej.tier1	Partition: 6	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: pulse.bench.phasej.tier1	Partition: 7	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: pulse.bench.phasej.tier1	Partition: 8	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: pulse.bench.phasej.tier1	Partition: 9	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.bench.phasej.tier1	Partition: 10	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+Topic: calibre.evidence.timing	TopicId: XvQBIGbIQoiUWhh1JemJzg	PartitionCount: 11	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: calibre.evidence.timing	Partition: 0	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.evidence.timing	Partition: 1	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.evidence.timing	Partition: 2	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.evidence.timing	Partition: 3	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: calibre.evidence.timing	Partition: 4	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: calibre.evidence.timing	Partition: 5	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: calibre.evidence.timing	Partition: 6	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: calibre.evidence.timing	Partition: 7	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: calibre.evidence.timing	Partition: 8	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: calibre.evidence.timing	Partition: 9	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: calibre.evidence.timing	Partition: 10	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+Topic: calibre.out.analytics	TopicId: 6UTHpYWbT1mawi2yAcacjA	PartitionCount: 11	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: calibre.out.analytics	Partition: 0	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.out.analytics	Partition: 1	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.out.analytics	Partition: 2	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.out.analytics	Partition: 3	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: calibre.out.analytics	Partition: 4	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: calibre.out.analytics	Partition: 5	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: calibre.out.analytics	Partition: 6	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.out.analytics	Partition: 7	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.out.analytics	Partition: 8	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.out.analytics	Partition: 9	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: calibre.out.analytics	Partition: 10	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+Topic: calibre.raw.fastf1.race_control	TopicId: C_Uoye_BSBGhQL9NTGtvtA	PartitionCount: 1	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: calibre.raw.fastf1.race_control	Partition: 0	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+Topic: calibre.raw.fastf1.weather	TopicId: V9pCScJCTima9JPAEHQ6UQ	PartitionCount: 1	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: calibre.raw.fastf1.weather	Partition: 0	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+Topic: calibre.side.overflow	TopicId: L9xW1Ba0RHOtbOM7qJtwHg	PartitionCount: 3	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=2592000000,unclean.leader.election.enable=false
+	Topic: calibre.side.overflow	Partition: 0	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.side.overflow	Partition: 1	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.side.overflow	Partition: 2	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+Topic: calibre.raw.fastf1.timing	TopicId: NXAjpjulQqC-lxAKrfTZ_A	PartitionCount: 11	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: calibre.raw.fastf1.timing	Partition: 0	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.timing	Partition: 1	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.timing	Partition: 2	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.timing	Partition: 3	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.timing	Partition: 4	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.timing	Partition: 5	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.timing	Partition: 6	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.timing	Partition: 7	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.timing	Partition: 8	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.timing	Partition: 9	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.raw.fastf1.timing	Partition: 10	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+Topic: calibre.bench.p11	TopicId: 9QGfjoV0RaKHXjiohy7JVw	PartitionCount: 11	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=86400000,unclean.leader.election.enable=false
+	Topic: calibre.bench.p11	Partition: 0	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.bench.p11	Partition: 1	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.bench.p11	Partition: 2	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.bench.p11	Partition: 3	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: calibre.bench.p11	Partition: 4	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: calibre.bench.p11	Partition: 5	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: calibre.bench.p11	Partition: 6	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.bench.p11	Partition: 7	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.bench.p11	Partition: 8	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.bench.p11	Partition: 9	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.bench.p11	Partition: 10	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+Topic: calibre.raw.f1_signalr.car_data	TopicId: lbwiYDPJRHmj86jtsm4SAg	PartitionCount: 1	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: calibre.raw.f1_signalr.car_data	Partition: 0	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+Topic: calibre.raw.f1_signalr.weather	TopicId: mg76Uql2TWuhGQ8JIAZjKg	PartitionCount: 1	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: calibre.raw.f1_signalr.weather	Partition: 0	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+Topic: calibre.analytics.metrics	TopicId: ocf30ptiSUGRhZw8aLGYeQ	PartitionCount: 3	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: calibre.analytics.metrics	Partition: 0	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.analytics.metrics	Partition: 1	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.analytics.metrics	Partition: 2	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+Topic: pulse.raw.timing.positions.v1	TopicId: ZMTFoMb6T924T64h32HRPg	PartitionCount: 11	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: pulse.raw.timing.positions.v1	Partition: 0	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.raw.timing.positions.v1	Partition: 1	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.raw.timing.positions.v1	Partition: 2	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: pulse.raw.timing.positions.v1	Partition: 3	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: pulse.raw.timing.positions.v1	Partition: 4	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: pulse.raw.timing.positions.v1	Partition: 5	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: pulse.raw.timing.positions.v1	Partition: 6	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.raw.timing.positions.v1	Partition: 7	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.raw.timing.positions.v1	Partition: 8	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: pulse.raw.timing.positions.v1	Partition: 9	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: pulse.raw.timing.positions.v1	Partition: 10	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+Topic: pulse.features.vehicle_response.v1	TopicId: 2NVqmot0RQO9UmUzsbRlyA	PartitionCount: 11	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: pulse.features.vehicle_response.v1	Partition: 0	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.features.vehicle_response.v1	Partition: 1	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: pulse.features.vehicle_response.v1	Partition: 2	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.features.vehicle_response.v1	Partition: 3	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: pulse.features.vehicle_response.v1	Partition: 4	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: pulse.features.vehicle_response.v1	Partition: 5	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: pulse.features.vehicle_response.v1	Partition: 6	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.features.vehicle_response.v1	Partition: 7	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.features.vehicle_response.v1	Partition: 8	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: pulse.features.vehicle_response.v1	Partition: 9	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.features.vehicle_response.v1	Partition: 10	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+Topic: pulse.agent.track_state.findings.v1	TopicId: aHhiHiO3QFq_zSLD_Lz09g	PartitionCount: 1	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: pulse.agent.track_state.findings.v1	Partition: 0	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+Topic: pulse.agent.race_impact.findings.v1	TopicId: OZRHx_UhRbi5K8X29nThfA	PartitionCount: 11	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: pulse.agent.race_impact.findings.v1	Partition: 0	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.agent.race_impact.findings.v1	Partition: 1	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.agent.race_impact.findings.v1	Partition: 2	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: pulse.agent.race_impact.findings.v1	Partition: 3	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.agent.race_impact.findings.v1	Partition: 4	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: pulse.agent.race_impact.findings.v1	Partition: 5	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.agent.race_impact.findings.v1	Partition: 6	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: pulse.agent.race_impact.findings.v1	Partition: 7	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: pulse.agent.race_impact.findings.v1	Partition: 8	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: pulse.agent.race_impact.findings.v1	Partition: 9	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: pulse.agent.race_impact.findings.v1	Partition: 10	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+Topic: pulse.features.tyre_stints.v1	TopicId: eSPIV6NKRjSQeMJvGKDalA	PartitionCount: 11	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: pulse.features.tyre_stints.v1	Partition: 0	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.features.tyre_stints.v1	Partition: 1	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: pulse.features.tyre_stints.v1	Partition: 2	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.features.tyre_stints.v1	Partition: 3	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: pulse.features.tyre_stints.v1	Partition: 4	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.features.tyre_stints.v1	Partition: 5	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.features.tyre_stints.v1	Partition: 6	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.features.tyre_stints.v1	Partition: 7	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: pulse.features.tyre_stints.v1	Partition: 8	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.features.tyre_stints.v1	Partition: 9	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.features.tyre_stints.v1	Partition: 10	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+Topic: pulse.raw.session_status.v1	TopicId: S3AxBzbDSs-TuX1wwaab-g	PartitionCount: 1	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: pulse.raw.session_status.v1	Partition: 0	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+Topic: pulse.norm.race_events.v1	TopicId: hdLaJVKvSk6dxKUJ-OXxRQ	PartitionCount: 1	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: pulse.norm.race_events.v1	Partition: 0	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+Topic: calibre.core.verdict_history	TopicId: wHhRgrFpSZS7z31HiUvsvg	PartitionCount: 11	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=2592000000,unclean.leader.election.enable=false
+	Topic: calibre.core.verdict_history	Partition: 0	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.core.verdict_history	Partition: 1	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.core.verdict_history	Partition: 2	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.core.verdict_history	Partition: 3	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.core.verdict_history	Partition: 4	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.core.verdict_history	Partition: 5	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.core.verdict_history	Partition: 6	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.core.verdict_history	Partition: 7	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.core.verdict_history	Partition: 8	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.core.verdict_history	Partition: 9	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: calibre.core.verdict_history	Partition: 10	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+Topic: calibre.raw.f1_signalr.all	TopicId: UD3ThPAuRGebRfgtK846CQ	PartitionCount: 1	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: calibre.raw.f1_signalr.all	Partition: 0	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+Topic: calibre.raw.openf1.position	TopicId: PCWJs2k_S4-VQ87l1zoAwA	PartitionCount: 11	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: calibre.raw.openf1.position	Partition: 0	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.raw.openf1.position	Partition: 1	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.raw.openf1.position	Partition: 2	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.raw.openf1.position	Partition: 3	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: calibre.raw.openf1.position	Partition: 4	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: calibre.raw.openf1.position	Partition: 5	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: calibre.raw.openf1.position	Partition: 6	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.raw.openf1.position	Partition: 7	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.raw.openf1.position	Partition: 8	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.raw.openf1.position	Partition: 9	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.raw.openf1.position	Partition: 10	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+Topic: __transaction_state	TopicId: YsELGCq9RWudz9Nj_cDR2g	PartitionCount: 50	ReplicationFactor: 3	Configs: compression.type=uncompressed,min.insync.replicas=2,cleanup.policy=compact,segment.bytes=104857600,unclean.leader.election.enable=false
+	Topic: __transaction_state	Partition: 0	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 1	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 2	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 3	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 4	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 5	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 6	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 7	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 8	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 9	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 10	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 11	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 12	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 13	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 14	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 15	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 16	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 17	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 18	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 19	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 20	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 21	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 22	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 23	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 24	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 25	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 26	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 27	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 28	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 29	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 30	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 31	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 32	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 33	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 34	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 35	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 36	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 37	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 38	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 39	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 40	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 41	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 42	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 43	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 44	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 45	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 46	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 47	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 48	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: __transaction_state	Partition: 49	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+Topic: calibre.side.quarantine	TopicId: jKn7RzDkSZ2TC27vfBTDXA	PartitionCount: 3	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=2592000000,unclean.leader.election.enable=false
+	Topic: calibre.side.quarantine	Partition: 0	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.side.quarantine	Partition: 1	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.side.quarantine	Partition: 2	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+Topic: pulse.raw.track_status.v1	TopicId: CDsm5M6tSl2EanYcnOrwPQ	PartitionCount: 1	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: pulse.raw.track_status.v1	Partition: 0	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+Topic: pulse.raw.telemetry.car.v1	TopicId: Qn_Q2kJvSpy-DKVwZHlmUg	PartitionCount: 11	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: pulse.raw.telemetry.car.v1	Partition: 0	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.raw.telemetry.car.v1	Partition: 1	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.raw.telemetry.car.v1	Partition: 2	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: pulse.raw.telemetry.car.v1	Partition: 3	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: pulse.raw.telemetry.car.v1	Partition: 4	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: pulse.raw.telemetry.car.v1	Partition: 5	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: pulse.raw.telemetry.car.v1	Partition: 6	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.raw.telemetry.car.v1	Partition: 7	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: pulse.raw.telemetry.car.v1	Partition: 8	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: pulse.raw.telemetry.car.v1	Partition: 9	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: pulse.raw.telemetry.car.v1	Partition: 10	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+Topic: __consumer_offsets	TopicId: 5VkPDmKwRPmTakFLgE-d7g	PartitionCount: 50	ReplicationFactor: 3	Configs: compression.type=producer,min.insync.replicas=2,cleanup.policy=compact,segment.bytes=104857600,unclean.leader.election.enable=false
+	Topic: __consumer_offsets	Partition: 0	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 1	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 2	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 3	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 4	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 5	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 6	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 7	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 8	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 9	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 10	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 11	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 12	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 13	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 14	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 15	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 16	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 17	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 18	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 19	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 20	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 21	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 22	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 23	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 24	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 25	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 26	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 27	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 28	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 29	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 30	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 31	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 32	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 33	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 34	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 35	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 36	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 37	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 38	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 39	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 40	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 41	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 42	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 43	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 44	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 45	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 46	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 47	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 48	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: __consumer_offsets	Partition: 49	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+Topic: calibre.raw.fastf1.session_status	TopicId: JrdfJyuzRvimCilAe6TFWA	PartitionCount: 1	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: calibre.raw.fastf1.session_status	Partition: 0	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+Topic: calibre.raw.openf1.timing	TopicId: _604hb2jRJ6c6-TNX2klsQ	PartitionCount: 11	ReplicationFactor: 3	Configs: min.insync.replicas=2,cleanup.policy=delete,segment.bytes=134217728,retention.ms=604800000,unclean.leader.election.enable=false
+	Topic: calibre.raw.openf1.timing	Partition: 0	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.raw.openf1.timing	Partition: 1	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.raw.openf1.timing	Partition: 2	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.raw.openf1.timing	Partition: 3	Leader: 1	Replicas: 1,3,2	Isr: 1,2,3
+	Topic: calibre.raw.openf1.timing	Partition: 4	Leader: 3	Replicas: 3,2,1	Isr: 1,2,3
+	Topic: calibre.raw.openf1.timing	Partition: 5	Leader: 2	Replicas: 2,1,3	Isr: 1,2,3
+	Topic: calibre.raw.openf1.timing	Partition: 6	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.raw.openf1.timing	Partition: 7	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3
+	Topic: calibre.raw.openf1.timing	Partition: 8	Leader: 2	Replicas: 2,3,1	Isr: 1,2,3
+	Topic: calibre.raw.openf1.timing	Partition: 9	Leader: 3	Replicas: 3,1,2	Isr: 1,2,3
+	Topic: calibre.raw.openf1.timing	Partition: 10	Leader: 1	Replicas: 1,2,3	Isr: 1,2,3

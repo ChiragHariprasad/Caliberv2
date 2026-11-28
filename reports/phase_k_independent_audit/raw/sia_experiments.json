@@ -1,0 +1,640 @@
+{
+  "B1_temporal": {
+    "b1_1_timeline_no_retro_ext": {
+      "at_99": "UNKNOWN",
+      "at_100": "HEALTHY",
+      "at_200": "SUSPECT"
+    },
+    "b1_2_bitemporal_and_late": {
+      "r1_state_rev": [
+        "UNKNOWN",
+        1,
+        "2026-06-07T13:00:00.000000Z"
+      ],
+      "r2_state_rev": [
+        "UNKNOWN",
+        2,
+        "2026-06-07T13:00:05.000000Z"
+      ],
+      "r3_state_rev_reason": [
+        "SUSPECT",
+        3,
+        "LATE_EVIDENCE"
+      ],
+      "r3_late_witness": true,
+      "after_cutoff_adm_status": "ACCEPTED",
+      "r4_final_state_ignores_post_cutoff": [
+        "DEGRADED",
+        "FINAL"
+      ],
+      "as_of_k1_is_revision_1_if_kt_0": 1,
+      "as_of_k2_hash_matches_r1": true,
+      "as_of_k6_hash_matches_r2": true,
+      "as_of_k21_hash_matches_r3": true,
+      "as_of_read_only_clock_and_len": true
+    },
+    "b1_2_as_of_before_first_eval": {
+      "as_of_k4_when_first_eval_at_k10_with_kt5": true,
+      "as_of_k5_returns_rev1": 1
+    },
+    "b1_3_supersession": {
+      "unauth_kept_count": 2,
+      "auth_kept_count": 1,
+      "auth_winner_val": 90.05,
+      "cycle_terminates_kept_count": 1
+    },
+    "b1_4_session_isolation": {
+      "sess1_state": "HEALTHY",
+      "sess2_state_unaffected": "UNKNOWN",
+      "sess2_has_evidence": {
+        "r1": false,
+        "r2": false
+      }
+    },
+    "b1_5_historical_clock_invariance": {
+      "replay_omitted_ingest": {
+        "knowledge_time": "2021-12-12T13:00:00.000000Z",
+        "verdict_hash": "e58fdfc2334a08859f53e346b3ea604694e53258643c55a9f82e4e04f6d88e42"
+      },
+      "replay_explicit_2026_ingest": {
+        "knowledge_time": "2021-12-12T13:00:00.000000Z",
+        "verdict_hash": "af0da3acc2f697585cd9647c2655649bd3346675d9b2322e69d8637e372b8c28"
+      },
+      "simulated_omitted_ingest": {
+        "knowledge_time": "2021-12-12T13:00:00.000000Z",
+        "verdict_hash": "d50b8751425739f2debf2c9993702911d0941c084fc0bf872824e347c7f96a90"
+      },
+      "simulated_explicit_2026_ingest": {
+        "knowledge_time": "2026-11-28T10:00:00.000000Z",
+        "verdict_hash": "997e9ecfc2e926065034caec6f4751724b41355e8ebdf9e43964ef60f02c10f7"
+      }
+    },
+    "b1_5_sia_core_wall_clock_scan": [
+      "algebra.py:random",
+      "evaluator.py:time.time",
+      "model.py:time.time"
+    ]
+  },
+  "B2_provenance": {
+    "b2_1_dag_and_cycles": {
+      "closure_A": [
+        "A",
+        "M1",
+        "M2",
+        "ROOT"
+      ],
+      "closure_CYC1": [
+        "CYC1",
+        "CYC2",
+        "CYC3"
+      ],
+      "closure_SELF": [
+        "SELF"
+      ],
+      "max_indep_A_B": 1,
+      "max_indep_A_INDEP": 2
+    },
+    "b2_2_shared_config": {
+      "state": "SUSPECT",
+      "source_depth": 0,
+      "processing_depth": 1,
+      "critical_origins": [
+        "S:F1_FOM_TIMING"
+      ],
+      "witnesses": [
+        "COMMON_CAUSE_EXPOSURE",
+        "INSUFFICIENT_RESILIENCE"
+      ]
+    },
+    "b2_2_duplicate_source_diff_proc": {
+      "state": "SUSPECT",
+      "source_depth": 0,
+      "processing_depth": 1,
+      "critical_origins": [
+        "S:F1_FOM_TIMING",
+        "S:PITWALL"
+      ],
+      "witnesses": [
+        "COMMON_CAUSE_EXPOSURE",
+        "INSUFFICIENT_RESILIENCE"
+      ]
+    },
+    "b2_2_independent_cured": {
+      "state": "HEALTHY",
+      "source_depth": 1,
+      "processing_depth": 2,
+      "critical_origins": [],
+      "witnesses": []
+    },
+    "b2_3_empty_registry_no_collapse": {
+      "state": "HEALTHY",
+      "source_depth": 1,
+      "processing_depth": 1,
+      "critical_origins": [],
+      "witnesses": []
+    },
+    "b2_4_reference_fact_behavior": {
+      "validate_contract_checked_ref_corroboration": "[E_V09_IMPOSSIBLE_SOURCE_DEPTH] ref_role: depth 1 needs >= 2 admissible origins, got 1",
+      "inadmissible_origin_checked_on_ref_role": false,
+      "ref_role_state_with_non_admissible_origin": "HEALTHY",
+      "ref_role_dependencies": [
+        "S:F1_FOM_TIMING",
+        "S:TRACINGINSIGHTS"
+      ],
+      "resilience_critical_origins_includes_ref_upstream": [
+        "S:F1_FOM_TIMING",
+        "S:TRACINGINSIGHTS"
+      ],
+      "final_state_due_to_ref_spof": "SUSPECT",
+      "witness_codes": [
+        "COMMON_CAUSE_EXPOSURE",
+        "INSUFFICIENT_RESILIENCE"
+      ]
+    },
+    "b2_4_time_align_fact_in_resilience": {
+      "source_depth_of_evidence_role": 1,
+      "role_dependencies": [
+        "P:adapter:CAR_SENSOR",
+        "P:adapter:PITWALL",
+        "S:CAR_SENSOR",
+        "S:PITWALL",
+        "S:REF_SRC",
+        "S:SHARED_REF"
+      ],
+      "critical_origins": [
+        "S:REF_SRC",
+        "S:SHARED_REF"
+      ],
+      "state": "SUSPECT"
+    }
+  },
+  "B3_uncertainty_and_fusion": {
+    "b3_1_lattice_axioms_64_triples": true,
+    "b3_1_masking": {
+      "and_SUSPECT_UNKNOWN": "UNKNOWN",
+      "or_DEGRADED_UNKNOWN": "UNKNOWN"
+    },
+    "b3_2_guard_band_pit_speed_sweep": [
+      {
+        "speed": 80.34,
+        "integrity_state": "SUSPECT",
+        "witness_codes": [
+          "INSUFFICIENT_CORROBORATION",
+          "INSUFFICIENT_CORROBORATION"
+        ],
+        "primary_binding_witness": "INSUFFICIENT_CORROBORATION: source_depth=0 (need 1), processing_depth=0 (need 0)",
+        "pit_speed_bounds_tl": [
+          {
+            "from": "2026-06-07T13:00:00.000000Z",
+            "state": "UNKNOWN"
+          },
+          {
+            "from": "2026-06-07T13:00:01.000000Z",
+            "state": "HEALTHY"
+          }
+        ]
+      },
+      {
+        "speed": 80.35,
+        "integrity_state": "SUSPECT",
+        "witness_codes": [
+          "INSUFFICIENT_CORROBORATION",
+          "INSUFFICIENT_CORROBORATION"
+        ],
+        "primary_binding_witness": "INSUFFICIENT_CORROBORATION: source_depth=0 (need 1), processing_depth=0 (need 0)",
+        "pit_speed_bounds_tl": [
+          {
+            "from": "2026-06-07T13:00:00.000000Z",
+            "state": "UNKNOWN"
+          },
+          {
+            "from": "2026-06-07T13:00:01.000000Z",
+            "state": "HEALTHY"
+          }
+        ]
+      },
+      {
+        "speed": 80.45,
+        "integrity_state": "SUSPECT",
+        "witness_codes": [
+          "INSUFFICIENT_CORROBORATION",
+          "INSUFFICIENT_CORROBORATION",
+          "WITHIN_UNCERTAINTY"
+        ],
+        "primary_binding_witness": "INSUFFICIENT_CORROBORATION: source_depth=0 (need 1), processing_depth=0 (need 0)",
+        "pit_speed_bounds_tl": [
+          {
+            "from": "2026-06-07T13:00:00.000000Z",
+            "state": "UNKNOWN"
+          },
+          {
+            "from": "2026-06-07T13:00:01.000000Z",
+            "state": "HEALTHY"
+          }
+        ]
+      },
+      {
+        "speed": 80.5,
+        "integrity_state": "SUSPECT",
+        "witness_codes": [
+          "INSUFFICIENT_CORROBORATION",
+          "INSUFFICIENT_CORROBORATION",
+          "WITHIN_UNCERTAINTY"
+        ],
+        "primary_binding_witness": "INSUFFICIENT_CORROBORATION: source_depth=0 (need 1), processing_depth=0 (need 0)",
+        "pit_speed_bounds_tl": [
+          {
+            "from": "2026-06-07T13:00:00.000000Z",
+            "state": "UNKNOWN"
+          },
+          {
+            "from": "2026-06-07T13:00:01.000000Z",
+            "state": "HEALTHY"
+          }
+        ]
+      },
+      {
+        "speed": 80.55,
+        "integrity_state": "UNKNOWN",
+        "witness_codes": [
+          "CONSTRAINT_UNEVALUABLE",
+          "CONSTRAINT_UNEVALUABLE",
+          "EXCLUDED_FAULTY_ORIGIN",
+          "INSUFFICIENT_CORROBORATION"
+        ],
+        "primary_binding_witness": "INSUFFICIENT_CORROBORATION: source_depth=0 (need 1), processing_depth=0 (need 0)",
+        "pit_speed_bounds_tl": [
+          {
+            "from": "2026-06-07T13:00:00.000000Z",
+            "state": "UNKNOWN"
+          },
+          {
+            "from": "2026-06-07T13:00:40.000000Z",
+            "state": "DEGRADED"
+          }
+        ]
+      },
+      {
+        "speed": 80.65,
+        "integrity_state": "UNKNOWN",
+        "witness_codes": [
+          "CONSTRAINT_UNEVALUABLE",
+          "CONSTRAINT_UNEVALUABLE",
+          "EXCLUDED_FAULTY_ORIGIN",
+          "INSUFFICIENT_CORROBORATION"
+        ],
+        "primary_binding_witness": "INSUFFICIENT_CORROBORATION: source_depth=0 (need 1), processing_depth=0 (need 0)",
+        "pit_speed_bounds_tl": [
+          {
+            "from": "2026-06-07T13:00:00.000000Z",
+            "state": "UNKNOWN"
+          },
+          {
+            "from": "2026-06-07T13:00:40.000000Z",
+            "state": "DEGRADED"
+          }
+        ]
+      },
+      {
+        "speed": 80.66,
+        "integrity_state": "UNKNOWN",
+        "witness_codes": [
+          "CONSTRAINT_UNEVALUABLE",
+          "CONSTRAINT_UNEVALUABLE",
+          "EXCLUDED_FAULTY_ORIGIN",
+          "INSUFFICIENT_CORROBORATION"
+        ],
+        "primary_binding_witness": "INSUFFICIENT_CORROBORATION: source_depth=0 (need 1), processing_depth=0 (need 0)",
+        "pit_speed_bounds_tl": [
+          {
+            "from": "2026-06-07T13:00:00.000000Z",
+            "state": "UNKNOWN"
+          },
+          {
+            "from": "2026-06-07T13:00:40.000000Z",
+            "state": "DEGRADED"
+          }
+        ]
+      }
+    ],
+    "b3_4_fusion_consumption_check": {
+      "AND_suspect_conflict_vs_unknown": {
+        "sia_scalar_state": "UNKNOWN",
+        "sia_content_branch_a_tl": [
+          {
+            "from": "2026-06-07T13:00:00.000000Z",
+            "state": "UNKNOWN"
+          },
+          {
+            "from": "2026-06-07T13:00:01.000000Z",
+            "state": "SUSPECT"
+          },
+          {
+            "from": "2026-06-07T13:00:31.000000Z",
+            "state": "DEGRADED"
+          }
+        ],
+        "sia_content_witnesses": [
+          {
+            "code": "FAULT_BUDGET_EXCEEDED",
+            "role": "",
+            "detail": "conflicts=1, diagnosis_budget=0"
+          },
+          {
+            "code": "UNRESOLVED_CONFLICT",
+            "role": "branch_a",
+            "detail": "pair=(8ad73beeb7,ad539c61f0) branch_a: 95.0 vs 90.0"
+          }
+        ],
+        "sia_content_envelope": {
+          "lower": "DEGRADED",
+          "upper": "HEALTHY",
+          "alternatives": [
+            "DEGRADED",
+            "HEALTHY",
+            "SUSPECT",
+            "UNKNOWN"
+          ]
+        },
+        "sia_finding_result_keys": [
+          "contract_id",
+          "decision_instance_id",
+          "envelope",
+          "finality_status",
+          "integrity_state",
+          "primary_witness",
+          "record_hash",
+          "resolution_maturity",
+          "scope",
+          "verdict_hash",
+          "witness_count"
+        ],
+        "fusion_stored_alert": {
+          "verdict": "UNKNOWN",
+          "finalized": false,
+          "reason": "UNRESOLVED_CONFLICT: pair=(8ad73beeb7,ad539c61f0) branch_a: 95.0 vs 90.0",
+          "finding_id": "f-sia-AND_suspect_conflict_vs_unknown"
+        },
+        "fusion_status": "PROVISIONAL",
+        "fusion_recommendation": "HOLD_VERIFY_INTEGRITY",
+        "fusion_conflicts": [
+          "SIA_INTEGRITY_UNKNOWN: UNRESOLVED_CONFLICT: pair=(8ad73beeb7,ad539c61f0) branch_a: 95.0 vs 90.0"
+        ]
+      },
+      "OR_degraded_atom_vs_unknown": {
+        "sia_scalar_state": "UNKNOWN",
+        "sia_content_branch_a_tl": [
+          {
+            "from": "2026-06-07T13:00:00.000000Z",
+            "state": "UNKNOWN"
+          },
+          {
+            "from": "2026-06-07T13:00:15.000000Z",
+            "state": "DEGRADED"
+          }
+        ],
+        "sia_content_witnesses": [
+          {
+            "code": "LOW_QUALITY_EVIDENCE",
+            "role": "branch_a",
+            "detail": "atom=695c373259 grade=DEGRADED (not admissible as evidence)"
+          }
+        ],
+        "sia_content_envelope": {
+          "lower": "DEGRADED",
+          "upper": "HEALTHY",
+          "alternatives": [
+            "DEGRADED",
+            "HEALTHY",
+            "SUSPECT",
+            "UNKNOWN"
+          ]
+        },
+        "sia_finding_result_keys": [
+          "contract_id",
+          "decision_instance_id",
+          "envelope",
+          "finality_status",
+          "integrity_state",
+          "primary_witness",
+          "record_hash",
+          "resolution_maturity",
+          "scope",
+          "verdict_hash",
+          "witness_count"
+        ],
+        "fusion_stored_alert": {
+          "verdict": "UNKNOWN",
+          "finalized": false,
+          "reason": "LOW_QUALITY_EVIDENCE: atom=695c373259 grade=DEGRADED (not admissible as evidence)",
+          "finding_id": "f-sia-OR_degraded_atom_vs_unknown"
+        },
+        "fusion_status": "PROVISIONAL",
+        "fusion_recommendation": "HOLD_VERIFY_INTEGRITY",
+        "fusion_conflicts": [
+          "SIA_INTEGRITY_UNKNOWN: LOW_QUALITY_EVIDENCE: atom=695c373259 grade=DEGRADED (not admissible as evidence)"
+        ]
+      }
+    }
+  },
+  "B4_quarantine_wal_replay": {
+    "b4_1_driver_lap_fact_with_unrelated_open_instance": {
+      "iid44_finality": "FINAL",
+      "iid1_is_open": true,
+      "atom_adm": [
+        "QUARANTINED",
+        "POST_FINALITY_QUARANTINED"
+      ],
+      "atoms_count_before_after": [
+        1,
+        1
+      ],
+      "fact_adm": [
+        "ACCEPTED",
+        "OK"
+      ],
+      "facts_count_before_after": [
+        1,
+        2
+      ],
+      "fact_in_ledger": true,
+      "finality_violations_len": 2,
+      "sealed44_hash_unchanged": true
+    },
+    "b4_1_session_fact_pre_admission_check": {
+      "auto_open_True": {
+        "open_instances_count": 0,
+        "sealed_finality": "FINAL",
+        "fact_adm": [
+          "EXCEPTION",
+          "NameError"
+        ],
+        "exception": "NameError: name 'ScopeClass' is not defined",
+        "facts_count_before_after": [
+          1,
+          1
+        ],
+        "fact_stored_in_ledger": false,
+        "finality_violations": [],
+        "sealed_hash_unchanged": true
+      },
+      "auto_open_False": {
+        "open_instances_count": 0,
+        "sealed_finality": "FINAL",
+        "fact_adm": [
+          "QUARANTINED",
+          "POST_FINALITY_QUARANTINED"
+        ],
+        "exception": null,
+        "facts_count_before_after": [
+          1,
+          1
+        ],
+        "fact_stored_in_ledger": false,
+        "finality_violations": [
+          {
+            "decision_instance_id": "c_sess_ref@s-sess",
+            "kind": "fact",
+            "item_id": "e38b87ea2217a19799f8e7bf09a6520d43ca8c17ed3d1684dd687b3f1711fa33",
+            "knowledge_time": "2026-06-07T13:00:40.000000Z",
+            "code": "POST_FINALITY_QUARANTINED"
+          }
+        ],
+        "sealed_hash_unchanged": true
+      }
+    },
+    "b4_1_session_fact_with_unrelated_open_lap_and_auto_open_true": "NameError: name 'ScopeClass' is not defined",
+    "b4_1_session_fact_cross_session_bypass": {
+      "c1_sealed": true,
+      "c2_open": true,
+      "adm": [
+        "ACCEPTED",
+        "OK"
+      ],
+      "facts_count_before_after": [
+        1,
+        2
+      ],
+      "fact_in_ledger": true,
+      "finality_violations": [
+        {
+          "decision_instance_id": "c_sess_ref2@s-c1",
+          "kind": "fact",
+          "item_id": "e556804723580619ceceadfdf19e0e2fe7d77832af9469cd7dfcefa0e8e9d236",
+          "knowledge_time": "2026-06-07T13:00:40.000000Z",
+          "code": "POST_FINALITY_QUARANTINED"
+        }
+      ]
+    },
+    "b4_2_wal_pragmas_and_files": {
+      "journal_mode": "wal",
+      "synchronous": 1,
+      "files_while_open": [
+        "isolated_wal.sqlite",
+        "isolated_wal.sqlite-shm",
+        "isolated_wal.sqlite-wal"
+      ],
+      "quarantine_adm_status": "QUARANTINED"
+    },
+    "b4_3_subprocess_restart_recovery": {
+      "orig_counts": {
+        "atoms": 2,
+        "facts": 0,
+        "guards": 0,
+        "rejections": 0
+      },
+      "orig_record_hash": "e6ab6b0cf81a196c3c55b6d741cc7689473bb807072a2c582fe8478a44a6b2aa",
+      "orig_content_hash": "cc3f696ebb0ac725b7cccab9a2153860f364df4389bd221ccb15f3f380016310",
+      "subprocess_recovered": {
+        "verify": {
+          "wal_c@audit-wal-1": "OK"
+        },
+        "verify_inc": true,
+        "counts": {
+          "atoms": 2,
+          "facts": 0,
+          "guards": 0,
+          "rejections": 0
+        },
+        "record_hash": "e6ab6b0cf81a196c3c55b6d741cc7689473bb807072a2c582fe8478a44a6b2aa",
+        "content_hash": "cc3f696ebb0ac725b7cccab9a2153860f364df4389bd221ccb15f3f380016310",
+        "quarantine_len": 1
+      },
+      "hash_exact_match": true,
+      "corrupted_sidecar_wal_recovered_hash_match": true
+    },
+    "b4_4_tamper_and_incremental": {
+      "sql_assessment_tamper_full_verify": {
+        "wal_c@audit-wal-1": "content tampered at revision 1"
+      },
+      "sql_assessment_tamper_inc_fresh": false,
+      "sql_atom_tamper_ledger_rejections": [
+        {
+          "kind": "atom",
+          "id": "3466913f9eb882a2bbe6eb77576afc7c32eb0218aaded2f5257dcad61e6caa00",
+          "code": "ID_CONTENT_MISMATCH",
+          "knowledge_time": "2026-06-07T13:00:02.000000Z"
+        }
+      ],
+      "sql_atom_tamper_ledger_counts": {
+        "atoms": 1,
+        "facts": 0,
+        "guards": 0,
+        "rejections": 1
+      },
+      "in_mem_tamper_inc_before": true,
+      "in_mem_tamper_inc_with_stale_cache_returns_true": true,
+      "in_mem_tamper_full_verify_detects": "content tampered at revision 2"
+    },
+    "b4_5_deterministic_replay_hashes": {
+      "decision_count": 12,
+      "fwd_eq_rev": false,
+      "fwd_eq_pickle_restore": true
+    }
+  },
+  "B5_domain_independence": {
+    "b5_stdlib_only_non_stdlib_imports": [
+      "contract.py:yaml"
+    ],
+    "b5_scope_fields": {
+      "SESSION": [
+        "session_id"
+      ],
+      "DRIVER_SESSION": [
+        "session_id",
+        "driver_id"
+      ],
+      "DRIVER_LAP": [
+        "session_id",
+        "driver_id",
+        "lap_number"
+      ],
+      "SECTOR": [
+        "session_id",
+        "driver_id",
+        "lap_number",
+        "sector_number"
+      ],
+      "ZONE": [
+        "session_id",
+        "driver_id",
+        "lap_number",
+        "sector_number",
+        "zone_id"
+      ]
+    },
+    "b5_scope_aliases": {
+      "session": "session_id",
+      "driver": "driver_id",
+      "driver_number": "driver_id",
+      "lap": "lap_number",
+      "sector": "sector_number",
+      "zone": "zone_id",
+      "loop": "zone_id"
+    },
+    "b5_non_f1_scope_behavior": {
+      "session_scope_state": "HEALTHY",
+      "native_subsession_non_f1_keys_error": "scope {'session_id': 'plant-7', 'boiler_id': 'B2', 'cycle_id': 'C9'} lacks fields ('session_id', 'driver_id', 'lap_number') for DRIVER_LAP"
+    }
+  }
+}

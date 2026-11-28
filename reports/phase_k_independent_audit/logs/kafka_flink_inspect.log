@@ -1,0 +1,96 @@
+=== FLINK OVERVIEW ===
+{
+  "taskmanagers": 1,
+  "slots-total": 4,
+  "slots-available": 2,
+  "jobs-running": 1,
+  "jobs-finished": 0,
+  "jobs-cancelled": 10,
+  "jobs-failed": 0,
+  "flink-version": "1.18.1",
+  "flink-commit": "a8c8b1c"
+}
+=== FLINK JOBS OVERVIEW ===
+{
+  "jobs": [
+    {
+      "jid": "7a8d209f2e3bbaa5faff6e9656654096",
+      "name": "pulse-canonical-normalizer-v3",
+      "start-time": 1795688762138,
+      "end-time": -1,
+      "duration": 154299044,
+      "state": "RUNNING",
+      "last-modification": 1795694163046,
+      "tasks": {
+        "running": 36,
+        "canceling": 0,
+        "canceled": 0,
+        "total": 36,
+        "created": 0,
+        "scheduled": 0,
+        "deploying": 0,
+        "reconciling": 0,
+        "finished": 0,
+        "initializing": 0,
+        "failed": 0
+      }
+    }
+  ]
+}
+=== FLINK JOB 7a8d209f2e3bbaa5faff6e9656654096 (pulse-canonical-normalizer-v3) VERTICES (18) ===
+  Source: kafka_raw_race_control[1] -> Calc[2] | status=RUNNING | par=2 | metrics={'read-bytes': 0, 'read-bytes-complete': True, 'write-bytes': 390405, 'write-bytes-complete': True, 'read-records': 0, 'read-records-complete': True, 'write-records': 265, 'write-records-complete': True, 'accumulated-backpressured-time': 0, 'accumulated-idle-time': 299271780, 'accumulated-busy-time': 0.0} | bp=ok
+  Source: kafka_raw_track_status[7] -> Calc[8] | status=RUNNING | par=2 | metrics={'read-bytes': 0, 'read-bytes-complete': True, 'write-bytes': 0, 'write-bytes-complete': True, 'read-records': 0, 'read-records-complete': True, 'write-records': 0, 'write-records-complete': True, 'accumulated-backpressured-time': 0, 'accumulated-idle-time': 299249804, 'accumulated-busy-time': 0.0} | bp=ok
+  Source: kafka_raw_weather[13] -> Calc[14] | status=RUNNING | par=2 | metrics={'read-bytes': 0, 'read-bytes-complete': True, 'write-bytes': 133832, 'write-bytes-complete': True, 'read-records': 0, 'read-records-complete': True, 'write-records': 124, 'write-records-complete': True, 'accumulated-backpressured-time': 0, 'accumulated-idle-time': 299256586, 'accumulated-busy-time': 0.0} | bp=ok
+  Source: kafka_raw_timing_laps[19] -> Calc[20] | status=RUNNING | par=2 | metrics={'read-bytes': 0, 'read-bytes-complete': True, 'write-bytes': 10058699, 'write-bytes-complete': True, 'read-records': 0, 'read-records-complete': True, 'write-records': 9305, 'write-records-complete': True, 'accumulated-backpressured-time': 0, 'accumulated-idle-time': 299235319, 'accumulated-busy-time': 0.0} | bp=ok
+  Source: kafka_raw_timing_positions[25] -> Calc[26] | status=RUNNING | par=2 | metrics={'read-bytes': 0, 'read-bytes-complete': True, 'write-bytes': 738033629, 'write-bytes-complete': True, 'read-records': 0, 'read-records-complete': True, 'write-records': 640453, 'write-records-complete': True, 'accumulated-backpressured-time': 0, 'accumulated-idle-time': 299126269, 'accumulated-busy-time': 0.0} | bp=ok
+  Source: kafka_raw_tyres_stints[31] -> Calc[32] | status=RUNNING | par=2 | metrics={'read-bytes': 0, 'read-bytes-complete': True, 'write-bytes': 288942, 'write-bytes-complete': True, 'read-records': 0, 'read-records-complete': True, 'write-records': 280, 'write-records-complete': True, 'accumulated-backpressured-time': 0, 'accumulated-idle-time': 299274613, 'accumulated-busy-time': 0.0} | bp=ok
+  Source: kafka_raw_pit_events[37] -> Calc[38] | status=RUNNING | par=2 | metrics={'read-bytes': 0, 'read-bytes-complete': True, 'write-bytes': 556262, 'write-bytes-complete': True, 'read-records': 0, 'read-records-complete': True, 'write-records': 560, 'write-records-complete': True, 'accumulated-backpressured-time': 0, 'accumulated-idle-time': 299266838, 'accumulated-busy-time': 0.0} | bp=ok
+  Source: kafka_raw_telemetry_car[43] -> Calc[44] | status=RUNNING | par=2 | metrics={'read-bytes': 0, 'read-bytes-complete': True, 'write-bytes': 7909, 'write-bytes-complete': True, 'read-records': 0, 'read-records-complete': True, 'write-records': 9, 'write-records-complete': True, 'accumulated-backpressured-time': 0, 'accumulated-idle-time': 299257380, 'accumulated-busy-time': 0.0} | bp=ok
+  Source: kafka_raw_session_status[49] -> Calc[50] | status=RUNNING | par=2 | metrics={'read-bytes': 0, 'read-bytes-complete': True, 'write-bytes': 8235, 'write-bytes-complete': True, 'read-records': 0, 'read-records-complete': True, 'write-records': 9, 'write-records-complete': True, 'accumulated-backpressured-time': 0, 'accumulated-idle-time': 299252823, 'accumulated-busy-time': 0.0} | bp=ok
+  Deduplicate[4] -> Calc[5] -> ConstraintEnforcer[6] -> kafka_norm_race_events[6]: Writer -> kafka_norm_race_events[6]: Committer | status=RUNNING | par=2 | metrics={'read-bytes': 1809189, 'read-bytes-complete': True, 'write-bytes': 0, 'write-bytes-complete': True, 'read-records': 265, 'read-records-complete': True, 'write-records': 0, 'write-records-complete': True, 'accumulated-backpressured-time': 0, 'accumulated-idle-time': 327158111, 'accumulated-busy-time': 0.0} | bp=ok
+  Deduplicate[10] -> Calc[11] -> ConstraintEnforcer[12] -> kafka_norm_track_segments[12]: Writer -> kafka_norm_track_segments[12]: Committer | status=RUNNING | par=2 | metrics={'read-bytes': 1418784, 'read-bytes-complete': True, 'write-bytes': 0, 'write-bytes-complete': True, 'read-records': 0, 'read-records-complete': True, 'write-records': 0, 'write-records-complete': True, 'accumulated-backpressured-time': 0, 'accumulated-idle-time': 327147711, 'accumulated-busy-time': 0.0} | bp=ok
+  Deduplicate[16] -> Calc[17] -> ConstraintEnforcer[18] -> kafka_norm_track_segments[18]: Writer -> kafka_norm_track_segments[18]: Committer | status=RUNNING | par=2 | metrics={'read-bytes': 1552616, 'read-bytes-complete': True, 'write-bytes': 0, 'write-bytes-complete': True, 'read-records': 124, 'read-records-complete': True, 'write-records': 0, 'write-records-complete': True, 'accumulated-backpressured-time': 0, 'accumulated-idle-time': 294360660, 'accumulated-busy-time': 17978705.0} | bp=ok
+  Deduplicate[22] -> Calc[23] -> ConstraintEnforcer[24] -> kafka_norm_driver_laps[24]: Writer -> kafka_norm_driver_laps[24]: Committer | status=RUNNING | par=2 | metrics={'read-bytes': 11477483, 'read-bytes-complete': True, 'write-bytes': 0, 'write-bytes-complete': True, 'read-records': 9305, 'read-records-complete': True, 'write-records': 0, 'write-records-complete': True, 'accumulated-backpressured-time': 0, 'accumulated-idle-time': 327134458, 'accumulated-busy-time': 0.0} | bp=ok
+  Deduplicate[28] -> Calc[29] -> ConstraintEnforcer[30] -> kafka_norm_driver_state[30]: Writer -> kafka_norm_driver_state[30]: Committer | status=RUNNING | par=2 | metrics={'read-bytes': 739452413, 'read-bytes-complete': True, 'write-bytes': 0, 'write-bytes-complete': True, 'read-records': 640453, 'read-records-complete': True, 'write-records': 0, 'write-records-complete': True, 'accumulated-backpressured-time': 0, 'accumulated-idle-time': 301182029, 'accumulated-busy-time': 0.0} | bp=ok
+  Deduplicate[34] -> Calc[35] -> ConstraintEnforcer[36] -> kafka_norm_tyre_stints[36]: Writer -> kafka_norm_tyre_stints[36]: Committer | status=RUNNING | par=2 | metrics={'read-bytes': 1707726, 'read-bytes-complete': True, 'write-bytes': 0, 'write-bytes-complete': True, 'read-records': 280, 'read-records-complete': True, 'write-records': 0, 'write-records-complete': True, 'accumulated-backpressured-time': 0, 'accumulated-idle-time': 327144641, 'accumulated-busy-time': 0.0} | bp=ok
+  Deduplicate[40] -> Calc[41] -> ConstraintEnforcer[42] -> kafka_norm_tyre_stints[42]: Writer -> kafka_norm_tyre_stints[42]: Committer | status=RUNNING | par=2 | metrics={'read-bytes': 1975046, 'read-bytes-complete': True, 'write-bytes': 0, 'write-bytes-complete': True, 'read-records': 560, 'read-records-complete': True, 'write-records': 0, 'write-records-complete': True, 'accumulated-backpressured-time': 0, 'accumulated-idle-time': 327143013, 'accumulated-busy-time': 0.0} | bp=ok
+  Deduplicate[46] -> Calc[47] -> ConstraintEnforcer[48] -> kafka_norm_driver_state[48]: Writer -> kafka_norm_driver_state[48]: Committer | status=RUNNING | par=2 | metrics={'read-bytes': 1426693, 'read-bytes-complete': True, 'write-bytes': 0, 'write-bytes-complete': True, 'read-records': 9, 'read-records-complete': True, 'write-records': 0, 'write-records-complete': True, 'accumulated-backpressured-time': 0, 'accumulated-idle-time': 314294811, 'accumulated-busy-time': 0.0} | bp=ok
+  Deduplicate[52] -> Calc[53] -> ConstraintEnforcer[54] -> kafka_norm_race_events[54]: Writer -> kafka_norm_race_events[54]: Committer | status=RUNNING | par=2 | metrics={'read-bytes': 1427019, 'read-bytes-complete': True, 'write-bytes': 0, 'write-bytes-complete': True, 'read-records': 9, 'read-records-complete': True, 'write-records': 0, 'write-records-complete': True, 'accumulated-backpressured-time': 0, 'accumulated-idle-time': 327138590, 'accumulated-busy-time': 0.0} | bp=ok
+Total vertices=18, total subtasks=36, non_ok_bp={}
+=== FLINK CHECKPOINTS ===
+{
+  "counts": {
+    "restored": 72,
+    "total": 10439,
+    "in_progress": 0,
+    "completed": 10439,
+    "failed": 0
+  },
+  "latest_completed": {
+    "className": "completed",
+    "id": 10439,
+    "status": "COMPLETED",
+    "is_savepoint": false,
+    "savepointFormat": null,
+    "trigger_timestamp": 1795843060595,
+    "latest_ack_timestamp": 1795843060684,
+    "checkpointed_size": 8030166,
+    "state_size": 8030166,
+    "end_to_end_duration": 89,
+    "alignment_buffered": 0,
+    "processed_data": 0,
+    "persisted_data": 0,
+    "num_subtasks": 36,
+    "num_acknowledged_subtasks": 36,
+    "checkpoint_type": "CHECKPOINT",
+    "tasks": {},
+    "external_path": "<checkpoint-not-externally-addressable>",
+    "discarded": false
+  },
+  "latest_failed": null
+}
+=== FLINK EXCEPTIONS ===
+{
+  "root-exception": "java.util.concurrent.CompletionException: java.util.concurrent.CompletionException: org.apache.flink.runtime.jobmanager.scheduler.NoResourceAvailableException: Could not acquire the minimum required resources.\n\tat org.apache.flink.runtime.scheduler.DefaultExecutionDeployer.lambda$assignResource$4(DefaultExecutionDeployer.java:226)\n\tat java.base/java.util.concurrent.CompletableFuture.uniHandle(Unknown Source)\n\tat java.base/java.util.concurrent.CompletableFuture$UniHandle.tryFire(Unknown Source)\n\tat java.base/java.util.concurrent.CompletableFuture.postComplete(Unknown Source)\n\tat java.base/java.util.concurrent.CompletableFuture.completeExceptionally(Unknown Source)\n\tat org.apache.flink.runtime.jobmaster.slotpool.PendingRequest.failRequest(PendingRequest.java:88)\n\tat org.apache.flink.runtime.jobmaster.slotpool.DeclarativeSlotPoolBridge.cancelPendingRequests(DeclarativeSlotPoolBridge.java:185)\n\tat org.apache.flink.runtime.jobmaster.slotpool.DeclarativeSlotPoolBridge.failPendingRequests(DeclarativeSlotPoolBridge.java:411)\n\tat org.apache.flink.runtime.jobmaster.slotpool.DeclarativeSlotPoolBridge.notifyNotEnoughResourcesAvailable(DeclarativeSlotPoolBridge.java:399)\n\tat org.apache.flink.runtime.jobmaster.JobMaster.notifyNotEnoughResourcesAvailable(JobMaster.java:906)\n\tat jdk.internal.reflect.GeneratedMethodAccessor132.invoke(Unknown Source)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(Unknown Source)\n\tat java.base/java.lang.reflect.Method.invoke(Unknown Source)\n\tat org.apache.flink.runtime.rpc.pekko.PekkoRpcActor.lambda$handleRpcInvocation$0(PekkoRpcActor.java:301)\n\tat org.apache.flink.runtime.concurrent.ClassLoadingUtils.runWithContextClassLoader(ClassLoadingUtils.java:83)\n\tat org.apache.flink.runtime.rpc.pekko.PekkoRpcActor.handleRpcInvocation(PekkoRpcActor.java:300)\n\tat org.apache.flink.runtime.rpc.pekko.PekkoRpcActor.handleRpcMessage(PekkoRpcActor.java:222)\n\tat org.apache.flink.runtime.rpc.pekko.FencedPekkoRpcActor.handleRpcMessage(FencedPekkoRpcActor.java:85)\n\tat org.apache.flink.runtime.rpc.pekko.PekkoRpcActor.handleMessage(PekkoRpcActor.java:168)\n\tat org.apache.pekko.japi.pf.UnitCaseStatement.apply(CaseStatements.scala:33)\n\tat org.apache.pekko.japi.pf.UnitCaseStatement.apply(CaseStatements.scala:29)\n\tat scala.PartialFunction.applyOrElse(PartialFunction.scala:127)\n\tat scala.PartialFunction.applyOrElse$(PartialFunction.scala:126)\n\tat org.apache.pekko.japi.pf.UnitCaseStatement.applyOrElse(CaseStatements.scala:29)\n\tat scala.PartialFunction$OrElse.applyOrElse(PartialFunction.scala:175)\n\tat scala.PartialFunction$OrElse.applyOrElse(PartialFunction.scala:176)\n\tat scala.PartialFunction$OrElse.applyOrElse(PartialFunction.scala:176)\n\tat org.apache.pekko.actor.Actor.aroundReceive(Actor.scala:547)\n\tat org.apache.pekko.actor.Actor.aroundReceive$(Actor.scala:545)\n\tat org.apache.pekko.actor.AbstractActor.aroundReceive(AbstractActor.scala:229)\n\tat org.apache.pekko.actor.ActorCell.receiveMessage(ActorCell.scala:590)\n\tat org.apache.pekko.actor.ActorCell.invoke(ActorCell.scala:557)\n\tat org.apache.pekko.dispatch.Mailbox.processMailbox(Mailbox.scala:280)\n\tat org.apache.pekko.dispatch.Mailbox.run(Mailbox.scala:241)\n\tat org.apache.pekko.dispatch.Mailbox.exec(Mailbox.scala:253)\n\tat java.base/java.util.concurrent.ForkJoinTask.doExec(Unknown Source)\n\tat java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(Unknown Source)\n\tat java.base/java.util.concurrent.ForkJoinPool.scan(Unknown Source)\n\tat java.base/java.util.concurrent.ForkJoinPool.runWorker(Unknown Source)\n\tat java.base/java.util.concurrent.ForkJoinWorkerThread.run(Unknown Source)\nCaused by: java.util.concurrent.CompletionException: org.apache.flink.runtime.jobmanager.scheduler.NoResourceAvailableException: Could not acquire the minimum required resources.\n\tat java.base/java.util.concurrent.CompletableFuture.encodeThrowable(Unknown Source)\n\tat java.base/java.util.concurrent.CompletableFuture.completeThrowable(Unknown Source)\n\tat java.base/java.util.concurrent.CompletableFuture$UniApply.tryFire(Unknown Source)\n\t... 37 more\nCaused by: org.apache.flink.runtime.jobmanager.scheduler.NoResourceAvailableException: Could not acquire the minimum required resources.\n",
+  "all-exceptions-count": 0
+}

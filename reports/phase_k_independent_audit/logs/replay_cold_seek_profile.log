@@ -1,0 +1,163 @@
+{
+  "cold_seek_sec": 42.4882,
+  "cached_seek_18000_sec": 0.2668,
+  "cached_seek_fwd_sec": 1.1257,
+  "checkpoints_count": 1,
+  "sia_decisions": 637,
+  "sia_hash_mismatches": 0,
+  "seek_result": {
+    "sessionId": "f1-2023-silverstone-race",
+    "captureId": "f1-2023-silverstone-race",
+    "runId": "run-f1-2023-silverstone-race-36e404",
+    "status": "PAUSED",
+    "runner_status": "PAUSED",
+    "mode": "REPLAY",
+    "speed": 1.0,
+    "allowedSpeeds": [
+      0.25,
+      0.5,
+      1.0,
+      2.0,
+      5.0
+    ],
+    "currentIndex": 36321,
+    "totalEvents": 72642,
+    "publishedCount": 36321,
+    "dropCount": 0,
+    "currentLap": 17,
+    "totalLaps": 52,
+    "elapsed": "00:30:02",
+    "elapsedMs": 1802450,
+    "lastEventTimeUtc": "2023-07-09T14:30:02.450000+00:00",
+    "progressPercent": 50.0
+  }
+}
+
+--- TOP 30 TOTTIME ---
+         81413221 function calls (75788796 primitive calls) in 42.045 seconds
+
+   Ordered by: internal time
+   List reduced from 585 to 30 due to restriction <30>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+2486506/32772    2.587    0.000    8.616    0.000 canon.py:153(jcs)
+      144    1.809    0.013    1.847    0.013 {built-in method _pickle.dumps}
+   375455    1.507    0.000    1.507    0.000 canon.py:48(fmt_instant)
+  1838542    1.409    0.000    2.349    0.000 {built-in method builtins.sorted}
+  9761118    1.297    0.000    1.297    0.000 {method 'get' of 'dict' objects}
+13572687/13572657    1.235    0.000    1.235    0.000 {built-in method builtins.isinstance}
+2372817/491826    1.178    0.000    8.081    0.000 canon.py:172(<genexpr>)
+  1262773    1.069    0.000    1.527    0.000 model.py:55(scope_in)
+    66024    1.057    0.000    5.474    0.000 evaluator.py:301(_eval_evidence)
+    36321    0.947    0.000    1.465    0.000 projections.py:237(apply_event)
+    85168    0.890    0.000    4.200    0.000 evaluator.py:422(_eval_reference)
+452583/234857    0.869    0.000    1.562    0.000 canon.py:26(parse_instant)
+     7292    0.846    0.000    2.573    0.000 engine.py:146(_matching_sealed_instances)
+    72169    0.812    0.000    0.812    0.000 {method 'to_python' of 'pydantic_core._pydantic_core.SchemaSerializer' objects}
+896086/80758    0.801    0.000    8.226    0.000 {method 'join' of 'str' objects}
+    16506    0.779    0.000   15.169    0.001 evaluator.py:626(evaluate_decision)
+   480003    0.761    0.000    2.316    0.000 algebra.py:99(__init__)
+   804447    0.687    0.000    0.865    0.000 {built-in method builtins.max}
+  2372817    0.594    0.000    0.784    0.000 canon.py:170(<genexpr>)
+   165550    0.567    0.000    1.983    0.000 algebra.py:133(combine)
+    66024    0.547    0.000   12.668    0.000 evaluator.py:563(evaluate_core)
+   323305    0.511    0.000    0.803    0.000 model.py:100(closure)
+    90936    0.481    0.000    0.860    0.000 store.py:429(_notify_listeners)
+  1184012    0.472    0.000    0.472    0.000 model.py:287(scope_dict)
+   368212    0.446    0.000    0.446    0.000 {method 'isoformat' of 'datetime.datetime' objects}
+   591266    0.438    0.000    1.281    0.000 {built-in method builtins.all}
+  1348688    0.430    0.000    0.430    0.000 {method 'match' of 're.Pattern' objects}
+  1455927    0.430    0.000    0.735    0.000 algebra.py:100(<genexpr>)
+  1348640    0.429    0.000    0.859    0.000 canon.py:137(_jstr)
+  1904743    0.427    0.000    0.683    0.000 canon.py:143(_jkey)
+
+
+
+
+--- TOP 30 CUMTIME ---
+         81413221 function calls (75788796 primitive calls) in 42.045 seconds
+
+   Ordered by: cumulative time
+   List reduced from 585 to 30 due to restriction <30>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+    13885    0.059    0.000   42.475    0.003 base_events.py:1970(_run_once)
+    13886    0.013    0.000   42.325    0.003 events.py:87(_run)
+    13886    0.031    0.000   42.312    0.003 {method 'run' of '_contextvars.Context' objects}
+     4634    0.091    0.000   40.491    0.009 controller.py:338(seek)
+     4633    0.003    0.000   40.486    0.009 profile_cold_seek.py:16(_measure_once)
+    40773    0.029    0.000   37.515    0.001 controller.py:94(_process)
+    40773    0.117    0.000   37.487    0.001 main.py:220(process_replay_event)
+    40773    0.065    0.000   37.035    0.001 processor.py:34(process)
+    40773    0.047    0.000   36.868    0.001 main.py:172(dispatch_normalized)
+    40648    0.388    0.000   33.243    0.001 agent.py:447(on_event)
+     2873    0.230    0.000   24.886    0.009 engine.py:380(tick)
+    16506    0.174    0.000   23.785    0.001 engine.py:345(evaluate)
+    40009    0.123    0.000   19.908    0.000 main.py:144(normalized_driver_state_handler)
+      745    0.003    0.000   16.901    0.023 main.py:135(normalized_driver_laps_handler)
+    16506    0.779    0.000   15.169    0.001 evaluator.py:626(evaluate_decision)
+    66024    0.547    0.000   12.668    0.000 evaluator.py:563(evaluate_core)
+    32772    0.055    0.000    8.792    0.000 canon.py:178(sha256_hex)
+2486506/32772    2.587    0.000    8.616    0.000 canon.py:153(jcs)
+896086/80758    0.801    0.000    8.226    0.000 {method 'join' of 'str' objects}
+2372817/491826    1.178    0.000    8.081    0.000 canon.py:172(<genexpr>)
+    15881    0.036    0.000    6.398    0.000 engine.py:434(_hash)
+    66024    1.057    0.000    5.474    0.000 evaluator.py:301(_eval_evidence)
+    85168    0.890    0.000    4.200    0.000 evaluator.py:422(_eval_reference)
+     3813    0.071    0.000    3.171    0.001 engine.py:197(admit_atom)
+    36321    0.205    0.000    2.976    0.000 store.py:270(record_canonical_event)
+929017/929005    0.226    0.000    2.925    0.000 canon.py:168(<genexpr>)
+     7292    0.846    0.000    2.573    0.000 engine.py:146(_matching_sealed_instances)
+  1838542    1.409    0.000    2.349    0.000 {built-in method builtins.sorted}
+   480003    0.761    0.000    2.316    0.000 algebra.py:99(__init__)
+   165550    0.567    0.000    1.983    0.000 algebra.py:133(combine)
+
+
+
+
+[stderr]
+2026-11-28 11:02:30,424 [INFO] pulse.main: Initializing PULSE Race Intelligence Engine...
+2026-11-28 11:02:30,425 [INFO] pulse.main: Operating in MEMORY transport mode (unit tests). In-memory event bus active.
+2026-11-28 11:02:33,230 [INFO] pulse.replay.controller: ReplayController loaded 72926 envelopes for session [f1-2026-monaco-sim] (mode: SIMULATED, file: E:\Caliberv2\captures\f1-2026-monaco-sim\envelopes.jsonl)
+2026-11-28 11:02:33,238 [INFO] pulse.integrity.agent: Registered integrity contract: lap_time v1.0.0
+2026-11-28 11:02:33,239 [INFO] pulse.integrity.agent: Registered integrity contract: pit_speed v1.0.0
+2026-11-28 11:02:33,239 [INFO] pulse.integrity.agent: Registered integrity contract: sector_time v1.0.0
+2026-11-28 11:02:33,239 [INFO] pulse.integrity.agent: Registered integrity contract: driver_position v1.0.0
+2026-11-28 11:02:33,239 [INFO] pulse.integrity.agent: Registered integrity contract: weather_observation v1.0.0
+2026-11-28 11:02:33,239 [INFO] pulse.agent.fusion: ConsequenceFusionEngine state reset.
+2026-11-28 11:02:33,241 [INFO] pulse.integrity.agent: Registered integrity contract: lap_time v1.0.0
+2026-11-28 11:02:33,242 [INFO] pulse.integrity.agent: Registered integrity contract: pit_speed v1.0.0
+2026-11-28 11:02:33,242 [INFO] pulse.integrity.agent: Registered integrity contract: sector_time v1.0.0
+2026-11-28 11:02:33,242 [INFO] pulse.integrity.agent: Registered integrity contract: driver_position v1.0.0
+2026-11-28 11:02:33,242 [INFO] pulse.integrity.agent: Registered integrity contract: weather_observation v1.0.0
+2026-11-28 11:02:33,242 [INFO] pulse.integrity.agent: IntegrityAgent reset for new session.
+2026-11-28 11:02:33,242 [INFO] pulse.integrity.agent: IntegrityAgent session initialized for f1-2026-monaco-sim with 20 drivers
+2026-11-28 11:02:33,242 [INFO] pulse.state.store: Session switched to SIMULATION [f1-2026-monaco-sim]
+2026-11-28 11:02:33,242 [INFO] pulse.main: Backend ReplayController initialized in READY state (session: f1-2026-monaco-sim).
+2026-11-28 11:02:33,242 [INFO] pulse.agent.fusion: ConsequenceFusionEngine state reset.
+2026-11-28 11:02:33,243 [INFO] pulse.integrity.agent: Registered integrity contract: lap_time v1.0.0
+2026-11-28 11:02:33,243 [INFO] pulse.integrity.agent: Registered integrity contract: pit_speed v1.0.0
+2026-11-28 11:02:33,243 [INFO] pulse.integrity.agent: Registered integrity contract: sector_time v1.0.0
+2026-11-28 11:02:33,244 [INFO] pulse.integrity.agent: Registered integrity contract: driver_position v1.0.0
+2026-11-28 11:02:33,244 [INFO] pulse.integrity.agent: Registered integrity contract: weather_observation v1.0.0
+2026-11-28 11:02:33,244 [INFO] pulse.integrity.agent: IntegrityAgent reset for new session.
+2026-11-28 11:02:33,244 [INFO] pulse.integrity.agent: IntegrityAgent session initialized for f1-2023-silverstone-race with 20 drivers
+2026-11-28 11:02:33,244 [INFO] pulse.state.store: Session switched to HISTORICAL [f1-2023-silverstone-race] (20 drivers, file: E:\Caliberv2\captures\f1-2023-silverstone-race\entry_list.json)
+2026-11-28 11:02:35,787 [INFO] pulse.replay.controller: ReplayController loaded 72642 envelopes for session [f1-2023-silverstone-race] (mode: REPLAY, file: E:\Caliberv2\captures\f1-2023-silverstone-race\envelopes.jsonl)
+2026-11-28 11:02:35,787 [INFO] pulse.agent.fusion: ConsequenceFusionEngine state reset.
+2026-11-28 11:02:35,788 [INFO] pulse.integrity.agent: Registered integrity contract: lap_time v1.0.0
+2026-11-28 11:02:35,790 [INFO] pulse.integrity.agent: Registered integrity contract: pit_speed v1.0.0
+2026-11-28 11:02:35,790 [INFO] pulse.integrity.agent: Registered integrity contract: sector_time v1.0.0
+2026-11-28 11:02:35,791 [INFO] pulse.integrity.agent: Registered integrity contract: driver_position v1.0.0
+2026-11-28 11:02:35,791 [INFO] pulse.integrity.agent: Registered integrity contract: weather_observation v1.0.0
+2026-11-28 11:02:35,791 [INFO] pulse.integrity.agent: IntegrityAgent reset for new session.
+2026-11-28 11:02:35,793 [INFO] pulse.integrity.agent: IntegrityAgent session initialized for f1-2023-silverstone-race with 20 drivers
+2026-11-28 11:02:35,793 [INFO] pulse.state.store: Session switched to HISTORICAL [f1-2023-silverstone-race] (20 drivers, file: E:\Caliberv2\captures\f1-2023-silverstone-race\entry_list.json)
+2026-11-28 11:02:35,794 [INFO] pulse.integrity.agent: Admitted session_t0 fact (provisional_first_event) for session f1-2023-silverstone-race
+2026-11-28 11:03:18,275 [INFO] pulse.replay.controller: Replay seek completed: target_index=36321 / 72642
+2026-11-28 11:03:18,542 [INFO] pulse.replay.controller: Replay seek completed: target_index=18000 / 72642
+2026-11-28 11:03:19,668 [INFO] pulse.replay.controller: Replay seek completed: target_index=36500 / 72642
+2026-11-28 11:03:20,077 [INFO] pulse.main: Shutting down PULSE Race Intelligence Engine...
+2026-11-28 11:03:20,077 [INFO] pulse.kafka: Stopping Kafka broker transport...
+2026-11-28 11:03:20,077 [INFO] pulse.kafka: Kafka broker transport stopped.
+2026-11-28 11:03:20,077 [INFO] pulse.main: Shutdown complete.
