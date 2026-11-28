@@ -97,7 +97,7 @@ class Timeline:
     __slots__ = ("bps", "_ts")
 
     def __init__(self, bps: Iterable[Tuple[int, S]] = ()):
-        pts = sorted(((int(t), S.parse(s)) for t, s in bps), key=lambda p: p[0])  # stable
+        pts = sorted(((t, S.parse(s)) for t, s in bps), key=lambda p: p[0])  # stable
         dedup: List[Tuple[int, S]] = []
         for t, s in pts:
             if dedup and dedup[-1][0] == t:

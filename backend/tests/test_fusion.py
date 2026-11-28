@@ -415,3 +415,35 @@ async def test_fusion_sia_unknown_suspect_degraded_and_finalized():
     assert fusion._scoped_assessments[("s10b", 1)].status == FindingStatus.CONFIRMED
 
 
+def test_driver_label_handles_dict_registry_and_models(monkeypatch):
+    """_driver_label reads projector dict entries ('name'/'initials') without AttributeError."""
+    from types import SimpleNamespace
+    from pulse.contracts import DriverState
+    from pulse.state import store as store_mod
+
+    fake_store = SimpleNamespace(
+        current_session_id="f1-2026-monaco-sim",
+        projector=SimpleNamespace(
+            driver_registry={
+                1: {"number": 1, "name": "Max Verstappen", "initials": "MV"},
+                4: {"number": 4, "name": "", "initials": "LN"},
+                16: DriverState(
+                    session_instance_id="f1-2026-monaco-sim",
+                    driver_number=16,
+                    display_name="Charles Leclerc",
+                    code="LEC",
+                ),
+            }
+        ),
+    )
+    monkeypatch.setattr(store_mod, "get_state_store", lambda: fake_store)
+
+    fusion = ConsequenceFusionEngine(bus=AsyncMock())
+    assert fusion._driver_label("f1-2026-monaco-sim", 1) == "Max Verstappen"
+    assert fusion._driver_label("f1-2026-monaco-sim", 4) == "#4 (LN)"
+    assert fusion._driver_label("f1-2026-monaco-sim", 16) == "Charles Leclerc"
+    assert fusion._driver_label("f1-2026-monaco-sim", 99) == "Driver #99"
+    assert fusion._driver_label("other-session", 1) == "Driver #1"
+
+
+

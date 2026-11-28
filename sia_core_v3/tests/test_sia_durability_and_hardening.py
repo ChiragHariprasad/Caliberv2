@@ -1,12 +1,12 @@
 """Formal verification of SIA Core v3 durability, schema consistency, finality quarantine, and clock determinism."""
 from __future__ import annotations
 
-import copy
 import json
 import sqlite3
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -16,16 +16,13 @@ sys.path.insert(0, str(REPO_ROOT / "backend"))
 
 from sia_core import (  # noqa: E402
     IntegrityEngine,
-    IntegrityState as S,
     OriginRegistry,
     SIAWALStore,
     explain,
     make_atom,
-    make_fact,
     make_guard,
     sha256_tagged,
     normalize_hash_hex,
-    verify_chain,
 )
 from sia_core.evaluator import EngineConfig, _supersede_atoms  # noqa: E402
 from sia_core.ledger import AtomRec  # noqa: E402
@@ -56,9 +53,15 @@ def _reg() -> OriginRegistry:
     })
 
 
+def _require_contract(contract_id: str) -> dict[str, Any]:
+    contract = get_contract_by_id(contract_id)
+    assert contract is not None, f"Missing contract: {contract_id}"
+    return contract
+
+
 def test_void_decision_matches_standard_v3_assessment_schema() -> None:
     eng = IntegrityEngine(registry=_reg(), config=EngineConfig(auto_open=False))
-    eng.register_contract(get_contract_by_id("lap_time"))
+    eng.register_contract(_require_contract("lap_time"))
     sc = {"session_id": "s-void", "driver_id": "31", "lap_number": "8"}
     iid = eng.open_decision("lap_time", sc, "2026-05-24T13:10:00Z")
     rec = eng.void_decision(iid, "2026-05-24T13:10:05Z", reason="DRIVER_RETIRED")
@@ -78,7 +81,7 @@ def test_void_decision_matches_standard_v3_assessment_schema() -> None:
 
 def test_pre_admission_finality_quarantine_does_not_mutate_ledger() -> None:
     eng = IntegrityEngine(registry=_reg(), config=EngineConfig(auto_open=False))
-    eng.register_contract(get_contract_by_id("weather_observation"))
+    eng.register_contract(_require_contract("weather_observation"))
     sc = {"session_id": "s-q"}
     iid = eng.open_decision("weather_observation", sc, "2026-05-24T13:00:00Z", known_at="2026-05-24T13:00:00Z")
     eng.admit_atom(make_atom("weather_reading", 25.0, "2026-05-24T13:00:05Z", sc, ["WEATHER_SERVICE"], unit="celsius"), "2026-05-24T13:00:06Z")
@@ -117,8 +120,8 @@ def test_sqlite_wal_durability_recovery_and_tamper_detection(tmp_path: Path) -> 
     db_path = tmp_path / "sia_wal_test.sqlite"
     wal = SIAWALStore(db_path, session_id="race-wal-1")
     eng = IntegrityEngine(registry=_reg(), config=EngineConfig(auto_open=False), wal=wal)
-    eng.register_contract(get_contract_by_id("weather_observation"))
-    eng.register_contract(get_contract_by_id("driver_position"))
+    eng.register_contract(_require_contract("weather_observation"))
+    eng.register_contract(_require_contract("driver_position"))
 
     sc_sess = {"session_id": "race-wal-1"}
     sc_drv = {"session_id": "race-wal-1", "driver_id": "16", "lap_number": "1"}

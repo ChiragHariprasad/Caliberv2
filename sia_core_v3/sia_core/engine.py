@@ -16,7 +16,7 @@ from .contract import Contract, Validation, parse_contract, validate_contract
 from .evaluator import EngineConfig, evaluate_decision
 from .ledger import Admission, Ledger
 from .model import (DecisionInstance, EvidenceAtom, GuardFact, OriginRegistry, ReferenceFact, SCOPE_FIELDS,
-                    norm_scope, scope_in, scope_projection)
+                    ScopeClass, norm_scope, scope_in, scope_projection)
 from .verdict import GENESIS, Assessment, BitemporalIndex, explain, make_record, revision_diff, verify_chain
 
 try:
@@ -443,5 +443,7 @@ def _reason(prev: dict, new: dict) -> str:
         return "FINALIZED"
     if any(w["code"] == "LATE_EVIDENCE_ADMITTED" for w in new["witnesses"]) and not any(w["code"] == "LATE_EVIDENCE_ADMITTED" for w in prev["witnesses"]):
         return "LATE_EVIDENCE"
-    ev_keys = lambda c: {n: (r["support_atom_ids"], r["reference_fact_ids"]) for n, r in c["roles"].items()}
+    def ev_keys(c: dict) -> dict:
+        return {n: (r["support_atom_ids"], r["reference_fact_ids"]) for n, r in c["roles"].items()}
+
     return "EVIDENCE_CHANGE" if ev_keys(prev) != ev_keys(new) else "CLOCK_EVENT"

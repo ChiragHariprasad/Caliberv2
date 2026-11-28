@@ -1,32 +1,66 @@
 """Property / adversarial tests for the claims the SIA design makes (Phase 4 of the roadmap)."""
+from __future__ import annotations
+
 import random
+import sys
+from pathlib import Path
+from typing import Any
 
 import pytest
 
-from sia_core import make_atom, make_fact, verify_chain
-from helpers import *
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+_SIA_ROOT = Path(__file__).resolve().parents[1]
+for _p in (str(_REPO_ROOT), str(_SIA_ROOT)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+from sia_core import EngineConfig, IntegrityEngine, make_fact  # noqa: E402
+from sia_core.contract import parse_contract, roles_of  # noqa: E402
+from sia_core.model import EvidenceAtom, ReferenceFact  # noqa: E402
+from sia_core.verdict import Assessment  # noqa: E402
+from sia_core_v3.tests.helpers import (  # noqa: E402
+    S,
+    SC,
+    SESSION,
+    T0,
+    atom,
+    contract,
+    engine,
+    lap_time_contract,
+    pit_speed_contract,
+    registry,
+    role,
+    ts,
+)
 
 
-def build(order_seed=None, ticks=(7,), extra=()):
+def _admit_item(e: IntegrityEngine, item: EvidenceAtom | ReferenceFact, kt: Any) -> None:
+    if isinstance(item, EvidenceAtom):
+        e.admit_atom(item, kt)
+    else:
+        e.admit_fact(item, kt)
+
+
+def build(order_seed: int | None = None, ticks: tuple[int, ...] = (7,), extra: tuple[Any, ...] = ()) -> tuple[IntegrityEngine, list[Assessment]]:
     """Same evidence, optional shuffled admission order within one knowledge instant."""
     e = engine(pit_speed_contract(), lap_time_contract())
     pit = e.open_decision("pit_speed", SC, T0, known_at=T0)
     lap = e.open_decision("lap_time", SC, T0, known_at=T0)
-    items = [
-        ("atom", atom("timing_speed", 61.2, 5, ["PITWALL"], unit="kph")),
-        ("atom", atom("vehicle_speed", 61.0, 5.1, ["CAR_SENSOR"], unit="kph")),
-        ("atom", atom("configured_distance", 2615.0, 1, ["TIMING_CONFIG"], scope=SESSION, unit="cm")),
-        ("fact", make_fact("track_geometry", SESSION, 2615.0, ["SURVEY"], unit="cm")),
-        ("fact", make_fact("calibration_bias", SESSION, 0.001, ["POP_MONITOR"], unit="ratio")),
-        ("atom", atom("lap_record", 90.10, 5, ["PITWALL"])),
-        ("atom", atom("lap_record", 90.11, 5.2, ["CAR_SENSOR"])),
-        ("atom", atom("lap_record", 90.12, 5.3, ["GPS"])),
+    items: list[EvidenceAtom | ReferenceFact] = [
+        atom("timing_speed", 61.2, 5, ["PITWALL"], unit="kph"),
+        atom("vehicle_speed", 61.0, 5.1, ["CAR_SENSOR"], unit="kph"),
+        atom("configured_distance", 2615.0, 1, ["TIMING_CONFIG"], scope=SESSION, unit="cm"),
+        make_fact("track_geometry", SESSION, 2615.0, ["SURVEY"], unit="cm"),
+        make_fact("calibration_bias", SESSION, 0.001, ["POP_MONITOR"], unit="ratio"),
+        atom("lap_record", 90.10, 5, ["PITWALL"]),
+        atom("lap_record", 90.11, 5.2, ["CAR_SENSOR"]),
+        atom("lap_record", 90.12, 5.3, ["GPS"]),
     ]
     if order_seed is not None:
         random.Random(order_seed).shuffle(items)
-    for kind, it in items:
-        (e.admit_atom if kind == "atom" else e.admit_fact)(it, ts(6))
-    last = None
+    for it in items:
+        _admit_item(e, it, ts(6))
+    last: list[Assessment] = []
     for t in ticks:
         last = [e.evaluate(pit, ts(t)), e.evaluate(lap, ts(t))]
     return e, last
@@ -49,10 +83,13 @@ class TestDeterminism:
         e2 = engine(pit_speed_contract(), lap_time_contract())
         for iid in e1.instances:
             e2.open_decision(e1.instances[iid].contract_id, e1.instances[iid].scope_dict, e1.instances[iid].opens_at, known_at=e1.instances[iid].registered_at)
-        recs = sorted([(r.seq, r.kt, "atom", r.atom) for rs in e1.ledger._atoms.values() for r in rs] +
-                      [(r.seq, r.kt, "fact", r.fact) for rs in e1.ledger._facts.values() for r in rs], key=lambda x: x[0])
-        for _s, kt, kind, it in recs:
-            (e2.admit_atom if kind == "atom" else e2.admit_fact)(it, kt)
+        recs: list[tuple[int, int, EvidenceAtom | ReferenceFact]] = sorted(
+            [(r.seq, r.kt, r.atom) for rs in e1.ledger._atoms.values() for r in rs]
+            + [(r.seq, r.kt, r.fact) for rs in e1.ledger._facts.values() for r in rs],
+            key=lambda x: x[0],
+        )
+        for _s, kt, it in recs:
+            _admit_item(e2, it, kt)
         for t in (7, 40, 95, 200):
             e2.tick(ts(t))
         for iid in e1.instances:
@@ -123,9 +160,7 @@ class TestFailClosed:
         assert "FUTURE_DATED_OBSERVATION" in {x["code"] for x in r.witnesses} and r.integrity_state != S.HEALTHY
 
     def test_search_budget_overflow_fails_closed_not_open(self):
-        e = IntegrityEngine(registry(), EngineConfig(M_max=3)) if False else None
-        from sia_core import EngineConfig, IntegrityEngine as IE
-        e = IE(registry(), EngineConfig(M_max=3))
+        e = IntegrityEngine(registry(), EngineConfig(M_max=3))
         e.register_contract(lap_time_contract())
         iid = e.open_decision("lap_time", SC, T0)
         for i in range(6):
@@ -140,9 +175,11 @@ class TestEnvelopeSoundness:
     def test_current_state_always_lies_within_the_previously_published_envelope(self, seed):
         """Late evidence (arriving before the cutoff, about the past) can never push the state outside the earlier envelope."""
         rnd = random.Random(seed)
-        c = contract("env", rnd.choice(["AND(a, b)", "OR(a, b)", "K_OF_N(2, a, b, c)", "AND(a, OR(b, c))"]),
-                     {n: role(freshness=rnd.choice([None, {"soft_age_s": 8, "hard_age_s": 20}])) if False else role() for n in "abc"})
-        from sia_core.contract import parse_contract, roles_of
+        c = contract(
+            "env",
+            rnd.choice(["AND(a, b)", "OR(a, b)", "K_OF_N(2, a, b, c)", "AND(a, OR(b, c))"]),
+            {n: role() for n in "abc"},
+        )
         used = roles_of(parse_contract(c).formula)
         c["roles"] = {n: c["roles"][n] for n in used}
         if rnd.random() < 0.4:
@@ -173,7 +210,7 @@ class TestEndToEndChainAcrossManyDecisions:
         e = engine(lap_time_contract())
         for lap in range(1, 11):
             sc = {**SC, "lap_number": lap}
-            iid = e.open_decision("lap_time", sc, ts(lap * 100), known_at=ts(lap * 100))
+            e.open_decision("lap_time", sc, ts(lap * 100), known_at=ts(lap * 100))
             e.admit_atom(atom("lap_record", 90.0 + lap * 0.01, lap * 100 + 5, ["PITWALL"], scope=sc), ts(lap * 100 + 6))
             e.admit_atom(atom("lap_record", 90.0 + lap * 0.01, lap * 100 + 5, ["CAR_SENSOR"], scope=sc), ts(lap * 100 + 6))
             e.tick(ts(lap * 100 + 7))

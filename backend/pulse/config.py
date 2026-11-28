@@ -1,4 +1,3 @@
-import os
 from functools import lru_cache
 
 from pydantic import AliasChoices, Field
@@ -110,7 +109,7 @@ class Settings(BaseSettings):
 
     @property
     def requires_control_auth(self) -> bool:
-        return bool(self.require_control_auth or not self.is_local_dev_env or self.is_non_loopback_host)
+        return self.require_control_auth or not self.is_local_dev_env or self.is_non_loopback_host
 
     def validate_security_posture(self) -> None:
         """Fail closed when auth is required or when exposed externally with local dev defaults."""

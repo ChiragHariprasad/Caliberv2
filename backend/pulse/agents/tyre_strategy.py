@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 import time
+from collections.abc import Sequence
 from typing import Any
 from uuid import uuid4
 
@@ -314,8 +315,9 @@ class TyreStrategyAgent(BaseAgent):
                     for d in (payload.get("affected_drivers") or [])
                     if isinstance(d, (int, float)) and 1 <= int(d) <= 99
                 ]
+                target_drivers: Sequence[int | None]
                 if dn is not None:
-                    target_drivers: list[int | None] = [dn]
+                    target_drivers = [dn]
                 elif affected:
                     target_drivers = affected[:6]
                 elif self.driver_stints:

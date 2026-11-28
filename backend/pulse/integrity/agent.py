@@ -72,6 +72,15 @@ logger = logging.getLogger("pulse.integrity.agent")
 
 INTEGRITY_TOPIC = "pulse.agent.integrity.findings.v1"
 
+_MISSING = object()
+
+
+def _enum_or_str(val: object) -> str:
+    """Return ``.value`` as ``str`` when present (e.g. Enum), otherwise ``str(val)``."""
+    raw = getattr(val, "value", _MISSING)
+    resolved = val if raw is _MISSING else raw
+    return resolved if isinstance(resolved, str) else str(resolved)
+
 
 class IntegrityAgent(BaseAgent):
     """Agent 6: Decision-scoped evidence integrity evaluation using SIA Core v3.
@@ -315,7 +324,7 @@ class IntegrityAgent(BaseAgent):
         deterministically to ``event_time_utc``. Explicit bitemporal delays during a session are preserved.
         """
         evt_us = parse_instant(envelope.time.event_time_utc.isoformat())
-        fields_set = getattr(envelope.time, "model_fields_set", set())
+        fields_set: set[str] = getattr(envelope.time, "model_fields_set", set())
         raw_ingest = envelope.time.ingest_time_utc
         if raw_ingest is None or (
             "ingest_time_utc" not in fields_set and parse_instant(raw_ingest.isoformat()) - evt_us > 86_400_000_000
@@ -789,12 +798,12 @@ class IntegrityAgent(BaseAgent):
                 "constraint_count": len(c.constraints),
                 "roles": {
                     rname: {
-                        "kind": r.kind.value if hasattr(r.kind, "value") else str(r.kind),
-                        "scope_class": r.scope_class.value if hasattr(r.scope_class, "value") else str(r.scope_class),
+                        "kind": _enum_or_str(r.kind),
+                        "scope_class": _enum_or_str(r.scope_class),
                         "admissible_source_origins": list(getattr(r, "admissible_source_origins", ()) or ()),
-                        "corroboration_mode": getattr(getattr(r, "corroboration", None), "mode", "INFORMATIONAL").value
-                        if hasattr(getattr(getattr(r, "corroboration", None), "mode", None), "value")
-                        else str(getattr(getattr(r, "corroboration", None), "mode", "INFORMATIONAL")),
+                        "corroboration_mode": _enum_or_str(
+                            getattr(getattr(r, "corroboration", None), "mode", "INFORMATIONAL")
+                        ),
                     }
                     for rname, r in c.roles.items()
                 },
@@ -882,8 +891,13 @@ class IntegrityAgent(BaseAgent):
         })
         eng = IntegrityEngine(registry=reg, config=EngineConfig(auto_open=False))
         sid = scenario_id.lower().strip()
+        contract_id = "pit_speed" if sid in {"monaco", "monaco_pit_bias", "pit_bias"} else "lap_time"
+        contract = get_contract_by_id(contract_id)
+        if contract is None:
+            raise ValueError(f"Unknown SIA LAB contract: {contract_id}")
+        eng.register_contract(contract)
+
         if sid in {"monaco", "monaco_pit_bias", "pit_bias"}:
-            eng.register_contract(get_contract_by_id("pit_speed"))
             sc = {"session_id": "lab-monaco-bias", "driver_id": "16", "lap_number": "1", "sector_number": "1"}
             iid = eng.open_decision("pit_speed", sc, "2026-05-24T13:00:00Z")
             eng.admit_atom(make_atom("timing_speed", 61.2, "2026-05-24T13:00:05Z", sc, ["PITWALL"], unit="kph"), "2026-05-24T13:00:06Z")
@@ -900,7 +914,6 @@ class IntegrityAgent(BaseAgent):
                 "explanation": sia_explain(res),
             }
         if sid in {"late_ref", "late_reference_fact", "late_evidence"}:
-            eng.register_contract(get_contract_by_id("lap_time"))
             sc = {"session_id": "lab-late-ref", "driver_id": "44", "lap_number": "12"}
             iid = eng.open_decision("lap_time", sc, "2026-05-24T13:00:00Z", known_at="2026-05-24T13:00:00Z")
             eng.admit_fact(make_fact("session_t0", {"session_id": "lab-late-ref"}, parse_instant("2026-05-24T13:00:00Z"), ["PITWALL"], unit="us"), "2026-05-24T13:00:00Z")
@@ -915,7 +928,6 @@ class IntegrityAgent(BaseAgent):
                 "explanation": sia_explain(res),
             }
         # Default: silent_feed_guard
-        eng.register_contract(get_contract_by_id("lap_time"))
         sc = {"session_id": "lab-silent-feed", "driver_id": "1", "lap_number": "5"}
         iid = eng.open_decision("lap_time", sc, "2026-05-24T13:00:00Z", known_at="2026-05-24T13:00:00Z")
         eng.admit_guard(make_guard("F1_FOM_TIMING", "STALLED", "2026-05-24T13:00:02Z"), "2026-05-24T13:00:03Z")

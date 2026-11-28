@@ -46,7 +46,7 @@ def parse_instant(x: Any) -> int:
 
 
 def fmt_instant(us: int) -> str:
-    dt = EPOCH + timedelta(microseconds=int(us))
+    dt = EPOCH + timedelta(microseconds=us)
     return f"{dt:%Y-%m-%dT%H:%M:%S}.{dt.microsecond:06d}Z"
 
 
@@ -55,7 +55,7 @@ def sec_to_us(x: Any) -> int:
 
 
 def us_to_sec(us: int) -> Decimal:
-    return Decimal(int(us)) / Decimal(US_PER_S)
+    return Decimal(us) / Decimal(US_PER_S)
 
 
 # --------------------------------------------------------------------------- quantisation

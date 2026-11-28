@@ -381,10 +381,11 @@ class VerticalSliceVerifier:
                         break
                     continue
                 for msg in msgs:
-                    if msg.error() or msg.value() is None:
+                    raw_val = msg.value()
+                    if msg.error() or raw_val is None:
                         continue
                     try:
-                        data = json.loads(msg.value().decode("utf-8"))
+                        data = json.loads(raw_val.decode("utf-8"))
                     except Exception:
                         continue
                     run_blk = data.get("run")
@@ -543,11 +544,9 @@ class VerticalSliceVerifier:
         }
         rc_events = [e for e in canonical_map.values() if e.event_type.upper() in rc_types]
 
-        findings: list[Finding] = []
         for env in rc_events:
             await self.agent_ec.on_event(NORMALISED_TOPICS["race_events"], self.session_id, env)
 
-        findings = [f for f in self.agent_ec.output_finding_ids]
         store = get_state_store()
         agent_findings = [f for f in store.findings if f.agent_id == self.agent_ec.agent_id]
 

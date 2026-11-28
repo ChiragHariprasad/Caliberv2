@@ -125,16 +125,16 @@ class Ledger:
         self.rejections.append({"kind": kind, "id": item_id, "code": code, "knowledge_time": None if kt is None else fmt_instant(kt)})
         return Admission("REJECTED", code, item_id)
 
-    def _common(self, kind: str, item, item_id: str, kt, expected_id: str):
+    def _common(self, kind: str, item: object, item_id: str, kt: object, expected_id: str) -> int | Admission:
         try:
-            kt = parse_instant(kt)
+            parsed_kt = parse_instant(kt)
         except (ValueError, TypeError):
-            return None, self._reject(kind, item_id, "MALFORMED_KNOWLEDGE_TIME", None)
-        if kt < self.clock:
-            return None, self._reject(kind, item_id, "KNOWLEDGE_TIME_REGRESSION", kt)
+            return self._reject(kind, item_id, "MALFORMED_KNOWLEDGE_TIME", None)
+        if parsed_kt < self.clock:
+            return self._reject(kind, item_id, "KNOWLEDGE_TIME_REGRESSION", parsed_kt)
         if expected_id != item_id:
-            return None, self._reject(kind, item_id, "ID_CONTENT_MISMATCH", kt)
-        return kt, None
+            return self._reject(kind, item_id, "ID_CONTENT_MISMATCH", parsed_kt)
+        return parsed_kt
 
     def _next(self, kt: int) -> int:
         self.clock = max(self.clock, kt)
@@ -142,9 +142,10 @@ class Ledger:
         return self._seq
 
     def admit_atom(self, atom: EvidenceAtom, knowledge_time) -> Admission:
-        kt, bad = self._common("atom", atom, atom.atom_id, knowledge_time, atom.recompute_id())
-        if bad:
-            return bad
+        checked = self._common("atom", atom, atom.atom_id, knowledge_time, atom.recompute_id())
+        if isinstance(checked, Admission):
+            return checked
+        kt = checked
         if atom.atom_id in self._ids:
             self.clock = max(self.clock, kt)
             return Admission("DUPLICATE", "DUPLICATE_ATOM", atom.atom_id)
@@ -169,9 +170,10 @@ class Ledger:
         return Admission("ACCEPTED", "OK", atom.atom_id)
 
     def admit_fact(self, fact: ReferenceFact, knowledge_time) -> Admission:
-        kt, bad = self._common("fact", fact, fact.fact_id, knowledge_time, fact.recompute_id())
-        if bad:
-            return bad
+        checked = self._common("fact", fact, fact.fact_id, knowledge_time, fact.recompute_id())
+        if isinstance(checked, Admission):
+            return checked
+        kt = checked
         if fact.fact_id in self._ids:
             self.clock = max(self.clock, kt)
             return Admission("DUPLICATE", "DUPLICATE_FACT", fact.fact_id)
@@ -194,9 +196,10 @@ class Ledger:
         return Admission("ACCEPTED", "OK", fact.fact_id)
 
     def admit_guard(self, guard: GuardFact, knowledge_time) -> Admission:
-        kt, bad = self._common("guard", guard, guard.guard_id, knowledge_time, guard.recompute_id())
-        if bad:
-            return bad
+        checked = self._common("guard", guard, guard.guard_id, knowledge_time, guard.recompute_id())
+        if isinstance(checked, Admission):
+            return checked
+        kt = checked
         if guard.guard_id in self._ids:
             return Admission("DUPLICATE", "DUPLICATE_GUARD", guard.guard_id)
         rec = GuardRec(guard, kt, self._next(kt))

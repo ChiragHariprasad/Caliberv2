@@ -27,8 +27,8 @@ from .model import (
 from .verdict import Assessment
 
 if TYPE_CHECKING:
-    from .contract import EngineConfig
     from .engine import IntegrityEngine
+    from .evaluator import EngineConfig
 
 
 class SIAWALStore:
@@ -435,25 +435,25 @@ class SIAWALStore:
                     ),
                 )
 
-            for recs in eng.ledger._atoms.values():
-                for rec in recs:
+            for atom_recs in eng.ledger._atoms.values():
+                for atom_rec in atom_recs:
                     self._conn.execute(
                         "INSERT OR IGNORE INTO sia_atoms (session_id, seq, atom_id, kt, atom_json) VALUES (?, ?, ?, ?, ?)",
-                        (self.session_id, rec.seq, rec.atom.atom_id, rec.kt, json.dumps(rec.atom.to_dict())),
+                        (self.session_id, atom_rec.seq, atom_rec.atom.atom_id, atom_rec.kt, json.dumps(atom_rec.atom.to_dict())),
                     )
 
-            for recs in eng.ledger._facts.values():
-                for rec in recs:
+            for fact_recs in eng.ledger._facts.values():
+                for fact_rec in fact_recs:
                     self._conn.execute(
                         "INSERT OR IGNORE INTO sia_facts (session_id, seq, fact_id, kt, fact_json) VALUES (?, ?, ?, ?, ?)",
-                        (self.session_id, rec.seq, rec.fact.fact_id, rec.kt, json.dumps(rec.fact.to_dict())),
+                        (self.session_id, fact_rec.seq, fact_rec.fact.fact_id, fact_rec.kt, json.dumps(fact_rec.fact.to_dict())),
                     )
 
-            for rec in eng.ledger.guards:
-                d = {**rec.guard.canonical(), "guard_id": rec.guard.guard_id}
+            for guard_rec in eng.ledger.guards:
+                d = {**guard_rec.guard.canonical(), "guard_id": guard_rec.guard.guard_id}
                 self._conn.execute(
                     "INSERT OR IGNORE INTO sia_guards (session_id, seq, guard_id, kt, guard_json) VALUES (?, ?, ?, ?, ?)",
-                    (self.session_id, rec.seq, rec.guard.guard_id, rec.kt, json.dumps(d)),
+                    (self.session_id, guard_rec.seq, guard_rec.guard.guard_id, guard_rec.kt, json.dumps(d)),
                 )
 
             for did in eng.index.decisions():

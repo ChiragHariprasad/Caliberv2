@@ -12,8 +12,9 @@ import math
 import statistics
 from collections import deque
 from dataclasses import dataclass
+from datetime import timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, SupportsFloat, SupportsInt
 
 from pulse.agents.fusion import ConsequenceFusionEngine
 from pulse.analytics.pace_and_tyre import (
@@ -71,11 +72,43 @@ def _quantile(sorted_vals: list[float], q: float) -> float:
     if not sorted_vals:
         return 0.0
     pos = max(0.0, min(1.0, q)) * (len(sorted_vals) - 1)
-    lo = int(math.floor(pos))
-    hi = int(math.ceil(pos))
+    lo = math.floor(pos)
+    hi = math.ceil(pos)
     if lo == hi:
         return sorted_vals[lo]
     return sorted_vals[lo] + (sorted_vals[hi] - sorted_vals[lo]) * (pos - lo)
+
+
+def _timedelta_seconds(val: object) -> float | None:
+    if not isinstance(val, timedelta):
+        return None
+    sec = float(val.total_seconds())
+    return sec if math.isfinite(sec) else None
+
+
+def _to_finite_int(val: object) -> int | None:
+    if val is None or isinstance(val, bool):
+        return None
+    if isinstance(val, int):
+        return val
+    if isinstance(val, SupportsFloat):
+        f = float(val)
+        return int(f) if math.isfinite(f) else None
+    if isinstance(val, SupportsInt):
+        return int(val)
+    if isinstance(val, str):
+        s = val.strip()
+        if not s:
+            return None
+        try:
+            return int(s)
+        except ValueError:
+            try:
+                f = float(s)
+                return int(f) if math.isfinite(f) else None
+            except ValueError:
+                return None
+    return None
 
 
 @dataclass
@@ -127,20 +160,15 @@ def load_fastf1_causal_laps(cache_dir: str | Path, year: int, gp_name: str) -> d
     if laps_df.empty:
         return {"session_id": f"{year}_{gp_name}", "total_laps": 0, "records": []}
 
-    total_laps = int(laps_df["LapNumber"].max()) if laps_df["LapNumber"].notna().any() else 0
+    total_laps = (_to_finite_int(laps_df["LapNumber"].max()) if laps_df["LapNumber"].notna().any() else None) or 0
     # Precompute causal lap start times per lap so interval_to_ahead at lap start uses only <= lap_start_time
     lap_starts_by_lap: dict[int, list[tuple[float, int]]] = {}
     for row in laps_df.itertuples():
-        ln = getattr(row, "LapNumber", None)
-        ls = getattr(row, "LapStartTime", None)
-        dn = getattr(row, "DriverNumber", None)
-        if ln is not None and ls is not None and str(ls) != "NaT" and dn is not None:
-            try:
-                sec = float(ls.total_seconds())
-                if math.isfinite(sec):
-                    lap_starts_by_lap.setdefault(int(ln), []).append((sec, int(dn)))
-            except Exception:
-                continue
+        ln = _to_finite_int(getattr(row, "LapNumber", None))
+        sec = _timedelta_seconds(getattr(row, "LapStartTime", None))
+        dn = _to_finite_int(getattr(row, "DriverNumber", None))
+        if ln is not None and sec is not None and dn is not None:
+            lap_starts_by_lap.setdefault(ln, []).append((sec, dn))
     for ln in lap_starts_by_lap:
         lap_starts_by_lap[ln].sort(key=lambda item: item[0])
 
@@ -151,13 +179,10 @@ def load_fastf1_causal_laps(cache_dir: str | Path, year: int, gp_name: str) -> d
     w_df = getattr(session, "weather_data", None)
     if w_df is not None and not w_df.empty and "Time" in w_df.columns and "Rainfall" in w_df.columns:
         for w_row in w_df.sort_values("Time").itertuples():
-            wt = getattr(w_row, "Time", None)
-            if wt is not None and str(wt) != "NaT":
-                try:
-                    rain_times.append(float(wt.total_seconds()))
-                    rain_flags.append(bool(getattr(w_row, "Rainfall", False)))
-                except Exception:
-                    continue
+            wt_sec = _timedelta_seconds(getattr(w_row, "Time", None))
+            if wt_sec is not None:
+                rain_times.append(wt_sec)
+                rain_flags.append(bool(getattr(w_row, "Rainfall", False)))
 
     # Sort strictly in causal crossing order using Time (completion timestamp), breaking ties by LapNumber
     laps_df = laps_df.sort_values(by=["LapNumber", "Time"], na_position="last")
@@ -168,36 +193,27 @@ def load_fastf1_causal_laps(cache_dir: str | Path, year: int, gp_name: str) -> d
     saw_sc_or_vsc = False
 
     for row in laps_df.itertuples():
-        lt = getattr(row, "LapTime", None)
-        if lt is None or str(lt) == "NaT":
-            continue
-        try:
-            lap_sec = float(lt.total_seconds())
-        except Exception:
-            continue
-        if not math.isfinite(lap_sec) or lap_sec <= 35.0 or lap_sec >= 300.0:
+        lap_sec = _timedelta_seconds(getattr(row, "LapTime", None))
+        if lap_sec is None or lap_sec <= 35.0 or lap_sec >= 300.0:
             continue
 
         cur_rainfall = False
-        comp_td = getattr(row, "Time", None)
-        if comp_td is not None and str(comp_td) != "NaT" and rain_times:
-            try:
-                comp_sec = float(comp_td.total_seconds())
-                r_idx = bisect_right(rain_times, comp_sec) - 1
-                if r_idx >= 0:
-                    cur_rainfall = rain_flags[r_idx]
-            except Exception:
-                pass
+        comp_sec = _timedelta_seconds(getattr(row, "Time", None))
+        if comp_sec is not None and rain_times:
+            r_idx = bisect_right(rain_times, comp_sec) - 1
+            if r_idx >= 0:
+                cur_rainfall = rain_flags[r_idx]
 
-        dn = int(row.DriverNumber)
-        lap_num = int(row.LapNumber)
-        stint_raw = getattr(row, "Stint", None)
-        stint_id = int(stint_raw) if stint_raw is not None and not math.isnan(float(stint_raw)) else 1
+        dn = _to_finite_int(getattr(row, "DriverNumber", None))
+        lap_num = _to_finite_int(getattr(row, "LapNumber", None))
+        if dn is None or lap_num is None:
+            continue
+        stint_parsed = _to_finite_int(getattr(row, "Stint", None))
+        stint_id = stint_parsed if stint_parsed is not None else 1
         comp = normalize_compound(getattr(row, "Compound", None))
-        age_raw = getattr(row, "TyreLife", None)
-        tyre_age = int(age_raw) if age_raw is not None and not math.isnan(float(age_raw)) else lap_num
-        pos_raw = getattr(row, "Position", None)
-        pos = int(pos_raw) if pos_raw is not None and not math.isnan(float(pos_raw)) else None
+        age_parsed = _to_finite_int(getattr(row, "TyreLife", None))
+        tyre_age = age_parsed if age_parsed is not None else lap_num
+        pos = _to_finite_int(getattr(row, "Position", None))
         team_name = str(getattr(row, "Team", None) or "UNKNOWN")
 
         is_pit_in = getattr(row, "PitInTime", None)
@@ -214,20 +230,16 @@ def load_fastf1_causal_laps(cache_dir: str | Path, year: int, gp_name: str) -> d
         if neut:
             last_neut_lap = max(last_neut_lap, lap_num)
         post_restart = (not neut) and (last_neut_lap > 0) and (0 < (lap_num - last_neut_lap) <= 5)
-        is_wet = bool(cur_rainfall or comp in {"INTERMEDIATE", "WET"})
+        is_wet = cur_rainfall or comp in {"INTERMEDIATE", "WET"}
 
         # Causal interval reconstruction from lap-start timestamps on same lap (never peeking future laps)
         interval_sec: float | None = None
-        ls_td = getattr(row, "LapStartTime", None)
-        if pos != 1 and ls_td is not None and str(ls_td) != "NaT" and lap_num in lap_starts_by_lap:
-            try:
-                my_start = float(ls_td.total_seconds())
-                candidates = lap_starts_by_lap[lap_num]
-                prev_starts = [t for t, other_dn in candidates if t < my_start and other_dn != dn]
-                if prev_starts:
-                    interval_sec = round(max(0.0, my_start - prev_starts[-1]), 3)
-            except Exception:
-                interval_sec = None
+        my_start = _timedelta_seconds(getattr(row, "LapStartTime", None))
+        if pos != 1 and my_start is not None and lap_num in lap_starts_by_lap:
+            candidates = lap_starts_by_lap[lap_num]
+            prev_starts = [t for t, other_dn in candidates if t < my_start and other_dn != dn]
+            if prev_starts:
+                interval_sec = round(max(0.0, my_start - prev_starts[-1]), 3)
 
         ca_status, _ = resolve_clean_air_status(position=pos, interval_sec=interval_sec, is_pit=is_pit)
         records.append(
@@ -314,7 +326,6 @@ def _eval_regression_fit(
         return 0.02, -1.5, 1.2
 
     # Simple 2-feature OLS via normal equations with ridge stabilizer
-    n = float(len(ys))
     s11 = sum(a * a for a in xs_age) + 1e-3
     s12 = sum(a * p for a, p in zip(xs_age, xs_prog))
     s22 = sum(p * p for p in xs_prog) + 1e-3
@@ -560,19 +571,21 @@ def _summarize_predictions(pts: list[LapPredictionPoint]) -> dict[str, Any]:
             "mean_pi95_width_sec": None,
             "calibration_gap_from_95pct": None,
         }
-    errs = [p.actual_sec - p.pred_sec for p in eval_pts if p.pred_sec is not None]
+    errs: list[float] = []
+    cov_hits = 0
+    widths: list[float] = []
+    for p in eval_pts:
+        pred = p.pred_sec
+        if pred is not None:
+            errs.append(p.actual_sec - pred)
+        lo = p.ci95_low_sec
+        hi = p.ci95_high_sec
+        if lo is not None and hi is not None:
+            if lo <= p.actual_sec <= hi:
+                cov_hits += 1
+            widths.append(hi - lo)
     abs_errs = [abs(e) for e in errs]
-    cov_hits = [
-        1
-        for p in eval_pts
-        if p.ci95_low_sec is not None and p.ci95_high_sec is not None and p.ci95_low_sec <= p.actual_sec <= p.ci95_high_sec
-    ]
-    widths = [
-        (p.ci95_high_sec - p.ci95_low_sec)
-        for p in eval_pts
-        if p.ci95_low_sec is not None and p.ci95_high_sec is not None
-    ]
-    cov = len(cov_hits) / len(eval_pts)
+    cov = cov_hits / len(eval_pts)
     return {
         "n_target_laps": len(pts),
         "n_predicted": len(eval_pts),
@@ -735,13 +748,14 @@ def _ablate_shrinkage_on_races(races: list[dict[str, Any]]) -> dict[str, Any]:
                         total_laps=rec.total_laps,
                     )
             est = d_local.estimate_degradation(race["session_id"], dn, compound=train_part[0].compound)
-            if est.driver_stint_slope is None:
+            raw_slope = est.driver_stint_slope
+            if raw_slope is None:
                 continue
             base_lap = train_part[-1].lap_number
             base_sec = train_part[-1].lap_sec
             for t in test_part:
                 dl = t.lap_number - base_lap
-                pred_raw = base_sec + (est.driver_stint_slope - fuel_burn) * dl
+                pred_raw = base_sec + (raw_slope - fuel_burn) * dl
                 pred_shrunk = base_sec + (est.slope_sec_per_lap - fuel_burn) * dl
                 err_unpooled.append(abs(t.lap_sec - pred_raw))
                 err_shrunk.append(abs(t.lap_sec - pred_shrunk))

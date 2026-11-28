@@ -166,7 +166,7 @@ def _supersede_atoms(recs: List[AtomRec]) -> List[AtomRec]:
         if not (same_proc or shared_src):
             continue
         seen = {r.atom.atom_id}
-        cur_id = target_id
+        cur_id: Optional[str] = target_id
         cyclic = False
         while cur_id and cur_id in by_id:
             if cur_id in seen:
@@ -200,7 +200,7 @@ def _supersede_facts(recs: List[FactRec]) -> List[FactRec]:
         if not (set(r.fact.origins) & set(target.fact.origins)):
             continue
         seen = {r.fact.fact_id}
-        cur_id = target_id
+        cur_id: Optional[str] = target_id
         cyclic = False
         while cur_id and cur_id in by_id:
             if cur_id in seen:
@@ -488,37 +488,50 @@ def _eval_constraint(ctx: _Ctx, cs: ConstraintSpec, roles: Dict[str, RoleResult]
         st = tl.state_at(ctx.K)
         return ConstraintResult(cs.id, tl, st, closed, _possible(st, closed, False), cutoff, wit, [])
 
-    if any(r.rep is None for r in ops):
-        return unevaluable("operand evidence not available: " + ",".join(r.name for r in ops if r.rep is None))
+    reps: List[_Obs] = []
+    missing_names: List[str] = []
+    for r in ops:
+        if r.rep is None:
+            missing_names.append(r.name)
+        else:
+            reps.append(r.rep)
+    if missing_names:
+        return unevaluable("operand evidence not available: " + ",".join(missing_names))
     p, k = cs.params, cs.kind
     horizon = min(ctx.K, ctx.inst.opens_at + ctx.c.cutoff_us)
     ok, detail = True, ""
     if k == "interval":
-        dur, st_r, en_r = ops
+        st_r, en_r = ops[1], ops[2]
+        dur_rep = reps[0]
         target: TimeClass = p["time_class"]
         conv = []
         for r in (st_r, en_r):
             spec = ctx.c.roles[r.name]
-            rr = resolve_time(TypedTime(r.rep_time_us, spec.value_time_class), target, lambda ft: ctx.lookup_fact(ft, ctx.scope, horizon))
+            vtc = spec.value_time_class
+            rep_t = r.rep_time_us
+            if vtc is None or rep_t is None:
+                return unevaluable(f"cannot resolve typed time for {r.name}: missing value_time_class or rep_time_us")
+            rr = resolve_time(TypedTime(rep_t, vtc), target, lambda ft: ctx.lookup_fact(ft, ctx.scope, horizon))
             if rr.time is None:
-                return unevaluable(f"cannot convert {r.name} ({spec.value_time_class.value}->{target.value}): missing {list(rr.missing) or 'legal path'}")
+                return unevaluable(f"cannot convert {r.name} ({vtc.value}->{target.value}): missing {list(rr.missing) or 'legal path'}")
             conv.append(rr.time.value)
-        dv = _num(dur.rep.value)
+        dv = _num(dur_rep.value)
         if dv is None:
             ok, detail = False, "duration is not numeric"
         else:
             diff = abs(dv - us_to_sec(conv[1] - conv[0]))
             ok = diff <= p["tolerance"]
             detail = f"|duration {dv} - (end-start) {us_to_sec(conv[1] - conv[0])}| = {diff} (tol {p['tolerance']})"
+    elif k == "equals":
+        ok = str(reps[0].value) == str(reps[1].value)
+        detail = f"{reps[0].value!r} vs {reps[1].value!r}"
     else:
-        vals = [_num(r.rep.value) for r in ops]
-        if k == "equals":
-            ok = str(ops[0].rep.value) == str(ops[1].rep.value)
-            detail = f"{ops[0].rep.value!r} vs {ops[1].rep.value!r}"
-        elif any(v is None for v in vals):
+        raw_vals = [_num(rep.value) for rep in reps]
+        nums = [v for v in raw_vals if v is not None]
+        if len(nums) != len(raw_vals):
             ok, detail = False, "non-numeric operand"
         elif k == "bounds":
-            v, lo, hi = vals[0], p.get("lo"), p.get("hi")
+            v, lo, hi = nums[0], p.get("lo"), p.get("hi")
             ok = (lo is None or v >= lo) and (hi is None or v <= hi)
             detail = f"value {v} outside [{lo}, {hi}]" if not ok else f"value {v} within [{lo}, {hi}]"
             unc = p.get("uncertainty")
@@ -527,23 +540,23 @@ def _eval_constraint(ctx: _Ctx, cs: ConstraintSpec, roles: Dict[str, RoleResult]
                     thresh = lo if (lo is not None and abs(v - lo) <= unc) else hi
                     wit.append(("WITHIN_UNCERTAINTY", cs.id, f"value {v} is within uncertainty ±{unc} of threshold {thresh}"))
         elif k == "abs_diff":
-            d = abs(vals[0] - vals[1])
-            ok, detail = d <= p["tolerance"], f"|{vals[0]} - {vals[1]}| = {d} (tol {p['tolerance']})"
+            d = abs(nums[0] - nums[1])
+            ok, detail = d <= p["tolerance"], f"|{nums[0]} - {nums[1]}| = {d} (tol {p['tolerance']})"
         elif k == "ratio":
-            if vals[1] == 0:
+            if nums[1] == 0:
                 ok, detail = False, "division by zero"
             else:
-                r_ = vals[0] / vals[1]
+                r_ = nums[0] / nums[1]
                 dev = abs(r_ - 1)
-                ok, detail = dev <= p["tolerance"], f"{vals[0]}/{vals[1]} = {r_:.6f}, |ratio-1| = {dev:.6f} (tol {p['tolerance']})"
+                ok, detail = dev <= p["tolerance"], f"{nums[0]}/{nums[1]} = {r_:.6f}, |ratio-1| = {dev:.6f} (tol {p['tolerance']})"
         else:  # linear
-            tot = sum(cf * v for cf, v in zip(p["coeffs"], vals))
+            tot = sum(cf * v for cf, v in zip(p["coeffs"], nums))
             ok, detail = abs(tot) <= p["tolerance"], f"sum(coeff*value) = {tot} (tol {p['tolerance']})"
     state = S.HEALTHY if ok else S.SUSPECT
     edges: List[Edge] = []
     if not ok:
         wit.append(("CONSTRAINT_VIOLATION", cs.id, f"{k}: {detail}"))
-        edges.append(Edge(frozenset().union(*[r.rep.deps for r in ops]), f"{cs.id}: {detail}", tuple(r.rep.oid for r in ops)))
+        edges.append(Edge(frozenset().union(*[rep.deps for rep in reps]), f"{cs.id}: {detail}", tuple(rep.oid for rep in reps)))
     tl = Timeline([(opens, S.UNKNOWN), (max(opens, start), state)])
     st = tl.state_at(ctx.K)
     return ConstraintResult(cs.id, tl, st, closed, _possible(st, closed), start, wit, edges)
@@ -587,7 +600,7 @@ class Diagnosis:
 def diagnose(edges: List[Edge], items: Dict[str, FrozenSet[str]], f: int, cfg: EngineConfig) -> Diagnosis:
     """Theorem G4-I (conservative). Hypotheses are sets of faulty dependency tokens (<= f); an observation is
     excluded only if EVERY inclusion-minimal admissible hypothesis removes it. Otherwise the verdict is ambiguous."""
-    E = frozenset()
+    E: FrozenSet[str] = frozenset()
     if not edges:
         return Diagnosis("NONE", E, E, [], [])
     uni = sorted({d for e in edges for d in e.deps})

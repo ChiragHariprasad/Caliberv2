@@ -3,6 +3,7 @@ from __future__ import annotations
 import logging
 import time
 from collections import deque
+from collections.abc import Mapping
 from typing import Any
 
 from pulse.agents.base import BaseAgent
@@ -65,12 +66,23 @@ class ConsequenceFusionEngine(BaseAgent):
     def _driver_label(self, session_id: str, driver_number: int) -> str:
         try:
             from pulse.state.store import get_state_store
-            reg = get_state_store().projector.driver_registry
-            drv = reg.get(driver_number)
-            if drv and drv.display_name:
-                return drv.display_name
-            if drv and drv.code:
-                return f"#{driver_number} ({drv.code})"
+
+            store = get_state_store()
+            if session_id and store.current_session_id and store.current_session_id != session_id:
+                return f"Driver #{driver_number}"
+            drv = store.projector.driver_registry.get(driver_number)
+            if drv is None:
+                return f"Driver #{driver_number}"
+            if isinstance(drv, Mapping):
+                name = drv.get("display_name") or drv.get("name")
+                code = drv.get("code") or drv.get("initials")
+            else:
+                name = getattr(drv, "display_name", None) or getattr(drv, "name", None)
+                code = getattr(drv, "code", None) or getattr(drv, "initials", None)
+            if isinstance(name, str) and name.strip():
+                return name.strip()
+            if isinstance(code, str) and code.strip():
+                return f"#{driver_number} ({code.strip()})"
         except Exception:
             pass
         return f"Driver #{driver_number}"
@@ -86,7 +98,7 @@ class ConsequenceFusionEngine(BaseAgent):
         res = finding.result or {}
         unc = finding.uncertainty or {}
         comp = str(res.get("completeness") or unc.get("completeness") or "").upper()
-        return bool(res.get("missing_telemetry") is True or comp in {"MISSING", "UNAVAILABLE"})
+        return res.get("missing_telemetry") is True or comp in {"MISSING", "UNAVAILABLE"}
 
     def _detect_conflicts(self, session_id: str, driver_number: int, current_finding: Finding) -> list[str]:
         conflicts: list[str] = []
@@ -209,7 +221,7 @@ class ConsequenceFusionEngine(BaseAgent):
             if f.assessment_status in {FindingStatus.CONFIRMED, FindingStatus.OBSERVED}
             and not self._finding_missing_telemetry(f)
         })
-        return sia_healthy_finalized, bool(has_calibrated_pace or distinct_calibrated_agents >= 2)
+        return sia_healthy_finalized, (has_calibrated_pace or distinct_calibrated_agents >= 2)
 
     def _classify_v2_status(
         self,
