@@ -1,162 +1,23 @@
 {
-  "nodes": [
-    {
-      "id": "title",
-      "x": 0,
-      "y": -140,
-      "width": 480,
-      "height": 80,
-      "type": "text",
-      "text": "## CALIBRE Core Relationship Graph\nPost-migration verified graph",
-      "color": "4"
-    },
-    {
-      "id": "n0",
-      "x": -420,
-      "y": 0,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Files/CALIBRE/__init__.py.md",
-      "color": "1"
-    },
-    {
-      "id": "n1",
-      "x": 0,
-      "y": 0,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Files/CALIBRE/durable.py.md",
-      "color": "2"
-    },
-    {
-      "id": "n2",
-      "x": 420,
-      "y": 0,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Files/CALIBRE/archive.py.md",
-      "color": "3"
-    },
-    {
-      "id": "n3",
-      "x": -420,
-      "y": 220,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Files/CALIBRE/capture_archive.py.md",
-      "color": "4"
-    },
-    {
-      "id": "n4",
-      "x": 0,
-      "y": 220,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Files/CALIBRE/admission.py.md",
-      "color": "5"
-    },
-    {
-      "id": "n5",
-      "x": 420,
-      "y": 220,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Files/CALIBRE/kafka_io.py.md",
-      "color": "1"
-    },
-    {
-      "id": "n6",
-      "x": -420,
-      "y": 440,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Files/CALIBRE/agents/spatial.py.md",
-      "color": "2"
-    },
-    {
-      "id": "n7",
-      "x": 0,
-      "y": 440,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Files/CALIBRE/contracts/catalogue.py.md",
-      "color": "3"
-    },
-    {
-      "id": "n8",
-      "x": 420,
-      "y": 440,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Files/Scripts/archive_capture.py.md",
-      "color": "4"
-    }
-  ],
-  "edges": [
-    {
-      "id": "e1",
-      "fromNode": "n0",
-      "toNode": "n1",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "SIA_ROOT"
-    },
-    {
-      "id": "e2",
-      "fromNode": "n1",
-      "toNode": "n2",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "MANIFEST"
-    },
-    {
-      "id": "e3",
-      "fromNode": "n2",
-      "toNode": "n3",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "BUNDLE"
-    },
-    {
-      "id": "e4",
-      "fromNode": "n1",
-      "toNode": "n4",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "JCS_DIGEST"
-    },
-    {
-      "id": "e5",
-      "fromNode": "n8",
-      "toNode": "n3",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "ARCHIVE_CLI"
-    },
-    {
-      "id": "e6",
-      "fromNode": "n6",
-      "toNode": "n7",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "A3_SPATIAL"
-    },
-    {
-      "id": "e7",
-      "fromNode": "n5",
-      "toNode": "n0",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "PULSE_BRIDGE"
-    }
-  ]
+	"nodes":[
+		{"id":"title","type":"text","text":"## CALIBRE Core Relationship Graph\nPost-migration verified graph","x":-60,"y":-520,"width":480,"height":80,"color":"4"},
+		{"id":"n7","type":"file","file":"Files/CALIBRE/contracts/catalogue.py.md","x":-600,"y":-105,"width":360,"height":170,"color":"3"},
+		{"id":"n1","type":"file","file":"Files/CALIBRE/durable.py.md","x":-60,"y":160,"width":360,"height":170,"color":"2"},
+		{"id":"n6","type":"file","file":"Files/CALIBRE/agents/spatial.py.md","x":-1120,"y":245,"width":360,"height":170,"color":"2"},
+		{"id":"n0","type":"file","file":"Files/CALIBRE/__init__.py.md","x":-520,"y":415,"width":360,"height":170,"color":"1"},
+		{"id":"n5","type":"file","file":"Files/CALIBRE/kafka_io.py.md","x":-1120,"y":680,"width":360,"height":170,"color":"1"},
+		{"id":"n4","type":"file","file":"Files/CALIBRE/admission.py.md","x":660,"y":510,"width":360,"height":170,"color":"5"},
+		{"id":"n3","type":"file","file":"Files/CALIBRE/capture_archive.py.md","x":1280,"y":-360,"width":360,"height":170,"color":"4"},
+		{"id":"n2","type":"file","file":"Files/CALIBRE/archive.py.md","x":360,"y":-360,"width":360,"height":170,"color":"3"},
+		{"id":"n8","type":"file","file":"Files/Scripts/archive_capture.py.md","x":660,"y":-10,"width":360,"height":170,"color":"4"}
+	],
+	"edges":[
+		{"id":"e1","fromNode":"n0","fromSide":"right","toNode":"n1","toSide":"left","label":"SIA_ROOT"},
+		{"id":"e2","fromNode":"n1","fromSide":"right","toNode":"n2","toSide":"left","label":"MANIFEST"},
+		{"id":"e3","fromNode":"n2","fromSide":"right","toNode":"n3","toSide":"left","label":"BUNDLE"},
+		{"id":"e4","fromNode":"n1","fromSide":"right","toNode":"n4","toSide":"left","label":"JCS_DIGEST"},
+		{"id":"e5","fromNode":"n8","fromSide":"right","toNode":"n3","toSide":"left","label":"ARCHIVE_CLI"},
+		{"id":"e6","fromNode":"n6","fromSide":"right","toNode":"n7","toSide":"left","label":"A3_SPATIAL"},
+		{"id":"e7","fromNode":"n5","fromSide":"right","toNode":"n0","toSide":"left","label":"PULSE_BRIDGE"}
+	]
 }

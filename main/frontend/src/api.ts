@@ -106,6 +106,29 @@ export async function selectSession(sessionId: string): Promise<any> {
 }
 
 /**
+ * Live F1 SignalR Timing APIs
+ */
+export async function fetchLiveStatus(): Promise<any | null> {
+  return await fetchJson<any>('/live/status');
+}
+
+export async function fetchLiveState(): Promise<any | null> {
+  return await fetchJson<any>('/live/state');
+}
+
+export async function startLiveStream(options?: {
+  host?: string;
+  protocol?: 'auto' | 'core' | 'legacy';
+  include_telemetry?: boolean;
+}): Promise<any | null> {
+  return await postJson<any>('/live/start', options ?? {});
+}
+
+export async function stopLiveStream(): Promise<any | null> {
+  return await postJson<any>('/live/stop');
+}
+
+/**
  * Backend Replay Controller APIs
  */
 export async function fetchReplayStatus(): Promise<ReplayStatusData | null> {
@@ -247,6 +270,7 @@ export interface StreamCallbacks {
   onAgentFindingUpdate?: (data: any) => void;
   onImpactAssessmentUpdate?: (data: any) => void;
   onReplayStatusUpdate?: (data: ReplayStatusData) => void;
+  onLiveTimingUpdate?: (data: any) => void;
   onHeartbeat?: (data: any) => void;
   onConnectionChange?: (state: 'CONNECTED' | 'RECONNECTING' | 'DISCONNECTED') => void;
 }
@@ -367,6 +391,14 @@ export function connectEventStream(
           if (e.lastEventId) lastEventId = e.lastEventId;
           const parsed = JSON.parse(e.data);
           cbs.onReplayStatusUpdate?.(parsed.data ?? parsed);
+        } catch {}
+      });
+
+      eventSource.addEventListener('LIVE_TIMING_UPDATED', (e: MessageEvent) => {
+        try {
+          if (e.lastEventId) lastEventId = e.lastEventId;
+          const parsed = JSON.parse(e.data);
+          cbs.onLiveTimingUpdate?.(parsed.data ?? parsed);
         } catch {}
       });
 

@@ -260,6 +260,35 @@ class StateStore:
             logger.info("Session switched to SIMULATION [%s]", session_id)
             self.notify_session_state()
             self.notify_driver_state()
+            return
+
+        if meta.availability_status == "AVAILABLE_LIVE":
+            self.projector.circuit_id = meta.circuit_id
+            self.projector.session_name = meta.grand_prix_name
+            self.projector.session_type = meta.session_type
+            self.projector.current_lap = 1
+            self.projector.total_laps = meta.total_laps
+            self.projector.active_lifecycle = "NONE"
+            self.projector.active_event = "GREEN_FLAG"
+            self.projector.active_event_display = "Green Flag"
+            self.projector.status = "Live Feed Ready"
+            self.projector.elapsed_time = "00:00:00"
+            self.projector.data_mode = "LIVE"
+            self.projector.drivers = {}
+            self.projector.timeline = []
+            self.projector.official_notices = []
+            self.findings.clear()
+            self.latest_assessments.clear()
+            self.assessment_history.clear()
+
+            if "agent-06-integrity" in self.agents and not ia_restored:
+                try:
+                    self.agents["agent-06-integrity"].initialize_session_grid(session_id, [])
+                except Exception as e:
+                    logger.debug("Failed initializing live session on integrity agent: %s", e)
+            logger.info("Session switched to LIVE [%s]", session_id)
+            self.notify_session_state()
+            self.notify_driver_state()
 
     def record_canonical_event(self, envelope: EventEnvelope) -> None:
         """Applies canonical event to projector, updates telemetry stats, and pushes SSE notifications."""
@@ -395,6 +424,10 @@ class StateStore:
     def notify_integrity_state(self, integrity_payload: dict[str, Any]) -> None:
         """Push integrity assessment updates to SSE listeners."""
         self._notify_listeners("INTEGRITY_STATE_UPDATED", integrity_payload)
+
+    def notify_live_timing(self, live_payload: dict[str, Any]) -> None:
+        """Push live merged F1 SignalR state (timing tower + sectors + raw streams) via SSE."""
+        self._notify_listeners("LIVE_TIMING_UPDATED", live_payload)
 
     # --- SSE Subscription & Event Delivery ---
 

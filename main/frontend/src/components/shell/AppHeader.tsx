@@ -27,6 +27,8 @@ export interface AppHeaderProps {
 }
 
 export const SESSION_OPTIONS = [
+  // Present Live F1 SignalR Timing Stream
+  { id: 'f1-live-current', circuitId: 'lusail', label: 'Live F1 Timing · Active Grand Prix (Qatar / Lusail) [Live]' },
   // Landmark Controversy Historical Corpus
   { id: 'f1-2021-abu-dhabi', circuitId: 'yas_marina', label: 'Abu Dhabi Grand Prix 2021 · Yas Marina (5.281 km) [Historical]' },
   { id: 'f1-2021-belgium', circuitId: 'spa', label: 'Belgian Grand Prix 2021 · Spa-Francorchamps (7.004 km) [Historical]' },
@@ -92,6 +94,16 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
 
           <button
             type="button"
+            className={`nav-tab-btn ${activeView === 'LIVE_TIMING' ? 'active' : ''}`}
+            onClick={() => onChangeView('LIVE_TIMING')}
+            title="Live Timing Tower: Unauthenticated F1 SignalR timing, mini-sectors, race control & raw streams"
+          >
+            <ZapIcon size={14} className="nav-icon" />
+            <span>Live F1 Timing</span>
+          </button>
+
+          <button
+            type="button"
             className={`nav-tab-btn ${activeView === 'INTEGRITY_BOARD' ? 'active' : ''}`}
             onClick={() => onChangeView('INTEGRITY_BOARD')}
             title="Integrity Board: Multi-contract evidence matrix & 3-click inspector"
@@ -143,8 +155,15 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             value={sessionId}
             onChange={(e) => handleSessionChange(e.target.value)}
           >
+            <optgroup label="Live F1 Telemetry Stream (Public SignalR)">
+              {SESSION_OPTIONS.filter((s) => s.id === 'f1-live-current').map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.label}
+                </option>
+              ))}
+            </optgroup>
             <optgroup label="FIA Historical Controversy Corpus (2021–2024)">
-              {SESSION_OPTIONS.filter((s) => s.id.includes('historical') || !s.id.includes('sim') && !s.id.includes('preview')).map((s) => (
+              {SESSION_OPTIONS.filter((s) => s.id !== 'f1-live-current' && (s.id.includes('historical') || (!s.id.includes('sim') && !s.id.includes('preview')))).map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.label}
                 </option>

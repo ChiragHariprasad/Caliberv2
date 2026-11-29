@@ -11,17 +11,14 @@
             "id": "5559942317f1c978",
             "type": "leaf",
             "state": {
-              "type": "canvas",
+              "type": "markdown",
               "state": {
-                "file": "Canvas/Master Architecture.canvas",
-                "viewState": {
-                  "x": 140,
-                  "y": -70,
-                  "zoom": -0.7564079339280958
-                }
+                "file": "00 - Start Here.md",
+                "mode": "source",
+                "source": false
               },
-              "icon": "lucide-layout-dashboard",
-              "title": "Master Architecture"
+              "icon": "lucide-file",
+              "title": "00 - Start Here"
             }
           }
         ]
@@ -193,8 +190,31 @@
   },
   "active": "5559942317f1c978",
   "lastOpenFiles": [
-    "Subsystems/CALIBRE Core.md",
+    "13 - Unresolved Dependencies.md",
     "12 - Relocation Mapping.md",
-    "00 - Start Here.md"
+    "11 - Historical Development.md",
+    "10 - Tests and Validation.md",
+    "09 - Execution and Runtime Flow.md",
+    "08 - Environment and Configuration.md",
+    "07 - Dataset Lineage.md",
+    "06 - Database Architecture.md",
+    "05 - Classification Overview.md",
+    "04 - File Dependency Map.md",
+    "00 - Start Here.md",
+    "Subsystems/CALIBRE Core.md",
+    "Subsystems/Analytics & Evaluation.md",
+    "Classification/Unresolved.md",
+    "Classification/Main Needed.md",
+    "Classification/Legacy.md",
+    "Canvas/Relocation Plan.canvas",
+    "Canvas/PULSE Backend Dependency Graph.canvas",
+    "Canvas/Master Architecture.canvas",
+    "Canvas/Legacy vs Active Code Map.canvas",
+    "Canvas/Kafka and Flink Streaming Graph.canvas",
+    "Canvas/Frontend Component Graph.canvas",
+    "Canvas/Dataset Lineage Graph.canvas",
+    "Canvas/Database and WAL Topology.canvas",
+    "Canvas/Test Coverage Graph.canvas",
+    "Canvas/SIA Verification Architecture.canvas"
   ]
 }

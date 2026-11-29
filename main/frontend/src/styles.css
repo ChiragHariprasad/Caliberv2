@@ -6878,3 +6878,200 @@ section {
   flex-direction: column;
   gap: 12px;
 }
+
+/* ============================================================
+   Live F1 SignalR Timing View (merged from f1_ui.py)
+   ============================================================ */
+.live-timing-view-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.live-control-banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+}
+
+.live-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.live-title-row h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.live-meta-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.live-pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(15, 23, 42, 0.55);
+  color: #cbd5e1;
+}
+
+.live-pill--green {
+  border-color: #2ecc71;
+  color: #2ecc71;
+}
+
+.live-pill--amber {
+  border-color: #f5c518;
+  color: #f5c518;
+}
+
+.live-pill--red {
+  border-color: #ff5252;
+  color: #ff5252;
+}
+
+.live-pill--dim {
+  color: #94a3b8;
+}
+
+.live-control-banner__right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.live-telemetry-counters {
+  display: flex;
+  gap: 14px;
+  font-size: 0.76rem;
+  color: #94a3b8;
+}
+
+.live-table-wrap {
+  overflow-x: auto;
+}
+
+.live-timing-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.live-timing-table th {
+  text-align: left;
+  padding: 6px 8px;
+  color: #94a3b8;
+  border-bottom: 1px solid var(--border-subtle);
+  font-weight: 600;
+}
+
+.live-timing-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.live-timing-table th.num,
+.live-timing-table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.live-timing-row {
+  cursor: pointer;
+}
+
+.live-timing-row:hover td {
+  background: rgba(56, 189, 248, 0.08);
+}
+
+.live-timing-table .purple { color: #c084fc; font-weight: 700; }
+.live-timing-table .green { color: #2ecc71; }
+.live-timing-table .amber { color: #f5c518; }
+.live-timing-table .red { color: #ff5252; font-weight: 700; }
+.live-timing-table .blue { color: #38bdf8; font-weight: 700; }
+.live-timing-table .dim { color: #94a3b8; }
+
+.live-empty-cell {
+  padding: 24px;
+  text-align: center;
+  color: #94a3b8;
+}
+
+.mini-sectors-wrap {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.mini-sec-group {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.mini-sec-bar {
+  display: inline-block;
+  width: 5px;
+  height: 10px;
+  border-radius: 1px;
+}
+
+.tyre-stints-wrap {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.tyre-tag {
+  font-weight: 700;
+}
+
+.tyre-tag small {
+  font-weight: 400;
+  margin-left: 2px;
+  color: #94a3b8;
+}
+
+.live-rc-list,
+.live-raw-streams {
+  max-height: 360px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.78rem;
+}
+
+.live-rc-item {
+  padding: 6px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.live-raw-details summary {
+  cursor: pointer;
+  color: #94a3b8;
+  padding: 4px 0;
+}
+
+.live-raw-details pre {
+  margin: 4px 0 8px;
+  padding: 8px;
+  background: #0d1117;
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  max-height: 260px;
+  overflow: auto;
+  font-size: 0.72rem;
+}

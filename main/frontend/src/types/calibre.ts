@@ -15,7 +15,7 @@
 /**
  * Five primary operational views in PULSE.
  */
-export type PulseView = 'TRACKSIDE' | 'INTEGRITY_BOARD' | 'SIA_LOGIC_LAB' | 'AGENTS_PIPELINE' | 'REPLAY_AUDIT';
+export type PulseView = 'TRACKSIDE' | 'LIVE_TIMING' | 'INTEGRITY_BOARD' | 'SIA_LOGIC_LAB' | 'AGENTS_PIPELINE' | 'REPLAY_AUDIT';
 
 /**
  * The strict 4-state algebraic lattice ordered:

@@ -352,7 +352,14 @@ async def lifespan(app: FastAPI):
         except asyncio.TimeoutError:
             logger.warning("Timed out waiting for Kafka normalized consumer partition assignment")
 
-    # 8. Initialize backend ReplayController (preserve WAL on startup crash recovery)
+    # 8. Initialize backend ReplayController and live SignalR ingestion service
+    from pulse.stream.live_service import get_live_timing_service
+    live_svc = get_live_timing_service()
+
+    async def emit_live_envelope(envelope: EventEnvelope) -> None:
+        await process_replay_event(envelope, publish=True)
+
+    live_svc.set_emitter(emit_live_envelope)
     replay_controller.set_event_processor(process_replay_event)
     replay_controller.set_reset_hook(normalizer.reset)
     store.switch_session(replay_controller.session_id, preserve_wal=bool(wal_path))
@@ -362,6 +369,8 @@ async def lifespan(app: FastAPI):
 
     # Teardown
     logger.info("Shutting down PULSE Race Intelligence Engine...")
+    live_svc.set_emitter(None)
+    await live_svc.stop()
     replay_controller.set_event_processor(None)
     replay_controller.set_reset_hook(None)
     if kafka_consumer_task:

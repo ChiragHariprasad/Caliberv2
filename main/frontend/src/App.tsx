@@ -5,6 +5,7 @@ import {
   fetchCircuit,
   fetchContracts,
   fetchDecisions,
+  fetchLiveState,
   fetchReplayStatus,
   fetchVerdict,
   fetchVerdictExplanation,
@@ -34,6 +35,7 @@ import { DecisionInspector } from './components/integrity/DecisionInspector';
 import { SiaLogicLabView } from './components/logic_lab/SiaLogicLabView';
 import { AgentsPipelineView } from './components/agents/AgentsPipelineView';
 import { ReplayAuditView } from './components/replay/ReplayAuditView';
+import { LiveTimingView } from './components/live/LiveTimingView';
 import { fallbackSnapshot } from './data';
 import type {
   Assessment,
@@ -59,6 +61,7 @@ export default function App() {
   const [inspectingDriverNumber, setInspectingDriverNumber] = useState<number | null>(null);
   const [activeEvidenceAssessment, setActiveEvidenceAssessment] = useState<Assessment | null>(null);
   const [replayStatusData, setReplayStatusData] = useState<ReplayStatusData | null>(null);
+  const [liveTimingState, setLiveTimingState] = useState<any | null>(null);
   const [connectionStatus, setConnectionStatus] = useState<'CONNECTED' | 'RECONNECTING' | 'DISCONNECTED'>('DISCONNECTED');
   const [switchingToSession, setSwitchingToSession] = useState<string | null>(null);
 
@@ -85,6 +88,8 @@ export default function App() {
       setReplayStatusData(rStatus);
       if (rStatus.sessionId) setSessionId(rStatus.sessionId);
     }
+    const lState = await fetchLiveState();
+    if (lState) setLiveTimingState(lState);
   };
 
   // Switch session handler
@@ -227,6 +232,11 @@ export default function App() {
           elapsed: rStatus.elapsed ?? prev.elapsed,
           lastUpdated: 'live',
         }));
+      },
+      onLiveTimingUpdate: (livePayload) => {
+        if (livePayload) {
+          setLiveTimingState(livePayload);
+        }
       },
       onImpactAssessmentUpdate: (assessment) => {
         setSnapshot((prev) => {
@@ -544,7 +554,19 @@ export default function App() {
         )}
 
         {/* ============================================================ */}
-        {/* VIEW 2: INTEGRITY BOARD (Multi-contract matrix & inspector)   */}
+        {/* VIEW 2: LIVE F1 TIMING (SignalR public timing & raw streams)  */}
+        {/* ============================================================ */}
+        {activeView === 'LIVE_TIMING' && (
+          <LiveTimingView
+            liveState={liveTimingState}
+            onRefresh={refreshState}
+            onSelectDriver={(num) => setSelectedDriverNumber(num)}
+            onInspectDriver={(num) => setInspectingDriverNumber(num)}
+          />
+        )}
+
+        {/* ============================================================ */}
+        {/* VIEW 3: INTEGRITY BOARD (Multi-contract matrix & inspector)   */}
         {/* ============================================================ */}
         {activeView === 'INTEGRITY_BOARD' && (
           <div className="integrity-board-view-container">

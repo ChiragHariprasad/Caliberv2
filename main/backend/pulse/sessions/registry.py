@@ -286,7 +286,36 @@ SESSION_REGISTRY: dict[str, SessionMetadata] = {
         total_laps=0,
         source_provenance="PREVIEW_GEOMETRY_CATALOGUE",
         availability_status="NO_SESSION_DATA",
+        timing_baseline="Homologated Circuit Geometry Preview (No Live Timing)",
         description="Circuit geometry asset available. No historical capture or simulated session data loaded.",
+    ),
+    # 13. Present Live F1 Session (SignalR Public Streams — Qatar / Lusail & any active session)
+    "f1-live-current": SessionMetadata(
+        session_id="f1-live-current",
+        season=2026,
+        grand_prix_name="Live Formula 1 Timing Feed (Qatar / Lusail Active Session)",
+        circuit_id="lusail",
+        session_type="RACE",
+        capture_id=None,
+        available_feeds=[
+            "SESSION_ENTRY_LIST",
+            "LAP_TIMING",
+            "PIT_STOPS",
+            "RACE_CONTROL_NOTICES",
+            "WEATHER_OBSERVATIONS",
+            "SECTOR_MINI_SECTORS",
+        ],
+        entry_list_count=20,
+        session_duration_ms=7200000,
+        total_laps=57,
+        source_provenance="F1_LIVETIMING_SIGNALR_PUBLIC",
+        availability_status="AVAILABLE_LIVE",
+        dataset_classification="LIVE_PUBLIC_SIGNALR",
+        data_regime="PUBLIC",
+        is_synthetic=False,
+        licence_reference="F1-LIVETIMING-PUBLIC-SIGNALR",
+        timing_baseline="Live F1 SignalR Public Streams (livetiming.formula1.com)",
+        description="Real-time unauthenticated Formula 1 SignalR timing stream (SessionInfo, TimingData, TimingAppData, DriverList, TrackStatus, WeatherData, RaceControlMessages).",
     ),
 }
 
@@ -294,6 +323,14 @@ SESSION_REGISTRY: dict[str, SessionMetadata] = {
 def _apply_honest_session_provenance() -> None:
     """Enforce accurate regime, classification, licence, and baseline timing metadata per session."""
     for sid, meta in SESSION_REGISTRY.items():
+        if meta.availability_status == "AVAILABLE_LIVE":
+            meta.source_provenance = "F1_LIVETIMING_SIGNALR_PUBLIC"
+            meta.dataset_classification = "LIVE_PUBLIC_SIGNALR"
+            meta.data_regime = "PUBLIC"
+            meta.is_synthetic = False
+            meta.licence_reference = "F1-LIVETIMING-PUBLIC-SIGNALR"
+            meta.timing_baseline = "Live F1 SignalR Public Streams (livetiming.formula1.com)"
+            continue
         if sid in {"f1-2026-monaco-sim", "f1-2026-suzuka-race"}:
             meta.source_provenance = "PULSE_SYNTHETIC_SIMULATOR"
             meta.availability_status = "AVAILABLE_SIMULATION"

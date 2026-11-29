@@ -1,162 +1,23 @@
 {
-  "nodes": [
-    {
-      "id": "title",
-      "x": 0,
-      "y": -140,
-      "width": 480,
-      "height": 80,
-      "type": "text",
-      "text": "## Test Coverage Graph\nPost-migration verified graph",
-      "color": "4"
-    },
-    {
-      "id": "n0",
-      "x": -420,
-      "y": 0,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "10 - Tests and Validation.md",
-      "color": "1"
-    },
-    {
-      "id": "n1",
-      "x": 0,
-      "y": 0,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Files/Root/pytest.ini.md",
-      "color": "2"
-    },
-    {
-      "id": "n2",
-      "x": 420,
-      "y": 0,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Files/SIA/tests/test_formal_invariants.py.md",
-      "color": "3"
-    },
-    {
-      "id": "n3",
-      "x": -420,
-      "y": 220,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Files/SIA/tests/test_phase_j_sia_semantics.py.md",
-      "color": "4"
-    },
-    {
-      "id": "n4",
-      "x": 0,
-      "y": 220,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Files/CALIBRE/tests/test_agents_and_contracts.py.md",
-      "color": "5"
-    },
-    {
-      "id": "n5",
-      "x": 420,
-      "y": 220,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Files/CALIBRE/tests/test_durable_platform.py.md",
-      "color": "1"
-    },
-    {
-      "id": "n6",
-      "x": -420,
-      "y": 440,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Files/Backend/tests/test_phase4_reliability.py.md",
-      "color": "2"
-    },
-    {
-      "id": "n7",
-      "x": 0,
-      "y": 440,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Files/Backend/tests/test_phase_j_security.py.md",
-      "color": "3"
-    },
-    {
-      "id": "n8",
-      "x": 420,
-      "y": 440,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Files/Backend/tests/test_kafka_integration_t1_t10.py.md",
-      "color": "4"
-    }
-  ],
-  "edges": [
-    {
-      "id": "e1",
-      "fromNode": "n1",
-      "toNode": "n2",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "COLLECTS"
-    },
-    {
-      "id": "e2",
-      "fromNode": "n1",
-      "toNode": "n3",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "COLLECTS"
-    },
-    {
-      "id": "e3",
-      "fromNode": "n1",
-      "toNode": "n4",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "COLLECTS"
-    },
-    {
-      "id": "e4",
-      "fromNode": "n1",
-      "toNode": "n5",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "COLLECTS"
-    },
-    {
-      "id": "e5",
-      "fromNode": "n1",
-      "toNode": "n6",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "COLLECTS"
-    },
-    {
-      "id": "e6",
-      "fromNode": "n1",
-      "toNode": "n7",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "COLLECTS"
-    },
-    {
-      "id": "e7",
-      "fromNode": "n1",
-      "toNode": "n8",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "MANUAL_T2"
-    }
-  ]
+	"nodes":[
+		{"id":"title","x":0,"y":-140,"width":480,"height":80,"type":"text","text":"## Test Coverage Graph\nPost-migration verified graph","color":"4"},
+		{"id":"n0","x":-420,"y":0,"width":360,"height":170,"type":"file","file":"10 - Tests and Validation.md","color":"1"},
+		{"id":"n1","x":0,"y":0,"width":360,"height":170,"type":"file","file":"Files/Root/pytest.ini.md","color":"2"},
+		{"id":"n2","x":420,"y":0,"width":360,"height":170,"type":"file","file":"Files/SIA/tests/test_formal_invariants.py.md","color":"3"},
+		{"id":"n3","x":-420,"y":220,"width":360,"height":170,"type":"file","file":"Files/SIA/tests/test_phase_j_sia_semantics.py.md","color":"4"},
+		{"id":"n4","x":0,"y":220,"width":360,"height":170,"type":"file","file":"Files/CALIBRE/tests/test_agents_and_contracts.py.md","color":"5"},
+		{"id":"n5","x":420,"y":220,"width":360,"height":170,"type":"file","file":"Files/CALIBRE/tests/test_durable_platform.py.md","color":"1"},
+		{"id":"n6","x":-420,"y":440,"width":360,"height":170,"type":"file","file":"Files/Backend/tests/test_phase4_reliability.py.md","color":"2"},
+		{"id":"n7","x":0,"y":440,"width":360,"height":170,"type":"file","file":"Files/Backend/tests/test_phase_j_security.py.md","color":"3"},
+		{"id":"n8","x":420,"y":440,"width":360,"height":170,"type":"file","file":"Files/Backend/tests/test_kafka_integration_t1_t10.py.md","color":"4"}
+	],
+	"edges":[
+		{"id":"e1","fromNode":"n1","toNode":"n2","fromSide":"right","toSide":"left","label":"COLLECTS"},
+		{"id":"e2","fromNode":"n1","toNode":"n3","fromSide":"right","toSide":"left","label":"COLLECTS"},
+		{"id":"e3","fromNode":"n1","toNode":"n4","fromSide":"right","toSide":"left","label":"COLLECTS"},
+		{"id":"e4","fromNode":"n1","toNode":"n5","fromSide":"right","toSide":"left","label":"COLLECTS"},
+		{"id":"e5","fromNode":"n1","toNode":"n6","fromSide":"right","toSide":"left","label":"COLLECTS"},
+		{"id":"e6","fromNode":"n1","toNode":"n7","fromSide":"right","toSide":"left","label":"COLLECTS"},
+		{"id":"e7","fromNode":"n1","toNode":"n8","fromSide":"right","toSide":"left","label":"MANUAL_T2"}
+	]
 }

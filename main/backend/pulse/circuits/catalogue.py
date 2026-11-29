@@ -41,10 +41,28 @@ def load_all_circuits() -> dict[str, CircuitGeometry]:
     return _CIRCUITS_CACHE
 
 
+_CIRCUIT_ALIASES = {
+    "losail": "lusail",
+    "lusail": "lusail",
+    "qatar": "lusail",
+    "qa-2004": "lusail",
+    "yas marina": "yas_marina",
+    "abu dhabi": "yas_marina",
+    "spa-francorchamps": "spa",
+    "jeddah corniche": "jeddah",
+    "red bull ring": "red_bull_ring",
+    "albert park": "albert_park",
+    "circuit of the americas": "cota",
+    "las vegas strip": "las_vegas",
+}
+
+
 def get_circuit(circuit_id: str) -> CircuitGeometry | None:
-    """Retrieves a specific circuit geometry by ID (e.g., 'monaco', 'silverstone', 'suzuka')."""
+    """Retrieves a specific circuit geometry by ID or known alias (e.g., 'monaco', 'lusail', 'losail')."""
     circuits = load_all_circuits()
-    return circuits.get(circuit_id.lower())
+    key = circuit_id.strip().lower()
+    resolved = _CIRCUIT_ALIASES.get(key, key)
+    return circuits.get(resolved)
 
 
 def list_circuits() -> list[dict[str, Any]]:

@@ -245,6 +245,14 @@ class RaceStateProjector:
 
         if event_type == "SESSION_STARTED":
             self.session_instance_id = envelope.session.session_id
+            if p.get("circuit_id"):
+                self.circuit_id = str(p["circuit_id"])
+            if p.get("meeting_name"):
+                self.session_name = str(p["meeting_name"])
+            if p.get("session_name") and not p.get("meeting_name"):
+                self.session_name = str(p["session_name"])
+            if p.get("session_type"):
+                self.session_type = str(p["session_type"])
             self.current_lap = p.get("lap", 1)
             self.total_laps = p.get("total_laps", 57)
             self._add_timeline(envelope.event_id, "Session Started", "Green flag racing underway.", "control")

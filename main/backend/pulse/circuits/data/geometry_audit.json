@@ -98,5 +98,15 @@
     "drs_zones": "not supplied by source; cleared",
     "track_boundaries": "not supplied by source; cleared",
     "checksum_sha256": "a2db93b5d60f31a341d23e6f39d4fd5aa97d1d1bf941f103a48c1bb5267902dc"
+  },
+  {
+    "file": "lusail.json",
+    "source_id": "qa-2004",
+    "centreline_vertices": 107,
+    "corner_markers_preserved": 16,
+    "pit_lane_geometry": "not supplied by source; cleared",
+    "drs_zones": "not supplied by source; cleared",
+    "track_boundaries": "not supplied by source; cleared",
+    "checksum_sha256": "fa098df3ecf7d6882aeed778af936e747664daae83788310925c037473758c7b"
   }
 ]

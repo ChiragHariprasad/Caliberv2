@@ -1,224 +1,30 @@
 {
-  "nodes": [
-    {
-      "id": "title",
-      "x": 0,
-      "y": -140,
-      "width": 480,
-      "height": 80,
-      "type": "text",
-      "text": "## PULSE Master Architecture\nPost-migration verified graph",
-      "color": "4"
-    },
-    {
-      "id": "n0",
-      "x": -420,
-      "y": 0,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Subsystems/PULSE Backend.md",
-      "color": "1"
-    },
-    {
-      "id": "n1",
-      "x": 0,
-      "y": 0,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Subsystems/SIA Core.md",
-      "color": "2"
-    },
-    {
-      "id": "n2",
-      "x": 420,
-      "y": 0,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Subsystems/CALIBRE Core.md",
-      "color": "3"
-    },
-    {
-      "id": "n3",
-      "x": -420,
-      "y": 220,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Subsystems/Kafka Pipeline.md",
-      "color": "4"
-    },
-    {
-      "id": "n4",
-      "x": 0,
-      "y": 220,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Subsystems/Flink Processing.md",
-      "color": "5"
-    },
-    {
-      "id": "n5",
-      "x": 420,
-      "y": 220,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Subsystems/Multi Agent System.md",
-      "color": "1"
-    },
-    {
-      "id": "n6",
-      "x": -420,
-      "y": 440,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Subsystems/Integrity Bridge.md",
-      "color": "2"
-    },
-    {
-      "id": "n7",
-      "x": 0,
-      "y": 440,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Subsystems/Frontend.md",
-      "color": "3"
-    },
-    {
-      "id": "n8",
-      "x": 420,
-      "y": 440,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Subsystems/Replay Architecture.md",
-      "color": "4"
-    },
-    {
-      "id": "n9",
-      "x": -420,
-      "y": 660,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Subsystems/Analytics & Evaluation.md",
-      "color": "5"
-    },
-    {
-      "id": "n10",
-      "x": 0,
-      "y": 660,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Subsystems/Data Acquisition & Captures.md",
-      "color": "1"
-    },
-    {
-      "id": "n11",
-      "x": 420,
-      "y": 660,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Subsystems/Verification & Testing.md",
-      "color": "2"
-    }
-  ],
-  "edges": [
-    {
-      "id": "e1",
-      "fromNode": "n0",
-      "toNode": "n1",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "IMPORTS"
-    },
-    {
-      "id": "e2",
-      "fromNode": "n2",
-      "toNode": "n1",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "IMPORTS"
-    },
-    {
-      "id": "e3",
-      "fromNode": "n2",
-      "toNode": "n0",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "kafka_io"
-    },
-    {
-      "id": "e4",
-      "fromNode": "n3",
-      "toNode": "n4",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "NORMALIZES"
-    },
-    {
-      "id": "e5",
-      "fromNode": "n4",
-      "toNode": "n5",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "FEEDS"
-    },
-    {
-      "id": "e6",
-      "fromNode": "n5",
-      "toNode": "n6",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "VERIFIES"
-    },
-    {
-      "id": "e7",
-      "fromNode": "n6",
-      "toNode": "n1",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "COMMITS"
-    },
-    {
-      "id": "e8",
-      "fromNode": "n0",
-      "toNode": "n7",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "SSE / REST"
-    },
-    {
-      "id": "e9",
-      "fromNode": "n8",
-      "toNode": "n5",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "REPLAYS"
-    },
-    {
-      "id": "e10",
-      "fromNode": "n10",
-      "toNode": "n8",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "CAPTURES"
-    },
-    {
-      "id": "e11",
-      "fromNode": "n11",
-      "toNode": "n0",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "TESTS"
-    }
-  ]
+	"nodes":[
+		{"id":"n0","type":"file","file":"Subsystems/PULSE Backend.md","x":-420,"y":0,"width":360,"height":170,"color":"1"},
+		{"id":"n2","type":"file","file":"Subsystems/CALIBRE Core.md","x":-1200,"y":525,"width":360,"height":170,"color":"3"},
+		{"id":"n8","type":"file","file":"Subsystems/Replay Architecture.md","x":840,"y":1200,"width":360,"height":170,"color":"4"},
+		{"id":"n11","type":"file","file":"Subsystems/Verification & Testing.md","x":-1020,"y":-270,"width":360,"height":170,"color":"2"},
+		{"id":"n9","type":"file","file":"Subsystems/Analytics & Evaluation.md","x":-660,"y":1115,"width":360,"height":170,"color":"5"},
+		{"id":"n10","type":"file","file":"Subsystems/Data Acquisition & Captures.md","x":120,"y":1200,"width":360,"height":170,"color":"1"},
+		{"id":"title","type":"text","text":"## PULSE Master Architecture\nPost-migration verified graph","x":120,"y":-720,"width":480,"height":80,"color":"4"},
+		{"id":"n7","type":"file","file":"Subsystems/Frontend.md","x":240,"y":-270,"width":360,"height":170,"color":"3"},
+		{"id":"n3","type":"file","file":"Subsystems/Kafka Pipeline.md","x":420,"y":220,"width":360,"height":170,"color":"4"},
+		{"id":"n4","type":"file","file":"Subsystems/Flink Processing.md","x":1020,"y":-170,"width":360,"height":170,"color":"5"},
+		{"id":"n1","type":"file","file":"Subsystems/SIA Core.md","x":240,"y":610,"width":360,"height":170,"color":"2"},
+		{"id":"n6","type":"file","file":"Subsystems/Integrity Bridge.md","x":940,"y":440,"width":520,"height":170,"color":"2"},
+		{"id":"n5","type":"file","file":"Subsystems/Multi Agent System.md","x":2120,"y":525,"width":360,"height":170,"color":"1"}
+	],
+	"edges":[
+		{"id":"e1","fromNode":"n0","fromSide":"right","toNode":"n1","toSide":"left","label":"IMPORTS"},
+		{"id":"e2","fromNode":"n2","fromSide":"right","toNode":"n1","toSide":"left","label":"IMPORTS"},
+		{"id":"e3","fromNode":"n2","fromSide":"right","toNode":"n0","toSide":"left","label":"kafka_io"},
+		{"id":"e4","fromNode":"n3","fromSide":"right","toNode":"n4","toSide":"left","label":"NORMALIZES"},
+		{"id":"e5","fromNode":"n4","fromSide":"right","toNode":"n5","toSide":"top","label":"FEEDS"},
+		{"id":"e6","fromNode":"n5","fromSide":"left","toNode":"n6","toSide":"right","label":"VERIFIES"},
+		{"id":"e7","fromNode":"n6","fromSide":"left","toNode":"n1","toSide":"right","label":"COMMITS"},
+		{"id":"e8","fromNode":"n0","fromSide":"right","toNode":"n7","toSide":"left","label":"SSE / REST"},
+		{"id":"e9","fromNode":"n8","fromSide":"right","toNode":"n5","toSide":"bottom","label":"REPLAYS"},
+		{"id":"e10","fromNode":"n10","fromSide":"right","toNode":"n8","toSide":"left","label":"CAPTURES"},
+		{"id":"e11","fromNode":"n11","fromSide":"right","toNode":"n0","toSide":"left","label":"TESTS"}
+	]
 }

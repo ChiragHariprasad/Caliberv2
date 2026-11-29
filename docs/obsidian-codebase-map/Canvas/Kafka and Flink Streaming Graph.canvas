@@ -1,154 +1,22 @@
 {
-  "nodes": [
-    {
-      "id": "title",
-      "x": 0,
-      "y": -140,
-      "width": 480,
-      "height": 80,
-      "type": "text",
-      "text": "## Kafka and Flink Streaming Graph\nPost-migration verified graph",
-      "color": "4"
-    },
-    {
-      "id": "n0",
-      "x": -420,
-      "y": 0,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Files/Root/docker-compose.kafka.yml.md",
-      "color": "1"
-    },
-    {
-      "id": "n1",
-      "x": 0,
-      "y": 0,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Files/Docker/flink/lib/flink-sql-connector-kafka-3.1.0-1.18.jar.md",
-      "color": "2"
-    },
-    {
-      "id": "n2",
-      "x": 420,
-      "y": 0,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Files/Backend/pulse/topics.py.md",
-      "color": "3"
-    },
-    {
-      "id": "n3",
-      "x": -420,
-      "y": 220,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Files/Backend/pulse/stream/kafka_io.py.md",
-      "color": "4"
-    },
-    {
-      "id": "n4",
-      "x": 0,
-      "y": 220,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Files/Backend/pulse/stream/kafka_client.py.md",
-      "color": "5"
-    },
-    {
-      "id": "n5",
-      "x": 420,
-      "y": 220,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Files/Backend/pulse/stream/flink/manager.py.md",
-      "color": "1"
-    },
-    {
-      "id": "n6",
-      "x": -420,
-      "y": 440,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Files/Backend/pulse/stream/flink/jobs/normalizer_job.sql.md",
-      "color": "2"
-    },
-    {
-      "id": "n7",
-      "x": 0,
-      "y": 440,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Files/Scripts/benchmark_phase_j_kafka_sustained.py.md",
-      "color": "3"
-    },
-    {
-      "id": "n8",
-      "x": 420,
-      "y": 440,
-      "width": 360,
-      "height": 170,
-      "type": "file",
-      "file": "Files/Backend/tests/test_kafka_integration_t1_t10.py.md",
-      "color": "4"
-    }
-  ],
-  "edges": [
-    {
-      "id": "e1",
-      "fromNode": "n0",
-      "toNode": "n1",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "MOUNTS_JAR"
-    },
-    {
-      "id": "e2",
-      "fromNode": "n2",
-      "toNode": "n3",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "70_TOPICS"
-    },
-    {
-      "id": "e3",
-      "fromNode": "n3",
-      "toNode": "n4",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "PRODUCER_CONSUMER"
-    },
-    {
-      "id": "e4",
-      "fromNode": "n5",
-      "toNode": "n6",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "SUBMITS_SQL"
-    },
-    {
-      "id": "e5",
-      "fromNode": "n3",
-      "toNode": "n7",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "BENCHMARKS"
-    },
-    {
-      "id": "e6",
-      "fromNode": "n3",
-      "toNode": "n8",
-      "fromSide": "right",
-      "toSide": "left",
-      "label": "CHAOS_TESTS"
-    }
-  ]
+	"nodes":[
+		{"id":"n1","type":"file","file":"Files/Docker/flink/lib/flink-sql-connector-kafka-3.1.0-1.18.jar.md","x":0,"y":0,"width":360,"height":170,"color":"2"},
+		{"id":"n6","type":"file","file":"Files/Backend/pulse/stream/flink/jobs/normalizer_job.sql.md","x":-420,"y":440,"width":360,"height":170,"color":"2"},
+		{"id":"n0","type":"file","file":"Files/Root/docker-compose.kafka.yml.md","x":-780,"y":-360,"width":360,"height":170,"color":"1"},
+		{"id":"n3","type":"file","file":"Files/Backend/pulse/stream/kafka_io.py.md","x":1000,"y":270,"width":360,"height":170,"color":"4"},
+		{"id":"n4","type":"file","file":"Files/Backend/pulse/stream/kafka_client.py.md","x":1840,"y":610,"width":360,"height":170,"color":"5"},
+		{"id":"n8","type":"file","file":"Files/Backend/tests/test_kafka_integration_t1_t10.py.md","x":1600,"y":0,"width":360,"height":170,"color":"4"},
+		{"id":"n5","type":"file","file":"Files/Backend/pulse/stream/flink/manager.py.md","x":-960,"y":695,"width":360,"height":170,"color":"1"},
+		{"id":"n7","type":"file","file":"Files/Scripts/benchmark_phase_j_kafka_sustained.py.md","x":1960,"y":270,"width":360,"height":170,"color":"3"},
+		{"id":"n2","type":"file","file":"Files/Backend/pulse/topics.py.md","x":300,"y":270,"width":360,"height":170,"color":"3"},
+		{"id":"title","type":"text","text":"## Kafka and Flink Streaming Graph\nPost-migration verified graph","x":-60,"y":-640,"width":1060,"height":160,"color":"4"}
+	],
+	"edges":[
+		{"id":"e1","fromNode":"n0","fromSide":"right","toNode":"n1","toSide":"left","label":"MOUNTS_JAR"},
+		{"id":"e2","fromNode":"n2","fromSide":"right","toNode":"n3","toSide":"left","label":"70_TOPICS"},
+		{"id":"e3","fromNode":"n3","fromSide":"right","toNode":"n4","toSide":"left","label":"PRODUCER_CONSUMER"},
+		{"id":"e4","fromNode":"n5","fromSide":"right","toNode":"n6","toSide":"left","label":"SUBMITS_SQL"},
+		{"id":"e5","fromNode":"n3","fromSide":"right","toNode":"n7","toSide":"left","label":"BENCHMARKS"},
+		{"id":"e6","fromNode":"n3","fromSide":"right","toNode":"n8","toSide":"left","label":"CHAOS_TESTS"}
+	]
 }

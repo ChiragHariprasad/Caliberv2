@@ -121,6 +121,13 @@ class ReplayController:
             self.status = ReplayStatus.READY
             return False
 
+        if meta.availability_status == "AVAILABLE_LIVE":
+            self.session_id = session_id
+            self.capture_id = ""
+            self.mode = "LIVE"
+            self.status = ReplayStatus.READY
+            return True
+
         self.session_id = session_id
         self.capture_id = meta.capture_id or session_id
         self.mode = "REPLAY" if meta.availability_status == "AVAILABLE_HISTORICAL" else "SIMULATED"
@@ -190,6 +197,13 @@ class ReplayController:
         cur_lap = sess.get("lap", 1)
         tot_laps = sess.get("totalLaps", 52)
         elapsed_str = sess.get("elapsed", "00:00:00")
+        total_events = len(self.envelopes)
+        published_count = self.published_count
+        if self.mode == "LIVE":
+            from pulse.stream.live_service import get_live_timing_service
+            ls = get_live_timing_service()
+            published_count = ls.envelopes_emitted
+            total_events = max(ls.hub.frames_received, published_count)
 
         return {
             "sessionId": self.session_id,
@@ -200,20 +214,25 @@ class ReplayController:
             "mode": self.mode,
             "speed": self.speed,
             "allowedSpeeds": self.ALLOWED_SPEEDS,
-            "currentIndex": self.current_index,
-            "totalEvents": len(self.envelopes),
-            "publishedCount": self.published_count,
+            "currentIndex": published_count if self.mode == "LIVE" else self.current_index,
+            "totalEvents": total_events,
+            "publishedCount": published_count,
             "dropCount": self.drop_count,
             "currentLap": cur_lap,
             "totalLaps": tot_laps,
             "elapsed": elapsed_str,
             "elapsedMs": self.elapsed_ms,
             "lastEventTimeUtc": self.last_event_time_utc.isoformat() if self.last_event_time_utc else None,
-            "progressPercent": round((self.current_index / max(1, len(self.envelopes))) * 100, 1),
+            "progressPercent": 100.0 if (self.mode == "LIVE" and self.status == ReplayStatus.RUNNING) else round((self.current_index / max(1, len(self.envelopes))) * 100, 1),
         }
 
     async def _switch_session_internal(self, session_id: str) -> dict[str, Any]:
         """Internal session switch helper without acquiring lock (caller must hold lock or be un-locked)."""
+        from pulse.stream.live_service import get_live_timing_service
+        live_svc = get_live_timing_service()
+        if live_svc.is_running:
+            await live_svc.stop()
+
         if self._task and not self._task.done():
             self._task.cancel()
             try:
@@ -243,6 +262,11 @@ class ReplayController:
 
     async def _reset_internal(self) -> dict[str, Any]:
         """Internal reset helper without acquiring lock (caller must hold lock or be un-locked)."""
+        from pulse.stream.live_service import get_live_timing_service
+        live_svc = get_live_timing_service()
+        if live_svc.is_running:
+            await live_svc.stop()
+
         if self._task and not self._task.done():
             self._task.cancel()
             try:
@@ -292,6 +316,16 @@ class ReplayController:
             if self.status == ReplayStatus.COMPLETED or (len(self.envelopes) > 0 and self.current_index >= len(self.envelopes)):
                 await self._reset_internal()
 
+            if self.mode == "LIVE":
+                from pulse.stream.live_service import get_live_timing_service
+                live_svc = get_live_timing_service()
+                self.status = ReplayStatus.RUNNING
+                await live_svc.start(session_id=self.session_id, run_id=self.run_id)
+                status_payload = self.get_status()
+                get_state_store().notify_replay_status(status_payload)
+                logger.info("Live SignalR ingestion started via ReplayController: session=%s, run=%s", self.session_id, self.run_id)
+                return status_payload
+
             if len(self.envelopes) == 0:
                 logger.warning("Replay start requested but 0 envelopes available for session [%s]", self.session_id)
                 self.status = ReplayStatus.READY
@@ -310,6 +344,15 @@ class ReplayController:
 
     def pause(self) -> dict[str, Any]:
         """Pauses replay event scheduling while preserving cursor."""
+        if self.mode == "LIVE":
+            from pulse.stream.live_service import get_live_timing_service
+            live_svc = get_live_timing_service()
+            if live_svc.is_running:
+                try:
+                    loop = asyncio.get_running_loop()
+                    loop.create_task(live_svc.stop())
+                except RuntimeError:
+                    pass
         self.status = ReplayStatus.PAUSED
         status_payload = self.get_status()
         get_state_store().notify_replay_status(status_payload)
@@ -320,7 +363,15 @@ class ReplayController:
         """Resumes playback from the current cursor."""
         if self.status in {ReplayStatus.PAUSED, ReplayStatus.READY}:
             self.status = ReplayStatus.RUNNING
-            if self._task is None or self._task.done():
+            if self.mode == "LIVE":
+                from pulse.stream.live_service import get_live_timing_service
+                live_svc = get_live_timing_service()
+                try:
+                    loop = asyncio.get_running_loop()
+                    loop.create_task(live_svc.start(session_id=self.session_id, run_id=self.run_id))
+                except RuntimeError:
+                    pass
+            elif self._task is None or self._task.done():
                 self._task = asyncio.create_task(self._replay_loop())
             status_payload = self.get_status()
             get_state_store().notify_replay_status(status_payload)

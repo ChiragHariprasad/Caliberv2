@@ -42,6 +42,12 @@ class ReplaySpeedPayload(BaseModel):
     speed: float = Field(..., ge=0.1, le=20.0)
 
 
+class LiveStartPayload(BaseModel):
+    host: str = Field(default="livetiming.formula1.com")
+    protocol: str = Field(default="auto", pattern=r"^(auto|core|legacy)$")
+    include_telemetry: bool = Field(default=False)
+
+
 @api_router.get("/health")
 async def get_health() -> dict[str, Any]    :
     store = get_state_store()
@@ -414,11 +420,14 @@ async def get_session_metadata(session_id: str) -> dict[str, Any]:
 @api_router.post("/sessions/select", dependencies=[Depends(require_control_api_key)])
 async def select_session(payload: SessionSelectPayload) -> dict[str, Any]:
     from pulse.sessions.registry import get_session_by_id
-    if get_session_by_id(payload.session_id) is None:
+    meta = get_session_by_id(payload.session_id)
+    if meta is None:
         raise HTTPException(status_code=404, detail=f"Session '{payload.session_id}' not found")
     from pulse.replay.controller import get_replay_controller
     controller = get_replay_controller()
     status = await controller.switch_session(payload.session_id)
+    if meta.availability_status == "AVAILABLE_LIVE":
+        status = await controller.start(session_id=payload.session_id)
     store = get_state_store()
     return {
         "status": "success",
@@ -427,6 +436,55 @@ async def select_session(payload: SessionSelectPayload) -> dict[str, Any]:
         "session": store.get_session(),
         "snapshot": store.get_snapshot(),
     }
+
+
+# --- Live F1 SignalR Endpoints ---
+
+
+@api_router.get("/live/status")
+async def get_live_status() -> dict[str, Any]:
+    from pulse.stream.live_service import get_live_timing_service
+    return get_live_timing_service().get_status()
+
+
+@api_router.get("/live/state")
+async def get_live_state() -> dict[str, Any]:
+    from pulse.stream.live_service import get_live_timing_service
+    return get_live_timing_service().get_state_payload()
+
+
+@api_router.post("/live/start", dependencies=[Depends(require_control_api_key)])
+async def start_live_stream(payload: LiveStartPayload | None = None) -> dict[str, Any]:
+    from pulse.replay.controller import get_replay_controller
+    from pulse.stream.live_service import get_live_timing_service
+    controller = get_replay_controller()
+    await controller.switch_session("f1-live-current")
+    controller.status = controller.status.__class__.RUNNING
+    svc = get_live_timing_service()
+    p = payload or LiveStartPayload()
+    live_status = await svc.start(
+        host=p.host,
+        protocol=p.protocol,
+        include_telemetry=p.include_telemetry,
+        session_id="f1-live-current",
+        run_id=controller.run_id,
+    )
+    store = get_state_store()
+    store.notify_replay_status(controller.get_status())
+    return {"status": "success", "live": live_status, "replay_status": controller.get_status()}
+
+
+@api_router.post("/live/stop", dependencies=[Depends(require_control_api_key)])
+async def stop_live_stream() -> dict[str, Any]:
+    from pulse.replay.controller import ReplayStatus, get_replay_controller
+    from pulse.stream.live_service import get_live_timing_service
+    svc = get_live_timing_service()
+    live_status = await svc.stop()
+    controller = get_replay_controller()
+    if controller.mode == "LIVE":
+        controller.status = ReplayStatus.PAUSED
+        get_state_store().notify_replay_status(controller.get_status())
+    return {"status": "success", "live": live_status, "replay_status": controller.get_status()}
 
 
 # --- Backend Replay Controller Endpoints ---
