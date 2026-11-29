@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import itertools
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from enum import Enum
 from typing import Any, Dict, FrozenSet, Iterable, Mapping, Optional, Sequence, Tuple
@@ -204,7 +204,7 @@ def make_atom(role_id: str, value: Any, observed_at: Any, scope: Mapping[str, An
     a = EvidenceAtom("", role_id, value, unit, obs, tt, sc, tuple(sorted(source_origins)), tuple(sorted(processing_origins)),
                      processor_family_id, transform_version, tuple(sorted(raws)), S.parse(quality_grade), supersedes,
                      tuple(sorted(reference_atom_ids)))
-    return EvidenceAtom(**{**a.__dict__, "atom_id": a.recompute_id()})
+    return replace(a, atom_id=a.recompute_id())
 
 
 # --------------------------------------------------------------------------- reference facts
@@ -247,8 +247,8 @@ def make_fact(fact_type: str, scope: Mapping[str, Any], value: Any, origins: Seq
     f = ReferenceFact("", fact_type, norm_scope(scope), value, unit, S.parse(grade), tuple(sorted(origins)),
                       None if valid_from is None else parse_instant(valid_from),
                       None if valid_to is None else parse_instant(valid_to),
-                      int(uncertainty_us), rejection_reason, supersedes, note)
-    return ReferenceFact(**{**f.__dict__, "fact_id": f.recompute_id()})
+                      uncertainty_us, rejection_reason, supersedes, note)
+    return replace(f, fact_id=f.recompute_id())
 
 
 # --------------------------------------------------------------------------- guard facts
@@ -271,7 +271,7 @@ def make_guard(origin: str, status: str, detected_at: Any, epoch: int = 1) -> Gu
     if status not in ("STALLED", "RESUMED"):
         raise ValueError("guard status must be STALLED or RESUMED")
     g = GuardFact("", origin, status, parse_instant(detected_at), epoch)
-    return GuardFact(**{**g.__dict__, "guard_id": g.recompute_id()})
+    return replace(g, guard_id=g.recompute_id())
 
 
 # --------------------------------------------------------------------------- decision instance

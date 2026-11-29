@@ -1,15 +1,60 @@
 """Unit + scenario tests. Each scenario maps to a failure class from the review of the old engine."""
-import copy
-import pytest
-import yaml
+from __future__ import annotations
 
-from sia_core import (ContractRejected, EngineConfig, IntegrityEngine, OriginRegistry, TimeClass, TypedTime, estimate_bias,
-                      fmt_instant, jcs, load_contract_yaml, make_atom, make_fact, make_guard, parse_contract, parse_instant,
-                      sec_to_us, sha256_hex, validate_contract, verify_chain)
-from sia_core.algebra import (FULL, Timeline, and_state, k_of_n_state, or_state, set_and, set_comb, set_or, sset)
-from sia_core.timeclass import conversion_path, resolve_time
-from sia_core.verdict import explain
-from helpers import *
+import copy
+from dataclasses import replace
+import sys
+from pathlib import Path
+
+import pytest
+import yaml  # type: ignore[import-untyped]
+
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+_SIA_ROOT = Path(__file__).resolve().parents[1]
+for _p in (str(_REPO_ROOT), str(_SIA_ROOT)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+from sia_core import (  # noqa: E402
+    ContractRejected,
+    IntegrityEngine,
+    TimeClass,
+    TypedTime,
+    estimate_bias,
+    fmt_instant,
+    jcs,
+    load_contract_yaml,
+    make_atom,
+    make_fact,
+    make_guard,
+    parse_contract,
+    parse_instant,
+    sec_to_us,
+    sha256_hex,
+    validate_contract,
+    verify_chain,
+)
+from sia_core.algebra import FULL, Timeline, and_state, k_of_n_state, or_state, set_and, set_comb, set_or, sset  # noqa: E402
+from sia_core.timeclass import conversion_path, resolve_time  # noqa: E402
+from sia_core.verdict import explain  # noqa: E402
+from sia_core_v3.tests.helpers import (  # noqa: E402
+    S,
+    SC,
+    SESSION,
+    T0,
+    T0US,
+    atom,
+    contract,
+    engine,
+    lap_consistency_contract,
+    lap_start_fact,
+    lap_time_contract,
+    pit_speed_contract,
+    registry,
+    role,
+    t0_fact,
+    ts,
+)
 
 
 def codes(rec):
@@ -97,6 +142,7 @@ class TestAlgebra:
 class TestTypedTime:
     def test_paths_and_illegal_classes(self):
         p = conversion_path(TimeClass.LAP_RELATIVE, TimeClass.ABSOLUTE_UTC)
+        assert p is not None
         assert [x[2] for x in p] == ["lap_start", "session_t0"]
         for bad in (TimeClass.LAP_DURATION, TimeClass.RECEIPT_TIME_ONLY, TimeClass.PROCESSING_TIME, TimeClass.UNKNOWN):
             assert conversion_path(bad, TimeClass.SESSION_ELAPSED) is None
@@ -106,6 +152,7 @@ class TestTypedTime:
         f = lap_start_fact(3600.0, grade=S.SUSPECT, uncertainty_us=2000)
         t = TypedTime(sec_to_us(30), TimeClass.LAP_RELATIVE, 1000)
         r = resolve_time(t, TimeClass.SESSION_ELAPSED, lambda ft: (f, False, frozenset()) if ft == "lap_start" else None)
+        assert r.time is not None
         assert r.time.value == sec_to_us(3630) and r.time.uncertainty_us == 3000 and r.grade == S.SUSPECT
         miss = resolve_time(t, TimeClass.SESSION_ELAPSED, lambda ft: None)
         assert miss.time is None and miss.missing == ("lap_start",)
@@ -165,7 +212,8 @@ class TestContractValidation:
         y = yaml.safe_dump(lap_time_contract())
         c1, c2 = load_contract_yaml(y), parse_contract(lap_time_contract())
         assert c1.definition_hash == c2.definition_hash
-        other = lap_time_contract(); other["roles"]["lap_record"]["agreement"]["tolerance"] = 0.06
+        other = lap_time_contract()
+        other["roles"]["lap_record"]["agreement"]["tolerance"] = 0.06
         assert parse_contract(other).definition_hash != c1.definition_hash
 
 
@@ -182,7 +230,7 @@ class TestLedger:
     def test_tampered_atom_rejected(self):
         e = engine(lap_time_contract())
         a = atom("lap_record", 90.1, 5, ["PITWALL"])
-        forged = type(a)(**{**a.__dict__, "value": 80.0})
+        forged = replace(a, value=80.0)
         assert e.admit_atom(forged, ts(6)).code == "ID_CONTENT_MISMATCH"
 
     def test_missing_provenance_nonfinite_and_regression_rejected(self):
@@ -275,7 +323,8 @@ class TestScenarioTypedTimeAndReferences:
         c = contract("aligned_lap", "lap_sample", {"lap_sample": role(time_class_required="SESSION_ELAPSED", time_check_tolerance_s=1.0)})
         e = engine(c)
         iid = e.open_decision("aligned_lap", SC, T0, known_at=T0)
-        e.admit_fact(t0_fact(), ts(1)); e.admit_fact(lap_start_fact(3600.0), ts(1))
+        e.admit_fact(t0_fact(), ts(1))
+        e.admit_fact(lap_start_fact(3600.0), ts(1))
         # sample says 30s into the lap (=> session 3630s) but its absolute stamp says it happened at T0+5s
         e.admit_atom(self.sample(TypedTime(sec_to_us(30), TimeClass.LAP_RELATIVE)), ts(6))
         r = e.evaluate(iid, ts(7))
@@ -513,7 +562,9 @@ class TestScenarioFinalityAndAudit:
         e.admit_atom(atom("lap_record", 90.1, 20, ["PITWALL"]), ts(50))             # arrives 20s after the slot deadline
         r = e.evaluate(iid, ts(55))
         assert r.integrity_state == S.HEALTHY and "LATE_EVIDENCE_ADMITTED" in codes(r) and r.reason == "LATE_EVIDENCE"
-        assert e.as_of(iid, ts(40)).state_at(ts(40)) == S.DEGRADED                  # history preserved, not overwritten
+        past = e.as_of(iid, ts(40))
+        assert past is not None
+        assert past.state_at(ts(40)) == S.DEGRADED                                # history preserved, not overwritten
 
     def test_evidence_after_cutoff_is_ignored_even_before_sealing(self):
         e = engine(lap_time_contract())
@@ -526,8 +577,10 @@ class TestScenarioFinalityAndAudit:
         e, iid, _ = self.final_engine()
         chain = e.history(iid)
         assert verify_chain(chain)[0] and len(chain) >= 2 and chain[1].previous_record_hash == chain[0].record_hash
-        forged = copy.deepcopy(chain[0].content); forged["witnesses"] = []; forged["resolution_maturity"] = "TUPLE_RESOLVED"
-        bad = type(chain[0])(**{**chain[0].__dict__, "content": forged})
+        forged = copy.deepcopy(chain[0].content)
+        forged["witnesses"] = []
+        forged["resolution_maturity"] = "TUPLE_RESOLVED"
+        bad = replace(chain[0], content=forged)
         assert "tampered" in verify_chain([bad] + chain[1:])[1]
         assert not verify_chain(list(reversed(chain)))[0]
 
@@ -541,12 +594,13 @@ class TestScenarioFinalityAndAudit:
         assert make_record(c, 2, "a" * 64, 1000, "EVIDENCE_CHANGE")[0] == make_record(c, 9, "z" * 64, 5, "X")[0]   # content hash ignores the envelope of the chain
 
     def test_contract_change_creates_new_revision_and_binds_definition_hash(self):
-        e, iid, _ = self.final_engine()
         e2 = engine(lap_time_contract())
         i2 = e2.open_decision("lap_time", SC, T0)
         e2.admit_atom(atom("lap_record", 90.1, 5, ["PITWALL"]), ts(6))
-        r1 = e2.evaluate(i2, ts(7))
-        newc = lap_time_contract(); newc["version"] = "1.1.0"; newc["roles"]["lap_record"]["agreement"]["tolerance"] = 0.2
+        e2.evaluate(i2, ts(7))
+        newc = lap_time_contract()
+        newc["version"] = "1.1.0"
+        newc["roles"]["lap_record"]["agreement"]["tolerance"] = 0.2
         e2.register_contract(newc)
         r2 = e2.evaluate(i2, ts(8))
         assert r2.reason == "CONTRACT_CHANGE" and r2.content["contract"]["version"] == "1.1.0" and r2.revision_number == 2
@@ -556,7 +610,7 @@ class TestScenarioFinalityAndAudit:
         text = explain(fin)
         assert "HEALTHY" in text and "FINAL" in text and "lap_record" in text
         d = fin.to_dict()
-        for k in ("integrity_state", "corroboration_depth" if False else "validity_timeline", "primary_binding_witness", "witness_set",
+        for k in ("integrity_state", "validity_timeline", "primary_binding_witness", "witness_set",
                   "limiting_children", "resolution_maturity", "finality_status", "verdict_hash", "record_hash", "previous_record_hash",
                   "decision_maturity", "knowledge_time"):
             assert k in d

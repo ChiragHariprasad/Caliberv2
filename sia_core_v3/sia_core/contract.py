@@ -7,13 +7,12 @@ derived from an ``OriginRegistry`` instead of hard-coded provider prefixes.
 """
 from __future__ import annotations
 
-import itertools
 import json
 import re
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple, Union
+from typing import Any, Callable, Dict, List, Mapping, Optional, Tuple, Union, overload
 
 from .canon import US_PER_S, sec_to_us, sha256_hex
 from .model import SCOPE_RANK, OriginRegistry, ScopeClass
@@ -200,13 +199,27 @@ class Contract:
         return {"id": self.contract_id, "version": self.version, "epoch": self.epoch, "definition_hash": self.definition_hash}
 
 
-def _dec(x, default=None) -> Optional[Decimal]:
+@overload
+def _dec(x: Any, default: Decimal) -> Decimal: ...
+
+
+@overload
+def _dec(x: Any, default: None = None) -> Optional[Decimal]: ...
+
+
+def _dec(x: Any, default: Optional[Decimal] = None) -> Optional[Decimal]:
     if x is None:
         return default
     try:
         return Decimal(str(x))
     except InvalidOperation as e:
         raise ContractError(f"not a number: {x!r}") from e
+
+
+def _as_op_str(val: object) -> str:
+    if val is None:
+        return ""
+    return val if isinstance(val, str) else str(val)
 
 
 def _opt_us(x) -> Optional[int]:
@@ -261,9 +274,14 @@ def parse_contract(data: Mapping[str, Any]) -> Contract:
             p["coeffs"] = [_dec(x) for x in p["coeffs"]]
         if "time_class" in p:
             p["time_class"] = TimeClass(p["time_class"])
-        ops = tuple(c.get("operands", ()))
         if c.get("kind") == "interval":
-            ops = (p.get("duration"), p.get("start"), p.get("end"))
+            ops: Tuple[str, ...] = (
+                _as_op_str(p.get("duration")),
+                _as_op_str(p.get("start")),
+                _as_op_str(p.get("end")),
+            )
+        else:
+            ops = tuple(_as_op_str(o) for o in (c.get("operands") or ()))
         cons.append(ConstraintSpec(str(c.get("id", "")), str(c.get("kind", "")), ops, p))
 
     fm = data.get("fault_model") or {}
@@ -322,10 +340,10 @@ def validate_contract(c: Contract, registry: Optional[OriginRegistry] = None) ->
     v = Validation()
     e = v.errors
     froles, droles = roles_of(c.formula), set(c.roles)
-    for r in sorted(droles - froles):
-        e.append(("E_V01_ORPHAN_ROLE", f"role {r!r} declared but not used in formula"))
-    for r in sorted(froles - droles):
-        e.append(("E_V01_UNDEFINED_ROLE", f"role {r!r} used in formula but not declared"))
+    for rname in sorted(droles - froles):
+        e.append(("E_V01_ORPHAN_ROLE", f"role {rname!r} declared but not used in formula"))
+    for rname in sorted(froles - droles):
+        e.append(("E_V01_UNDEFINED_ROLE", f"role {rname!r} used in formula but not declared"))
     _check_ops(c.formula, e)
     if c.window_us < 0:
         e.append(("E_V06_INVALID_SLOT_BOUNDS", "negative simultaneity window"))

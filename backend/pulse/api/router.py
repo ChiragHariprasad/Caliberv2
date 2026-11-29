@@ -528,7 +528,7 @@ async def event_stream(request: Request, limit: int | None = Query(default=None)
     queue = store.try_add_listener(get_settings().max_sse_listeners)
     if queue is None:
         raise HTTPException(status_code=429, detail="Maximum concurrent SSE stream connections reached")
-    last_event_id = request.headers.get("Last-Event-ID")
+    last_event_id = request.headers.get("Last-Event-ID") or request.query_params.get("last_event_id")
 
     async def sse_generator():
         try:

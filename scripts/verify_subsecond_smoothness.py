@@ -11,12 +11,13 @@ Verifies:
 import json
 import time
 import urllib.request
+from typing import Any
 from playwright.sync_api import sync_playwright
 
 FRONTEND_URL = "http://127.0.0.1:5173"
 BACKEND_URL = "http://127.0.0.1:8000"
 
-def post_json(endpoint: str, data: dict = None) -> dict:
+def post_json(endpoint: str, data: dict[str, Any] | None = None) -> dict[str, Any]:
     url = f"{BACKEND_URL}{endpoint}"
     req_data = json.dumps(data or {}).encode("utf-8") if data is not None else b"{}"
     req = urllib.request.Request(url, data=req_data, headers={"Content-Type": "application/json"})

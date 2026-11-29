@@ -1,0 +1,25 @@
+﻿fbc05d3 docs,verify(phase-j): complete doc reconciliation, live 13-step demo & final 467/467 suite
+232f9a3 Phase J (Sec 5): broker vs Flink+6-agent+SIA WAL sustained validation (10/10 T1-T10 pass)
+c28c88f Phase J (Sec 4): replay boundary decomposition, WAL recovery verification & seek timeout fix
+31a323b Phase J (Sec 2 & 3): 17-race 2021-2024 generalization, stint bootstrap & SIA lattice/finality tests
+148a6b5 Phase J (Sec 6): fail-closed security posture, atomic SSE capacity & security acceptance tests
+f5fbc6a docs: consolidate canonical docs, claim-level prior art, and Phase I validation
+a24ff6c security,kafka: harden CORS and optional API control auth, verify sustained multi-session load
+b836b8b perf(replay,sia): optimize scope indexing, canonical JSON, replay cloning, and checkpoint fallback
+5afd7b9 feat(evaluation): add 6-baseline F1 scientific validation, causal intervals, and 7-component ablation
+e9dadbb test(sia): verify 9 formal invariants, lattice collapse boundaries, and adversarial stress
+a130ef7 fix(fusion,analytics): enforce strict confirmation policy, tri-state clean air, and strategy limitations
+0017377 check point: implementation strengthening, all round, freeze phase
+9f1af40 checkpoint: pre-reconstruction Phase X audit baseline on pulse-reconstruction
+1297a09 add screenshosts and update docs
+9925090 update documentation
+f3c63d4 Frontend design changes
+3c1c6ed fix UI bugs And update maps geometry
+e50ac39 docker bug fix
+24d63cf Update to new architechture. changes in calibre core agents, contracts, and add new historical F1 data corpus
+ee08714 refactor: restructure architecture documentation, add integrity bridge, and introduce browser validation suite
+a6f8e85 docs: add comprehensive system architecture, operations, project history, UI screenshots, backend stream normalizers, and verification scripts
+b928445 feat: add system architecture docs, replay controller, stream normalizer, and UI updates
+1d96aa0 feat: implement pulse backend core agents, streaming, replay, and calibre v4 core archiver
+ce6659e feat: implement SIA core bridge, state store, and test suite for pulse backend
+badc07f feat: implement PULSE backend API router and data models

@@ -25,7 +25,6 @@ export const RequirementsTree: React.FC<RequirementsTreeProps> = ({
 
   // Extract operator from formula (e.g. AND, OR, k-of-n)
   const isOR = formula.toUpperCase().startsWith('OR');
-  const isAND = formula.toUpperCase().startsWith('AND') || !isOR;
   const operatorLabel = isOR ? 'OR (Join — Highest Grade)' : 'AND (Meet — Weakest Link Wins)';
 
   return (

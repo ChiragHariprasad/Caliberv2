@@ -14,10 +14,10 @@ Failure catalogue: POSITION_JITTER_HIGH, GATE_NOT_CROSSED, TRAJECTORY_DISCONTINU
 from __future__ import annotations
 
 import math
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import Any, Mapping, Optional, Sequence, Tuple
 
-from sia_core import EvidenceAtom, IntegrityState, TimeClass, TypedTime, parse_instant
+from sia_core import EvidenceAtom, TimeClass, TypedTime, parse_instant
 from calibre_core.agents.base import AgentArchetype, RawSpanReference
 from calibre_core.circuits.geometry import CircuitLayout, get_circuit_layout
 

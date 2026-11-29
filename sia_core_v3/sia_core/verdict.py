@@ -14,7 +14,7 @@ Bitemporal axes: *valid time* (what the timeline says about the world) and *know
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from .algebra import IntegrityState as S, Timeline
@@ -33,7 +33,7 @@ class Assessment:
     reason: str
     record_hash: str
     evaluated_at: int = 0
-    timeline: Timeline = field(default=None, compare=False, repr=False)   # parsed view of content["validity_timeline"]
+    timeline: Timeline = field(default_factory=Timeline, compare=False, repr=False)   # parsed view of content["validity_timeline"]
 
     # ---- projections (not hashed)
     @property

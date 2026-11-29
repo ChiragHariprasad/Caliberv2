@@ -138,7 +138,7 @@ def _quantile(sorted_vals: list[float], q: float) -> float:
     if len(sorted_vals) == 1:
         return sorted_vals[0]
     pos = q * (len(sorted_vals) - 1)
-    lo = int(math.floor(pos))
+    lo = math.floor(pos)
     hi = min(lo + 1, len(sorted_vals) - 1)
     frac = pos - lo
     return sorted_vals[lo] * (1.0 - frac) + sorted_vals[hi] * frac
@@ -397,7 +397,7 @@ class RollingCleanAirPaceEstimator:
         prior_prediction: BaselinePrediction | None = None,
     ) -> None:
         if total_laps is not None and total_laps >= 15:
-            self._session_total_laps[session_id] = int(total_laps)
+            self._session_total_laps[session_id] = total_laps
         if lap_sec is None or not math.isfinite(lap_sec) or lap_sec <= 35.0 or lap_sec >= 300.0:
             return
 
@@ -556,7 +556,7 @@ class FuelCompensatedDegradationModel:
         total_laps: int | None = None,
     ) -> None:
         if total_laps is not None and total_laps >= 15:
-            self._session_total_laps[session_id] = int(total_laps)
+            self._session_total_laps[session_id] = total_laps
 
         drv_stints = self._stints.setdefault(session_id, {}).setdefault(driver_number, [])
         comp = normalize_compound(compound)
@@ -761,7 +761,7 @@ class PitWindowStrategySimulator:
     ) -> None:
         drv_map = self._field_state.setdefault(session_id, {}).setdefault(driver_number, {})
         if position is not None and position > 0:
-            drv_map["position"] = int(position)
+            drv_map["position"] = position
         if gap_to_leader_sec is not None and math.isfinite(gap_to_leader_sec):
             drv_map["gap_to_leader_sec"] = float(gap_to_leader_sec)
         if interval_sec is not None and math.isfinite(interval_sec):

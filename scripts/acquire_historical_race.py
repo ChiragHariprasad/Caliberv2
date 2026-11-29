@@ -187,6 +187,7 @@ def main():
 
     # 4. Lap Timing Records (All 52 Laps via Pagination)
     laps_file = CAPTURE_DIR / "laps.json"
+    lap_records_by_num: dict[int, list[dict[str, Any]]] = {}
     if laps_file.exists():
         logger.info("Loading existing laps.json from %s", laps_file)
         raw_laps_dict = json.loads(laps_file.read_text(encoding="utf-8"))
@@ -219,12 +220,11 @@ def main():
                 break
 
         # Organize laps by lap number
-        lap_records_by_num: dict[int, list[dict[str, Any]]] = {}
         total_timings_count = 0
-        for l in all_laps:
-            lap_num = int(l["number"])
+        for lap_entry in all_laps:
+            lap_num = int(lap_entry["number"])
             timings = []
-            for t in l["Timings"]:
+            for t in lap_entry["Timings"]:
                 num = DRIVER_ID_TO_NUMBER.get(t["driverId"], 0)
                 sec = parse_lap_time(t["time"])
                 timings.append({
@@ -241,7 +241,7 @@ def main():
         logger.info("Saved laps.json (%d laps, %d driver-lap timing records)", len(lap_records_by_num), total_timings_count)
 
     # 5. Official Race Control Log (FIA Race Director Notices)
-    race_control_events = [
+    race_control_events: list[dict[str, Any]] = [
         {
             "event_id": "RC-SILV-001",
             "timestamp_utc": "2023-07-09T14:03:00Z",
@@ -377,7 +377,7 @@ def main():
     logger.info("Saved race_control_log.json (%d official race control events)", len(race_control_events))
 
     # 6. Official Weather Observations
-    weather_observations = [
+    weather_observations: list[dict[str, Any]] = [
         {"timestamp_utc": "2023-07-09T14:00:00Z", "session_elapsed_ms": 0, "air_temp_c": 21.6, "track_temp_c": 28.5, "humidity_percent": 58.0, "wind_speed_ms": 3.2, "rainfall": 0.0},
         {"timestamp_utc": "2023-07-09T14:30:00Z", "session_elapsed_ms": 1800000, "air_temp_c": 22.0, "track_temp_c": 30.1, "humidity_percent": 56.0, "wind_speed_ms": 3.8, "rainfall": 0.0},
         {"timestamp_utc": "2023-07-09T15:00:00Z", "session_elapsed_ms": 3600000, "air_temp_c": 22.3, "track_temp_c": 31.2, "humidity_percent": 54.0, "wind_speed_ms": 4.1, "rainfall": 0.0},
@@ -418,7 +418,7 @@ def main():
             time=EventTime(event_time_utc=evt_time, session_elapsed_ms=elapsed_ms),
             session=SessionRef(season=2023, meeting_id="silverstone-2023", session_id="f1-2023-r10-race"),
             run=RunContext(run_id="run-silverstone-historical", session_instance_id="f1-2023-r10-race", mode=RunMode.REPLAY),
-            subject=Subject(driver_number=valid_dn, session_id="f1-2023-r10-race"),
+            subject=Subject(driver_number=valid_dn),
             payload=payload,
             quality=Quality(
                 completeness=Completeness.COMPLETE,
@@ -576,9 +576,9 @@ def main():
         f.write(f"pit_stop_records,Jolpica-F1 / Ergast,{len(normalized_pitstops)},VERIFIED,CC-BY-NC-4.0,24 official pit stops with durations\n")
         f.write(f"race_control_events,FIA Official Documents,{len(race_control_events)},VERIFIED,Public Official Bulletins,Green Flag VSC SC Restarts Checkered Flag Doc 49\n")
         f.write(f"weather_observations,Meteo France / FIA,{len(weather_observations)},VERIFIED,Official FIA Meteorological Service,Air and track temperatures humidity dry\n")
-        f.write(f"stewards_decisions,FIA Panel of Stewards,1,VERIFIED,Official Published Bulletin,Doc 49 5-second penalty to Car 18 Art 38.3\n")
-        f.write(f"can_bus_vehicle_telemetry,Formula 1 TV / FOM,0,UNAVAILABLE,Proprietary Gated,Programmatic extraction restricted by terms of service\n")
-        f.write(f"team_radio_audio,Formula 1 TV / FOM,0,UNAVAILABLE,Proprietary Multimedia,No scraping or synthetic radio fabrication\n")
+        f.write("stewards_decisions,FIA Panel of Stewards,1,VERIFIED,Official Published Bulletin,Doc 49 5-second penalty to Car 18 Art 38.3\n")
+        f.write("can_bus_vehicle_telemetry,Formula 1 TV / FOM,0,UNAVAILABLE,Proprietary Gated,Programmatic extraction restricted by terms of service\n")
+        f.write("team_radio_audio,Formula 1 TV / FOM,0,UNAVAILABLE,Proprietary Multimedia,No scraping or synthetic radio fabrication\n")
     logger.info("Saved source_coverage.csv")
     print("\n[+] HISTORICAL CAPTURE ACQUISITION AND MANIFEST COMPLETE!")
 

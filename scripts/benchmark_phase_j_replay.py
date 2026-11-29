@@ -83,7 +83,7 @@ async def _worker_single_cold(target_index: int, wal_dir: str, *, disable_sia: b
             warm_fwd_sec = time.perf_counter() - t_wf
 
             t_ret = time.perf_counter()
-            res_exact = await rc.seek(target_index=target_index)
+            await rc.seek(target_index=target_index)
             warm_exact_sec = time.perf_counter() - t_ret
 
             hashes = {}
@@ -148,7 +148,7 @@ async def _worker_wal_restart_recovery(wal_dir: str) -> dict[str, Any]:
             "hashes": hashes,
         }
     finally:
-        if getattr(ia, "_wal", None) is not None:
+        if ia._wal is not None:
             ia._wal.close()
 
 

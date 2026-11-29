@@ -6,9 +6,19 @@ from collections import defaultdict
 from collections.abc import Callable, Coroutine
 from contextlib import asynccontextmanager
 from contextvars import ContextVar
-from typing import Any
+from typing import Any, Protocol
 
-from pulse.stream.kafka_client import KafkaBroker, get_kafka_broker
+from pulse.stream.kafka_client import get_kafka_broker
+
+
+class _BrokerProtocol(Protocol):
+    @property
+    def is_connected(self) -> bool: ...
+
+    async def start(self) -> Any: ...
+    async def stop(self) -> Any: ...
+    async def publish(self, topic: str, key: str, value: Any) -> Any: ...
+
 
 logger = logging.getLogger("pulse.bus")
 
@@ -19,8 +29,8 @@ _transport_suppressed: ContextVar[bool] = ContextVar("pulse_transport_suppressed
 class PulseEventBus:
     """Unified event bus backed compulsorily by Kafka with local event dispatching."""
 
-    def __init__(self, broker: KafkaBroker | None = None) -> None:
-        self.broker = broker or get_kafka_broker()
+    def __init__(self, broker: _BrokerProtocol | None = None) -> None:
+        self.broker: _BrokerProtocol = broker or get_kafka_broker()
         self._handlers: dict[str, list[Handler]] = defaultdict(list)
         self._wildcard_handlers: list[Handler] = []
 

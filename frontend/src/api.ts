@@ -279,7 +279,9 @@ export function connectEventStream(
   const connect = () => {
     if (!active) return;
     try {
-      const url = `${API_ROOT}/stream`;
+      const url = lastEventId
+        ? `${API_ROOT}/stream?last_event_id=${encodeURIComponent(lastEventId)}`
+        : `${API_ROOT}/stream`;
       eventSource = new EventSource(url);
 
       eventSource.onopen = () => {

@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-import asyncio
 from datetime import UTC, datetime
+from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from pulse.circuits import get_circuit, interpolate_track_position, list_circuits, resolve_driver_position
+from pulse.circuits import get_circuit, resolve_driver_position
 from pulse.circuits.models import PositionMode
 from pulse.contracts import Completeness
 from pulse.main import app
@@ -153,10 +153,11 @@ def test_09_official_versus_pulse_event_separation():
 
     # Ingest Race Control / session start events to populate honest notices
     t0 = datetime(2026, 5, 24, 13, 0, tzinfo=UTC)
-    for idx, (eid, etype, pay) in enumerate([
+    rc_specs: list[tuple[str, str, dict[str, Any]]] = [
         ("p3-rc-1", "SESSION_STARTED", {"lap": 1, "total_laps": 78}),
         ("p3-rc-2", "VSC_DEPLOYED", {"reason": "Stopped car Sector 2", "affected_drivers": [16, 4]}),
-    ]):
+    ]
+    for idx, (eid, etype, pay) in enumerate(rc_specs):
         store.record_canonical_event(EventEnvelope(
             event_id=eid,
             event_type=etype,

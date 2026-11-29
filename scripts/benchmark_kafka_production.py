@@ -20,14 +20,12 @@ from pathlib import Path
 from typing import Any
 
 from confluent_kafka import Message, Producer
-from confluent_kafka.admin import AdminClient, NewTopic
+from confluent_kafka.admin import AdminClient
 
 from pulse.config import get_settings
-from pulse.contracts import EventEnvelope
 from pulse.stream.kafka_io import (
     DriverSlots,
     TopicSpec,
-    build_topic_catalogue,
     driver_partition,
     ensure_topics,
     get_driver_slots,
@@ -121,7 +119,7 @@ def run_producer_batch(
     n = len(latencies)
     if n > 0:
         s_lat = sorted(latencies)
-        p95_idx = min(int(math.ceil(0.95 * n)) - 1, n - 1)
+        p95_idx = min(math.ceil(0.95 * n) - 1, n - 1)
         lat_avg = statistics.mean(s_lat)
         lat_p95 = s_lat[p95_idx]
         lat_max = s_lat[-1]
@@ -187,12 +185,12 @@ def main():
     (results_dir / "benchmark_partition_sweep.json").write_text(json.dumps(partition_results, indent=2), encoding="utf-8")
 
     # Determine best N by average msg/s
-    n_averages = {}
+    n_averages: dict[int, float] = {}
     for n_parts in partition_counts:
         runs = [r for r in partition_results if r["partitions"] == n_parts]
         n_averages[n_parts] = statistics.mean(r["msg_s"] for r in runs)
 
-    best_n = max(n_averages, key=n_averages.get)
+    best_n = max(n_averages, key=lambda k: n_averages[k])
     print(f"\nBest Partition Count by Throughput: N={best_n} ({n_averages[best_n]:.0f} msg/s avg)")
 
     # --------------------------------------------------------------------------

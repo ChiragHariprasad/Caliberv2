@@ -20,10 +20,11 @@ import logging
 import sqlite3
 import threading
 import time
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, Generator
+from typing import Any, Callable, Generator, Protocol
 from uuid import uuid4
 
 from confluent_kafka import (
@@ -312,6 +313,15 @@ class ProducerStats:
         return self.latency_max_s * 1000.0
 
 
+class _DLQMessageProtocol(Protocol):
+    def headers(self) -> Any: ...
+    def topic(self) -> str | None: ...
+    def partition(self) -> int | None: ...
+    def offset(self) -> int | None: ...
+    def key(self) -> bytes | str | None: ...
+    def value(self) -> bytes | str | None: ...
+
+
 class CalibreProducer:
     """Production-grade Kafka producer with idempotence, gzip compression, and stats tracking."""
 
@@ -411,7 +421,7 @@ class CalibreProducer:
         if headers:
             hdrs_dict.update(headers)
 
-        hdrs = [
+        hdrs: list[tuple[str, bytes | str | None]] = [
             (k, v if isinstance(v, bytes) else str(v).encode("utf-8"))
             for k, v in hdrs_dict.items()
             if v is not None
@@ -441,11 +451,14 @@ class CalibreProducer:
         self.stats.enqueued += 1
         self._p.poll(0)
 
-    def publish_dlq(self, msg: Message, err: Exception, topic: str = "calibre.dlq") -> None:
+    def publish_dlq(self, msg: Message | _DLQMessageProtocol, err: Exception, topic: str = "calibre.dlq") -> None:
         """Publishes poisoned/failed record to DLQ preserving coordinates and error details."""
         orig: dict[str, Any] = {}
-        if msg.headers():
-            orig = {k: (v if v is not None else b"") for k, v in msg.headers()}
+        raw_headers = msg.headers()
+        if isinstance(raw_headers, Mapping):
+            orig = {k: (v if v is not None else b"") for k, v in raw_headers.items()}
+        elif raw_headers is not None:
+            orig = {k: (v if v is not None else b"") for k, v in raw_headers}
 
         orig.update({
             "x-error": repr(err)[:500].encode("utf-8"),
@@ -580,11 +593,12 @@ class CalibreConsumer:
 
                 msgs = self._c.consume(num_messages=500, timeout=1.0)
                 for m in msgs:
-                    if m.error():
-                        if m.error().code() == KafkaError._PARTITION_EOF:
+                    err = m.error()
+                    if err is not None:
+                        if err.code() == KafkaError._PARTITION_EOF:
                             continue
-                        if m.error().fatal():
-                            raise KafkaException(m.error())
+                        if err.fatal():
+                            raise KafkaException(err)
                         continue
 
                     # Process with retries

@@ -43,7 +43,7 @@ from pulse.state.store import get_state_store
 from pulse.stream.bus import PulseEventBus
 from pulse.stream.flink.manager import get_flink_manager
 from pulse.stream.kafka_client import KafkaBroker
-from pulse.topics import AGENT_TOPICS, INTELLIGENCE_TOPICS, NORMALISED_TOPICS, RAW_TOPICS, raw_topic_for_event
+from pulse.topics import AGENT_TOPICS, NORMALISED_TOPICS, RAW_TOPICS, raw_topic_for_event
 
 logger = logging.getLogger("pulse.testing.verifier")
 
@@ -381,10 +381,11 @@ class VerticalSliceVerifier:
                         break
                     continue
                 for msg in msgs:
-                    if msg.error() or msg.value() is None:
+                    raw_val = msg.value()
+                    if msg.error() or raw_val is None:
                         continue
                     try:
-                        data = json.loads(msg.value().decode("utf-8"))
+                        data = json.loads(raw_val.decode("utf-8"))
                     except Exception:
                         continue
                     run_blk = data.get("run")
@@ -543,11 +544,9 @@ class VerticalSliceVerifier:
         }
         rc_events = [e for e in canonical_map.values() if e.event_type.upper() in rc_types]
 
-        findings: list[Finding] = []
         for env in rc_events:
             await self.agent_ec.on_event(NORMALISED_TOPICS["race_events"], self.session_id, env)
 
-        findings = [f for f in self.agent_ec.output_finding_ids]
         store = get_state_store()
         agent_findings = [f for f in store.findings if f.agent_id == self.agent_ec.agent_id]
 
@@ -1284,8 +1283,8 @@ class VerticalSliceVerifier:
 
     def _render_markdown_report(self, res: VerificationResult) -> str:
         lines = [
-            f"# PULSE Five-Agent End-to-End Pipeline Verification Report",
-            f"",
+            "# PULSE Five-Agent End-to-End Pipeline Verification Report",
+            "",
             f"- **Status**: **{res.status}**",
             f"- **Session ID**: `{res.session_id}`",
             f"- **Run ID**: `{res.run_id}`",
@@ -1294,19 +1293,19 @@ class VerticalSliceVerifier:
             f"- **Total Latency**: `{res.reconciliation_summary.get('total_latency_ms', 0)} ms`",
             f"- **Transport Verified**: `{res.reconciliation_summary.get('transport_verified')}`",
             f"- **Flink Engine Verified**: `{res.reconciliation_summary.get('flink_stream_verified')}`",
-            f"",
-            f"## Stage Reconciliation Summary",
-            f"",
-            f"| Stage Name | Status | In | Out | Drop | Latency (ms) |",
-            f"|---|---|---|---|---|---|",
+            "",
+            "## Stage Reconciliation Summary",
+            "",
+            "| Stage Name | Status | In | Out | Drop | Latency (ms) |",
+            "|---|---|---|---|---|---|",
         ]
         for s in res.stages:
             lines.append(f"| `{s.stage_name}` | **{s.status}** | {s.input_count} | {s.output_count} | {s.drop_count} | {s.latency_ms:.2f} |")
 
         lines.extend([
-            f"",
-            f"## Specialist Agent Findings Lineage",
-            f"",
+            "",
+            "## Specialist Agent Findings Lineage",
+            "",
         ])
         for event in res.trace_events:
             stage = event.get("stage", "")

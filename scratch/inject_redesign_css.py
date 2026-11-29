@@ -1,4 +1,3 @@
-import re
 from pathlib import Path
 
 styles_path = Path(r"e:\Caliberv2\frontend\src\styles.css")

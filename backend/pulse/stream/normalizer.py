@@ -3,7 +3,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from pulse.contracts import Completeness, EventEnvelope, Interpretation, Quality, UnitValidation, utc_now
+from pulse.contracts import EventEnvelope
 from pulse.topics import NORMALISED_TOPICS
 
 logger = logging.getLogger("pulse.normalizer")
@@ -61,11 +61,16 @@ class StreamNormalizer:
             target_topic = NORMALISED_TOPICS["driver_laps"]
         elif event_type in {
             "POSITION_UPDATE", "DRIVER_TELEMETRY", "CAR_TELEMETRY",
-            "CAR_TELEMETRY_SAMPLE", "INTERVAL_UPDATE", "TYRE_FITTED", "PIT_STOP",
-            "PIT_SPEED", "SPEED_TRAP", "PIT_ENTRY", "PIT_EXIT"
+            "CAR_TELEMETRY_SAMPLE", "INTERVAL_UPDATE",
+            "PIT_SPEED", "SPEED_TRAP",
         }:
             target_topic = NORMALISED_TOPICS["driver_state"]
-        elif event_type in {"TRACK_STATUS_UPDATE", "WEATHER_OBSERVATION"}:
+        elif event_type in {
+            "TYRE_FITTED", "STINT_UPDATE",
+            "PIT_ENTRY", "PIT_STOP", "PIT_STOP_RECORDED", "PIT_EXIT",
+        }:
+            target_topic = NORMALISED_TOPICS["tyre_stints"]
+        elif event_type in {"TRACK_STATUS_UPDATE", "SEGMENT_STATUS_UPDATE", "WEATHER_OBSERVATION"}:
             target_topic = NORMALISED_TOPICS["track_segments"]
         else:
             target_topic = NORMALISED_TOPICS["race_events"]

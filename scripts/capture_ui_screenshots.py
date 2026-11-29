@@ -1,5 +1,4 @@
 import os
-import sys
 from playwright.sync_api import sync_playwright
 
 SCREENSHOTS_DIR = os.path.abspath("screenshots")
@@ -52,7 +51,7 @@ def safe_close_modals(page):
             findings_close.first.click()
             page.wait_for_timeout(500)
     except Exception as e:
-        pass
+        log(f"Notice: safe_close_modals findings: {e}")
 
 def run():
     with sync_playwright() as p:

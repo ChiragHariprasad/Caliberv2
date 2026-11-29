@@ -1,6 +1,6 @@
 import React from 'react';
 import type { DecisionDisposition, IntegrityState } from '../../types/calibre';
-import { AlertTriangleIcon, CheckCircleIcon, CircleDotIcon, ShieldIcon } from '../icons';
+import { AlertTriangleIcon, CircleDotIcon, ShieldIcon } from '../icons';
 
 interface StateBadgeProps {
   state: IntegrityState | null | undefined;

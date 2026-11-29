@@ -4,9 +4,7 @@ Runs in Playwright Chromium at 100% zoom across multiple viewports:
 - 1480x900 (Medium laptop)
 - 1280x800 (Compact desktop)
 """
-import os
 import shutil
-import sys
 import time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -15,7 +13,7 @@ ARTIFACT_DIR = Path(r"C:\Users\chira\.gemini\antigravity\brain\9bf23c90-aac3-4e5
 SHOTS_DIR = ARTIFACT_DIR / "screenshots"
 SHOTS_DIR.mkdir(parents=True, exist_ok=True)
 
-RESULTS = []
+RESULTS: list[str] = []
 
 def record(msg: str):
     print(f"[VERIFY] {msg}", flush=True)

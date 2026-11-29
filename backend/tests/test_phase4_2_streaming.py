@@ -25,18 +25,15 @@ Verifies:
 
 from __future__ import annotations
 
-import asyncio
-import json
 import re
 from pathlib import Path
-from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
 
 from pulse.api.router import get_state_store
 from pulse.main import app
-from pulse.replay.controller import ReplayController, ReplayStatus, get_replay_controller
+from pulse.replay.controller import ReplayController, ReplayStatus
 from pulse.sessions.registry import get_session_by_id, list_sessions
 
 client = TestClient(app)
@@ -139,11 +136,13 @@ def test_06_session_registry_catalogue():
     assert "f1-2026-suzuka-preview" in ids
 
     silverstone = get_session_by_id("f1-2023-silverstone-race")
+    assert silverstone is not None
     assert silverstone.availability_status == "AVAILABLE_HISTORICAL"
     assert silverstone.circuit_id == "silverstone"
     assert silverstone.total_laps == 52
 
     suzuka = get_session_by_id("f1-2026-suzuka-preview")
+    assert suzuka is not None
     assert suzuka.availability_status == "NO_SESSION_DATA"
     assert suzuka.circuit_id == "suzuka"
 

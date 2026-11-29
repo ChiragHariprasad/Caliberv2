@@ -2,7 +2,6 @@
 
 from datetime import UTC, datetime
 from uuid import uuid4
-import pytest
 
 from pulse.contracts import (
     Completeness,
@@ -34,7 +33,7 @@ def make_envelope(event_type: str, driver_number: int | None = None, payload: di
         time=EventTime(event_time_utc=now, session_elapsed_ms=72000),
         session=SessionRef(season=2023, meeting_id="silverstone", session_id="test-session-dynamic"),
         run=RunContext(run_id="run-test", session_instance_id="test-session-dynamic", mode=RunMode.REPLAY),
-        subject=Subject(driver_number=driver_number, session_id="test-session-dynamic"),
+        subject=Subject(driver_number=driver_number),
         payload=payload or {},
         quality=Quality(
             completeness=Completeness.COMPLETE,

@@ -5,15 +5,13 @@ producers: they never output integrity states (HEALTHY/DEGRADED), scores, or fau
 """
 from __future__ import annotations
 
-import hashlib
-import json
 import logging
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import Any, Dict, FrozenSet, Iterable, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, List, Mapping, Optional, Sequence
 
-from sia_core import EvidenceAtom, IntegrityState, TimeClass, TypedTime, make_atom, parse_instant
+from sia_core import EvidenceAtom, IntegrityState, TypedTime, make_atom, parse_instant
 
 logger = logging.getLogger("calibre.agent")
 

@@ -1,10 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import type { IntegrityState, SIAAssessment } from '../../types/calibre';
 import { StateBadge } from '../shared/StateBadge';
-import { CheckCircleIcon, ShieldIcon, AlertTriangleIcon, InfoIcon } from '../icons';
+import { ShieldIcon } from '../icons';
 
 interface StateAlgebraTreeProps {
-  decisionId?: string;
   contractId?: string;
   verdict?: SIAAssessment | null;
   className?: string;
@@ -51,7 +50,6 @@ const DEFAULT_ROLE_LABELS: Record<string, { roleA: [string, string]; roleB: [str
 };
 
 export const StateAlgebraTree: React.FC<StateAlgebraTreeProps> = ({
-  decisionId = '',
   contractId = 'lap_time',
   verdict,
   className = '',

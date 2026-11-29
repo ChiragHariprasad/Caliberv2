@@ -3,7 +3,8 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 import itertools
-import pytest
+import os
+import tempfile
 
 from sia_core import (
     IntegrityEngine,
@@ -14,13 +15,10 @@ from sia_core import (
     and_state,
     k_of_n_state,
     make_atom,
-    make_fact,
-    make_guard,
     or_state,
     parse_contract,
     verify_chain,
 )
-from sia_core.algebra import Timeline
 
 T0 = datetime(2025, 6, 1, 12, 0, 0, tzinfo=timezone.utc)
 
@@ -134,7 +132,7 @@ class TestFormalInvariantsAndAdversarial:
         # Knowledge time k1 -> k2 -> k3 produces monotonic non-decreasing chain timestamps and nested envelopes
         v1 = eng.evaluate(did, _ts(1))
         eng.admit_atom(make_atom("primary_sensor", 20.0, _ts(1.2), {"session_id": "z2"}, ["sensor_a"], unit="s"), _ts(2))
-        v2 = eng.evaluate(did, _ts(3))
+        eng.evaluate(did, _ts(3))
         eng.admit_atom(make_atom("backup_sensor", 20.1, _ts(1.3), {"session_id": "z2"}, ["sensor_b"], unit="s"), _ts(4))
         v3 = eng.evaluate(did, _ts(26))
 
@@ -146,7 +144,7 @@ class TestFormalInvariantsAndAdversarial:
         assert ok, msg
 
         # Envelope narrows monotonically while still containing final settled truth
-        rank = {s.name: int(s) for s in IntegrityState}
+        rank = {s.name: s.value for s in IntegrityState}
         assert rank[v1.content["envelope"]["lower"]] <= rank[v3.integrity_state.name] <= rank[v1.content["envelope"]["upper"]]
 
     def test_valid_time_out_of_order_revision_preserves_prior_as_of(self):
@@ -163,11 +161,11 @@ class TestFormalInvariantsAndAdversarial:
         eng.admit_atom(make_atom("backup_sensor", 15.1, _ts(4.8), {"session_id": "z3"}, ["sensor_b"], unit="s"), _ts(8))
         v_after = eng.evaluate(did, _ts(8))
         assert v_before.integrity_state == IntegrityState.UNKNOWN
+        assert snap_k6 is not None
         assert snap_k6.content_hash == v_before.content_hash
         assert v_after.integrity_state == IntegrityState.HEALTHY
 
     def test_finality_irreversibility_and_quarantine_isolation(self):
-        import tempfile, os
         with tempfile.TemporaryDirectory() as tmp:
             wal_path = os.path.join(tmp, "inv_quarantine.sqlite")
             wal = SIAWALStore(wal_path)

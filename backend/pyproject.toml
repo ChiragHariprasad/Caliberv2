@@ -36,5 +36,15 @@ extraPaths = ["../sia_core_v3"]
 line-length = 100
 target-version = "py312"
 
+[tool.mypy]
+python_version = "3.12"
+check_untyped_defs = true
+explicit_package_bases = true
+mypy_path = ["backend", ".", "sia_core_v3", "../sia_core_v3"]
+
+[[tool.mypy.overrides]]
+module = ["aiokafka", "aiokafka.*", "fastf1", "fastf1.*", "psutil", "psutil.*", "yaml"]
+ignore_missing_imports = true
+
 [tool.setuptools.packages.find]
 include = ["pulse*"]

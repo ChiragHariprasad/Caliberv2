@@ -211,7 +211,7 @@ def test_fastf1_cached_dry_races_pace_mae_under_half_second() -> None:
 
     import fastf1
 
-    fastf1.Cache.enable_cache(str(cache_dir))
+    fastf1.Cache.configure(cache_dir=str(cache_dir))
     fastf1.Cache.offline_mode(True)
     sess = fastf1.get_session(2021, "British Grand Prix", "R")
     sess.load(laps=True, telemetry=False, weather=False, messages=False)
@@ -241,6 +241,7 @@ def test_fastf1_cached_dry_races_pace_mae_under_half_second() -> None:
             pred = est.predict_baseline("2021_britain", dn, target_lap=int(ln), compound=comp, stint_id=st)
             if pred.baseline_sec is not None and pred.status == "STINT_ROLLING_CALIBRATED":
                 errors.append(abs(y - pred.baseline_sec))
+                assert pred.ci95_low_sec is not None and pred.ci95_high_sec is not None
                 covered.append(1 if (pred.ci95_low_sec <= y <= pred.ci95_high_sec) else 0)
             est.observe_lap(
                 "2021_britain",

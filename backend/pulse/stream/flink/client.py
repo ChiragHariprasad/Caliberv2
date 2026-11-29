@@ -131,7 +131,6 @@ class FlinkClient:
         """
         import tempfile
         import os
-        from pathlib import Path
 
         # 1. Write SQL to local temporary file
         with tempfile.NamedTemporaryFile("w", suffix=".sql", delete=False) as f:

@@ -1,14 +1,12 @@
 """Priority D regression checks: replay checkpoint corruption fallback, partial WAL recovery, and session isolation."""
 from __future__ import annotations
 
-import os
 from pathlib import Path
 
 import pytest
 
 from pulse.integrity.agent import IntegrityAgent
 from pulse.replay.controller import ReplayController
-from pulse.state.store import get_state_store
 
 
 @pytest.mark.asyncio

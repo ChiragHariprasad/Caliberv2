@@ -74,18 +74,18 @@
 
 | Stage Name | Status | In | Out | Drop | Latency (ms) | Reconciliation |
 |---|---|---|---|---|---|---|
-| `0.VALIDATE_CAPTURE_MANIFEST` | **`PASSED`** | 0 | 0 | 0 | 0.81 | **`100.0%`** |
-| `1.PREFLIGHT` | **`PASSED`** | 0 | 1 | 0 | 1203.68 | **`100.0%`** |
-| `2.HISTORICAL_CAPTURE_INGEST_KAFKA` | **`PASSED`** | 72642 | 72642 | 0 | 97922.30 | **`100.0%`** |
-| `3.FLINK_STREAM_NORMALIZATION` | **`PASSED`** | 72642 | 72642 | 0 | 4306.64 | **`100.0%`** |
-| `4.AGENT_1_EVENT_CONTROL` | **`PASSED`** | 13 | 17 | 0 | 1072.17 | **`100.0%`** |
-| `5.AGENT_2_TRACK_STATE` | **`PASSED`** | 8 | 8 | 0 | 517.76 | **`100.0%`** |
-| `6.AGENT_3_VEHICLE_RESPONSE` | **`PASSED`** | 600 | 244 | 0 | 11710.11 | **`100.0%`** |
-| `7.AGENT_4_TYRE_STRATEGY` | **`PASSED`** | 663 | 68 | 0 | 3440.06 | **`100.0%`** |
-| `8.AGENT_5_CONSEQUENCE_FUSION` | **`PASSED`** | 337 | 248 | 0 | 12089.72 | **`100.0%`** |
-| `9.FAULT_INJECTION_AND_DATA_QUALITY` | **`PASSED`** | 2 | 2 | 0 | 67.26 | **`100.0%`** |
-| `10.RACE_INTELLIGENCE_EVALUATION` | **`PASSED`** | 10 | 13 | 0 | 0.62 | **`100.0%`** |
-| `11.STATE_STORE_LINEAGE_AND_API` | **`PASSED`** | 585 | 585 | 0 | 1743.34 | **`100.0%`** |
+| `0.VALIDATE_CAPTURE_MANIFEST` | **`PASSED`** | 0 | 0 | 0 | 0.50 | **`100.0%`** |
+| `1.PREFLIGHT` | **`PASSED`** | 0 | 1 | 0 | 1138.26 | **`100.0%`** |
+| `2.HISTORICAL_CAPTURE_INGEST_KAFKA` | **`PASSED`** | 72642 | 72642 | 0 | 97337.38 | **`100.0%`** |
+| `3.FLINK_STREAM_NORMALIZATION` | **`PASSED`** | 72642 | 72642 | 0 | 6251.26 | **`100.0%`** |
+| `4.AGENT_1_EVENT_CONTROL` | **`PASSED`** | 13 | 17 | 0 | 277.97 | **`100.0%`** |
+| `5.AGENT_2_TRACK_STATE` | **`PASSED`** | 8 | 8 | 0 | 529.52 | **`100.0%`** |
+| `6.AGENT_3_VEHICLE_RESPONSE` | **`PASSED`** | 600 | 258 | 0 | 12223.88 | **`100.0%`** |
+| `7.AGENT_4_TYRE_STRATEGY` | **`PASSED`** | 663 | 68 | 0 | 3303.59 | **`100.0%`** |
+| `8.AGENT_5_CONSEQUENCE_FUSION` | **`PASSED`** | 351 | 262 | 0 | 12493.88 | **`100.0%`** |
+| `9.FAULT_INJECTION_AND_DATA_QUALITY` | **`PASSED`** | 2 | 2 | 0 | 58.15 | **`100.0%`** |
+| `10.RACE_INTELLIGENCE_EVALUATION` | **`PASSED`** | 10 | 13 | 0 | 1.03 | **`100.0%`** |
+| `11.STATE_STORE_LINEAGE_AND_API` | **`PASSED`** | 613 | 613 | 0 | 1729.95 | **`100.0%`** |
 
 ---
 
@@ -93,11 +93,11 @@
 
 | Agent Name | Inputs | Processed | Findings Emitted | Valid No-Finding | Insufficient Data | Latency | Status |
 |---|---|---|---|---|---|---|---|
-| **Race Event & Control Intelligence** | 13 | 13 | 17 | 0 | 0 | 59.22 ms | **`VERIFIED`** |
-| **Track-State Intelligence** | 8 | 8 | 8 | 0 | 0 | 61.66 ms | **`VERIFIED`** |
-| **Vehicle-Response Intelligence** | 601 | 600 | 244 | 356 | 1 | 0.01 ms | **`VERIFIED`** |
+| **Race Event & Control Intelligence** | 13 | 13 | 17 | 0 | 0 | 13.59 ms | **`VERIFIED`** |
+| **Track-State Intelligence** | 8 | 8 | 8 | 0 | 0 | 64.20 ms | **`VERIFIED`** |
+| **Vehicle-Response Intelligence** | 601 | 600 | 258 | 342 | 1 | 0.01 ms | **`VERIFIED`** |
 | **Tyre Strategy & Degradation** | 663 | 663 | 68 | 601 | 0 | 0.01 ms | **`VERIFIED`** |
-| **Race Consequence & Forecast Intelligence** | 338 | 338 | 249 | 81 | 0 | 66.44 ms | **`VERIFIED`** |
+| **Race Consequence & Forecast Intelligence** | 352 | 352 | 263 | 81 | 0 | 57.78 ms | **`VERIFIED`** |
 | **SIA Integrity Engine** | 0 | 0 | 0 | 0 | 0 | 0.00 ms | **`VERIFIED`** |
 
 ---

@@ -3,7 +3,7 @@ import os
 
 cache_dir = "data/fastf1_cache"
 os.makedirs(cache_dir, exist_ok=True)
-fastf1.Cache.enable_cache(cache_dir)
+fastf1.Cache.configure(cache_dir=cache_dir)
 
 candidates = [
     (2023, "Monaco"),
@@ -12,7 +12,7 @@ candidates = [
 ]
 
 for yr, gp in candidates:
-    print(f"\n==========================================")
+    print("\n==========================================")
     print(f"Evaluating {yr} {gp} (Race)...")
     try:
         session = fastf1.get_session(yr, gp, "R")

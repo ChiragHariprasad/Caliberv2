@@ -18,6 +18,7 @@ from pulse.api.router import api_router
 from pulse.integrity.router import integrity_router
 from pulse.config import get_settings
 from pulse.contracts import Assessment, EventEnvelope, Finding, RunStatus
+from pulse.replay.controller import ReplayStatus
 from pulse.replay.processor import ReplayEventProcessor
 from pulse.simulator.runner import get_scenario_runner
 from pulse.state.store import get_state_store
@@ -244,7 +245,7 @@ async def lifespan(app: FastAPI):
     if mode == "KAFKA":
         from collections import deque
         from pathlib import Path
-        from pulse.replay.controller import ReplayStatus, get_replay_controller
+        from pulse.replay.controller import get_replay_controller
         from pulse.stream.kafka_io import IdempotentVerdictSink
 
         from aiokafka import TopicPartition
@@ -369,7 +370,7 @@ async def lifespan(app: FastAPI):
             await kafka_consumer_task
         except asyncio.CancelledError:
             pass
-    if replay_controller.status == "RUNNING":
+    if replay_controller.status == ReplayStatus.RUNNING:
         replay_controller.pause()
     if runner.status == RunStatus.RUNNING:
         runner.pause()

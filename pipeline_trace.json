@@ -1,6 +1,6 @@
 [
   {
-    "timestamp": "2026-11-26T13:52:15.778216+00:00",
+    "timestamp": "2026-11-28T15:21:31.216505+00:00",
     "stage": "MANIFEST_VALIDATION",
     "event": "CAPTURE_VERIFIED",
     "payload": {
@@ -13,7 +13,7 @@
     }
   },
   {
-    "timestamp": "2026-11-26T13:52:16.981979+00:00",
+    "timestamp": "2026-11-28T15:21:32.354907+00:00",
     "stage": "PREFLIGHT",
     "event": "CLUSTER_ONLINE",
     "payload": {
@@ -21,28 +21,28 @@
       "flink_job_id": "7a8d209f2e3bbaa5faff6e9656654096",
       "flink_job_name": "pulse-canonical-normalizer-v3",
       "flink_job_state": "RUNNING",
-      "checkpoints_completed": 2473
+      "checkpoints_completed": 14603
     }
   },
   {
-    "timestamp": "2026-11-26T13:53:55.004470+00:00",
+    "timestamp": "2026-11-28T15:23:09.887543+00:00",
     "stage": "HISTORICAL_INGEST",
     "event": "ALL_ENVELOPES_PUBLISHED",
     "payload": {
       "events_published_count": 72642,
       "topics_used": [
-        "pulse.raw.timing.laps.v1",
-        "pulse.raw.race_control.v1",
+        "pulse.raw.weather.v1",
         "pulse.raw.pit.events.v1",
-        "pulse.raw.tyres.stints.v1",
+        "pulse.raw.race_control.v1",
         "pulse.raw.timing.positions.v1",
-        "pulse.raw.weather.v1"
+        "pulse.raw.tyres.stints.v1",
+        "pulse.raw.timing.laps.v1"
       ],
       "historical_capture_id": "pulse-capture-f1-2023-silverstone-race-v1"
     }
   },
   {
-    "timestamp": "2026-11-26T13:53:59.311200+00:00",
+    "timestamp": "2026-11-28T15:23:16.139024+00:00",
     "stage": "FLINK_NORMALIZATION",
     "event": "ALL_CANONICAL_CONFIRMED",
     "payload": {
@@ -50,9 +50,9 @@
       "expected_events": 72642,
       "missing_events": 0,
       "flink_job_name": "pulse-canonical-normalizer-v3",
-      "flink_read_records": 74903,
-      "flink_write_records": 74903,
-      "flink_checkpoints": 2494,
+      "flink_read_records": 729883,
+      "flink_write_records": 729883,
+      "flink_checkpoints": 14624,
       "verified_from_kafka_topics": [
         "pulse.norm.race_events.v1",
         "pulse.norm.driver_laps.v1",
@@ -63,22 +63,22 @@
     }
   },
   {
-    "timestamp": "2026-11-26T13:54:00.384443+00:00",
+    "timestamp": "2026-11-28T15:23:16.418251+00:00",
     "stage": "AGENT_1",
     "event": "HISTORICAL_FINDINGS_CONFIRMED",
     "payload": {
       "count": 17,
       "types": [
-        "STEWARD_ACTION",
         "DRIVER_RETIREMENT",
-        "INCIDENT_TRACK_HAZARD",
+        "STEWARD_ACTION",
+        "DRIVER_EVENT_EXPOSURE",
         "RACE_EVENT_LIFECYCLE",
-        "DRIVER_EVENT_EXPOSURE"
+        "INCIDENT_TRACK_HAZARD"
       ]
     }
   },
   {
-    "timestamp": "2026-11-26T13:54:00.902302+00:00",
+    "timestamp": "2026-11-28T15:23:16.947826+00:00",
     "stage": "AGENT_2",
     "event": "FINDINGS_VERIFIED",
     "payload": {
@@ -86,16 +86,16 @@
     }
   },
   {
-    "timestamp": "2026-11-26T13:54:12.612497+00:00",
+    "timestamp": "2026-11-28T15:23:29.171785+00:00",
     "stage": "AGENT_3",
     "event": "LAP_INTELLIGENCE_PROCESSED",
     "payload": {
       "laps_processed": 600,
-      "findings_count": 244
+      "findings_count": 258
     }
   },
   {
-    "timestamp": "2026-11-26T13:54:16.052651+00:00",
+    "timestamp": "2026-11-28T15:23:32.475461+00:00",
     "stage": "AGENT_4",
     "event": "STRATEGY_FINDINGS_VERIFIED",
     "payload": {
@@ -103,38 +103,38 @@
     }
   },
   {
-    "timestamp": "2026-11-26T13:54:28.142467+00:00",
+    "timestamp": "2026-11-28T15:23:44.969394+00:00",
     "stage": "AGENT_5",
     "event": "REVISION_CHAIN_CONFIRMED",
     "payload": {
-      "assessments_produced": 248,
+      "assessments_produced": 262,
       "drivers_evaluated": [
         16,
         4,
         1,
         44,
-        27,
-        14,
-        24,
-        22,
-        11,
-        10,
-        20,
-        2,
-        18,
-        77,
-        21,
         55,
+        20,
         31,
+        22,
+        77,
+        10,
+        27,
+        24,
+        81,
+        21,
+        14,
         23,
         63,
-        81
+        11,
+        18,
+        2
       ],
-      "revision_history_depth": 248
+      "revision_history_depth": 262
     }
   },
   {
-    "timestamp": "2026-11-26T13:54:28.209828+00:00",
+    "timestamp": "2026-11-28T15:23:45.027596+00:00",
     "stage": "FAULT_HANDLING",
     "event": "QUALITY_SCENARIOS_VERIFIED",
     "payload": {
@@ -145,7 +145,7 @@
     }
   },
   {
-    "timestamp": "2026-11-26T13:54:28.210517+00:00",
+    "timestamp": "2026-11-28T15:23:45.028677+00:00",
     "stage": "EVALUATION",
     "event": "METRICS_COMPUTED",
     "payload": {
@@ -162,12 +162,12 @@
     }
   },
   {
-    "timestamp": "2026-11-26T13:54:29.953945+00:00",
+    "timestamp": "2026-11-28T15:23:46.758708+00:00",
     "stage": "PERSISTENCE",
     "event": "LINEAGE_VERIFIED",
     "payload": {
-      "statestore_findings_count": 338,
-      "statestore_assessments_count": 249,
+      "statestore_findings_count": 352,
+      "statestore_assessments_count": 263,
       "agents_registered_count": 6,
       "api_endpoint_verified": false
     }

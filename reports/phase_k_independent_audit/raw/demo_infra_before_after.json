@@ -1,0 +1,1348 @@
+{
+  "before": {
+    "captured_at_utc": "2026-11-28T10:23:30.201046+00:00",
+    "flink": {
+      "jid": "7a8d209f2e3bbaa5faff6e9656654096",
+      "name": "pulse-canonical-normalizer-v3",
+      "state": "RUNNING",
+      "vertices_count": 18,
+      "tasks": {
+        "running": 36,
+        "canceling": 0,
+        "canceled": 0,
+        "total": 36,
+        "created": 0,
+        "scheduled": 0,
+        "deploying": 0,
+        "reconciling": 0,
+        "finished": 0,
+        "initializing": 0,
+        "failed": 0
+      },
+      "checkpoints_counts": {
+        "restored": 72,
+        "total": 11732,
+        "in_progress": 0,
+        "completed": 11732,
+        "failed": 0
+      },
+      "latest_completed": {
+        "className": "completed",
+        "id": 11732,
+        "status": "COMPLETED",
+        "is_savepoint": false,
+        "savepointFormat": null,
+        "trigger_timestamp": 1795861405555,
+        "latest_ack_timestamp": 1795861405621,
+        "checkpointed_size": 7908220,
+        "state_size": 7908220,
+        "end_to_end_duration": 66,
+        "alignment_buffered": 0,
+        "processed_data": 0,
+        "persisted_data": 0,
+        "num_subtasks": 36,
+        "num_acknowledged_subtasks": 36,
+        "checkpoint_type": "CHECKPOINT",
+        "tasks": {},
+        "external_path": "<checkpoint-not-externally-addressable>",
+        "discarded": false
+      },
+      "non_ok_backpressure": {},
+      "vertices_metrics_summary": [
+        {
+          "name": "Source: kafka_raw_race_control[1] -> Calc[2]",
+          "parallelism": 2,
+          "status": "RUNNING",
+          "metrics": {
+            "read-bytes": 0,
+            "read-bytes-complete": true,
+            "write-bytes": 567126,
+            "write-bytes-complete": true,
+            "read-records": 0,
+            "read-records-complete": true,
+            "write-records": 366,
+            "write-records-complete": true,
+            "accumulated-backpressured-time": 0,
+            "accumulated-idle-time": 305776098,
+            "accumulated-busy-time": 0.0
+          }
+        },
+        {
+          "name": "Source: kafka_raw_track_status[7] -> Calc[8]",
+          "parallelism": 2,
+          "status": "RUNNING",
+          "metrics": {
+            "read-bytes": 0,
+            "read-bytes-complete": true,
+            "write-bytes": 0,
+            "write-bytes-complete": true,
+            "read-records": 0,
+            "read-records-complete": true,
+            "write-records": 0,
+            "write-records-complete": true,
+            "accumulated-backpressured-time": 0,
+            "accumulated-idle-time": 305742414,
+            "accumulated-busy-time": 0.0
+          }
+        },
+        {
+          "name": "Source: kafka_raw_weather[13] -> Calc[14]",
+          "parallelism": 2,
+          "status": "RUNNING",
+          "metrics": {
+            "read-bytes": 0,
+            "read-bytes-complete": true,
+            "write-bytes": 194540,
+            "write-bytes-complete": true,
+            "read-records": 0,
+            "read-records-complete": true,
+            "write-records": 178,
+            "write-records-complete": true,
+            "accumulated-backpressured-time": 0,
+            "accumulated-idle-time": 305760533,
+            "accumulated-busy-time": 0.0
+          }
+        },
+        {
+          "name": "Source: kafka_raw_timing_laps[19] -> Calc[20]",
+          "parallelism": 2,
+          "status": "RUNNING",
+          "metrics": {
+            "read-bytes": 0,
+            "read-bytes-complete": true,
+            "write-bytes": 14210485,
+            "write-bytes-complete": true,
+            "read-records": 0,
+            "read-records-complete": true,
+            "write-records": 13003,
+            "write-records-complete": true,
+            "accumulated-backpressured-time": 0,
+            "accumulated-idle-time": 305739048,
+            "accumulated-busy-time": 0.0
+          }
+        },
+        {
+          "name": "Source: kafka_raw_timing_positions[25] -> Calc[26]",
+          "parallelism": 2,
+          "status": "RUNNING",
+          "metrics": {
+            "read-bytes": 0,
+            "read-bytes-complete": true,
+            "write-bytes": 739870482,
+            "write-bytes-complete": true,
+            "read-records": 0,
+            "read-records-complete": true,
+            "write-records": 641975,
+            "write-records-complete": true,
+            "accumulated-backpressured-time": 0,
+            "accumulated-idle-time": 305629266,
+            "accumulated-busy-time": 0.0
+          }
+        },
+        {
+          "name": "Source: kafka_raw_tyres_stints[31] -> Calc[32]",
+          "parallelism": 2,
+          "status": "RUNNING",
+          "metrics": {
+            "read-bytes": 0,
+            "read-bytes-complete": true,
+            "write-bytes": 418104,
+            "write-bytes-complete": true,
+            "read-records": 0,
+            "read-records-complete": true,
+            "write-records": 400,
+            "write-records-complete": true,
+            "accumulated-backpressured-time": 0,
+            "accumulated-idle-time": 305771029,
+            "accumulated-busy-time": 0.0
+          }
+        },
+        {
+          "name": "Source: kafka_raw_pit_events[37] -> Calc[38]",
+          "parallelism": 2,
+          "status": "RUNNING",
+          "metrics": {
+            "read-bytes": 0,
+            "read-bytes-complete": true,
+            "write-bytes": 806342,
+            "write-bytes-complete": true,
+            "read-records": 0,
+            "read-records-complete": true,
+            "write-records": 800,
+            "write-records-complete": true,
+            "accumulated-backpressured-time": 0,
+            "accumulated-idle-time": 305767891,
+            "accumulated-busy-time": 0.0
+          }
+        },
+        {
+          "name": "Source: kafka_raw_telemetry_car[43] -> Calc[44]",
+          "parallelism": 2,
+          "status": "RUNNING",
+          "metrics": {
+            "read-bytes": 0,
+            "read-bytes-complete": true,
+            "write-bytes": 8782,
+            "write-bytes-complete": true,
+            "read-records": 0,
+            "read-records-complete": true,
+            "write-records": 10,
+            "write-records-complete": true,
+            "accumulated-backpressured-time": 0,
+            "accumulated-idle-time": 305761689,
+            "accumulated-busy-time": 0.0
+          }
+        },
+        {
+          "name": "Source: kafka_raw_session_status[49] -> Calc[50]",
+          "parallelism": 2,
+          "status": "RUNNING",
+          "metrics": {
+            "read-bytes": 0,
+            "read-bytes-complete": true,
+            "write-bytes": 9150,
+            "write-bytes-complete": true,
+            "read-records": 0,
+            "read-records-complete": true,
+            "write-records": 10,
+            "write-records-complete": true,
+            "accumulated-backpressured-time": 0,
+            "accumulated-idle-time": 305756961,
+            "accumulated-busy-time": 0.0
+          }
+        },
+        {
+          "name": "Deduplicate[4] -> Calc[5] -> ConstraintEnforcer[6] -> kafka_norm_race_events[6]: Writer -> kafka_norm_race_events[6]: Committer",
+          "parallelism": 2,
+          "status": "RUNNING",
+          "metrics": {
+            "read-bytes": 2082886,
+            "read-bytes-complete": true,
+            "write-bytes": 0,
+            "write-bytes-complete": true,
+            "read-records": 366,
+            "read-records-complete": true,
+            "write-records": 0,
+            "write-records-complete": true,
+            "accumulated-backpressured-time": 0,
+            "accumulated-idle-time": 333906933,
+            "accumulated-busy-time": 0.0
+          }
+        },
+        {
+          "name": "Deduplicate[10] -> Calc[11] -> ConstraintEnforcer[12] -> kafka_norm_track_segments[12]: Writer -> kafka_norm_track_segments[12]: Committer",
+          "parallelism": 2,
+          "status": "RUNNING",
+          "metrics": {
+            "read-bytes": 1515760,
+            "read-bytes-complete": true,
+            "write-bytes": 0,
+            "write-bytes-complete": true,
+            "read-records": 0,
+            "read-records-complete": true,
+            "write-records": 0,
+            "write-records-complete": true,
+            "accumulated-backpressured-time": 0,
+            "accumulated-idle-time": 333897585,
+            "accumulated-busy-time": 0.0
+          }
+        },
+        {
+          "name": "Deduplicate[16] -> Calc[17] -> ConstraintEnforcer[18] -> kafka_norm_track_segments[18]: Writer -> kafka_norm_track_segments[18]: Committer",
+          "parallelism": 2,
+          "status": "RUNNING",
+          "metrics": {
+            "read-bytes": 1710300,
+            "read-bytes-complete": true,
+            "write-bytes": 0,
+            "write-bytes-complete": true,
+            "read-records": 178,
+            "read-records-complete": true,
+            "write-records": 0,
+            "write-records-complete": true,
+            "accumulated-backpressured-time": 0,
+            "accumulated-idle-time": 301109817,
+            "accumulated-busy-time": 17797590.0
+          }
+        },
+        {
+          "name": "Deduplicate[22] -> Calc[23] -> ConstraintEnforcer[24] -> kafka_norm_driver_laps[24]: Writer -> kafka_norm_driver_laps[24]: Committer",
+          "parallelism": 2,
+          "status": "RUNNING",
+          "metrics": {
+            "read-bytes": 15726245,
+            "read-bytes-complete": true,
+            "write-bytes": 0,
+            "write-bytes-complete": true,
+            "read-records": 13003,
+            "read-records-complete": true,
+            "write-records": 0,
+            "write-records-complete": true,
+            "accumulated-backpressured-time": 0,
+            "accumulated-idle-time": 333880756,
+            "accumulated-busy-time": 0.0
+          }
+        },
+        {
+          "name": "Deduplicate[28] -> Calc[29] -> ConstraintEnforcer[30] -> kafka_norm_driver_state[30]: Writer -> kafka_norm_driver_state[30]: Committer",
+          "parallelism": 2,
+          "status": "RUNNING",
+          "metrics": {
+            "read-bytes": 741473527,
+            "read-bytes-complete": true,
+            "write-bytes": 0,
+            "write-bytes-complete": true,
+            "read-records": 641975,
+            "read-records-complete": true,
+            "write-records": 0,
+            "write-records-complete": true,
+            "accumulated-backpressured-time": 0,
+            "accumulated-idle-time": 307909962,
+            "accumulated-busy-time": 0.0
+          }
+        },
+        {
+          "name": "Deduplicate[34] -> Calc[35] -> ConstraintEnforcer[36] -> kafka_norm_tyre_stints[36]: Writer -> kafka_norm_tyre_stints[36]: Committer",
+          "parallelism": 2,
+          "status": "RUNNING",
+          "metrics": {
+            "read-bytes": 1933864,
+            "read-bytes-complete": true,
+            "write-bytes": 0,
+            "write-bytes-complete": true,
+            "read-records": 400,
+            "read-records-complete": true,
+            "write-records": 0,
+            "write-records-complete": true,
+            "accumulated-backpressured-time": 0,
+            "accumulated-idle-time": 333894656,
+            "accumulated-busy-time": 0.0
+          }
+        },
+        {
+          "name": "Deduplicate[40] -> Calc[41] -> ConstraintEnforcer[42] -> kafka_norm_tyre_stints[42]: Writer -> kafka_norm_tyre_stints[42]: Committer",
+          "parallelism": 2,
+          "status": "RUNNING",
+          "metrics": {
+            "read-bytes": 2322102,
+            "read-bytes-complete": true,
+            "write-bytes": 0,
+            "write-bytes-complete": true,
+            "read-records": 800,
+            "read-records-complete": true,
+            "write-records": 0,
+            "write-records-complete": true,
+            "accumulated-backpressured-time": 0,
+            "accumulated-idle-time": 333892998,
+            "accumulated-busy-time": 0.0
+          }
+        },
+        {
+          "name": "Deduplicate[46] -> Calc[47] -> ConstraintEnforcer[48] -> kafka_norm_driver_state[48]: Writer -> kafka_norm_driver_state[48]: Committer",
+          "parallelism": 2,
+          "status": "RUNNING",
+          "metrics": {
+            "read-bytes": 1524542,
+            "read-bytes-complete": true,
+            "write-bytes": 0,
+            "write-bytes-complete": true,
+            "read-records": 10,
+            "read-records-complete": true,
+            "write-records": 0,
+            "write-records-complete": true,
+            "accumulated-backpressured-time": 0,
+            "accumulated-idle-time": 321045767,
+            "accumulated-busy-time": 0.0
+          }
+        },
+        {
+          "name": "Deduplicate[52] -> Calc[53] -> ConstraintEnforcer[54] -> kafka_norm_race_events[54]: Writer -> kafka_norm_race_events[54]: Committer",
+          "parallelism": 2,
+          "status": "RUNNING",
+          "metrics": {
+            "read-bytes": 1524910,
+            "read-bytes-complete": true,
+            "write-bytes": 0,
+            "write-bytes-complete": true,
+            "read-records": 10,
+            "read-records-complete": true,
+            "write-records": 0,
+            "write-records-complete": true,
+            "accumulated-backpressured-time": 0,
+            "accumulated-idle-time": 333887935,
+            "accumulated-busy-time": 0.0
+          }
+        }
+      ]
+    },
+    "kafka_cluster": {
+      "urp_stdout": "",
+      "urp_count": 0,
+      "quorum_stdout": "ClusterId:              MkU3OEVBNTcwNTJENDM2Qk\nLeaderId:               1\nLeaderEpoch:            172\nHighWatermark:          404981\nMaxFollowerLag:         0\nMaxFollowerLagTimeMs:   0\nCurrentVoters:          [1,2,3]\nCurrentObservers:       []"
+    },
+    "kafka_consumer_group": {
+      "returncode": 0,
+      "group": "pulse-backend-normalised-consumer-v2",
+      "total_lag": 3,
+      "partition_count": 35,
+      "active_members": [],
+      "stderr": "Consumer group 'pulse-backend-normalised-consumer-v2' has no active members.",
+      "rows": [
+        {
+          "topic": "pulse.norm.tyre_stints.v1",
+          "partition": 5,
+          "current_offset": 239,
+          "log_end_offset": 239,
+          "lag": 0,
+          "consumer_id": "-"
+        },
+        {
+          "topic": "pulse.norm.driver_state.v1",
+          "partition": 1,
+          "current_offset": 184480,
+          "log_end_offset": 184480,
+          "lag": 0,
+          "consumer_id": "-"
+        },
+        {
+          "topic": "pulse.norm.tyre_stints.v1",
+          "partition": 6,
+          "current_offset": 251,
+          "log_end_offset": 251,
+          "lag": 0,
+          "consumer_id": "-"
+        },
+        {
+          "topic": "pulse.norm.driver_state.v1",
+          "partition": 0,
+          "current_offset": 184167,
+          "log_end_offset": 184167,
+          "lag": 0,
+          "consumer_id": "-"
+        },
+        {
+          "topic": "pulse.norm.driver_laps.v1",
+          "partition": 2,
+          "current_offset": 2436,
+          "log_end_offset": 2436,
+          "lag": 0,
+          "consumer_id": "-"
+        },
+        {
+          "topic": "pulse.norm.driver_state.v1",
+          "partition": 10,
+          "current_offset": 184120,
+          "log_end_offset": 184121,
+          "lag": 1,
+          "consumer_id": "-"
+        },
+        {
+          "topic": "pulse.norm.driver_laps.v1",
+          "partition": 4,
+          "current_offset": 2490,
+          "log_end_offset": 2490,
+          "lag": 0,
+          "consumer_id": "-"
+        },
+        {
+          "topic": "pulse.norm.track_segments.v1",
+          "partition": 0,
+          "current_offset": 392,
+          "log_end_offset": 392,
+          "lag": 0,
+          "consumer_id": "-"
+        },
+        {
+          "topic": "pulse.norm.driver_state.v1",
+          "partition": 8,
+          "current_offset": 184621,
+          "log_end_offset": 184621,
+          "lag": 0,
+          "consumer_id": "-"
+        },
+        {
+          "topic": "pulse.norm.tyre_stints.v1",
+          "partition": 4,
+          "current_offset": 231,
+          "log_end_offset": 231,
+          "lag": 0,
+          "consumer_id": "-"
+        },
+        {
+          "topic": "pulse.norm.driver_state.v1",
+          "partition": 5,
+          "current_offset": 185325,
+          "log_end_offset": 185325,
+          "lag": 0,
+          "consumer_id": "-"
+        },
+        {
+          "topic": "pulse.norm.driver_state.v1",
+          "partition": 2,
+          "current_offset": 183449,
+          "log_end_offset": 183450,
+          "lag": 1,
+          "consumer_id": "-"
+        },
+        {
+          "topic": "pulse.norm.driver_laps.v1",
+          "partition": 0,
+          "current_offset": 2338,
+          "log_end_offset": 2338,
+          "lag": 0,
+          "consumer_id": "-"
+        },
+        {
+          "topic": "pulse.norm.driver_state.v1",
+          "partition": 6,
+          "current_offset": 184377,
+          "log_end_offset": 184377,
+          "lag": 0,
+          "consumer_id": "-"
+        },
+        {
+          "topic": "pulse.norm.tyre_stints.v1",
+          "partition": 8,
+          "current_offset": 282,
+          "log_end_offset": 282,
+          "lag": 0,
+          "consumer_id": "-"
+        },
+        {
+          "topic": "pulse.norm.tyre_stints.v1",
+          "partition": 2,
+          "current_offset": 231,
+          "log_end_offset": 231,
+          "lag": 0,
+          "consumer_id": "-"
+        },
+        {
+          "topic": "pulse.norm.driver_laps.v1",
+          "partition": 8,
+          "current_offset": 2550,
+          "log_end_offset": 2550,
+          "lag": 0,
+          "consumer_id": "-"
+        },
+        {
+          "topic": "pulse.norm.driver_state.v1",
+          "partition": 3,
+          "current_offset": 183125,
+          "log_end_offset": 183125,
+          "lag": 0,
+          "consumer_id": "-"
+        },
+        {
+          "topic": "pulse.norm.race_events.v1",
+          "partition": 0,
+          "current_offset": 1164,
+          "log_end_offset": 1164,
+          "lag": 0,
+          "consumer_id": "-"
+        },
+        {
+          "topic": "pulse.norm.tyre_stints.v1",
+          "partition": 3,
+          "current_offset": 240,
+          "log_end_offset": 240,
+          "lag": 0,
+          "consumer_id": "-"
+        },
+        {
+          "topic": "pulse.norm.driver_laps.v1",
+          "partition": 3,
+          "current_offset": 2362,
+          "log_end_offset": 2362,
+          "lag": 0,
+          "consumer_id": "-"
+        },
+        {
+          "topic": "pulse.norm.driver_state.v1",
+          "partition": 7,
+          "current_offset": 184549,
+          "log_end_offset": 184550,
+          "lag": 1,
+          "consumer_id": "-"
+        },
+        {
+          "topic": "pulse.norm.tyre_stints.v1",
+          "partition": 9,
+          "current_offset": 207,
+          "log_end_offset": 207,
+          "lag": 0,
+          "consumer_id": "-"
+        },
+        {
+          "topic": "pulse.norm.driver_laps.v1",
+          "partition": 10,
+          "current_offset": 2501,
+          "log_end_offset": 2501,
+          "lag": 0,
+          "consumer_id": "-"
+        },
+        {
+          "topic": "pulse.norm.tyre_stints.v1",
+          "partition": 1,
+          "current_offset": 257,
+          "log_end_offset": 257,
+          "lag": 0,
+          "consumer_id": "-"
+        },
+        {
+          "topic": "pulse.norm.driver_laps.v1",
+          "partition": 5,
+          "current_offset": 2555,
+          "log_end_offset": 2555,
+          "lag": 0,
+          "consumer_id": "-"
+        },
+        {
+          "topic": "pulse.norm.driver_state.v1",
+          "partition": 4,
+          "current_offset": 185223,
+          "log_end_offset": 185223,
+          "lag": 0,
+          "consumer_id": "-"
+        },
+        {
+          "topic": "pulse.norm.driver_laps.v1",
+          "partition": 1,
+          "current_offset": 2514,
+          "log_end_offset": 2514,
+          "lag": 0,
+          "consumer_id": "-"
+        },
+        {
+          "topic": "pulse.norm.driver_laps.v1",
+          "partition": 7,
+          "current_offset": 2525,
+          "log_end_offset": 2525,
+          "lag": 0,
+          "consumer_id": "-"
+        },
+        {
+          "topic": "pulse.norm.tyre_stints.v1",
+          "partition": 0,
+          "current_offset": 212,
+          "log_end_offset": 212,
+          "lag": 0,
+          "consumer_id": "-"
+        },
+        {
+          "topic": "pulse.norm.tyre_stints.v1",
+          "partition": 7,
+          "current_offset": 201,
+          "log_end_offset": 201,
+          "lag": 0,
+          "consumer_id": "-"
+        },
+        {
+          "topic": "pulse.norm.tyre_stints.v1",
+          "partition": 10,
+          "current_offset": 269,
+          "log_end_offset": 269,
+          "lag": 0,
+          "consumer_id": "-"
+        },
+        {
+          "topic": "pulse.norm.driver_state.v1",
+          "partition": 9,
+          "current_offset": 184950,
+          "log_end_offset": 184950,
+          "lag": 0,
+          "consumer_id": "-"
+        },
+        {
+          "topic": "pulse.norm.driver_laps.v1",
+          "partition": 6,
+          "current_offset": 2449,
+          "log_end_offset": 2449,
+          "lag": 0,
+          "consumer_id": "-"
+        },
+        {
+          "topic": "pulse.norm.driver_laps.v1",
+          "partition": 9,
+          "current_offset": 2485,
+          "log_end_offset": 2485,
+          "lag": 0,
+          "consumer_id": "-"
+        }
+      ]
+    }
+  },
+  "after": {
+    "captured_at_utc": "2026-11-28T10:27:13.271137+00:00",
+    "flink": {
+      "jid": "7a8d209f2e3bbaa5faff6e9656654096",
+      "name": "pulse-canonical-normalizer-v3",
+      "state": "RUNNING",
+      "vertices_count": 18,
+      "tasks": {
+        "running": 36,
+        "canceling": 0,
+        "canceled": 0,
+        "total": 36,
+        "created": 0,
+        "scheduled": 0,
+        "deploying": 0,
+        "reconciling": 0,
+        "finished": 0,
+        "initializing": 0,
+        "failed": 0
+      },
+      "checkpoints_counts": {
+        "restored": 72,
+        "total": 11777,
+        "in_progress": 0,
+        "completed": 11777,
+        "failed": 0
+      },
+      "latest_completed": {
+        "className": "completed",
+        "id": 11777,
+        "status": "COMPLETED",
+        "is_savepoint": false,
+        "savepointFormat": null,
+        "trigger_timestamp": 1795861630555,
+        "latest_ack_timestamp": 1795861630615,
+        "checkpointed_size": 7831988,
+        "state_size": 7831988,
+        "end_to_end_duration": 60,
+        "alignment_buffered": 0,
+        "processed_data": 0,
+        "persisted_data": 0,
+        "num_subtasks": 36,
+        "num_acknowledged_subtasks": 36,
+        "checkpoint_type": "CHECKPOINT",
+        "tasks": {},
+        "external_path": "<checkpoint-not-externally-addressable>",
+        "discarded": false
+      },
+      "non_ok_backpressure": {},
+      "vertices_metrics_summary": [
+        {
+          "name": "Source: kafka_raw_race_control[1] -> Calc[2]",
+          "parallelism": 2,
+          "status": "RUNNING",
+          "metrics": {
+            "read-bytes": 0,
+            "read-bytes-complete": true,
+            "write-bytes": 575359,
+            "write-bytes-complete": true,
+            "read-records": 0,
+            "read-records-complete": true,
+            "write-records": 369,
+            "write-records-complete": true,
+            "accumulated-backpressured-time": 0,
+            "accumulated-idle-time": 336588383,
+            "accumulated-busy-time": 0.0
+          }
+        },
+        {
+          "name": "Source: kafka_raw_track_status[7] -> Calc[8]",
+          "parallelism": 2,
+          "status": "RUNNING",
+          "metrics": {
+            "read-bytes": 0,
+            "read-bytes-complete": true,
+            "write-bytes": 0,
+            "write-bytes-complete": true,
+            "read-records": 0,
+            "read-records-complete": true,
+            "write-records": 0,
+            "write-records-complete": true,
+            "accumulated-backpressured-time": 0,
+            "accumulated-idle-time": 336551203,
+            "accumulated-busy-time": 0.0
+          }
+        },
+        {
+          "name": "Source: kafka_raw_weather[13] -> Calc[14]",
+          "parallelism": 2,
+          "status": "RUNNING",
+          "metrics": {
+            "read-bytes": 0,
+            "read-bytes-complete": true,
+            "write-bytes": 195711,
+            "write-bytes-complete": true,
+            "read-records": 0,
+            "read-records-complete": true,
+            "write-records": 179,
+            "write-records-complete": true,
+            "accumulated-backpressured-time": 0,
+            "accumulated-idle-time": 336568571,
+            "accumulated-busy-time": 0.0
+          }
+        },
+        {
+          "name": "Source: kafka_raw_timing_laps[19] -> Calc[20]",
+          "parallelism": 2,
+          "status": "RUNNING",
+          "metrics": {
+            "read-bytes": 0,
+            "read-bytes-complete": true,
+            "write-bytes": 14212791,
+            "write-bytes-complete": true,
+            "read-records": 0,
+            "read-records-complete": true,
+            "write-records": 13005,
+            "write-records-complete": true,
+            "accumulated-backpressured-time": 0,
+            "accumulated-idle-time": 336551647,
+            "accumulated-busy-time": 0.0
+          }
+        },
+        {
+          "name": "Source: kafka_raw_timing_positions[25] -> Calc[26]",
+          "parallelism": 2,
+          "status": "RUNNING",
+          "metrics": {
+            "read-bytes": 0,
+            "read-bytes-complete": true,
+            "write-bytes": 740456473,
+            "write-bytes-complete": true,
+            "read-records": 0,
+            "read-records-complete": true,
+            "write-records": 642369,
+            "write-records-complete": true,
+            "accumulated-backpressured-time": 0,
+            "accumulated-idle-time": 336439984,
+            "accumulated-busy-time": 0.0
+          }
+        },
+        {
+          "name": "Source: kafka_raw_tyres_stints[31] -> Calc[32]",
+          "parallelism": 2,
+          "status": "RUNNING",
+          "metrics": {
+            "read-bytes": 0,
+            "read-bytes-complete": true,
+            "write-bytes": 418104,
+            "write-bytes-complete": true,
+            "read-records": 0,
+            "read-records-complete": true,
+            "write-records": 400,
+            "write-records-complete": true,
+            "accumulated-backpressured-time": 0,
+            "accumulated-idle-time": 336578149,
+            "accumulated-busy-time": 0.0
+          }
+        },
+        {
+          "name": "Source: kafka_raw_pit_events[37] -> Calc[38]",
+          "parallelism": 2,
+          "status": "RUNNING",
+          "metrics": {
+            "read-bytes": 0,
+            "read-bytes-complete": true,
+            "write-bytes": 806342,
+            "write-bytes-complete": true,
+            "read-records": 0,
+            "read-records-complete": true,
+            "write-records": 800,
+            "write-records-complete": true,
+            "accumulated-backpressured-time": 0,
+            "accumulated-idle-time": 336562723,
+            "accumulated-busy-time": 0.0
+          }
+        },
+        {
+          "name": "Source: kafka_raw_telemetry_car[43] -> Calc[44]",
+          "parallelism": 2,
+          "status": "RUNNING",
+          "metrics": {
+            "read-bytes": 0,
+            "read-bytes-complete": true,
+            "write-bytes": 8782,
+            "write-bytes-complete": true,
+            "read-records": 0,
+            "read-records-complete": true,
+            "write-records": 10,
+            "write-records-complete": true,
+            "accumulated-backpressured-time": 0,
+            "accumulated-idle-time": 336571168,
+            "accumulated-busy-time": 0.0
+          }
+        },
+        {
+          "name": "Source: kafka_raw_session_status[49] -> Calc[50]",
+          "parallelism": 2,
+          "status": "RUNNING",
+          "metrics": {
+            "read-bytes": 0,
+            "read-bytes-complete": true,
+            "write-bytes": 9150,
+            "write-bytes-complete": true,
+            "read-records": 0,
+            "read-records-complete": true,
+            "write-records": 10,
+            "write-records-complete": true,
+            "accumulated-backpressured-time": 0,
+            "accumulated-idle-time": 336564653,
+            "accumulated-busy-time": 0.0
+          }
+        },
+        {
+          "name": "Deduplicate[4] -> Calc[5] -> ConstraintEnforcer[6] -> kafka_norm_race_events[6]: Writer -> kafka_norm_race_events[6]: Committer",
+          "parallelism": 2,
+          "status": "RUNNING",
+          "metrics": {
+            "read-bytes": 2196455,
+            "read-bytes-complete": true,
+            "write-bytes": 0,
+            "write-bytes-complete": true,
+            "read-records": 369,
+            "read-records-complete": true,
+            "write-records": 0,
+            "write-records-complete": true,
+            "accumulated-backpressured-time": 0,
+            "accumulated-idle-time": 364762881,
+            "accumulated-busy-time": 0.0
+          }
+        },
+        {
+          "name": "Deduplicate[10] -> Calc[11] -> ConstraintEnforcer[12] -> kafka_norm_track_segments[12]: Writer -> kafka_norm_track_segments[12]: Committer",
+          "parallelism": 2,
+          "status": "RUNNING",
+          "metrics": {
+            "read-bytes": 1621096,
+            "read-bytes-complete": true,
+            "write-bytes": 0,
+            "write-bytes-complete": true,
+            "read-records": 0,
+            "read-records-complete": true,
+            "write-records": 0,
+            "write-records-complete": true,
+            "accumulated-backpressured-time": 0,
+            "accumulated-idle-time": 364753142,
+            "accumulated-busy-time": 0.0
+          }
+        },
+        {
+          "name": "Deduplicate[16] -> Calc[17] -> ConstraintEnforcer[18] -> kafka_norm_track_segments[18]: Writer -> kafka_norm_track_segments[18]: Committer",
+          "parallelism": 2,
+          "status": "RUNNING",
+          "metrics": {
+            "read-bytes": 1816807,
+            "read-bytes-complete": true,
+            "write-bytes": 0,
+            "write-bytes-complete": true,
+            "read-records": 179,
+            "read-records-complete": true,
+            "write-records": 0,
+            "write-records-complete": true,
+            "accumulated-backpressured-time": 0,
+            "accumulated-idle-time": 331963711,
+            "accumulated-busy-time": 17711589.0
+          }
+        },
+        {
+          "name": "Deduplicate[22] -> Calc[23] -> ConstraintEnforcer[24] -> kafka_norm_driver_laps[24]: Writer -> kafka_norm_driver_laps[24]: Committer",
+          "parallelism": 2,
+          "status": "RUNNING",
+          "metrics": {
+            "read-bytes": 15833887,
+            "read-bytes-complete": true,
+            "write-bytes": 0,
+            "write-bytes-complete": true,
+            "read-records": 13005,
+            "read-records-complete": true,
+            "write-records": 0,
+            "write-records-complete": true,
+            "accumulated-backpressured-time": 0,
+            "accumulated-idle-time": 364734747,
+            "accumulated-busy-time": 0.0
+          }
+        },
+        {
+          "name": "Deduplicate[28] -> Calc[29] -> ConstraintEnforcer[30] -> kafka_norm_driver_state[30]: Writer -> kafka_norm_driver_state[30]: Committer",
+          "parallelism": 2,
+          "status": "RUNNING",
+          "metrics": {
+            "read-bytes": 742077569,
+            "read-bytes-complete": true,
+            "write-bytes": 0,
+            "write-bytes-complete": true,
+            "read-records": 642369,
+            "read-records-complete": true,
+            "write-records": 0,
+            "write-records-complete": true,
+            "accumulated-backpressured-time": 0,
+            "accumulated-idle-time": 338768692,
+            "accumulated-busy-time": 0.0
+          }
+        },
+        {
+          "name": "Deduplicate[34] -> Calc[35] -> ConstraintEnforcer[36] -> kafka_norm_tyre_stints[36]: Writer -> kafka_norm_tyre_stints[36]: Committer",
+          "parallelism": 2,
+          "status": "RUNNING",
+          "metrics": {
+            "read-bytes": 2039200,
+            "read-bytes-complete": true,
+            "write-bytes": 0,
+            "write-bytes-complete": true,
+            "read-records": 400,
+            "read-records-complete": true,
+            "write-records": 0,
+            "write-records-complete": true,
+            "accumulated-backpressured-time": 0,
+            "accumulated-idle-time": 364749954,
+            "accumulated-busy-time": 0.0
+          }
+        },
+        {
+          "name": "Deduplicate[40] -> Calc[41] -> ConstraintEnforcer[42] -> kafka_norm_tyre_stints[42]: Writer -> kafka_norm_tyre_stints[42]: Committer",
+          "parallelism": 2,
+          "status": "RUNNING",
+          "metrics": {
+            "read-bytes": 2427438,
+            "read-bytes-complete": true,
+            "write-bytes": 0,
+            "write-bytes-complete": true,
+            "read-records": 800,
+            "read-records-complete": true,
+            "write-records": 0,
+            "write-records-complete": true,
+            "accumulated-backpressured-time": 0,
+            "accumulated-idle-time": 364748457,
+            "accumulated-busy-time": 0.0
+          }
+        },
+        {
+          "name": "Deduplicate[46] -> Calc[47] -> ConstraintEnforcer[48] -> kafka_norm_driver_state[48]: Writer -> kafka_norm_driver_state[48]: Committer",
+          "parallelism": 2,
+          "status": "RUNNING",
+          "metrics": {
+            "read-bytes": 1629878,
+            "read-bytes-complete": true,
+            "write-bytes": 0,
+            "write-bytes-complete": true,
+            "read-records": 10,
+            "read-records-complete": true,
+            "write-records": 0,
+            "write-records-complete": true,
+            "accumulated-backpressured-time": 0,
+            "accumulated-idle-time": 351912118,
+            "accumulated-busy-time": 0.0
+          }
+        },
+        {
+          "name": "Deduplicate[52] -> Calc[53] -> ConstraintEnforcer[54] -> kafka_norm_race_events[54]: Writer -> kafka_norm_race_events[54]: Committer",
+          "parallelism": 2,
+          "status": "RUNNING",
+          "metrics": {
+            "read-bytes": 1630246,
+            "read-bytes-complete": true,
+            "write-bytes": 0,
+            "write-bytes-complete": true,
+            "read-records": 10,
+            "read-records-complete": true,
+            "write-records": 0,
+            "write-records-complete": true,
+            "accumulated-backpressured-time": 0,
+            "accumulated-idle-time": 364741583,
+            "accumulated-busy-time": 0.0
+          }
+        }
+      ]
+    },
+    "kafka_cluster": {
+      "urp_stdout": "",
+      "urp_count": 0,
+      "quorum_stdout": "ClusterId:              MkU3OEVBNTcwNTJENDM2Qk\nLeaderId:               1\nLeaderEpoch:            172\nHighWatermark:          405426\nMaxFollowerLag:         0\nMaxFollowerLagTimeMs:   0\nCurrentVoters:          [1,2,3]\nCurrentObservers:       []"
+    },
+    "kafka_consumer_group": {
+      "returncode": 0,
+      "group": "pulse-backend-normalised-consumer-v2",
+      "total_lag": 1,
+      "partition_count": 35,
+      "active_members": [
+        "aiokafka-0.14.0-96bd1e09-3882-447e-a1a1-9529b38ee150"
+      ],
+      "stderr": "",
+      "rows": [
+        {
+          "topic": "pulse.norm.tyre_stints.v1",
+          "partition": 5,
+          "current_offset": 239,
+          "log_end_offset": 239,
+          "lag": 0,
+          "consumer_id": "aiokafka-0.14.0-96bd1e09-3882-447e-a1a1-9529b38ee150"
+        },
+        {
+          "topic": "pulse.norm.driver_state.v1",
+          "partition": 1,
+          "current_offset": 184515,
+          "log_end_offset": 184515,
+          "lag": 0,
+          "consumer_id": "aiokafka-0.14.0-96bd1e09-3882-447e-a1a1-9529b38ee150"
+        },
+        {
+          "topic": "pulse.norm.tyre_stints.v1",
+          "partition": 6,
+          "current_offset": 251,
+          "log_end_offset": 251,
+          "lag": 0,
+          "consumer_id": "aiokafka-0.14.0-96bd1e09-3882-447e-a1a1-9529b38ee150"
+        },
+        {
+          "topic": "pulse.norm.driver_state.v1",
+          "partition": 0,
+          "current_offset": 184202,
+          "log_end_offset": 184202,
+          "lag": 0,
+          "consumer_id": "aiokafka-0.14.0-96bd1e09-3882-447e-a1a1-9529b38ee150"
+        },
+        {
+          "topic": "pulse.norm.driver_laps.v1",
+          "partition": 2,
+          "current_offset": 2436,
+          "log_end_offset": 2436,
+          "lag": 0,
+          "consumer_id": "aiokafka-0.14.0-96bd1e09-3882-447e-a1a1-9529b38ee150"
+        },
+        {
+          "topic": "pulse.norm.driver_state.v1",
+          "partition": 10,
+          "current_offset": 184140,
+          "log_end_offset": 184141,
+          "lag": 1,
+          "consumer_id": "aiokafka-0.14.0-96bd1e09-3882-447e-a1a1-9529b38ee150"
+        },
+        {
+          "topic": "pulse.norm.driver_laps.v1",
+          "partition": 4,
+          "current_offset": 2490,
+          "log_end_offset": 2490,
+          "lag": 0,
+          "consumer_id": "aiokafka-0.14.0-96bd1e09-3882-447e-a1a1-9529b38ee150"
+        },
+        {
+          "topic": "pulse.norm.track_segments.v1",
+          "partition": 0,
+          "current_offset": 393,
+          "log_end_offset": 393,
+          "lag": 0,
+          "consumer_id": "aiokafka-0.14.0-96bd1e09-3882-447e-a1a1-9529b38ee150"
+        },
+        {
+          "topic": "pulse.norm.driver_state.v1",
+          "partition": 8,
+          "current_offset": 184649,
+          "log_end_offset": 184649,
+          "lag": 0,
+          "consumer_id": "aiokafka-0.14.0-96bd1e09-3882-447e-a1a1-9529b38ee150"
+        },
+        {
+          "topic": "pulse.norm.tyre_stints.v1",
+          "partition": 4,
+          "current_offset": 231,
+          "log_end_offset": 231,
+          "lag": 0,
+          "consumer_id": "aiokafka-0.14.0-96bd1e09-3882-447e-a1a1-9529b38ee150"
+        },
+        {
+          "topic": "pulse.norm.driver_state.v1",
+          "partition": 5,
+          "current_offset": 185360,
+          "log_end_offset": 185360,
+          "lag": 0,
+          "consumer_id": "aiokafka-0.14.0-96bd1e09-3882-447e-a1a1-9529b38ee150"
+        },
+        {
+          "topic": "pulse.norm.driver_state.v1",
+          "partition": 2,
+          "current_offset": 183482,
+          "log_end_offset": 183482,
+          "lag": 0,
+          "consumer_id": "aiokafka-0.14.0-96bd1e09-3882-447e-a1a1-9529b38ee150"
+        },
+        {
+          "topic": "pulse.norm.driver_laps.v1",
+          "partition": 0,
+          "current_offset": 2338,
+          "log_end_offset": 2338,
+          "lag": 0,
+          "consumer_id": "aiokafka-0.14.0-96bd1e09-3882-447e-a1a1-9529b38ee150"
+        },
+        {
+          "topic": "pulse.norm.driver_state.v1",
+          "partition": 6,
+          "current_offset": 184405,
+          "log_end_offset": 184405,
+          "lag": 0,
+          "consumer_id": "aiokafka-0.14.0-96bd1e09-3882-447e-a1a1-9529b38ee150"
+        },
+        {
+          "topic": "pulse.norm.tyre_stints.v1",
+          "partition": 8,
+          "current_offset": 282,
+          "log_end_offset": 282,
+          "lag": 0,
+          "consumer_id": "aiokafka-0.14.0-96bd1e09-3882-447e-a1a1-9529b38ee150"
+        },
+        {
+          "topic": "pulse.norm.tyre_stints.v1",
+          "partition": 2,
+          "current_offset": 231,
+          "log_end_offset": 231,
+          "lag": 0,
+          "consumer_id": "aiokafka-0.14.0-96bd1e09-3882-447e-a1a1-9529b38ee150"
+        },
+        {
+          "topic": "pulse.norm.driver_laps.v1",
+          "partition": 8,
+          "current_offset": 2550,
+          "log_end_offset": 2550,
+          "lag": 0,
+          "consumer_id": "aiokafka-0.14.0-96bd1e09-3882-447e-a1a1-9529b38ee150"
+        },
+        {
+          "topic": "pulse.norm.driver_state.v1",
+          "partition": 3,
+          "current_offset": 183162,
+          "log_end_offset": 183162,
+          "lag": 0,
+          "consumer_id": "aiokafka-0.14.0-96bd1e09-3882-447e-a1a1-9529b38ee150"
+        },
+        {
+          "topic": "pulse.norm.race_events.v1",
+          "partition": 0,
+          "current_offset": 1167,
+          "log_end_offset": 1167,
+          "lag": 0,
+          "consumer_id": "aiokafka-0.14.0-96bd1e09-3882-447e-a1a1-9529b38ee150"
+        },
+        {
+          "topic": "pulse.norm.tyre_stints.v1",
+          "partition": 3,
+          "current_offset": 240,
+          "log_end_offset": 240,
+          "lag": 0,
+          "consumer_id": "aiokafka-0.14.0-96bd1e09-3882-447e-a1a1-9529b38ee150"
+        },
+        {
+          "topic": "pulse.norm.driver_laps.v1",
+          "partition": 3,
+          "current_offset": 2362,
+          "log_end_offset": 2362,
+          "lag": 0,
+          "consumer_id": "aiokafka-0.14.0-96bd1e09-3882-447e-a1a1-9529b38ee150"
+        },
+        {
+          "topic": "pulse.norm.driver_state.v1",
+          "partition": 7,
+          "current_offset": 184583,
+          "log_end_offset": 184583,
+          "lag": 0,
+          "consumer_id": "aiokafka-0.14.0-96bd1e09-3882-447e-a1a1-9529b38ee150"
+        },
+        {
+          "topic": "pulse.norm.tyre_stints.v1",
+          "partition": 9,
+          "current_offset": 207,
+          "log_end_offset": 207,
+          "lag": 0,
+          "consumer_id": "aiokafka-0.14.0-96bd1e09-3882-447e-a1a1-9529b38ee150"
+        },
+        {
+          "topic": "pulse.norm.driver_laps.v1",
+          "partition": 10,
+          "current_offset": 2501,
+          "log_end_offset": 2501,
+          "lag": 0,
+          "consumer_id": "aiokafka-0.14.0-96bd1e09-3882-447e-a1a1-9529b38ee150"
+        },
+        {
+          "topic": "pulse.norm.tyre_stints.v1",
+          "partition": 1,
+          "current_offset": 257,
+          "log_end_offset": 257,
+          "lag": 0,
+          "consumer_id": "aiokafka-0.14.0-96bd1e09-3882-447e-a1a1-9529b38ee150"
+        },
+        {
+          "topic": "pulse.norm.driver_laps.v1",
+          "partition": 5,
+          "current_offset": 2556,
+          "log_end_offset": 2556,
+          "lag": 0,
+          "consumer_id": "aiokafka-0.14.0-96bd1e09-3882-447e-a1a1-9529b38ee150"
+        },
+        {
+          "topic": "pulse.norm.driver_state.v1",
+          "partition": 4,
+          "current_offset": 185241,
+          "log_end_offset": 185241,
+          "lag": 0,
+          "consumer_id": "aiokafka-0.14.0-96bd1e09-3882-447e-a1a1-9529b38ee150"
+        },
+        {
+          "topic": "pulse.norm.driver_laps.v1",
+          "partition": 1,
+          "current_offset": 2514,
+          "log_end_offset": 2514,
+          "lag": 0,
+          "consumer_id": "aiokafka-0.14.0-96bd1e09-3882-447e-a1a1-9529b38ee150"
+        },
+        {
+          "topic": "pulse.norm.driver_laps.v1",
+          "partition": 7,
+          "current_offset": 2525,
+          "log_end_offset": 2525,
+          "lag": 0,
+          "consumer_id": "aiokafka-0.14.0-96bd1e09-3882-447e-a1a1-9529b38ee150"
+        },
+        {
+          "topic": "pulse.norm.tyre_stints.v1",
+          "partition": 0,
+          "current_offset": 212,
+          "log_end_offset": 212,
+          "lag": 0,
+          "consumer_id": "aiokafka-0.14.0-96bd1e09-3882-447e-a1a1-9529b38ee150"
+        },
+        {
+          "topic": "pulse.norm.tyre_stints.v1",
+          "partition": 7,
+          "current_offset": 201,
+          "log_end_offset": 201,
+          "lag": 0,
+          "consumer_id": "aiokafka-0.14.0-96bd1e09-3882-447e-a1a1-9529b38ee150"
+        },
+        {
+          "topic": "pulse.norm.tyre_stints.v1",
+          "partition": 10,
+          "current_offset": 269,
+          "log_end_offset": 269,
+          "lag": 0,
+          "consumer_id": "aiokafka-0.14.0-96bd1e09-3882-447e-a1a1-9529b38ee150"
+        },
+        {
+          "topic": "pulse.norm.driver_state.v1",
+          "partition": 9,
+          "current_offset": 184982,
+          "log_end_offset": 184982,
+          "lag": 0,
+          "consumer_id": "aiokafka-0.14.0-96bd1e09-3882-447e-a1a1-9529b38ee150"
+        },
+        {
+          "topic": "pulse.norm.driver_laps.v1",
+          "partition": 6,
+          "current_offset": 2449,
+          "log_end_offset": 2449,
+          "lag": 0,
+          "consumer_id": "aiokafka-0.14.0-96bd1e09-3882-447e-a1a1-9529b38ee150"
+        },
+        {
+          "topic": "pulse.norm.driver_laps.v1",
+          "partition": 9,
+          "current_offset": 2485,
+          "log_end_offset": 2485,
+          "lag": 0,
+          "consumer_id": "aiokafka-0.14.0-96bd1e09-3882-447e-a1a1-9529b38ee150"
+        }
+      ]
+    }
+  }
+}

@@ -52,7 +52,7 @@ def _lap_env(
         run=RunContext(run_id="run-ca", session_instance_id="sess-ca", mode=RunMode.REPLAY),
         session=SessionRef(season=2024, meeting_id="m", session_id="sess-ca"),
         time=EventTime(event_time_utc=now, session_elapsed_ms=lap * 90000, ingest_time_utc=now),
-        subject=Subject(driver_number=dn, lap_number=lap),
+        subject=Subject(driver_number=dn),
         payload=payload,
         quality=Quality(interpretation=Interpretation.OBSERVED, unit_validation=UnitValidation.PASSED, completeness=Completeness.COMPLETE),
     )

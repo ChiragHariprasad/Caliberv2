@@ -3,14 +3,14 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-from datetime import UTC, datetime
+from datetime import datetime
 from enum import Enum
 from pathlib import Path
 from collections.abc import Awaitable, Callable
 from typing import Any
 from uuid import uuid4
 
-from pulse.contracts import EventEnvelope, RunMode, utc_now
+from pulse.contracts import EventEnvelope, RunMode
 from pulse.sessions.registry import get_session_by_id
 from pulse.state.store import get_state_store
 from pulse.stream.bus import PulseEventBus, get_event_bus
@@ -110,10 +110,14 @@ class ReplayController:
         self.envelopes.clear()
         self.current_index = 0
         self.published_count = 0
+        self.drop_count = 0
+        self.elapsed_ms = 0
+        self.last_event_time_utc = None
 
         if not meta or meta.availability_status == "NO_SESSION_DATA":
             self.session_id = session_id
             self.capture_id = ""
+            self.mode = "NO_DATA"
             self.status = ReplayStatus.READY
             return False
 
@@ -358,7 +362,11 @@ class ReplayController:
             elif target_lap is not None:
                 # Find index where lap completes or starts
                 for idx, env in enumerate(self.envelopes):
-                    cur_lap = env.payload.get("lap") or env.payload.get("lap_number") or 1
+                    raw_lap = env.payload.get("lap") or env.payload.get("lap_number") or 1
+                    try:
+                        cur_lap = int(raw_lap)
+                    except (TypeError, ValueError):
+                        cur_lap = 1
                     if cur_lap >= target_lap:
                         target_idx = idx
                         break
@@ -411,6 +419,7 @@ class ReplayController:
                 ia.set_wal_paused(True)
 
             interval = max(1, int(self.CHECKPOINT_INTERVAL))
+            i = start_idx
             try:
                 for i in range(start_idx, target_idx):
                     await self._process(self._for_current_run(self.envelopes[i]), publish=False)
@@ -425,7 +434,7 @@ class ReplayController:
             except Exception:
                 self.status = ReplayStatus.FAILED
                 store.notify_replay_status(self.get_status())
-                logger.exception("Replay seek reconstruction failed at index %d", self.current_index)
+                logger.exception("Replay seek reconstruction failed at index %d (target %d)", i, target_idx)
                 raise
             finally:
                 if ia and hasattr(ia, "set_wal_paused"):
@@ -438,8 +447,9 @@ class ReplayController:
                 self.last_event_time_utc = last_env.time.event_time_utc
                 self.elapsed_ms = last_env.time.session_elapsed_ms or 0
 
-            self.status = ReplayStatus.RUNNING if was_running else ReplayStatus.PAUSED
-            if was_running:
+            should_resume = was_running and self.status != ReplayStatus.PAUSED
+            self.status = ReplayStatus.RUNNING if should_resume else ReplayStatus.PAUSED
+            if should_resume:
                 self._task = asyncio.create_task(self._replay_loop())
 
             status_payload = self.get_status()

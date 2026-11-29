@@ -1,0 +1,557 @@
+INFO:     Started server process [11588]
+INFO:     Waiting for application startup.
+2026-11-28 15:53:34,923 [INFO] pulse.main: Initializing PULSE Race Intelligence Engine...
+2026-11-28 15:53:34,923 [INFO] pulse.kafka: Connecting to Kafka KRaft cluster at localhost:19092,localhost:19093,localhost:19094 (kafka_io backbone)...
+2026-11-28 15:53:35,004 [INFO] pulse.kafka: Kafka producer connected (3 brokers, RF=3/MIN_ISR=2, driver_partitions=11).
+2026-11-28 15:53:35,004 [INFO] pulse.main: Kafka cluster online at localhost:19092,localhost:19093,localhost:19094
+2026-11-28 15:53:35,405 [INFO] httpx: HTTP Request: GET http://127.0.0.1:8081/overview "HTTP/1.1 200 OK"
+2026-11-28 15:53:35,623 [INFO] httpx: HTTP Request: GET http://127.0.0.1:8081/overview "HTTP/1.1 200 OK"
+2026-11-28 15:53:35,815 [INFO] httpx: HTTP Request: GET http://127.0.0.1:8081/jobs/overview "HTTP/1.1 200 OK"
+2026-11-28 15:53:35,815 [INFO] pulse.flink.manager: Reusing existing RUNNING Flink job [7a8d209f2e3bbaa5faff6e9656654096] (pulse-canonical-normalizer-v3)
+2026-11-28 15:53:35,815 [INFO] pulse.main: Flink cluster online at http://127.0.0.1:8081. Flink streaming normalizer active (job: 7a8d209f2e3bbaa5faff6e9656654096).
+2026-11-28 15:53:40,209 [INFO] pulse.replay.controller: ReplayController loaded 72926 envelopes for session [f1-2026-monaco-sim] (mode: SIMULATED, file: E:\Caliberv2\captures\f1-2026-monaco-sim\envelopes.jsonl)
+2026-11-28 15:53:40,231 [INFO] pulse.integrity.agent: Registered integrity contract: lap_time v1.0.0
+2026-11-28 15:53:40,233 [INFO] pulse.integrity.agent: Registered integrity contract: pit_speed v1.0.0
+2026-11-28 15:53:40,234 [INFO] pulse.integrity.agent: Registered integrity contract: sector_time v1.0.0
+2026-11-28 15:53:40,234 [INFO] pulse.integrity.agent: Registered integrity contract: driver_position v1.0.0
+2026-11-28 15:53:40,235 [INFO] pulse.integrity.agent: Registered integrity contract: weather_observation v1.0.0
+2026-11-28 15:53:40,247 [INFO] aiokafka.consumer.subscription_state: Updating subscribed topics to: frozenset({'pulse.norm.race_events.v1', 'pulse.norm.tyre_stints.v1', 'pulse.norm.driver_laps.v1', 'pulse.norm.driver_state.v1', 'pulse.norm.track_segments.v1'})
+2026-11-28 15:53:40,272 [INFO] aiokafka.consumer.group_coordinator: Discovered coordinator 1 for group pulse-backend-normalised-consumer-v2
+2026-11-28 15:53:40,272 [INFO] aiokafka.consumer.group_coordinator: Revoking previously assigned partitions set() for group pulse-backend-normalised-consumer-v2
+2026-11-28 15:53:40,272 [INFO] aiokafka.consumer.group_coordinator: (Re-)joining group pulse-backend-normalised-consumer-v2
+2026-11-28 15:53:40,276 [INFO] aiokafka.consumer.group_coordinator: Joined group 'pulse-backend-normalised-consumer-v2' (generation 37) with member_id aiokafka-0.14.0-96bd1e09-3882-447e-a1a1-9529b38ee150
+2026-11-28 15:53:40,276 [INFO] aiokafka.consumer.group_coordinator: Elected group leader -- performing partition assignments using roundrobin
+2026-11-28 15:53:40,279 [INFO] aiokafka.consumer.group_coordinator: Successfully synced group pulse-backend-normalised-consumer-v2 with generation 37
+2026-11-28 15:53:40,280 [INFO] aiokafka.consumer.group_coordinator: Setting newly assigned partitions {TopicPartition(topic='pulse.norm.track_segments.v1', partition=0), TopicPartition(topic='pulse.norm.driver_laps.v1', partition=4), TopicPartition(topic='pulse.norm.driver_laps.v1', partition=1), TopicPartition(topic='pulse.norm.driver_laps.v1', partition=7), TopicPartition(topic='pulse.norm.driver_laps.v1', partition=10), TopicPartition(topic='pulse.norm.tyre_stints.v1', partition=0), TopicPartition(topic='pulse.norm.tyre_stints.v1', partition=3), TopicPartition(topic='pulse.norm.tyre_stints.v1', partition=6), TopicPartition(topic='pulse.norm.tyre_stints.v1', partition=9), TopicPartition(topic='pulse.norm.driver_state.v1', partition=2), TopicPartition(topic='pulse.norm.driver_state.v1', partition=5), TopicPartition(topic='pulse.norm.driver_state.v1', partition=8), TopicPartition(topic='pulse.norm.driver_laps.v1', partition=0), TopicPartition(topic='pulse.norm.driver_laps.v1', partition=6), TopicPartition(topic='pulse.norm.race_events.v1', partition=0), TopicPartition(topic='pulse.norm.driver_laps.v1', partition=3), TopicPartition(topic='pulse.norm.driver_laps.v1', partition=9), TopicPartition(topic='pulse.norm.tyre_stints.v1', partition=5), TopicPartition(topic='pulse.norm.tyre_stints.v1', partition=2), TopicPartition(topic='pulse.norm.tyre_stints.v1', partition=8), TopicPartition(topic='pulse.norm.driver_state.v1', partition=4), TopicPartition(topic='pulse.norm.driver_state.v1', partition=1), TopicPartition(topic='pulse.norm.driver_state.v1', partition=7), TopicPartition(topic='pulse.norm.driver_state.v1', partition=10), TopicPartition(topic='pulse.norm.driver_laps.v1', partition=2), TopicPartition(topic='pulse.norm.driver_laps.v1', partition=5), TopicPartition(topic='pulse.norm.driver_laps.v1', partition=8), TopicPartition(topic='pulse.norm.tyre_stints.v1', partition=1), TopicPartition(topic='pulse.norm.tyre_stints.v1', partition=7), TopicPartition(topic='pulse.norm.tyre_stints.v1', partition=4), TopicPartition(topic='pulse.norm.tyre_stints.v1', partition=10), TopicPartition(topic='pulse.norm.driver_state.v1', partition=0), TopicPartition(topic='pulse.norm.driver_state.v1', partition=6), TopicPartition(topic='pulse.norm.driver_state.v1', partition=3), TopicPartition(topic='pulse.norm.driver_state.v1', partition=9)} for group pulse-backend-normalised-consumer-v2
+2026-11-28 15:53:40,280 [INFO] pulse.main: Kafka consumer loop assigned & ready for normalized topics: ['pulse.norm.race_events.v1', 'pulse.norm.driver_laps.v1', 'pulse.norm.driver_state.v1', 'pulse.norm.track_segments.v1', 'pulse.norm.tyre_stints.v1']
+2026-11-28 15:53:40,281 [INFO] pulse.agent.fusion: ConsequenceFusionEngine state reset.
+2026-11-28 15:53:40,286 [INFO] pulse.integrity.agent: Registered integrity contract: lap_time v1.0.0
+2026-11-28 15:53:40,287 [INFO] pulse.integrity.agent: Registered integrity contract: pit_speed v1.0.0
+2026-11-28 15:53:40,288 [INFO] pulse.integrity.agent: Registered integrity contract: sector_time v1.0.0
+2026-11-28 15:53:40,289 [INFO] pulse.integrity.agent: Registered integrity contract: driver_position v1.0.0
+2026-11-28 15:53:40,290 [INFO] pulse.integrity.agent: Registered integrity contract: weather_observation v1.0.0
+2026-11-28 15:53:40,290 [INFO] pulse.integrity.agent: IntegrityAgent reset for new session.
+2026-11-28 15:53:40,290 [INFO] pulse.integrity.agent: IntegrityAgent session initialized for f1-2026-monaco-sim with 20 drivers
+2026-11-28 15:53:40,291 [INFO] pulse.state.store: Session switched to SIMULATION [f1-2026-monaco-sim]
+2026-11-28 15:53:40,291 [INFO] pulse.main: Backend ReplayController initialized in READY state (session: f1-2026-monaco-sim).
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+2026-11-28 15:53:41,520 [INFO] httpx: HTTP Request: GET http://127.0.0.1:8081/jobs/7a8d209f2e3bbaa5faff6e9656654096 "HTTP/1.1 200 OK"
+2026-11-28 15:53:42,467 [INFO] httpx: HTTP Request: GET http://127.0.0.1:8081/jobs/7a8d209f2e3bbaa5faff6e9656654096/checkpoints "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:58216 - "GET /api/pipeline/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59296 - "GET /api/integrity/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59297 - "GET /api/integrity/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59354 - "GET /api/stream HTTP/1.1" 200 OK
+2026-11-28 15:53:50,147 [INFO] pulse.circuits: Loaded circuit geometry [albert_park] (v2024.1, checksum fd5e88df)
+2026-11-28 15:53:50,148 [INFO] pulse.circuits: Loaded circuit geometry [cota] (v2024.1, checksum 34fd9e36)
+2026-11-28 15:53:50,151 [INFO] pulse.circuits: Loaded circuit geometry [jeddah] (v2024.1, checksum b7d2788a)
+2026-11-28 15:53:50,152 [INFO] pulse.circuits: Loaded circuit geometry [las_vegas] (v2024.1, checksum 6348b9fe)
+2026-11-28 15:53:50,155 [INFO] pulse.circuits: Loaded circuit geometry [monaco] (v2024.1, checksum b53f2e05)
+2026-11-28 15:53:50,157 [INFO] pulse.circuits: Loaded circuit geometry [red_bull_ring] (v2024.1, checksum e15d5f49)
+2026-11-28 15:53:50,158 [INFO] pulse.circuits: Loaded circuit geometry [silverstone] (v2024.1, checksum aca02e32)
+2026-11-28 15:53:50,160 [INFO] pulse.circuits: Loaded circuit geometry [spa] (v2024.1, checksum 13d6229b)
+2026-11-28 15:53:50,162 [INFO] pulse.circuits: Loaded circuit geometry [suzuka] (v2024.1, checksum d5dc76b2)
+2026-11-28 15:53:50,163 [INFO] pulse.circuits: Loaded circuit geometry [yas_marina] (v2024.1, checksum a2db93b5)
+INFO:     127.0.0.1:49849 - "GET /api/circuit/monaco HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60817 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60818 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60819 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60820 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60821 - "GET /api/stream HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56962 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62007 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62008 - "GET /api/snapshot HTTP/1.1" 200 OK
+2026-11-28 15:53:52,280 [INFO] pulse.agent.fusion: ConsequenceFusionEngine state reset.
+2026-11-28 15:53:52,282 [INFO] pulse.integrity.agent: Registered integrity contract: lap_time v1.0.0
+2026-11-28 15:53:52,284 [INFO] pulse.integrity.agent: Registered integrity contract: pit_speed v1.0.0
+2026-11-28 15:53:52,285 [INFO] pulse.integrity.agent: Registered integrity contract: sector_time v1.0.0
+2026-11-28 15:53:52,286 [INFO] pulse.integrity.agent: Registered integrity contract: driver_position v1.0.0
+2026-11-28 15:53:52,286 [INFO] pulse.integrity.agent: Registered integrity contract: weather_observation v1.0.0
+2026-11-28 15:53:52,287 [INFO] pulse.integrity.agent: IntegrityAgent reset for new session.
+2026-11-28 15:53:52,288 [INFO] pulse.integrity.agent: IntegrityAgent session initialized for f1-2023-silverstone-race with 20 drivers
+2026-11-28 15:53:52,288 [INFO] pulse.state.store: Session switched to HISTORICAL [f1-2023-silverstone-race] (20 drivers, file: E:\Caliberv2\captures\f1-2023-silverstone-race\entry_list.json)
+2026-11-28 15:53:58,266 [INFO] pulse.replay.controller: ReplayController loaded 72642 envelopes for session [f1-2023-silverstone-race] (mode: REPLAY, file: E:\Caliberv2\captures\f1-2023-silverstone-race\envelopes.jsonl)
+INFO:     127.0.0.1:58915 - "POST /api/sessions/select HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58916 - "GET /api/circuit/silverstone HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64056 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64057 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55131 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61705 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60509 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50589 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60643 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49677 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49678 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49679 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49681 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49682 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49684 - "GET /api/snapshot HTTP/1.1" 200 OK
+2026-11-28 15:54:00,542 [INFO] pulse.replay.controller: Replay speed set to 5.00x
+INFO:     127.0.0.1:55036 - "POST /api/replay/speed HTTP/1.1" 200 OK
+2026-11-28 15:54:01,186 [INFO] pulse.replay.controller: Replay started: session=f1-2023-silverstone-race, run=run-f1-2023-silverstone-race-db591a, speed=5.00x
+INFO:     127.0.0.1:63590 - "POST /api/replay/start HTTP/1.1" 200 OK
+2026-11-28 15:54:01,187 [INFO] pulse.replay.controller: Entering replay loop for session [f1-2023-silverstone-race] at index 0
+2026-11-28 15:54:01,337 [INFO] pulse.integrity.agent: Admitted session_t0 fact (provisional_first_event) for session f1-2023-silverstone-race
+INFO:     127.0.0.1:58689 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58690 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50071 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50072 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65023 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65024 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65025 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55254 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55255 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63309 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63310 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49855 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49856 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49857 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49858 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49859 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55696 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55697 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61707 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61708 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62298 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62299 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62300 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50581 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50582 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50583 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55837 - "GET /api/telemetry/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58873 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52027 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58109 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58110 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58111 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51383 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51384 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54606 - "GET /api/telemetry/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53204 - "GET /api/agents/metrics HTTP/1.1" 200 OK
+2026-11-28 15:54:20,742 [INFO] httpx: HTTP Request: GET http://127.0.0.1:8081/jobs/7a8d209f2e3bbaa5faff6e9656654096 "HTTP/1.1 200 OK"
+2026-11-28 15:54:21,713 [INFO] httpx: HTTP Request: GET http://127.0.0.1:8081/jobs/7a8d209f2e3bbaa5faff6e9656654096/checkpoints "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:53205 - "GET /api/pipeline/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53206 - "GET /api/findings?agent_id=agent-01-event-control HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50977 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50978 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60912 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60913 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60914 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60441 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60442 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60443 - "GET /api/agents/metrics HTTP/1.1" 200 OK
+2026-11-28 15:54:23,309 [INFO] httpx: HTTP Request: GET http://127.0.0.1:8081/jobs/7a8d209f2e3bbaa5faff6e9656654096 "HTTP/1.1 200 OK"
+2026-11-28 15:54:24,268 [INFO] httpx: HTTP Request: GET http://127.0.0.1:8081/jobs/7a8d209f2e3bbaa5faff6e9656654096/checkpoints "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:60444 - "GET /api/pipeline/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59983 - "GET /api/agents/metrics HTTP/1.1" 200 OK
+2026-11-28 15:54:25,218 [INFO] httpx: HTTP Request: GET http://127.0.0.1:8081/jobs/7a8d209f2e3bbaa5faff6e9656654096 "HTTP/1.1 200 OK"
+2026-11-28 15:54:26,056 [INFO] httpx: HTTP Request: GET http://127.0.0.1:8081/jobs/7a8d209f2e3bbaa5faff6e9656654096/checkpoints "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:59984 - "GET /api/pipeline/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64271 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64272 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50325 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50326 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51190 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53655 - "GET /api/integrity/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59301 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58259 - "GET /api/integrity/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59110 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63258 - "GET /api/integrity/verdicts/driver_position%40f1-2023-silverstone-race%7C10%7C1/history HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60523 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60524 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56771 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56772 - "GET /api/integrity/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61174 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61175 - "GET /api/integrity/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62161 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62162 - "GET /api/integrity/verify HTTP/1.1" 200 OK
+2026-11-28 15:54:27,058 [INFO] pulse.replay.controller: Replay paused at index 320 / 72642
+INFO:     127.0.0.1:53068 - "POST /api/replay/pause HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49678 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49682 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64579 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64580 - "GET /api/integrity/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62852 - "GET /api/integrity/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62853 - "GET /api/integrity/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62854 - "GET /api/replay/status HTTP/1.1" 200 OK
+2026-11-28 15:54:29,186 [INFO] pulse.replay.controller: Replay loop task cancelled.
+2026-11-28 15:54:29,195 [INFO] pulse.agent.fusion: ConsequenceFusionEngine state reset.
+2026-11-28 15:54:29,199 [INFO] pulse.integrity.agent: Registered integrity contract: lap_time v1.0.0
+2026-11-28 15:54:29,201 [INFO] pulse.integrity.agent: Registered integrity contract: pit_speed v1.0.0
+2026-11-28 15:54:29,201 [INFO] pulse.integrity.agent: Registered integrity contract: sector_time v1.0.0
+2026-11-28 15:54:29,202 [INFO] pulse.integrity.agent: Registered integrity contract: driver_position v1.0.0
+2026-11-28 15:54:29,202 [INFO] pulse.integrity.agent: Registered integrity contract: weather_observation v1.0.0
+2026-11-28 15:54:29,202 [INFO] pulse.integrity.agent: IntegrityAgent reset for new session.
+2026-11-28 15:54:29,204 [INFO] pulse.integrity.agent: IntegrityAgent session initialized for f1-2023-silverstone-race with 20 drivers
+2026-11-28 15:54:29,205 [INFO] pulse.state.store: Session switched to HISTORICAL [f1-2023-silverstone-race] (20 drivers, file: E:\Caliberv2\captures\f1-2023-silverstone-race\entry_list.json)
+2026-11-28 15:54:29,206 [INFO] pulse.integrity.agent: Admitted session_t0 fact (provisional_first_event) for session f1-2023-silverstone-race
+INFO:     127.0.0.1:54745 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54746 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54747 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54748 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50747 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53709 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53710 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61542 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61543 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53928 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53929 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53930 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58847 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58848 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50062 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50063 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61566 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61565 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61567 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61568 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52509 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58700 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58701 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63598 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63599 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63739 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63740 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63741 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54619 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54620 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54016 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54017 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64465 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52425 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52426 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52427 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63971 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55066 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55067 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63016 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63017 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61125 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55702 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55703 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54897 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54898 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50281 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50282 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49682 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49684 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49685 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49686 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64992 - "GET /api/snapshot HTTP/1.1" 200 OK
+2026-11-28 15:55:02,354 [INFO] pulse.replay.controller: Replay seek completed: target_index=20346 / 72642
+INFO:     127.0.0.1:59360 - "POST /api/replay/seek HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55479 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55480 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55068 - "GET /api/integrity/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55069 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57993 - "GET /api/integrity/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52795 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52796 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52797 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52798 - "GET /api/integrity/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55366 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55367 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55368 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64536 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64537 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57181 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57182 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52756 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53686 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53687 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53688 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54002 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54077 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54078 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55982 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55983 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51641 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51642 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51643 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56336 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56337 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57422 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57423 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57424 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57425 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57426 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57877 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57878 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53711 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56927 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56928 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56929 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50749 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56893 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56894 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63663 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63664 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54698 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54699 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54700 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51698 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51699 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61940 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61941 - "GET /api/replay/status HTTP/1.1" 200 OK
+2026-11-28 15:55:29,991 [INFO] pulse.replay.controller: Replay seek completed: target_index=31728 / 72642
+INFO:     127.0.0.1:53026 - "POST /api/replay/seek HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65348 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65349 - "GET /api/integrity/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51779 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51780 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51781 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63781 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64068 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63144 - "GET /api/integrity/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55928 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55929 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55932 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55933 - "GET /api/integrity/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55935 - "GET /api/integrity/ledger HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59911 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59912 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59913 - "GET /api/integrity/summary HTTP/1.1" 200 OK
+2026-11-28 15:55:35,105 [INFO] pulse.replay.controller: Replay seek completed: target_index=20346 / 72642
+INFO:     127.0.0.1:62917 - "POST /api/replay/seek HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49804 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49805 - "GET /api/integrity/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52801 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52802 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60900 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58465 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58466 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51606 - "GET /api/integrity/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55009 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55010 - "GET /api/integrity/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55011 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51568 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51569 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51570 - "GET /api/integrity/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50067 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50068 - "GET /api/integrity/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53572 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53573 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53574 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53575 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57147 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58415 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58416 - "GET /api/replay/status HTTP/1.1" 200 OK
+2026-11-28 15:55:43,740 [INFO] pulse.replay.controller: Replay seek completed: target_index=31728 / 72642
+INFO:     127.0.0.1:63912 - "POST /api/replay/seek HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64336 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64337 - "GET /api/integrity/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57138 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57139 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59773 - "GET /api/integrity/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62814 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62815 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62816 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62562 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62563 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62564 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62565 - "GET /api/integrity/verify HTTP/1.1" 200 OK
+2026-11-28 15:55:47,503 [INFO] pulse.replay.controller: Replay resumed from index 31728
+INFO:     127.0.0.1:59475 - "POST /api/replay/start HTTP/1.1" 200 OK
+2026-11-28 15:55:47,504 [INFO] pulse.replay.controller: Entering replay loop for session [f1-2023-silverstone-race] at index 31728
+INFO:     127.0.0.1:60446 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60447 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52904 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52905 - "GET /api/integrity/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64749 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64750 - "GET /api/integrity/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53956 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56132 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56133 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56134 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57863 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57864 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51965 - "GET /api/integrity/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51966 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60772 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60773 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49830 - "GET /api/integrity/verify HTTP/1.1" 200 OK
+2026-11-28 15:55:53,970 [INFO] pulse.replay.controller: Replay paused at index 31745 / 72642
+INFO:     127.0.0.1:51707 - "POST /api/replay/pause HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50897 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+2026-11-28 15:55:54,161 [INFO] pulse.replay.controller: Replay loop task cancelled.
+INFO:     127.0.0.1:53750 - "GET /api/integrity/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53201 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53202 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55297 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58322 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63512 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64851 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64975 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64976 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58878 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58879 - "GET /api/integrity/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65099 - "GET /api/integrity/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65100 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61105 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61106 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57831 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57832 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57833 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57834 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57835 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57483 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57484 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59304 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59305 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63313 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61405 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61406 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51599 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51600 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64934 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64935 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52864 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63349 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63350 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63351 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63352 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60719 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60720 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64479 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64480 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53752 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53753 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53754 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56228 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56229 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65060 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65061 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65062 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65063 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65064 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60397 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60398 - "GET /api/snapshot HTTP/1.1" 200 OK
+2026-11-28 15:56:21,100 [INFO] pulse.replay.controller: Replay seek completed: target_index=40100 / 72642
+INFO:     127.0.0.1:49831 - "POST /api/replay/seek HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61411 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61412 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61413 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61414 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61415 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49677 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49679 - "GET /api/integrity/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56378 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56379 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63023 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63024 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63025 - "GET /api/assessments HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63026 - "GET /api/strategy HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57812 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57813 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57814 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49677 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49681 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55765 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55766 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59730 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59731 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59732 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59733 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59734 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61873 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61874 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54493 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54494 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51286 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51287 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51288 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52333 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52334 - "GET /api/snapshot HTTP/1.1" 200 OK
+2026-11-28 15:56:37,311 [INFO] pulse.replay.controller: Replay seek completed: target_index=45000 / 72642
+INFO:     127.0.0.1:57816 - "POST /api/replay/seek HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52335 - "GET /api/integrity/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56350 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56351 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56454 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56455 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56456 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56457 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56458 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56459 - "GET /api/assessments HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56460 - "GET /api/strategy HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56461 - "GET /api/findings?agent_id=agent-03-vehicle-response HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56462 - "GET /api/findings?agent_id=agent-04-tyre-strategy HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56463 - "GET /api/findings?agent_id=agent-01-event-control HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56464 - "GET /api/findings?agent_id=agent-05-fusion HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54716 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54717 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55122 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55123 - "GET /api/snapshot HTTP/1.1" 200 OK
+2026-11-28 15:56:45,485 [INFO] pulse.replay.controller: Replay seek completed: target_index=36321 / 72642
+INFO:     127.0.0.1:54718 - "POST /api/replay/seek HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54231 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54232 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54233 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54234 - "GET /api/integrity/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51794 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51795 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51796 - "GET /api/integrity/ledger HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64594 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64595 - "GET /api/integrity/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56483 - "GET /api/integrity/verdicts/driver_position%40f1-2023-silverstone-race%7C10%7C1/history HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53375 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53376 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63669 - "POST /api/integrity/lab-scenario HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53377 - "POST /api/integrity/lab-scenario HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53836 - "POST /api/integrity/lab-scenario HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58438 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58439 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58440 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58441 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58442 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58443 - "POST /api/integrity/lab-scenario HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60818 - "POST /api/integrity/lab-scenario HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60819 - "POST /api/integrity/lab-scenario HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55186 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55187 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50062 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50063 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64395 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64396 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64397 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52146 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52147 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52150 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52151 - "GET /api/integrity/quarantine HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59344 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59345 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55618 - "GET /api/integrity/verdicts/driver_position%40f1-2023-silverstone-race%7C10%7C9/explain HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55624 - "GET /api/integrity/verdicts/driver_position%40f1-2023-silverstone-race%7C10%7C9/history HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59569 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49955 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49956 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49957 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49958 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61407 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61408 - "GET /api/replay/status HTTP/1.1" 200 OK
+2026-11-28 15:57:04,656 [INFO] pulse.replay.controller: Replay seek completed: target_index=31728 / 72642
+INFO:     127.0.0.1:49959 - "POST /api/replay/seek HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60903 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60904 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57430 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57429 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57431 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57432 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57433 - "GET /api/integrity/verdicts/driver_position%40f1-2023-silverstone-race%7C10%7C1/history HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63421 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63422 - "GET /api/integrity/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61705 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61706 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63581 - "GET /api/integrity/verdicts/driver_position%40f1-2023-silverstone-race%7C10%7C1/history HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62823 - "GET /api/integrity/verdicts/driver_position%40f1-2023-silverstone-race%7C10%7C1/as-of?knowledge_time=2023-07-09T14%3A00%3A02.550000Z HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62566 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62567 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62568 - "GET /api/integrity/verdicts/driver_position%40f1-2023-silverstone-race%7C10%7C1/as-of?knowledge_time=2023-07-09T14%3A00%3A02.550000Z HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54431 - "GET /api/integrity/verdicts/driver_position%40f1-2023-silverstone-race%7C10%7C1/as-of?knowledge_time=2023-07-09T14%3A01%3A22.550000Z HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57446 - "GET /api/integrity/contracts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58492 - "GET /api/replay/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58493 - "GET /api/integrity/decisions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58494 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58495 - "GET /api/snapshot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58496 - "GET /api/integrity/verdicts/driver_position%40f1-2023-silverstone-race%7C10%7C1/as-of?knowledge_time=2023-07-09T14%3A01%3A22.550000Z HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58497 - "GET /api/integrity/verdicts HTTP/1.1" 200 OK

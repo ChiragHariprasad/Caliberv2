@@ -114,10 +114,9 @@ class RaceStateProjector:
         ]
 
         drivers = {}
-        for num, pos, gap, interval, tyre, stint, tyre_age, last_lap, progress, status, spd, gear, rpm, label in grid_definitions:
+        for num, pos, gap, interval, tyre, stint, tyre_age, last_lap, progress, status, _spd, _gear, _rpm, label in grid_definitions:
             meta = DRIVER_META.get(num, {"name": f"Driver #{num}", "initials": f"D{num}", "team": "Independent", "color": "#718096"})
             is_retired = status in {"RETIRED", "DNS"}
-            quality = "UNAVAILABLE" if is_retired else "AVAILABLE"
 
             channels = {
                 "speed": {"value": None, "unit": "km/h", "source": "AWAITING_STREAM", "freshness_ms": 0, "quality": "UNAVAILABLE"},
@@ -177,16 +176,12 @@ class RaceStateProjector:
             status = entry.get("status", "ACTIVE")
             pos = entry.get("position", idx + 1)
             is_inactive = status in {"DNS", "RETIRED"}
-            quality = "UNAVAILABLE" if is_inactive else "AVAILABLE"
 
             has_real_telemetry = entry.get("has_telemetry", False)
             if has_real_telemetry and "telemetry" in entry:
                 channels = entry["telemetry"]
                 history = entry.get("history", [])
             else:
-                spd = 0.0 if is_inactive else entry.get("speed", 250.0)
-                gear = 0 if is_inactive else entry.get("gear", 6)
-                rpm = 0 if is_inactive else entry.get("rpm", 10500)
                 channels = {
                     "speed": {"value": None, "unit": "km/h", "source": "AWAITING_STREAM", "freshness_ms": 0, "quality": "UNAVAILABLE"},
                     "throttle": {"value": None, "unit": "%", "source": "AWAITING_STREAM", "freshness_ms": 0, "quality": "UNAVAILABLE"},
@@ -242,8 +237,8 @@ class RaceStateProjector:
             secs = envelope.time.session_elapsed_ms // 1000
             hrs = secs // 3600
             mins = (secs % 3600) // 60
-            s = secs % 60
-            self.elapsed_time = f"{hrs:02d}:{mins:02d}:{s:02d}"
+            rem_secs = secs % 60
+            self.elapsed_time = f"{hrs:02d}:{mins:02d}:{rem_secs:02d}"
 
         event_type = envelope.event_type.upper()
         p = envelope.payload
@@ -376,9 +371,10 @@ class RaceStateProjector:
                         self.drivers[dn]["telemetry"]["interval"]["quality"] = "AVAILABLE" if p["interval"] is not None else "UNAVAILABLE"
                 if "progress" in p:
                     self.drivers[dn]["progress"] = p["progress"]
-                if "lap" in p:
-                    self.drivers[dn]["lap"] = p["lap"]
-                    self.current_lap = max(self.current_lap, p["lap"])
+                if "lap" in p and p["lap"] is not None:
+                    lap_val = int(p["lap"])
+                    self.drivers[dn]["lap"] = lap_val
+                    self.current_lap = max(self.current_lap, lap_val)
                 if "tyre" in p:
                     self.drivers[dn]["tyre"] = p["tyre"]
                     if "tyre_compound" in self.drivers[dn].get("telemetry", {}):
@@ -482,8 +478,8 @@ class RaceStateProjector:
                     secs = self.drivers[dn]["lastLap"] % 60
                     self.drivers[dn]["lastLap"] = f"{mins}:{secs:06.3f}"
 
-                if "position" in p:
-                    self.drivers[dn]["position"] = p["position"]
+                if "position" in p and p["position"] is not None:
+                    self.drivers[dn]["position"] = int(p["position"])
                 if "gap" in p:
                     self.drivers[dn]["gap"] = p["gap"]
                 if "interval" in p:
@@ -493,15 +489,17 @@ class RaceStateProjector:
                 else:
                     self.drivers[dn]["tyreAge"] = self.drivers[dn].get("tyreAge", 0) + 1
 
-                lap_val = p.get("lap")
-                if lap_val:
-                    self.drivers[dn]["lap"] = int(lap_val)
-                    self.current_lap = max(self.current_lap, int(lap_val))
+                completed_lap = p.get("lap")
+                if completed_lap is not None:
+                    self.drivers[dn]["lap"] = int(completed_lap)
+                    self.current_lap = max(self.current_lap, int(completed_lap))
                 elif dn in {1, 16, 44}:
-                    self.current_lap = max(self.current_lap, self.drivers[dn]["tyreAge"])
+                    self.current_lap = max(self.current_lap, int(self.drivers[dn].get("tyreAge") or 0))
 
-                pos = self.drivers[dn].get("position", 10)
-                lap_num = self.drivers[dn].get("lap", self.current_lap)
+                raw_pos = self.drivers[dn].get("position")
+                pos = int(raw_pos) if isinstance(raw_pos, (int, float)) else 10
+                raw_lap = self.drivers[dn].get("lap")
+                lap_num = int(raw_lap) if isinstance(raw_lap, (int, float)) else self.current_lap
                 self.drivers[dn]["progress"] = round(((lap_num * 0.17 + (21 - pos) * 0.048)) % 1.0, 4)
                 # Track observed momentum history monotonically from real position/pace context
                 prev_pos = self.drivers[dn].get("_prev_momentum_pos", pos)
@@ -555,9 +553,9 @@ class RaceStateProjector:
             self.active_event = "GREEN_FLAG"
             self.active_event_display = "Green Flag"
             self.active_lifecycle = "ENDED"
-            for s in self.sectors:
-                s["condition"] = "Dry · Green Flag"
-                s["tone"] = "dry"
+            for sector in self.sectors:
+                sector["condition"] = "Dry · Green Flag"
+                sector["tone"] = "dry"
             for item in self.timeline:
                 item["active"] = False
             self._add_timeline(envelope.event_id, "Track Clear — Green Flag Resumed", "Racing resumed.", "control")
@@ -578,7 +576,9 @@ class RaceStateProjector:
                 self._ensure_driver(dn)
                 compound = p.get("compound", "H")
                 self.drivers[dn]["tyre"] = compound
-                self.drivers[dn]["stint"] = p.get("stint_number", self.drivers[dn]["stint"] + 1)
+                stint_val = p.get("stint_number")
+                cur_stint = int(self.drivers[dn].get("stint") or 1)
+                self.drivers[dn]["stint"] = int(stint_val) if stint_val is not None else cur_stint + 1
                 self.drivers[dn]["tyreAge"] = 0
                 self.drivers[dn]["status"] = "ACTIVE"
                 self.drivers[dn]["telemetry"]["tyre_compound"]["value"] = compound
@@ -590,8 +590,9 @@ class RaceStateProjector:
             if dn:
                 self._ensure_driver(dn)
                 self.drivers[dn]["status"] = "PIT_LANE"
-                if "speed" in p or "speed_kph" in p:
-                    pit_spd = float(p.get("speed") if "speed" in p else p["speed_kph"])
+                raw_pit_spd = p.get("speed") if p.get("speed") is not None else p.get("speed_kph")
+                if raw_pit_spd is not None:
+                    pit_spd = float(raw_pit_spd)
                     self.drivers[dn]["telemetry"]["speed"]["value"] = pit_spd
                     self.drivers[dn]["telemetry"]["speed"]["quality"] = "AVAILABLE"
                 else:
@@ -664,21 +665,22 @@ class RaceStateProjector:
                         self.drivers[dn]["history"].pop(0)
 
         elif event_type == "WEATHER_OBSERVATION":
-            air = p.get("air_temp_c", 22.0)
-            trk = p.get("track_temp_c", 33.5)
+            raw_trk = p.get("track_temp_c")
+            trk = float(raw_trk) if raw_trk is not None else 33.5
             rain = float(p.get("rain_risk_percent", 10.0) or 0.0)
             conf = round(max(65.0, min(98.0, 96.0 - rain * 0.2)), 1)
-            for s in self.sectors:
+            for sector in self.sectors:
                 if rain > 50:
-                    s["condition"] = "Damp · Rain incoming"
-                    s["tone"] = "wet"
+                    sector["condition"] = "Damp · Rain incoming"
+                    sector["tone"] = "wet"
                 else:
-                    s["condition"] = f"Dry · {trk:.1f}°C"
-                    s["tone"] = "dry"
-                s["confidence"] = conf
+                    sector["condition"] = f"Dry · {trk:.1f}°C"
+                    sector["tone"] = "dry"
+                sector["confidence"] = conf
 
         elif event_type == "TRACK_STATUS_UPDATE":
-            sec_idx = p.get("sector_index", 0)
+            raw_idx = p.get("sector_index")
+            sec_idx = int(raw_idx) if raw_idx is not None else 0
             if 0 <= sec_idx < len(self.sectors):
                 self.sectors[sec_idx]["condition"] = p.get("condition", self.sectors[sec_idx]["condition"])
                 self.sectors[sec_idx]["tone"] = p.get("tone", self.sectors[sec_idx]["tone"])

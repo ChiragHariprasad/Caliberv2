@@ -1,0 +1,70 @@
+[
+  {
+    "timestamp": "2026-11-28T12:02:32.845600+00:00",
+    "stage": "PREFLIGHT",
+    "event": "CLUSTER_ONLINE",
+    "payload": {
+      "kafka_broker": "localhost:19092,localhost:19093,localhost:19094",
+      "flink_job_id": "7a8d209f2e3bbaa5faff6e9656654096",
+      "flink_job_name": "pulse-canonical-normalizer-v3",
+      "flink_job_state": "RUNNING",
+      "checkpoints_completed": 12921
+    }
+  },
+  {
+    "timestamp": "2026-11-28T12:02:34.949620+00:00",
+    "stage": "FLINK_NORMALIZATION",
+    "event": "ALL_CANONICAL_CONFIRMED",
+    "payload": {
+      "canonical_events_normalized": 9,
+      "expected_events": 9,
+      "missing_events": 0,
+      "flink_job_name": "pulse-canonical-normalizer-v3",
+      "flink_read_records": 657218,
+      "flink_write_records": 657218,
+      "flink_checkpoints": 12921,
+      "verified_from_kafka_topics": [
+        "pulse.norm.race_events.v1",
+        "pulse.norm.driver_laps.v1",
+        "pulse.norm.driver_state.v1",
+        "pulse.norm.track_segments.v1",
+        "pulse.norm.tyre_stints.v1"
+      ]
+    }
+  },
+  {
+    "timestamp": "2026-11-28T12:02:35.738354+00:00",
+    "stage": "AGENT_5",
+    "event": "REVISION_CHAIN_CONFIRMED",
+    "payload": {
+      "assessments_produced": 4,
+      "drivers_evaluated": [
+        16,
+        44
+      ],
+      "revision_history_depth": 4
+    }
+  },
+  {
+    "timestamp": "2026-11-28T12:02:35.812670+00:00",
+    "stage": "FAULT_HANDLING",
+    "event": "QUALITY_SCENARIOS_VERIFIED",
+    "payload": {
+      "missing_telemetry_handled": true,
+      "insufficient_data_outcomes_agent_3": 1,
+      "late_finding_revision_applied": true,
+      "zero_synthetic_curves_verified": true
+    }
+  },
+  {
+    "timestamp": "2026-11-28T12:02:37.899742+00:00",
+    "stage": "PERSISTENCE",
+    "event": "LINEAGE_VERIFIED",
+    "payload": {
+      "statestore_findings_count": 11,
+      "statestore_assessments_count": 5,
+      "agents_registered_count": 5,
+      "api_endpoint_verified": false
+    }
+  }
+]

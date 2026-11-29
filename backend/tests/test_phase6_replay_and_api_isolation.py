@@ -14,7 +14,6 @@ import time
 os.environ["PULSE_TRANSPORT_MODE"] = "MEMORY"
 os.environ["PULSE_SIA_WAL_PATH"] = ""
 
-import pytest
 from fastapi.testclient import TestClient
 
 from pulse.main import create_app

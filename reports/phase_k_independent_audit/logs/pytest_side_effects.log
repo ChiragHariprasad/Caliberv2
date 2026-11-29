@@ -1,0 +1,54 @@
+﻿=== git status --short ===
+ M agent_metrics.csv
+ M data/fastf1_cache/fastf1_http_cache.sqlite
+ M data/sia_ledger.sqlite
+ M phase4_report.json
+ M phase4_report.md
+ M pipeline_trace.json
+ M prediction_evaluation.csv
+ M reports/full_race/agent_metrics.csv
+ M reports/full_race/phase4_report.json
+ M reports/full_race/phase4_report.md
+ M reports/full_race/pipeline_trace.json
+ M reports/full_race/prediction_evaluation.csv
+ M reports/full_race/stage_reconciliation.csv
+ M stage_reconciliation.csv
+?? reports/phase_k_independent_audit/
+
+=== git diff --stat ===
+ agent_metrics.csv                           |   10 +-
+ data/fastf1_cache/fastf1_http_cache.sqlite  |  Bin 44003328 -> 44019712 bytes
+ data/sia_ledger.sqlite                      |  Bin 466944 -> 471040 bytes
+ phase4_report.json                          | 1992 ++++++++++++++-------------
+ phase4_report.md                            |   34 +-
+ pipeline_trace.json                         |   72 +-
+ prediction_evaluation.csv                   |    2 +-
+ reports/full_race/agent_metrics.csv         |   10 +-
+ reports/full_race/phase4_report.json        | 1992 ++++++++++++++-------------
+ reports/full_race/phase4_report.md          |   34 +-
+ reports/full_race/pipeline_trace.json       |   72 +-
+ reports/full_race/prediction_evaluation.csv |    2 +-
+ reports/full_race/stage_reconciliation.csv  |   24 +-
+ stage_reconciliation.csv                    |   24 +-
+ 14 files changed, 2188 insertions(+), 2080 deletions(-)
+
+=== File timestamps ===
+
+FullName                                                   Length LastWriteTime      
+--------                                                   ------ -------------      
+E:\Caliberv2\agent_metrics.csv                                896 2026-11-28 10:45:26
+E:\Caliberv2\data\fastf1_cache\fastf1_http_cache.sqlite  44019712 2026-11-28 10:48:11
+E:\Caliberv2\data\sia_ledger.sqlite                        471040 2026-11-28 10:47:34
+E:\Caliberv2\phase4_report.json                             49362 2026-11-28 10:45:26
+E:\Caliberv2\phase4_report.md                                8715 2026-11-28 10:45:26
+E:\Caliberv2\pipeline_trace.json                             4744 2026-11-28 10:45:26
+E:\Caliberv2\prediction_evaluation.csv                        308 2026-11-28 10:45:26
+E:\Caliberv2\reports\full_race\agent_metrics.csv              896 2026-11-28 10:45:26
+E:\Caliberv2\reports\full_race\phase4_report.json           49362 2026-11-28 10:45:26
+E:\Caliberv2\reports\full_race\phase4_report.md              8715 2026-11-28 10:45:26
+E:\Caliberv2\reports\full_race\pipeline_trace.json           4744 2026-11-28 10:45:26
+E:\Caliberv2\reports\full_race\prediction_evaluation.csv      308 2026-11-28 10:45:26
+E:\Caliberv2\reports\full_race\stage_reconciliation.csv       780 2026-11-28 10:45:26
+E:\Caliberv2\stage_reconciliation.csv                         780 2026-11-28 10:45:26
+
+

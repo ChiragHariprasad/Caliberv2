@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from bisect import bisect_right
+from collections.abc import Callable
 from datetime import datetime
 import json
 import math
@@ -20,7 +21,6 @@ from pulse.analytics.baseline_comparison import (
     load_fastf1_causal_laps,
 )
 from pulse.analytics.pace_and_tyre import (
-    CleanAirStatus,
     normalize_compound,
     resolve_clean_air_status,
 )
@@ -57,13 +57,13 @@ def _parse_iso_ts(val: str | None) -> float | None:
     if not val:
         return None
     try:
-        return datetime.fromisoformat(str(val).replace("Z", "+00:00")).timestamp()
+        return datetime.fromisoformat(val.replace("Z", "+00:00")).timestamp()
     except Exception:
         return None
 
 
 def _is_top_constructor(team_name: str) -> str:
-    up = str(team_name or "").upper()
+    up = (team_name or "").upper()
     return "Top-4 Constructors" if any(k in up for k in TOP_TEAMS_KEYWORDS) else "Midfield / Other"
 
 
@@ -157,7 +157,7 @@ def load_openf1_causal_laps(cache_path: str | Path) -> dict[str, Any]:
     neut_intervals, saw_sc_vsc, saw_red = _build_neutralised_intervals(bundle.get("race_control", []))
 
     raw_laps = bundle.get("laps", [])
-    total_laps = max((int(l.get("lap_number") or 0) for l in raw_laps), default=0)
+    total_laps = max((int(lap_row.get("lap_number") or 0) for lap_row in raw_laps), default=0)
 
     # Precompute causal lap start times per lap number
     lap_starts_by_lap: dict[int, list[tuple[float, int]]] = {}
@@ -230,7 +230,7 @@ def load_openf1_causal_laps(cache_path: str | Path) -> dict[str, Any]:
             r_idx = bisect_right(rain_times, ds + dur_f) - 1
             if r_idx >= 0:
                 cur_rainfall = rain_flags[r_idx]
-        is_wet = bool(cur_rainfall or comp in {"INTERMEDIATE", "WET"})
+        is_wet = cur_rainfall or comp in {"INTERMEDIATE", "WET"}
 
         # Causal position & interval from same-lap date_start stamps <= my_start
         pos: int | None = None
@@ -281,9 +281,10 @@ def compute_residual_autocorrelation(points: list[LapPredictionPoint]) -> dict[s
     """Compute within-stint lag-1 residual & squared-error autocorrelation to quantify non-i.i.d. dependence."""
     by_stint: dict[tuple[str, int, int], list[tuple[int, float]]] = {}
     for p in points:
-        if p.pred_sec is not None:
+        pred = p.pred_sec
+        if pred is not None:
             by_stint.setdefault((p.session_id, p.driver_number, p.stint_id), []).append(
-                (p.lap_number, p.actual_sec - p.pred_sec)
+                (p.lap_number, p.actual_sec - pred)
             )
     xs: list[float] = []
     ys: list[float] = []
@@ -338,11 +339,16 @@ def cluster_bootstrap_metrics(
 
     clusters: dict[Any, tuple[int, float, float, int, float]] = {}
     for p in eval_pts:
+        pred = p.pred_sec
+        if pred is None:
+            continue
         cid = p.session_id if cluster_by == "session" else (p.session_id, p.driver_number, p.stint_id)
-        err = p.actual_sec - p.pred_sec
+        err = p.actual_sec - pred
         ae = abs(err)
-        hit = 1 if (p.ci95_low_sec is not None and p.ci95_high_sec is not None and p.ci95_low_sec <= p.actual_sec <= p.ci95_high_sec) else 0
-        width = (p.ci95_high_sec - p.ci95_low_sec) if (p.ci95_low_sec is not None and p.ci95_high_sec is not None) else 0.0
+        lo = p.ci95_low_sec
+        hi = p.ci95_high_sec
+        hit = 1 if (lo is not None and hi is not None and lo <= p.actual_sec <= hi) else 0
+        width = (hi - lo) if (lo is not None and hi is not None) else 0.0
         n_c, sum_ae, sum_sq, sum_hit, sum_w = clusters.get(cid, (0, 0.0, 0.0, 0, 0.0))
         clusters[cid] = (n_c + 1, sum_ae + ae, sum_sq + err * err, sum_hit + hit, sum_w + width)
 
@@ -434,12 +440,14 @@ def paired_common_support_comparison(
     paired_clusters: dict[tuple[str, int, int], list[float]] = {}
     for k, pb in map_b.items():
         pa = map_a.get(k)
-        if pb.pred_sec is not None and pa is not None and pa.pred_sec is not None:
+        pb_pred = pb.pred_sec
+        pa_pred = pa.pred_sec if pa is not None else None
+        if pb_pred is not None and pa is not None and pa_pred is not None:
             common_a.append(pa)
             common_b.append(pb)
             cid = (pa.session_id, pa.driver_number, pa.stint_id)
-            paired_clusters.setdefault(cid, []).append(abs(pa.actual_sec - pa.pred_sec) - abs(pb.actual_sec - pb.pred_sec))
-        elif pb.pred_sec is not None and (pa is None or pa.pred_sec is None):
+            paired_clusters.setdefault(cid, []).append(abs(pa.actual_sec - pa_pred) - abs(pb.actual_sec - pb_pred))
+        elif pb_pred is not None and pa_pred is None:
             abstained_a_only.append(pb)
 
     rng = random.Random(seed)
@@ -546,7 +554,7 @@ def run_extended_generalization_suite(
     edge_eval = [evaluate_all_baselines_on_race(r, regression_params=cal_reg, return_points=True) for r in edge_data]
 
     def _pool_eval(evals: list[dict[str, Any]]) -> dict[str, list[LapPredictionPoint]]:
-        pooled = {m: [] for m in model_names}
+        pooled: dict[str, list[LapPredictionPoint]] = {m: [] for m in model_names}
         for ev in evals:
             for m in model_names:
                 pooled[m].extend(ev["points"][m])
@@ -595,7 +603,10 @@ def run_extended_generalization_suite(
     # 5. Stratifications on LORO-16 pooled predictions (plus unseen-2023-2024)
     race_meta_by_sid = {r["session_id"]: r for r in chrono_full}
 
-    def _stratify(pooled: dict[str, list[LapPredictionPoint]], key_fn) -> dict[str, Any]:
+    def _stratify(
+        pooled: dict[str, list[LapPredictionPoint]],
+        key_fn: Callable[[LapPredictionPoint], str | None],
+    ) -> dict[str, Any]:
         buckets: dict[str, dict[str, list[LapPredictionPoint]]] = {}
         for m in model_names:
             for p in pooled[m]:

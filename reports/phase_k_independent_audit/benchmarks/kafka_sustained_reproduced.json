@@ -1,0 +1,308 @@
+{
+  "generated_at_utc": "2026-11-28T05:26:48.628644+00:00",
+  "tier1_broker_and_direct_consumer": {
+    "batch_sweep": {
+      "zstd": [
+        {
+          "batch_size": 2000,
+          "duration_sec": 0.8838,
+          "msg_per_sec": 2263.0,
+          "mb_per_sec": 1.62,
+          "failed": 0
+        },
+        {
+          "batch_size": 5000,
+          "duration_sec": 0.3459,
+          "msg_per_sec": 14456.5,
+          "mb_per_sec": 10.34,
+          "failed": 0
+        },
+        {
+          "batch_size": 8000,
+          "duration_sec": 0.4896,
+          "msg_per_sec": 16339.1,
+          "mb_per_sec": 11.69,
+          "failed": 0
+        }
+      ],
+      "gzip": [
+        {
+          "batch_size": 2000,
+          "duration_sec": 1.2029,
+          "msg_per_sec": 1662.6,
+          "mb_per_sec": 1.19,
+          "failed": 0
+        },
+        {
+          "batch_size": 5000,
+          "duration_sec": 0.2613,
+          "msg_per_sec": 19132.1,
+          "mb_per_sec": 13.69,
+          "failed": 0
+        },
+        {
+          "batch_size": 8000,
+          "duration_sec": 0.3384,
+          "msg_per_sec": 23638.4,
+          "mb_per_sec": 16.92,
+          "failed": 0
+        }
+      ]
+    },
+    "concurrent_3session_fan_in_18000": {
+      "duration_sec": 0.7823,
+      "msg_per_sec": 23009.0,
+      "partition_skew_max_over_mean": 1.1
+    },
+    "consumer_drain_with_sqlite_sink": {
+      "consumed": 18000,
+      "unique_verdicts": 18000,
+      "dedup_violations": 0,
+      "duration_sec": 0.9405,
+      "msg_per_sec": 19137.8,
+      "rss_before_mb": 53.96,
+      "rss_after_mb": 55.8,
+      "rss_delta_mb": 1.84
+    }
+  },
+  "tier2_sustained_flink_6agent_sia_e2e": {
+    "sustained_duration_sec": 128.296,
+    "concurrent_sessions": [
+      "conc-j-silverstone",
+      "conc-j-monaco",
+      "conc-j-suzuka"
+    ],
+    "raw_events_published": 4200,
+    "flink_normalized_e2e_processed": 1416,
+    "sqlite_verdict_rows": 1416,
+    "per_session_processed": {
+      "conc-j-silverstone": 480,
+      "conc-j-monaco": 464,
+      "conc-j-suzuka": 472
+    },
+    "mid_stream_consumer_restart_tested": true,
+    "processed_before_restart": 816,
+    "complete_e2e_analytics_throughput_ev_per_sec": 11.04,
+    "e2e_latency_ms": {
+      "p50": 41071.3,
+      "p95": 85296.3,
+      "max": 115899.3
+    },
+    "lag_samples": [
+      2500,
+      0
+    ],
+    "final_consumer_lag": 204,
+    "memory_rss_mb": {
+      "start": 65.36,
+      "peak": 111.11,
+      "end_after_gc": 111.11,
+      "growth_mb": 45.75
+    },
+    "flink_health": {
+      "checkpoints_before": 10519,
+      "checkpoints_after": 10548,
+      "checkpoints_failed_after": 0,
+      "latest_ckpt_duration_ms": 107,
+      "non_ok_backpressure_vertices": {}
+    },
+    "sia_consistency": {
+      "decisions": 1187,
+      "hash_mismatches": 0,
+      "wal_reloaded_decisions": 1187,
+      "wal_reloaded_mismatches": 0
+    }
+  },
+  "phase_k_supplemental_breakdown": {
+    "tier1_wall_sec": 5.48,
+    "tier2_phases": {
+      "startup_inclusive_wall_sec": 147.603,
+      "startup_inclusive_ev_per_sec": 9.59,
+      "startup_to_first_verdict_sec": 1.1,
+      "first_to_last_verdict_sec": 128.086,
+      "steady_state_first_to_last_ev_per_sec": 11.06,
+      "warmup_0_to_10s_count": 313,
+      "warmup_0_to_10s_ev_per_sec": 31.3,
+      "measurement_10s_to_35s_count": 266,
+      "measurement_10s_to_35s_ev_per_sec": 11.13,
+      "drain_post_35s_count": 837,
+      "drain_post_35s_duration_sec": 94.186,
+      "drain_post_35s_ev_per_sec": 8.89
+    },
+    "wal_sync_durations_ms": [
+      101.9,
+      63.9,
+      61.45
+    ],
+    "wal_reload_durations_ms": [
+      51.17,
+      48.45,
+      50.19
+    ],
+    "per_session_6agent_metrics": [
+      {
+        "pipeline_idx": 0,
+        "agents": {
+          "agent-01-event-control": {
+            "inputs_received": 4,
+            "successfully_processed": 4,
+            "findings_emitted": 3,
+            "failures": 0,
+            "p50_latency_ms": 0.08,
+            "p95_latency_ms": 0.1
+          },
+          "agent-02-track-state": {
+            "inputs_received": 8,
+            "successfully_processed": 8,
+            "findings_emitted": 5,
+            "failures": 0,
+            "p50_latency_ms": 0.08,
+            "p95_latency_ms": 0.38
+          },
+          "agent-03-vehicle-response": {
+            "inputs_received": 472,
+            "successfully_processed": 471,
+            "findings_emitted": 170,
+            "failures": 0,
+            "p50_latency_ms": 0.33,
+            "p95_latency_ms": 0.84
+          },
+          "agent-04-tyre-strategy": {
+            "inputs_received": 5,
+            "successfully_processed": 2,
+            "findings_emitted": 0,
+            "failures": 0,
+            "p50_latency_ms": 0.0,
+            "p95_latency_ms": 0.0
+          },
+          "agent-05-fusion": {
+            "inputs_received": 959,
+            "successfully_processed": 959,
+            "findings_emitted": 170,
+            "failures": 0,
+            "p50_latency_ms": 0.01,
+            "p95_latency_ms": 0.36
+          },
+          "agent-06-integrity": {
+            "inputs_received": 480,
+            "successfully_processed": 476,
+            "findings_emitted": 781,
+            "failures": 0,
+            "p50_latency_ms": 129.17,
+            "p95_latency_ms": 203.11
+          }
+        }
+      },
+      {
+        "pipeline_idx": 1,
+        "agents": {
+          "agent-01-event-control": {
+            "inputs_received": 2,
+            "successfully_processed": 2,
+            "findings_emitted": 2,
+            "failures": 0,
+            "p50_latency_ms": 0.09,
+            "p95_latency_ms": 0.1
+          },
+          "agent-02-track-state": {
+            "inputs_received": 5,
+            "successfully_processed": 5,
+            "findings_emitted": 3,
+            "failures": 0,
+            "p50_latency_ms": 0.08,
+            "p95_latency_ms": 0.17
+          },
+          "agent-03-vehicle-response": {
+            "inputs_received": 459,
+            "successfully_processed": 459,
+            "findings_emitted": 183,
+            "failures": 0,
+            "p50_latency_ms": 0.36,
+            "p95_latency_ms": 0.91
+          },
+          "agent-04-tyre-strategy": {
+            "inputs_received": 2,
+            "successfully_processed": 0,
+            "findings_emitted": 0,
+            "failures": 0,
+            "p50_latency_ms": 0.0,
+            "p95_latency_ms": 0.0
+          },
+          "agent-05-fusion": {
+            "inputs_received": 954,
+            "successfully_processed": 954,
+            "findings_emitted": 183,
+            "failures": 0,
+            "p50_latency_ms": 0.01,
+            "p95_latency_ms": 0.36
+          },
+          "agent-06-integrity": {
+            "inputs_received": 464,
+            "successfully_processed": 462,
+            "findings_emitted": 766,
+            "failures": 0,
+            "p50_latency_ms": 126.91,
+            "p95_latency_ms": 207.1
+          }
+        }
+      },
+      {
+        "pipeline_idx": 2,
+        "agents": {
+          "agent-01-event-control": {
+            "inputs_received": 2,
+            "successfully_processed": 2,
+            "findings_emitted": 2,
+            "failures": 0,
+            "p50_latency_ms": 0.09,
+            "p95_latency_ms": 0.11
+          },
+          "agent-02-track-state": {
+            "inputs_received": 5,
+            "successfully_processed": 5,
+            "findings_emitted": 3,
+            "failures": 0,
+            "p50_latency_ms": 0.09,
+            "p95_latency_ms": 0.12
+          },
+          "agent-03-vehicle-response": {
+            "inputs_received": 467,
+            "successfully_processed": 467,
+            "findings_emitted": 187,
+            "failures": 0,
+            "p50_latency_ms": 0.35,
+            "p95_latency_ms": 0.84
+          },
+          "agent-04-tyre-strategy": {
+            "inputs_received": 2,
+            "successfully_processed": 0,
+            "findings_emitted": 0,
+            "failures": 0,
+            "p50_latency_ms": 0.0,
+            "p95_latency_ms": 0.0
+          },
+          "agent-05-fusion": {
+            "inputs_received": 959,
+            "successfully_processed": 959,
+            "findings_emitted": 187,
+            "failures": 0,
+            "p50_latency_ms": 0.01,
+            "p95_latency_ms": 0.36
+          },
+          "agent-06-integrity": {
+            "inputs_received": 472,
+            "successfully_processed": 470,
+            "findings_emitted": 767,
+            "failures": 0,
+            "p50_latency_ms": 130.75,
+            "p95_latency_ms": 199.86
+          }
+        }
+      },
+      {
+        "pipeline_idx": 3,
+        "agents": {}
+      }
+    ]
+  }
+}

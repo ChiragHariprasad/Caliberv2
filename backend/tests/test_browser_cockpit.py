@@ -1,7 +1,6 @@
 """Verification of browser cockpit screenshots and UI artifacts."""
 
 from pathlib import Path
-import pytest
 
 WORKSPACE_ROOT = Path(__file__).resolve().parent.parent.parent
 SCREENSHOTS_DIR = WORKSPACE_ROOT / "reports" / "browser-validation" / "screenshots"

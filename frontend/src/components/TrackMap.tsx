@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CircuitGeometry, Driver, TrackSector } from '../types';
-import { AlertTriangleIcon, BarChartIcon, CloseIcon } from './icons';
+import { BarChartIcon, CloseIcon } from './icons';
 
 interface TrackMapProps {
   circuit: CircuitGeometry | null;

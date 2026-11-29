@@ -25,7 +25,6 @@ import statistics
 import subprocess
 import tempfile
 import time
-import tracemalloc
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -45,16 +44,13 @@ from pulse.config import get_settings
 from pulse.contracts import EventEnvelope, Finding, Interpretation, Subject, utc_now
 from pulse.integrity.agent import IntegrityAgent
 from pulse.main import create_app
-from pulse.replay.controller import ReplayController
-from pulse.replay.processor import ReplayEventProcessor
 from pulse.state.store import StateStore, get_state_store
 from pulse.stream.bus import PulseEventBus
 from pulse.stream.flink.manager import get_flink_manager
 from pulse.stream.kafka_client import KafkaBroker
 from pulse.stream.kafka_io import CalibreProducer
-from pulse.stream.normalizer import StreamNormalizer
 from pulse.testing.orchestrator import VerticalSliceVerifier
-from pulse.topics import AGENT_TOPICS, INTELLIGENCE_TOPICS, NORMALISED_TOPICS, RAW_TOPICS, raw_topic_for_event
+from pulse.topics import AGENT_TOPICS, NORMALISED_TOPICS, RAW_TOPICS, raw_topic_for_event
 
 logging.basicConfig(level=logging.WARNING)
 logger = logging.getLogger("pulse.benchmark")
@@ -110,8 +106,8 @@ def compute_stats(samples: list[float]) -> dict[str, Any]:
     if n == 0:
         return {"min": 0.0, "max": 0.0, "avg": 0.0, "median": 0.0, "range": 0.0, "stdev": 0.0, "p95": None, "p99": None, "count": 0}
     s = sorted(samples)
-    p95 = round(s[min(int(math.ceil(0.95 * n)) - 1, n - 1)], 4) if n >= 20 else None
-    p99 = round(s[min(int(math.ceil(0.99 * n)) - 1, n - 1)], 4) if n >= 100 else None
+    p95 = round(s[min(math.ceil(0.95 * n) - 1, n - 1)], 4) if n >= 20 else None
+    p99 = round(s[min(math.ceil(0.99 * n) - 1, n - 1)], 4) if n >= 100 else None
     return {
         "min": round(s[0], 4),
         "median": round(statistics.median(s), 4),
@@ -290,17 +286,17 @@ async def benchmark_per_event_layers(capture_dir: Path, sample_limit: int = 1000
             ))
 
     fusion_samples: list[float] = []
-    for f in findings_to_fuse:
+    for finding in findings_to_fuse:
         t0 = time.perf_counter_ns()
-        await agent_fu.on_finding(AGENT_TOPICS["event_context"], f"session:{f.subject.driver_number}", f)
+        await agent_fu.on_finding(AGENT_TOPICS["event_context"], f"session:{finding.subject.driver_number}", finding)
         fusion_samples.append((time.perf_counter_ns() - t0) / 1_000_000.0)
 
     statestore_samples: list[float] = []
     sse_queue = store.add_listener()
     sse_samples: list[float] = []
-    for f in findings_to_fuse[:100]:
+    for finding in findings_to_fuse[:100]:
         t0 = time.perf_counter_ns()
-        store.record_finding(f)
+        store.record_finding(finding)
         t1 = time.perf_counter_ns()
         statestore_samples.append((t1 - t0) / 1_000_000.0)
         # Drain emitted queue notifications & time delivery
@@ -439,6 +435,7 @@ async def benchmark_seek_wal_and_snapshot(seek_runs: int = 10) -> dict[str, Any]
                 ia2 = IntegrityAgent(wal_path=wal_path, session_id=rc.session_id)
                 assert ia2.restore_from_wal() is True
                 wal_restore_ms.append((time.perf_counter_ns() - t_w0) / 1_000_000.0)
+                assert ia2._wal is not None
                 ia2._wal.close()
 
                 # Cached keyframe seek to 36500 (uses checkpoint at 35000 + replays 1500 events)

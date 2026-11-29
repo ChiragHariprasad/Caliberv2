@@ -15,14 +15,13 @@ from __future__ import annotations
 
 import json
 import math
-import os
-import random
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 WORKSPACE_ROOT = Path(__file__).resolve().parent.parent
 
-GRID_DRIVERS = [
+GRID_DRIVERS: list[dict[str, Any]] = [
     {"number": 1, "name": "Max Verstappen", "initials": "MV", "team": "Red Bull Racing", "color": "#3671C6", "pace": 1.000, "tyre": "M"},
     {"number": 4, "name": "Lando Norris", "initials": "LN", "team": "McLaren", "color": "#FF8000", "pace": 0.998, "tyre": "M"},
     {"number": 16, "name": "Charles Leclerc", "initials": "CL", "team": "Ferrari", "color": "#E80020", "pace": 0.997, "tyre": "M"},
@@ -45,7 +44,7 @@ GRID_DRIVERS = [
     {"number": 21, "name": "Nyck de Vries", "initials": "ND", "team": "AlphaTauri", "color": "#5E8FAA", "pace": 0.976, "tyre": "M"},
 ]
 
-RACES = [
+RACES: list[dict[str, Any]] = [
     {
         "session_id": "f1-2023-silverstone-race",
         "capture_id": "f1-2023-silverstone-race",
@@ -146,7 +145,7 @@ def speed_profile_for_progress(progress: float, circuit_id: str, is_vsc: bool, i
     return (round(speed, 1), round(throttle, 1), round(brake, 1), gear, rpm, drs)
 
 
-def generate_race(config: dict) -> None:
+def generate_race(config: dict[str, Any]) -> None:
     session_id = config["session_id"]
     capture_id = config["capture_id"]
     grand_prix = config["grand_prix"]
@@ -164,7 +163,7 @@ def generate_race(config: dict) -> None:
     print(f"[*] Generating {grand_prix} [{session_id}] ({duration} seconds, sec-by-sec)...")
 
     # Driver runtime tracking
-    drivers = []
+    drivers: list[dict[str, Any]] = []
     for idx, d in enumerate(GRID_DRIVERS):
         drivers.append({
             "number": d["number"],
@@ -208,9 +207,9 @@ def generate_race(config: dict) -> None:
     entry_file.write_text(json.dumps(entry_entries, indent=2), encoding="utf-8")
 
     event_seq = 1
-    envelopes: list[dict] = []
+    envelopes: list[dict[str, Any]] = []
 
-    def make_envelope(evt_type: str, drv_num: int | None, t_ms_or_s: int | float, payload: dict, is_ms: bool = False) -> dict:
+    def make_envelope(evt_type: str, drv_num: int | None, t_ms_or_s: int | float, payload: dict[str, Any], is_ms: bool = False) -> dict[str, Any]:
         nonlocal event_seq
         t_ms = int(t_ms_or_s if is_ms else (t_ms_or_s * 1000))
         evt_time = base_time + timedelta(milliseconds=t_ms)

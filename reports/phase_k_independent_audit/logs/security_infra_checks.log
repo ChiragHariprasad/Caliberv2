@@ -1,0 +1,33 @@
+﻿=== Tracked SQLite & Data Files (git ls-files data/) ===
+
+data/fastf1_cache/fastf1_http_cache.sqlite
+data/sia_ledger.sqlite
+
+=== Workspace data/sia_ledger.sqlite ACLs ===
+sia_ledger.sqlite: 471040 bytes
+E:\Caliberv2\data\sia_ledger.sqlite BUILTIN\Administrators:(I)(F)
+                                    NT AUTHORITY\SYSTEM:(I)(F)
+                                    NT AUTHORITY\Authenticated Users:(I)(M)
+                                    BUILTIN\Users:(I)(RX)
+
+Successfully processed 1 files; Failed processing 0 files
+
+=== .gitignore .env rules ===
+7: env/
+29: .env
+30: .env.*
+31: .env.local
+32: !.env.example
+33: *.env
+
+=== docker-compose.kafka.yml Security / Ports ===
+7:   KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT"
+30:     ports: ["19092:9092"]
+43:     ports: ["19093:9092"]
+56:     ports: ["19094:9092"]
+68:     ports: ["8080:8080"]
+79:     ports: ["8081:8081"]
+
+=== Unimplemented Auth/TLS Grep Count (backend + sia_core_v3) ===
+
+

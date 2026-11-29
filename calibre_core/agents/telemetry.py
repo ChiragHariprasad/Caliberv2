@@ -12,7 +12,6 @@ Failure catalogue: SAMPLING_GAP, SPEED_RESOLUTION_COARSE, CHANNEL_MISSING, MAPPI
 """
 from __future__ import annotations
 
-import math
 from typing import Any, Mapping, Optional, Sequence
 
 from sia_core import EvidenceAtom, IntegrityState, TimeClass, TypedTime, parse_instant

@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import type { ContractDefinition, SIAAssessment } from '../../types/calibre';
 import { StateBadge } from '../shared/StateBadge';
-import { InfoIcon, ShieldIcon, CheckCircleIcon, AlertTriangleIcon } from '../icons';
+import { ShieldIcon } from '../icons';
 
 interface ContextualityDagProps {
   atomId?: string;
@@ -94,17 +94,6 @@ export const ContextualityDag: React.FC<ContextualityDagProps> = ({
       contracts: [],
     };
   const participatingContracts = activeAtom.contracts.map((cid) => liveDetails[cid]).filter(Boolean);
-  const activeDetail =
-    liveDetails[selectedContractId] ||
-    participatingContracts[0] || {
-      id: 'none',
-      name: 'No evaluated decision instance',
-      scope: 'Start or seek replay to inspect real atom-to-contract contextuality.',
-      state: 'UNKNOWN' as const,
-      constraints: [],
-      outcome: 'Pending evaluation',
-      explanation: 'Real atoms admitted during replay will appear here mapped across participating contracts.',
-    };
 
   return (
     <div className={`contextuality-workspace ${className}`}>

@@ -11,7 +11,7 @@ from datetime import datetime
 from typing import Any
 
 from aiokafka import AIOKafkaConsumer
-from confluent_kafka import KafkaError, KafkaException
+from confluent_kafka import KafkaError
 from confluent_kafka.admin import AdminClient
 from pydantic import BaseModel
 
@@ -180,7 +180,10 @@ class KafkaBroker:
         pcount = await asyncio.to_thread(self._producer.partition_count, topic)
         partition = driver_partition(self.slots, resolved_driver, pcount) if (resolved_driver is not None and pcount > 1) else -1
 
-        hdr_items = [("content-type", b"application/json"), ("correlation_id", key_b or b"")]
+        hdr_items: list[tuple[str, bytes | str | None]] = [
+            ("content-type", b"application/json"),
+            ("correlation_id", key_b or b""),
+        ]
         if headers:
             for hk, hv in headers.items():
                 if hv is not None:

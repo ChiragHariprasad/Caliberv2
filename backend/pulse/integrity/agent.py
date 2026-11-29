@@ -15,32 +15,25 @@ event stream, making live and replay runs bit-for-bit comparable.
 from __future__ import annotations
 
 import logging
-import sys
 import time
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-# Ensure sia_core_v3 is importable
-_SIA_ROOT = str(Path(__file__).resolve().parents[3] / "sia_core_v3")
-if _SIA_ROOT not in sys.path:
-    sys.path.insert(0, _SIA_ROOT)
-
 from sia_core import (
+    ContractRejected,
     IntegrityEngine,
-    OriginRegistry,
     IntegrityState,
+    OriginRegistry,
     SIAWALStore,
+    ScopeClass,
+    explain as sia_explain,
+    fmt_instant,
     make_atom,
     make_fact,
     make_guard,
-    explain as sia_explain,
     parse_instant,
-    fmt_instant,
     sec_to_us,
-    ScopeClass,
-    ContractRejected,
 )
 from sia_core.evaluator import EngineConfig
 from sia_core.verdict import Assessment as SIAAssessment
@@ -51,19 +44,15 @@ from pulse.contracts import (
     Finding,
     FindingStatus,
     Interpretation,
-    Subject,
-    utc_now,
 )
 from pulse.integrity.bridge import (
+    DEFAULT_ORIGINS,
     build_origin_registry,
-    build_scope_for_contract,
     envelope_to_atom,
     extract_scope,
     map_event_to_roles,
     quality_grade,
-    role_to_contract,
     sia_assessment_to_dict,
-    DEFAULT_ORIGINS,
 )
 from pulse.integrity.contracts import load_contracts_for_session
 
@@ -71,6 +60,15 @@ logger = logging.getLogger("pulse.integrity.agent")
 
 
 INTEGRITY_TOPIC = "pulse.agent.integrity.findings.v1"
+
+_MISSING = object()
+
+
+def _enum_or_str(val: object) -> str:
+    """Return ``.value`` as ``str`` when present (e.g. Enum), otherwise ``str(val)``."""
+    raw = getattr(val, "value", _MISSING)
+    resolved = val if raw is _MISSING else raw
+    return resolved if isinstance(resolved, str) else str(resolved)
 
 
 class IntegrityAgent(BaseAgent):
@@ -116,7 +114,7 @@ class IntegrityAgent(BaseAgent):
         self._knowledge_time_us: int = 0
         self._contract_ids: list[str] = []
         self._last_emitted_sigs: dict[str, tuple[str, int]] = {}
-        self._cached_chain_rev_sig: int = -1
+        self._cached_chain_rev_sig: tuple[int, int, int] = (-1, -1, -1)
         self._cached_chain_verified: bool = True
         self._verified_chain_lengths: dict[str, int] = {}
         self._last_pos_state: dict[tuple[str, int, int], tuple[Any, str | None, int]] = {}
@@ -171,7 +169,7 @@ class IntegrityAgent(BaseAgent):
         self._knowledge_time_us = 0
         self._contract_ids.clear()
         self._last_emitted_sigs.clear()
-        self._cached_chain_rev_sig = -1
+        self._cached_chain_rev_sig = (-1, -1, -1)
         self._cached_chain_verified = True
         self._verified_chain_lengths.clear()
         self._last_pos_state.clear()
@@ -208,7 +206,7 @@ class IntegrityAgent(BaseAgent):
                 self._session_t0_official = False
                 self._session_t0_fact_id = None
                 self._session_t0_value = None
-            self._cached_chain_rev_sig = -1
+            self._cached_chain_rev_sig = (-1, -1, -1)
             self._verified_chain_lengths.clear()
             self._last_pos_state.clear()
             return True
@@ -279,7 +277,12 @@ class IntegrityAgent(BaseAgent):
         self._knowledge_time_us = ckpt["knowledge_time_us"]
         self._contract_ids = list(ckpt["contract_ids"])
         self._last_emitted_sigs = dict(ckpt["last_emitted_sigs"])
-        self._cached_chain_rev_sig = ckpt["cached_chain_rev_sig"]
+        raw_sig = ckpt.get("cached_chain_rev_sig")
+        self._cached_chain_rev_sig = (
+            (int(raw_sig[0]), int(raw_sig[1]), int(raw_sig[2]))
+            if isinstance(raw_sig, (list, tuple)) and len(raw_sig) == 3
+            else (-1, -1, -1)
+        )
         self._cached_chain_verified = ckpt["cached_chain_verified"]
         self._verified_chain_lengths = dict(ckpt.get("verified_chain_lengths", {}))
         self._last_pos_state = dict(ckpt.get("last_pos_state", {}))
@@ -315,7 +318,7 @@ class IntegrityAgent(BaseAgent):
         deterministically to ``event_time_utc``. Explicit bitemporal delays during a session are preserved.
         """
         evt_us = parse_instant(envelope.time.event_time_utc.isoformat())
-        fields_set = getattr(envelope.time, "model_fields_set", set())
+        fields_set: set[str] = getattr(envelope.time, "model_fields_set", set())
         raw_ingest = envelope.time.ingest_time_utc
         if raw_ingest is None or (
             "ingest_time_utc" not in fields_set and parse_instant(raw_ingest.isoformat()) - evt_us > 86_400_000_000
@@ -347,7 +350,7 @@ class IntegrityAgent(BaseAgent):
         if self._session_t0_official or (self._session_t0_admitted and not is_official):
             return
 
-        scope = {"session_id": str(envelope.session.session_id or envelope.run.session_instance_id)}
+        scope = {"session_id": envelope.session.session_id or envelope.run.session_instance_id}
         t0_us = parse_instant(envelope.time.event_time_utc.isoformat())
         if is_official and self._session_t0_admitted and self._session_t0_value == t0_us:
             self._session_t0_official = True
@@ -432,7 +435,7 @@ class IntegrityAgent(BaseAgent):
             fact = make_fact(
                 fact_type="lap_start",
                 scope=scope,
-                value=int(value),
+                value=value,
                 origins=["PULSE_PIPELINE"],
                 unit="us",
             )
@@ -446,7 +449,7 @@ class IntegrityAgent(BaseAgent):
 
     async def on_event(self, topic: str, key: str, event: EventEnvelope) -> None:
         """Process an incoming normalised event through the integrity engine."""
-        t0 = time.monotonic()
+        t0 = time.perf_counter()
         self.record_input(event.event_id, eligible=True, run_id=event.run.run_id)
 
         try:
@@ -457,7 +460,7 @@ class IntegrityAgent(BaseAgent):
             # Map event to roles
             roles = map_event_to_roles(event.event_type)
             if not roles:
-                self.record_outcome("FILTERED", (time.monotonic() - t0) * 1000)
+                self.record_outcome("FILTERED", (time.perf_counter() - t0) * 1000)
                 return
 
             kt = self._event_knowledge_time(event)
@@ -467,7 +470,7 @@ class IntegrityAgent(BaseAgent):
             # while admitting immediately on lap transitions, rank/status changes, anomalies, or >=12s heartbeats.
             if set(roles) <= {"position_report", "vehicle_speed"}:
                 p = event.payload or {}
-                sid = str(event.session.session_id or event.run.session_instance_id or "")
+                sid = event.session.session_id or event.run.session_instance_id or ""
                 dn = event.subject.driver_number
                 if dn is not None:
                     lap_raw = p.get("lap_number") or p.get("lap") or p.get("current_lap") or 1
@@ -484,7 +487,7 @@ class IntegrityAgent(BaseAgent):
                         or (isinstance(spd_val, (int, float)) and (spd_val < 0 or spd_val > 375))
                     )
                     kt_us = parse_instant(kt)
-                    state_key = (sid, int(dn), lap_i)
+                    state_key = (sid, dn, lap_i)
                     prev_state = self._last_pos_state.get(state_key)
                     if (
                         not is_anomalous
@@ -493,7 +496,7 @@ class IntegrityAgent(BaseAgent):
                         and prev_state[1] == status_val
                         and (kt_us - prev_state[2]) < 12_000_000
                     ):
-                        self.record_outcome("NO_FINDING", (time.monotonic() - t0) * 1000)
+                        self.record_outcome("NO_FINDING", (time.perf_counter() - t0) * 1000)
                         return
                     self._last_pos_state[state_key] = (pos_val, status_val, kt_us)
 
@@ -510,7 +513,7 @@ class IntegrityAgent(BaseAgent):
                     atoms_admitted += 1
 
             if atoms_admitted == 0:
-                self.record_outcome("NO_FINDING", (time.monotonic() - t0) * 1000)
+                self.record_outcome("NO_FINDING", (time.perf_counter() - t0) * 1000)
                 return
 
             # Evaluate all open decisions (tick)
@@ -522,7 +525,7 @@ class IntegrityAgent(BaseAgent):
                 if await self._emit_integrity_finding(assessment, event):
                     emitted_any = True
 
-            latency = (time.monotonic() - t0) * 1000
+            latency = (time.perf_counter() - t0) * 1000
             if emitted_any:
                 self.record_outcome("FINDING_EMITTED", latency)
             else:
@@ -530,7 +533,7 @@ class IntegrityAgent(BaseAgent):
 
         except Exception as exc:
             logger.error("IntegrityAgent error processing event %s: %s", event.event_id, exc, exc_info=True)
-            self.record_outcome("ERROR", (time.monotonic() - t0) * 1000)
+            self.record_outcome("ERROR", (time.perf_counter() - t0) * 1000)
 
     # ------------------------------------------------------------------
     # Finding emission
@@ -630,7 +633,7 @@ class IntegrityAgent(BaseAgent):
             scope_map = inst.scope_dict if hasattr(inst, "scope_dict") else dict(inst.scope)
             if inst.contract_id == cid or cid in inst.contract_id:
                 if dnum is not None:
-                    if str(scope_map.get("driver_id")) == str(dnum):
+                    if str(scope_map.get("driver_id")) == dnum:
                         return iid
                 else:
                     return iid
@@ -668,9 +671,9 @@ class IntegrityAgent(BaseAgent):
                 if c.scope_class == ScopeClass.SESSION:
                     scope = {"session_id": sid}
                 elif c.scope_class in (ScopeClass.DRIVER_SESSION, ScopeClass.DRIVER_LAP):
-                    scope = {"session_id": sid, "driver_id": str(dnum), "lap_number": "1"}
+                    scope = {"session_id": sid, "driver_id": dnum, "lap_number": "1"}
                 else:
-                    scope = {"session_id": sid, "driver_id": str(dnum), "lap_number": "1", "sector_number": "1"}
+                    scope = {"session_id": sid, "driver_id": dnum, "lap_number": "1", "sector_number": "1"}
                 try:
                     iid = self._engine.open_decision(avail_cid, scope, K, auto=True)
                     try:
@@ -789,12 +792,12 @@ class IntegrityAgent(BaseAgent):
                 "constraint_count": len(c.constraints),
                 "roles": {
                     rname: {
-                        "kind": r.kind.value if hasattr(r.kind, "value") else str(r.kind),
-                        "scope_class": r.scope_class.value if hasattr(r.scope_class, "value") else str(r.scope_class),
+                        "kind": _enum_or_str(r.kind),
+                        "scope_class": _enum_or_str(r.scope_class),
                         "admissible_source_origins": list(getattr(r, "admissible_source_origins", ()) or ()),
-                        "corroboration_mode": getattr(getattr(r, "corroboration", None), "mode", "INFORMATIONAL").value
-                        if hasattr(getattr(getattr(r, "corroboration", None), "mode", None), "value")
-                        else str(getattr(getattr(r, "corroboration", None), "mode", "INFORMATIONAL")),
+                        "corroboration_mode": _enum_or_str(
+                            getattr(getattr(r, "corroboration", None), "mode", "INFORMATIONAL")
+                        ),
                     }
                     for rname, r in c.roles.items()
                 },
@@ -849,7 +852,7 @@ class IntegrityAgent(BaseAgent):
         elif state_counts["UNKNOWN"] > 0:
             overall = "UNKNOWN"
 
-        cache_sig = hash((total_decisions, rev_sig, len(self._engine.finality_violations)))
+        cache_sig = (total_decisions, rev_sig, len(self._engine.finality_violations))
         if self._cached_chain_rev_sig != cache_sig:
             if hasattr(self._engine, "verify_incremental"):
                 self._cached_chain_verified = self._engine.verify_incremental(self._verified_chain_lengths) if total_decisions else True
@@ -882,8 +885,13 @@ class IntegrityAgent(BaseAgent):
         })
         eng = IntegrityEngine(registry=reg, config=EngineConfig(auto_open=False))
         sid = scenario_id.lower().strip()
+        contract_id = "pit_speed" if sid in {"monaco", "monaco_pit_bias", "pit_bias"} else "lap_time"
+        contract = get_contract_by_id(contract_id)
+        if contract is None:
+            raise ValueError(f"Unknown SIA LAB contract: {contract_id}")
+        eng.register_contract(contract)
+
         if sid in {"monaco", "monaco_pit_bias", "pit_bias"}:
-            eng.register_contract(get_contract_by_id("pit_speed"))
             sc = {"session_id": "lab-monaco-bias", "driver_id": "16", "lap_number": "1", "sector_number": "1"}
             iid = eng.open_decision("pit_speed", sc, "2026-05-24T13:00:00Z")
             eng.admit_atom(make_atom("timing_speed", 61.2, "2026-05-24T13:00:05Z", sc, ["PITWALL"], unit="kph"), "2026-05-24T13:00:06Z")
@@ -900,7 +908,6 @@ class IntegrityAgent(BaseAgent):
                 "explanation": sia_explain(res),
             }
         if sid in {"late_ref", "late_reference_fact", "late_evidence"}:
-            eng.register_contract(get_contract_by_id("lap_time"))
             sc = {"session_id": "lab-late-ref", "driver_id": "44", "lap_number": "12"}
             iid = eng.open_decision("lap_time", sc, "2026-05-24T13:00:00Z", known_at="2026-05-24T13:00:00Z")
             eng.admit_fact(make_fact("session_t0", {"session_id": "lab-late-ref"}, parse_instant("2026-05-24T13:00:00Z"), ["PITWALL"], unit="us"), "2026-05-24T13:00:00Z")
@@ -915,7 +922,6 @@ class IntegrityAgent(BaseAgent):
                 "explanation": sia_explain(res),
             }
         # Default: silent_feed_guard
-        eng.register_contract(get_contract_by_id("lap_time"))
         sc = {"session_id": "lab-silent-feed", "driver_id": "1", "lap_number": "5"}
         iid = eng.open_decision("lap_time", sc, "2026-05-24T13:00:00Z", known_at="2026-05-24T13:00:00Z")
         eng.admit_guard(make_guard("F1_FOM_TIMING", "STALLED", "2026-05-24T13:00:02Z"), "2026-05-24T13:00:03Z")

@@ -1,0 +1,156 @@
+{
+  "guard_band_isolated": [
+    {
+      "speed": 80.34,
+      "integrity_state": "HEALTHY",
+      "constraint_state_at_k3": "HEALTHY",
+      "witnesses": [],
+      "primary_binding_witness": "MUTUAL_AGREEMENT_VALIDATED: roles=[timing_speed]"
+    },
+    {
+      "speed": 80.35,
+      "integrity_state": "HEALTHY",
+      "constraint_state_at_k3": "HEALTHY",
+      "witnesses": [],
+      "primary_binding_witness": "MUTUAL_AGREEMENT_VALIDATED: roles=[timing_speed]"
+    },
+    {
+      "speed": 80.45,
+      "integrity_state": "HEALTHY",
+      "constraint_state_at_k3": "HEALTHY",
+      "witnesses": [
+        "WITHIN_UNCERTAINTY"
+      ],
+      "primary_binding_witness": "MUTUAL_AGREEMENT_VALIDATED: roles=[timing_speed]"
+    },
+    {
+      "speed": 80.5,
+      "integrity_state": "HEALTHY",
+      "constraint_state_at_k3": "HEALTHY",
+      "witnesses": [
+        "WITHIN_UNCERTAINTY"
+      ],
+      "primary_binding_witness": "MUTUAL_AGREEMENT_VALIDATED: roles=[timing_speed]"
+    },
+    {
+      "speed": 80.55,
+      "integrity_state": "SUSPECT",
+      "constraint_state_at_k3": "SUSPECT",
+      "witnesses": [
+        "CONSTRAINT_VIOLATION",
+        "FAULT_BUDGET_EXCEEDED",
+        "WITHIN_UNCERTAINTY"
+      ],
+      "primary_binding_witness": "CONSTRAINT_VIOLATION: bounds: value 80.55 outside [0.0, 80.5]"
+    },
+    {
+      "speed": 80.65,
+      "integrity_state": "SUSPECT",
+      "constraint_state_at_k3": "SUSPECT",
+      "witnesses": [
+        "CONSTRAINT_VIOLATION",
+        "FAULT_BUDGET_EXCEEDED"
+      ],
+      "primary_binding_witness": "CONSTRAINT_VIOLATION: bounds: value 80.65 outside [0.0, 80.5]"
+    },
+    {
+      "speed": 80.66,
+      "integrity_state": "SUSPECT",
+      "constraint_state_at_k3": "SUSPECT",
+      "witnesses": [
+        "CONSTRAINT_VIOLATION",
+        "FAULT_BUDGET_EXCEEDED"
+      ],
+      "primary_binding_witness": "CONSTRAINT_VIOLATION: bounds: value 80.66 outside [0.0, 80.5]"
+    }
+  ],
+  "clock_same_id_and_swallow": {
+    "replay_omitted": {
+      "knowledge_time": "2021-12-12T13:00:00.000000Z",
+      "verdict_hash": "b37a44ebbcb5ab9de5d849456d9432057fb52fbdde4475ad25792d1ebd14b6a4",
+      "record_hash": "b723096c4a70de69caf75a01564d92be2ba84c8b5cefc5bdc227a3de4997f884"
+    },
+    "replay_explicit_2026": {
+      "knowledge_time": "2021-12-12T13:00:00.000000Z",
+      "verdict_hash": "b37a44ebbcb5ab9de5d849456d9432057fb52fbdde4475ad25792d1ebd14b6a4",
+      "record_hash": "b723096c4a70de69caf75a01564d92be2ba84c8b5cefc5bdc227a3de4997f884"
+    },
+    "sim_omitted": {
+      "knowledge_time": "2021-12-12T13:00:00.000000Z",
+      "verdict_hash": "b37a44ebbcb5ab9de5d849456d9432057fb52fbdde4475ad25792d1ebd14b6a4",
+      "record_hash": "b723096c4a70de69caf75a01564d92be2ba84c8b5cefc5bdc227a3de4997f884"
+    },
+    "sim_explicit_2026": {
+      "knowledge_time": "2026-11-28T10:00:00.000000Z",
+      "verdict_hash": "77de3f03b1b376524cd7ce255da43be9d1e7843f1a08af01953c6b75d79798eb",
+      "record_hash": "9fa9e1f9bc729638da2b9bccc4ebe14c4bef6412e559b385370f14493e2b9dcd"
+    },
+    "agent_swallowed_session_t0_nameerror": {
+      "session_t0_official_after": false,
+      "facts_count_before_after": [
+        2,
+        2
+      ],
+      "quarantined_len": 0,
+      "sealed_instances": [
+        "lap_time@s-swallow|44|1",
+        "weather_observation@s-swallow"
+      ]
+    }
+  },
+  "auto_open_vs_explicit_open": {
+    "explicit_open_fwd_eq_rev": true,
+    "auto_open_fwd_opens_at": "2026-06-07T13:00:01.000000Z",
+    "auto_open_rev_opens_at": "2026-06-07T13:00:01.500000Z",
+    "auto_open_fwd_eq_rev_diff_obs": false
+  },
+  "full_state_matrix": {
+    "sia_lifecycle": {
+      "missing_open": [
+        "UNKNOWN",
+        "PROVISIONAL",
+        "OPEN"
+      ],
+      "missing_post_deadline": [
+        "DEGRADED",
+        "PROVISIONAL",
+        "OPEN"
+      ],
+      "revised_late_healthy": [
+        "HEALTHY",
+        "REVISED",
+        "LATE_EVIDENCE"
+      ],
+      "contradictory": [
+        "SUSPECT",
+        [
+          "FAULT_BUDGET_EXCEEDED",
+          "LATE_EVIDENCE_ADMITTED",
+          "UNRESOLVED_CONFLICT"
+        ]
+      ],
+      "final": [
+        "SUSPECT",
+        "FINAL",
+        "FINAL"
+      ]
+    },
+    "sia_void": [
+      "UNKNOWN",
+      "FINAL",
+      [
+        "VOIDED"
+      ]
+    ],
+    "fusion_states": {
+      "v1_provisional": "PROVISIONAL",
+      "insufficient_samples": [
+        "PROVISIONAL",
+        [
+          "INSUFFICIENT_SAMPLE_SIZE"
+        ],
+        "SUPERSEDED"
+      ]
+    }
+  }
+}
