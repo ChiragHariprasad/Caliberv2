@@ -37,6 +37,12 @@ tags:
 
 - Active backend application, package config, tests, or contract ledger
 
+## Architectural Role & Verified Behaviour
+
+`testing/orchestrator.py` implements `VerticalSliceVerifier`, running the staged E2E backend + streaming + specialist pipeline + SIA/state verification suite and emitting `reports/e2e_report.json`, `pipeline_trace.json`, and `stage_reconciliation.csv`.
+
+- **Links:** [[Subsystems/Verification & Testing]], [[Files/Backend/pulse/agents/fusion.py]], [[Files/Backend/pulse/stream/flink/manager.py]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** `StageMetrics`, `VerificationResult`, `VerticalSliceVerifier`

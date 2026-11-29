@@ -37,6 +37,11 @@ tags:
 
 - Authoritative stdlib Scoped Integrity Algebra kernel & formal verification suite
 
+## Purpose & Mathematical Model
+
+- Implements total-order 4-state distributive lattice `DEGRADED(0) < UNKNOWN(1) < SUSPECT(2) < HEALTHY(3)`, `and_state`/`or_state`/`k_of_n_state` combinators, lifted `StateSet` superpositions (exact enumeration up to `cap=20000`, interval fallback above), and valid-time `Timeline` step functions (`UNKNOWN` prior to first breakpoint, never retro-extended).
+- **Related Diagrams:** [[Canvas/SIA Verification Architecture.canvas]] · [[Canvas/SIA Core v3 Dependency Graph.canvas]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** `IntegrityState`, `Timeline`

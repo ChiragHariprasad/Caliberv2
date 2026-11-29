@@ -37,6 +37,20 @@ tags:
 
 - Active React 19 + TypeScript Mission Control Cockpit
 
+## Architectural Role & Verified Behaviour
+
+`App.tsx` is the root React 19 Mission Control shell coordinating session selection, live/replay mode state, SSE event streaming, and six primary operational views:
+
+1. **Race Control / Command Overview** — `PulseTimeline`, `ImpactCard`, `MomentumChart`, `PitWindowCard`, `EvidenceDrawer`.
+2. **Trackside Map (`TrackMap.tsx`)** — Interactive SVG circuit telemetry, driver markers, and `TacticalDrawer`.
+3. **Agents Pipeline (`AgentsPipelineView.tsx`)** — Live view of Specialist Agents `01–06` and Fusion `05`.
+4. **Integrity Matrix (`IntegrityMatrix.tsx`)** — SIA verdicts, `DecisionInspector`, and `ThresholdMarginGauge`.
+5. **SIA Logic Lab (`SiaLogicLabView.tsx`)** — Formal algebraic views (`StateAlgebraTree`, `SuperpositionView`, `ContextualityDag`, `EntanglementGraph`).
+6. **Live Timing (`LiveTimingView.tsx`)** — Real-time F1 SignalR ingestion monitor added in commit `d418732` (`/api/live/*`).
+   Plus **Replay Audit (`ReplayAuditView.tsx`)** & `ReplayControls.tsx` for deterministic scrub/seek and `AssumptionsBar` displaying active heuristic assumptions.
+
+- **Links:** [[Subsystems/Frontend]], [[Files/Frontend/src/api.ts]], [[Files/Frontend/src/components/live/LiveTimingView.tsx]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** None

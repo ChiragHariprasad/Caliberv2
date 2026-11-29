@@ -37,6 +37,12 @@ tags:
 
 - Active backend application, package config, tests, or contract ledger
 
+## Architectural Role & Verified Behaviour
+
+`normalizer.py` implements `StreamNormalizer`, normalizing raw telemetry/replay payloads into canonical `EventEnvelope` schemas when running in-process or without external Flink SQL job normalization.
+
+- **Links:** [[Subsystems/Kafka Pipeline]], [[Files/Backend/pulse/contracts.py]], [[Files/Backend/pulse/main.py]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** `StreamNormalizer`

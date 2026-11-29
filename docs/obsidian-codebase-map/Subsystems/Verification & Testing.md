@@ -1,18 +1,18 @@
 ---
 subsystem: Verification & Testing
 package: main/backend/tests/, main/calibre_core/tests/, main/sia_core_v3/tests/
-file_count: 291
+file_count: 292
 tags:
   - subsystem
 ---
 
 # Verification & Testing
 
-> E2E reliability orchestrator, unit/formal/chaos pytest suites, operational benchmarks & browser checks.
+> E2E reliability orchestrator (`11` stages), `36` `test_*.py` suites (**`464` non-T2 + `10` Kafka `T1–T10` = `474` collected items**), operational benchmarks & Phase K independent audit.
 
 - **Canonical Location:** `main/backend/tests/, main/calibre_core/tests/, main/sia_core_v3/tests/`
-- **Total Mapped Artifacts:** 291 ({'REDUNDANT': 9, 'MAIN': 178, 'LEGACY': 104})
-- **Navigation:** [[00 - Start Here]] · [[02 - System Architecture]] · [[Canvas/Master Architecture.canvas]]
+- **Total Mapped Artifacts:** 292 ({'REDUNDANT': 9, 'MAIN': 179, 'LEGACY': 104})
+- **Navigation:** [[00 - Start Here]] · [[02 - System Architecture]] · [[Canvas/Test Coverage Graph.canvas]] · [[Canvas/Verification and Research Evidence.canvas]]
 
 ## Component Inventory
 
@@ -35,6 +35,7 @@ tags:
 | [[Files/Backend/tests/test_integrity.py|main/backend/tests/test_integrity.py]] | `MAIN` | Test | 10,917 B |
 | [[Files/Backend/tests/test_kafka_integration_t1_t10.py|main/backend/tests/test_kafka_integration_t1_t10.py]] | `MAIN` | Test | 27,583 B |
 | [[Files/Backend/tests/test_kafka_unit.py|main/backend/tests/test_kafka_unit.py]] | `MAIN` | Test | 5,277 B |
+| [[Files/Backend/tests/test_live_timing_ingestion.py|main/backend/tests/test_live_timing_ingestion.py]] | `MAIN` | Test | 9,598 B |
 | [[Files/Backend/tests/test_multi_agent_pipeline.py|main/backend/tests/test_multi_agent_pipeline.py]] | `MAIN` | Test | 8,875 B |
 | [[Files/Backend/tests/test_phase10_audit_regressions.py|main/backend/tests/test_phase10_audit_regressions.py]] | `MAIN` | Test | 5,035 B |
 | [[Files/Backend/tests/test_phase3_contracts_and_integration.py|main/backend/tests/test_phase3_contracts_and_integration.py]] | `MAIN` | Test | 11,959 B |

@@ -37,6 +37,13 @@ tags:
 
 - Active durable provenance, archive verifier, circuit geometry & A1-A5 contracts
 
+## Architectural Role & Verified Behaviour
+
+`admission.py` implements source admission gating and schema conformance checks for CALIBRE v4 multi-agent pipelines (`A1–A5`).
+
+- **Runtime Boundary with PULSE:** Distinct from PULSE's `pulse/integrity/bridge.py` + `pulse/contracts.py` intake path; tested independently under `main/calibre_core/`.
+- **Links:** [[Subsystems/CALIBRE Core]], [[Files/CALIBRE/contracts/catalogue.py]], [[Files/Backend/pulse/integrity/bridge.py]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** `AdmissionEntry`, `AdmissionLogWriter`, `AdmissionLogReader`

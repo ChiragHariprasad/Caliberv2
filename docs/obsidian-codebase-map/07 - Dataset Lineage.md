@@ -1,8 +1,11 @@
-# 07 — Dataset Lineage & Captures
+# 07 — Dataset Lineage, Captures & Live Streams
 
-See [[Canvas/Dataset Lineage Graph.canvas]], [[Audit/Dataset Inventory.csv]], and [[Audit/Dataset Lineage.csv]].
+See [[Canvas/Dataset Lineage Graph.canvas]], [[Canvas/Complete Data Lifecycle.canvas]], [[Audit/Dataset Inventory.csv]], and [[Audit/Dataset Lineage.csv]].
 
-| Dataset | Type | Files | Size | Regime | Producer | Consumer |
+| Dataset / Stream | Type | Files | Size | Regime | Producer | Consumer |
+|---|---|---|---|---|---|---|
+| `f1-live-current` (`livetiming.formula1.com`) | Live SignalR Stream *(13th registry session, `d418732`)* | Streamed live | N/A | `PUBLIC` | [[Files/Backend/pulse/stream/live_timing.py|live_timing.py]] / [[Files/Backend/pulse/stream/live_service.py|live_service.py]] | `ReplayEventProcessor(..., publish=True)` -> Agents + SIA + `LiveTimingView.tsx` |
+| `main/backend/pulse/circuits/data/lusail.json` | 11th Circuit Map (`qa-2004`, `5,380 m`) | `1` | `10,000 B` | `OSM / MIT` | `bacinger/f1-circuits` (`d418732`) | [[Files/Backend/pulse/circuits/catalogue.py|catalogue.py]] / `TrackMap.tsx` |
 |---|---|---|---|---|---|---|
 | `captures/f1-2021-abu-dhabi` | Canonical Session Capture | 4 | 27,274,439 B | `LAB` | main/scripts/acquire_historical_race.py / generate_full_race_telemetry.py / generate_all_sessions_telemetry.py | main/backend/pulse/sessions/registry.py -> main/backend/pulse/replay/controller.py |
 | `captures/f1-2021-belgium` | Canonical Session Capture | 4 | 27,059,290 B | `LAB` | main/scripts/acquire_historical_race.py / generate_full_race_telemetry.py / generate_all_sessions_telemetry.py | main/backend/pulse/sessions/registry.py -> main/backend/pulse/replay/controller.py |

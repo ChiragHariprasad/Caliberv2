@@ -35,7 +35,12 @@ tags:
 
 ## Classification Basis
 
-- Active backend application, package config, tests, or contract ledger
+- Active Agent 02 sector hazard & weather surface state analyzer
+
+## Purpose, Algorithm & Runtime Role
+
+- Processes `WEATHER`, `TRACK_STATUS`, `SECTOR_STATUS`, and flag events into per-sector grip/surface regimes (`DRY`, `DAMP`, `WET`, hazard warnings) and emits `TRACK_CONDITION_STATE` / `WEATHER_TRANSITION` findings to `Agent 05`.
+- **Related Diagrams:** [[Canvas/Multi-Agent Architecture.canvas]] · [[Canvas/Runtime Pipeline Flow.canvas]]
 
 ## Code Surface & Environment
 

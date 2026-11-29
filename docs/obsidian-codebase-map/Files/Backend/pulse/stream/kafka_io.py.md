@@ -35,7 +35,13 @@ tags:
 
 ## Classification Basis
 
-- Active backend application, package config, tests, or contract ledger
+- Active streaming infrastructure, broker topic catalogue, partition router, and idempotent SQLite sink
+
+## Purpose, Components & Verified Caveats
+
+- **Components:** `build_topic_catalogue(driver_partitions=11)` (`70` `TopicSpec`: `41 calibre.*` + `29 pulse.*` incl. `pulse.dlq`), `DriverSlots` (`SHA-256 % 11` affinity), `CalibreProducer` (`acks="all"`, `gzip` runtime default), `CalibreConsumer` (`read_committed`, DLQ poison routing), `TransactionalProcessor` (present, unused by `main.py`), `IdempotentVerdictSink` (`data/pulse_verdicts.sqlite`), and CLI `--verify`/`--ensure`.
+- **Caveats (`DEF-02` / `DEF-08`):** `build_topic_catalogue()` omits `pulse.agent.integrity.findings.v1` from `topics.py`, and `DriverSlots.seed()` is uncalled at runtime.
+- **Related Diagrams:** [[Canvas/Kafka and Flink Streaming Graph.canvas]] · [[Canvas/Database and WAL Topology.canvas]] · [[Canvas/CALIBRE Core Relationship Graph.canvas]]
 
 ## Code Surface & Environment
 

@@ -35,7 +35,13 @@ tags:
 
 ## Classification Basis
 
-- Active backend application, package config, tests, or contract ledger
+- Authoritative session registry catalogue (`13` sessions incl. `f1-live-current`)
+
+## Purpose & Provenance Governance
+
+- Registers `13` sessions across `REPLAY`, `SIMULATED`, `NO_DATA` preview, and `LIVE` modes (`f1-2026-monaco-sim`, `f1-2023-silverstone-race`, `f1-2026-suzuka-race`, `7` 2021–2024 historical controversy captures, `2` empty preview sessions `f1-2026-suzuka-preview`/`f1-unloaded-preview`, and `f1-live-current` `AVAILABLE_LIVE` added in `d418732`).
+- `_apply_honest_session_provenance()` enforces truthful labels (`SYNTHETIC`, `LAB`, `PUBLIC`, `PREVIEW_GEOMETRY_CATALOGUE`) across API & UI responses.
+- **Related Diagrams:** [[Canvas/Replay Architecture.canvas]] · [[Canvas/Complete Data Lifecycle.canvas]] · [[Canvas/PULSE Backend Dependency Graph.canvas]]
 
 ## Code Surface & Environment
 

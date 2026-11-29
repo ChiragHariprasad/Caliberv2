@@ -8,11 +8,17 @@ tags:
 
 # PULSE Backend
 
-> PULSE Backend core FastAPI app, config, topics, contracts, security, and lifecycle.
+> PULSE Backend core FastAPI app, config, topics, contracts, security, `data/pulse_verdicts.sqlite` sink, and lifecycle.
 
 - **Canonical Location:** `main/backend/pulse/`
-- **Total Mapped Artifacts:** 25 ({'MAIN': 18, 'LEGACY': 7})
-- **Navigation:** [[00 - Start Here]] · [[02 - System Architecture]] · [[Canvas/Master Architecture.canvas]]
+- **Total Mapped Artifacts:** 26 ({'MAIN': 19, 'LEGACY': 7})
+- **Navigation:** [[00 - Start Here]] · [[02 - System Architecture]] · [[Canvas/PULSE Backend Dependency Graph.canvas]] · [[Canvas/Infrastructure and Execution.canvas]]
+
+## Key Runtime Notes
+
+- `lifespan()` wires `Settings.validate_security_posture()`, Kafka consumer `pulse-backend-normalised-consumer-v2` + `IdempotentVerdictSink("data/pulse_verdicts.sqlite")`, `ReplayController`, `LiveTimingService`, and all 6 agents.
+- Exposes REST `/api/*` (`router.py`), `/api/integrity/*` (`integrity/router.py`), `/api/live/*`, and bounded SSE `/api/stream` (`64` max listeners, `500`-event ring buffer).
+- `GroqRaceAnalyst` (`groq_client.py`) is present and configured (`Settings.groq_enabled=True`) yet unimported at runtime; `main/backend/Dockerfile` builds inside `main/backend/` without bundling `../sia_core_v3`.
 
 ## Component Inventory
 
@@ -42,4 +48,5 @@ tags:
 | [[Files/Legacy/historical_results/backend_reports/pipeline_trace.json|legacy/historical_results/backend_reports/pipeline_trace.json]] | `LEGACY` | Historical Report | 7,696 B |
 | [[Files/Legacy/historical_results/backend_reports/stage_reconciliation.csv|legacy/historical_results/backend_reports/stage_reconciliation.csv]] | `LEGACY` | Historical Report | 265 B |
 | [[Files/Backend/requirements.txt|main/backend/requirements.txt]] | `MAIN` | Config | 204 B |
-| [[Files/Datasets/sia_ledger.sqlite|data/sia_ledger.sqlite]] | `MAIN` | Database | 471,040 B |
+| [[Files/Datasets/pulse_verdicts.sqlite|data/pulse_verdicts.sqlite]] | `MAIN` | Database | 2,580,480 B |
+| [[Files/Datasets/sia_ledger.sqlite|data/sia_ledger.sqlite]] | `MAIN` | Database | 13,352,960 B |

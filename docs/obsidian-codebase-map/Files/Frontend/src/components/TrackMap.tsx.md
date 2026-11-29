@@ -37,6 +37,13 @@ tags:
 
 - Active React 19 + TypeScript Mission Control Cockpit
 
+## Architectural Role & Verified Behaviour
+
+`TrackMap.tsx` renders an interactive ~60 FPS SVG track visualization using Catmull-Rom / arc-length parameterized circuit splines supplied by `pulse/circuits/catalogue.py` (`11` circuits, now including `lusail.json`).
+
+- **Implementation Detail:** Note that React Error Boundaries and stale animation state must guard empty track coordinate arrays carefully; car progress interpolation falls back cleanly across cleared sector boundaries.
+- **Links:** [[Subsystems/Frontend]], [[Subsystems/Circuits & Track Geometry]], [[Files/Backend/pulse/circuits/catalogue.py]], [[Files/Backend/pulse/circuits/data/lusail.json]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** None

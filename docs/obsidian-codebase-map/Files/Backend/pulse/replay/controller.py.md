@@ -35,7 +35,13 @@ tags:
 
 ## Classification Basis
 
-- Active backend application, package config, tests, or contract ledger
+- Active deterministic replay engine with keyframe checkpoints & seek reconstruction
+
+## Purpose, Algorithm & Live Integration
+
+- **Purpose:** Orchestrates `REPLAY` session loading (`captures/*/envelopes.jsonl`), play/pause/resume/reset/speed controls (`ALLOWED_SPEEDS = [0.25, 0.5, 1.0, 2.0, 5.0]`), deterministic keyframe checkpoints (`CHECKPOINT_INTERVAL = 2000`, capped at `MAX_CHECKPOINTS_PER_SESSION = 35`), and arbitrary `seek(target_index)` reconstruction (`publish=False` locally, pausing/resuming SIA WAL sync cleanly and falling back to cold `seek(0)` if a checkpoint pickle is corrupted).
+- **Live SignalR Interaction (`d418732`):** Integrates `live_svc` (`LiveTimingService`) on session switch/stop/reset so switching to `f1-live-current` cleanly halts historical loops and routes live `RunMode.LIVE` envelopes through `ReplayEventProcessor`.
+- **Related Diagrams:** [[Canvas/Replay Architecture.canvas]] · [[Canvas/Runtime Pipeline Flow.canvas]] · [[Canvas/PULSE Backend Dependency Graph.canvas]]
 
 ## Code Surface & Environment
 

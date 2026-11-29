@@ -8,15 +8,17 @@ tags:
 
 # Data Acquisition & Captures
 
-> Canonical F1 capture archives, 17-race corpus tables, FastF1 & OpenF1 offline ingestion caches.
+> **10** canonical F1 capture archives, **17**-race empirical corpus, **live SignalR F1 ingestion (`f1-live-current`)**, and offline FastF1/OpenF1 caches (`data/pulse_verdicts.sqlite` & `data/sia_ledger.sqlite`).
 
 - **Canonical Location:** `captures/ & data/`
-- **Total Mapped Artifacts:** 118 ({'MAIN': 106, 'REDUNDANT': 12})
-- **Navigation:** [[00 - Start Here]] · [[02 - System Architecture]] · [[Canvas/Master Architecture.canvas]]
+- **Total Mapped Artifacts:** 119 ({'MAIN': 107, 'REDUNDANT': 12})
+- **Navigation:** [[00 - Start Here]] · [[02 - System Architecture]] · [[Canvas/Dataset Lineage Graph.canvas]] · [[Canvas/Complete Data Lifecycle.canvas]]
 
 ## Component Inventory
 
 | File Note | Classification | Category | Size |
+|---|---|---|---|
+| [[Files/Datasets/pulse_verdicts.sqlite|data/pulse_verdicts.sqlite]] | `MAIN` | Database | 2,580,480 B |
 |---|---|---|---|
 | [[Files/Captures/f1-2021-abu-dhabi/capture_manifest.json|captures/f1-2021-abu-dhabi/capture_manifest.json]] | `MAIN` | Capture Dataset | 614 B |
 | [[Files/Captures/f1-2021-abu-dhabi/entry_list.json|captures/f1-2021-abu-dhabi/entry_list.json]] | `MAIN` | Capture Dataset | 7,070 B |

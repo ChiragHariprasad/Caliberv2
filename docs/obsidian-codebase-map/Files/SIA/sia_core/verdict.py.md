@@ -37,6 +37,11 @@ tags:
 
 - Authoritative stdlib Scoped Integrity Algebra kernel & formal verification suite
 
+## Purpose & Hash-Chain Semantics
+
+- Implements `Assessment` records decoupling `content_hash` (evaluation-clock invariant verdict hash) from `record_hash` (`H(content_hash, prev_record_hash, rev, knowledge_time, reason)` chained from `GENESIS = "0"*64`), `BitemporalIndex` (`as_of(K)` non-mutating history lookup), `verify_chain()`, and deterministic `explain()`.
+- **Related Diagrams:** [[Canvas/SIA Verification Architecture.canvas]] · [[Canvas/Database and WAL Topology.canvas]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** `Assessment`, `BitemporalIndex`

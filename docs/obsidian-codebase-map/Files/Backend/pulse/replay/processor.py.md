@@ -37,6 +37,12 @@ tags:
 
 - Active backend application, package config, tests, or contract ledger
 
+## Architectural Role & Verified Behaviour
+
+`replay/processor.py` implements `ReplayEventProcessor`, the canonical ordered event transformation and normalization pipeline shared across deterministic replay playback and cold-seek state reconstruction.
+
+- **Links:** [[Subsystems/Replay Architecture]], [[Files/Backend/pulse/replay/controller.py]], [[Files/Backend/pulse/contracts.py]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** `_NormalizerProtocol`, `ReplayProcessingError`, `ReplayEventProcessor`

@@ -8,17 +8,19 @@ tags:
 
 # Configuration & Infra
 
-> Environment settings, pytest/pyright config, Docker Compose KRaft+Flink cluster, canonical documentation.
+> Environment settings (`PULSE_*`), pytest/pyright config, Docker Compose KRaft+Flink cluster, standalone `f1_live.py` / `f1_ui.py` SignalR tools & canonical documentation.
 
 - **Canonical Location:** `Root & main/docker/`
-- **Total Mapped Artifacts:** 107 ({'MAIN': 40, 'REDUNDANT': 42, 'LEGACY': 25})
-- **Navigation:** [[00 - Start Here]] · [[02 - System Architecture]] · [[Canvas/Master Architecture.canvas]]
+- **Total Mapped Artifacts:** 109 ({'MAIN': 42, 'REDUNDANT': 42, 'LEGACY': 25})
+- **Navigation:** [[00 - Start Here]] · [[02 - System Architecture]] · [[Canvas/Infrastructure and Execution.canvas]] · [[Canvas/Master Architecture.canvas]]
 
 ## Component Inventory
 
 | File Note | Classification | Category | Size |
 |---|---|---|---|
 | [[Files/Root/.env|.env]] | `MAIN` | Root Config | 293 B |
+| [[Files/Root/f1_live.py|f1_live.py]] | `MAIN` | Root Live SignalR CLI | 9,808 B |
+| [[Files/Root/f1_ui.py|f1_ui.py]] | `MAIN` | Root Live SignalR Viewer (:8000) | 16,373 B |
 | [[Files/Root/.env.example|.env.example]] | `MAIN` | Root Config | 576 B |
 | [[Files/Root/.gitignore|.gitignore]] | `MAIN` | Root Config | 460 B |
 | [[Files/Root/CHANGELOG.md|CHANGELOG.md]] | `MAIN` | Documentation | 11,121 B |

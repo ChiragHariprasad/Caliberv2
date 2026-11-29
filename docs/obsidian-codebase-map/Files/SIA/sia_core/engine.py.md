@@ -37,6 +37,14 @@ tags:
 
 - Authoritative stdlib Scoped Integrity Algebra kernel & formal verification suite
 
+## Architectural Role & Verified Behaviour
+
+`engine.py` implements the stateful `SIAEngine` runtime that evaluates facts, atoms, guards, and temporal constraints into bitemporal assessments and verdicts (`449` lines).
+
+- **Phase K Verification Note (`ScopeClass` & Non-SESSION Reference Facts):** Contrary to older historical audit notes (`reports/phase_k_independent_audit/`), `ScopeClass` IS imported at `engine.py:19`. However, `_has_open_target_for_fact()` (`lines 180-194`) still admits non-`SESSION` reference facts whenever any open instance exists without verifying `scope_in`/`scope_covers` containment against the matching target instance.
+- **Lifecycle & Pre-Admission Quarantine:** Supports deterministic `export_state()` / `restore_state()` snapshots for checkpoint recovery and routes malformed or un-admissible observation atoms into `sia_quarantine` before state mutation.
+- **Links:** [[Subsystems/SIA Core]], [[Files/SIA/sia_core/evaluator.py]], [[Files/SIA/sia_core/wal.py]], [[Files/Backend/pulse/integrity/bridge.py]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** `ContractRejected`, `IntegrityEngine`

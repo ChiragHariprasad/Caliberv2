@@ -37,6 +37,13 @@ tags:
 
 - Active backend application, package config, tests, or contract ledger
 
+## Purpose, Data Flow & Runtime Role
+
+- **Application Entrypoint:** Defines FastAPI `create_app()` and `lifespan()` mounting REST `api_router`, `integrity_router`, and CORS middleware restricted to `settings.cors_origin_list`.
+- **Lifecycle Orchestration:** Enforces `settings.validate_security_posture()`, ensures Kafka topics & Flink `normalizer-v3` job when `transport_mode == "KAFKA"`, instantiates Agents `01–05` + `IntegrityAgent(06)` with `settings.sia_wal_path`, connects consumer group `"pulse-backend-normalised-consumer-v2"` (`enable.auto.commit=False`) paired with `IdempotentVerdictSink("data/pulse_verdicts.sqlite")`, configures `ReplayController`, and wires `LiveTimingService.set_emitter(emit_live_envelope)` (`d418732`).
+- **Caveats & Importance:** Primary runtime wiring hub. Note hardcoded `"data/pulse_verdicts.sqlite"` path and `"pulse-backend-normalised-consumer-v2"` consumer group (non-2PC coordination with `sia_ledger.sqlite`), paused replay backlog cap (`deque(maxlen=5000)`), and retired-run tombstone filtering.
+- **Related Diagrams:** [[Canvas/Master Architecture.canvas]] · [[Canvas/PULSE Backend Dependency Graph.canvas]] · [[Canvas/Runtime Pipeline Flow.canvas]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** None

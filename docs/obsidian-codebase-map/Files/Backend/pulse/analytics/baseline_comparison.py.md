@@ -37,6 +37,13 @@ tags:
 
 - Active backend application, package config, tests, or contract ledger
 
+## Architectural Role & Verified Behaviour
+
+`baseline_comparison.py` implements causal rolling-origin lap prediction comparisons against naive, rolling-mean, OLS, and EKF/shrinkage baselines (`evaluate_all_baselines_on_race`, `run_ablation_study`, `run_full_validation_suite`).
+
+- **Known Code Defect Preserved in Documentation:** At line 233, `is_wet` checks `comp in {"INTERMEDIATE", "WET"}` after `normalize_compound()` already maps compounds to `"I"` and `"W"`, leaving wet laps flagged `False` identically to `generalization_phase_j.py:233`.
+- **Links:** [[Subsystems/Analytics & Evaluation]], [[Files/Backend/pulse/analytics/generalization_phase_j.py]], [[Files/Backend/pulse/analytics/pace_and_tyre.py]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** `CausalLapRecord`, `LapPredictionPoint`, `_BaselineState`

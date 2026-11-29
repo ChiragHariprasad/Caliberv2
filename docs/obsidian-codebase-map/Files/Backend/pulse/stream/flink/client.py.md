@@ -37,6 +37,12 @@ tags:
 
 - Active backend application, package config, tests, or contract ledger
 
+## Architectural Role & Verified Behaviour
+
+`flink/client.py` wraps Flink's REST API (`httpx`) to poll cluster/taskmanager/job metrics (`FlinkJobMetrics`) and inspect submitted SQL statement/job status for `FlinkStreamManager` (`http://localhost:8081` by default).
+
+- **Links:** [[Subsystems/Flink Processing]], [[Files/Backend/pulse/stream/flink/manager.py]], [[Files/Backend/pulse/stream/flink/jobs/normalizer_job.sql]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** `FlinkJobMetrics`, `FlinkClient`

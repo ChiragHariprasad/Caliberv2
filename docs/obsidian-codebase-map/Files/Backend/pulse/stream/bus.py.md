@@ -37,6 +37,12 @@ tags:
 
 - Active backend application, package config, tests, or contract ledger
 
+## Architectural Role & Verified Behaviour
+
+`bus.py` provides `PulseEventBus` (`get_event_bus`), the runtime fan-out broker abstraction bridging either the asyncio in-memory bus or Confluent Kafka / `aiokafka` transport (`kafka_client.py`) across `main.py`, specialist agents (`agents/base.py`), `ReplayController`, and `PulseSimulator`.
+
+- **Links:** [[Subsystems/Kafka Pipeline]], [[Files/Backend/pulse/stream/kafka_client.py]], [[Files/Backend/pulse/agents/base.py]], [[Files/Backend/pulse/replay/controller.py]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** `_BrokerProtocol`, `PulseEventBus`

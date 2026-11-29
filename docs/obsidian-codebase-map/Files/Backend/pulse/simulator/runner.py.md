@@ -37,6 +37,12 @@ tags:
 
 - Active backend application, package config, tests, or contract ledger
 
+## Architectural Role & Verified Behaviour
+
+`simulator/runner.py` implements `ScenarioRunner` (`get_scenario_runner`), injecting deterministic scenario sequences (`simulator/scenarios.py`) into `PulseEventBus` across replay, verification, and SIA Logic Lab fault scenarios.
+
+- **Links:** [[Subsystems/Replay Architecture]], [[Files/Backend/pulse/api/router.py]], [[Files/Backend/pulse/stream/bus.py]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** `ScenarioRunner`

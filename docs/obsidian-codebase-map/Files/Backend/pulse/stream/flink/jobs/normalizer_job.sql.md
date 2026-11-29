@@ -35,7 +35,13 @@ tags:
 
 ## Classification Basis
 
-- Active backend application, package config, tests, or contract ledger
+- Active Apache Flink 1.18.1 SQL canonical stream normalizer job (`pulse-canonical-normalizer-v3`)
+
+## Purpose, Pipeline Logic & Verified Caveats
+
+- **Purpose:** Reads all `9` raw `pulse.raw.*` Kafka topics (`scan.startup.mode = latest-offset`), filters null `event_id`/`event_type` rows, deduplicates per `event_id` via `ROW_NUMBER() OVER (PARTITION BY event_id ORDER BY proc_time ASC) WHERE row_num = 1` (`5`-minute state TTL), and emits `5` normalized `pulse.norm.*` streams.
+- **Verified Caveat (`DEF-08`):** Writes all `5` normalized sinks via `upsert-kafka` keyed by `PRIMARY KEY (event_id)`, which hashes normalized car events across multiple partitions downstream of Flink rather than preserving raw `DriverSlots` partition affinity.
+- **Related Diagrams:** [[Canvas/Kafka and Flink Streaming Graph.canvas]] · [[Canvas/Runtime Pipeline Flow.canvas]] · [[Canvas/Legacy vs Active Code Map.canvas]]
 
 ## Outgoing Dependencies
 

@@ -37,6 +37,13 @@ tags:
 
 - Active durable provenance, archive verifier, circuit geometry & A1-A5 contracts
 
+## Architectural Role & Verified Behaviour
+
+`source_pack.py` packages raw session source artifacts, circuit definitions, and SHA-256 digests into reproducible CALIBRE source packs.
+
+- **Runtime Boundary with PULSE:** Used by standalone CALIBRE workflows and tests rather than PULSE's `EventEnvelope` / `StateStore` runtime path.
+- **Links:** [[Subsystems/CALIBRE Core]], [[Files/CALIBRE/admission.py]], [[Files/CALIBRE/contracts/catalogue.py]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** `SourceOrigin`, `SourcePack`

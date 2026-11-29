@@ -37,6 +37,13 @@ tags:
 
 - Active durable provenance, archive verifier, circuit geometry & A1-A5 contracts
 
+## Architectural Role & Verified Behaviour
+
+`archive.py` implements companion CALIBRE archive sealing, manifest hashing, and offline integrity verification utilities.
+
+- **Runtime Boundary with PULSE:** Exercised by `calibre_core` verification suites and `standalone_verifier.py`; NOT invoked during live or replay HTTP requests inside `main/backend/pulse/`.
+- **Links:** [[Subsystems/CALIBRE Core]], [[Files/CALIBRE/durable.py]], [[Files/CALIBRE/source_pack.py]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** `ArchiveEntry`

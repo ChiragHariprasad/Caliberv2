@@ -37,6 +37,12 @@ tags:
 
 - Authoritative stdlib Scoped Integrity Algebra kernel & formal verification suite
 
+## Purpose, Schema & Durability Role
+
+- SQLite `journal_mode=WAL` persistence backend (`SIAWALStore`) storing `sia_contracts`, `sia_atoms`, `sia_facts`, `sia_guards`, `sia_decisions`, `sia_assessments`, and `sia_quarantine` partitioned by `session_id`.
+- Enables bit-identical `IntegrityEngine` state recovery and hash-chain verification across restarts.
+- **Related Diagrams:** [[Canvas/Database and WAL Topology.canvas]] · [[Canvas/SIA Verification Architecture.canvas]] · [[Canvas/Replay Architecture.canvas]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** `SIAWALStore`

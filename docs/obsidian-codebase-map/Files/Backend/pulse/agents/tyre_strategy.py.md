@@ -35,7 +35,12 @@ tags:
 
 ## Classification Basis
 
-- Active backend application, package config, tests, or contract ledger
+- Active Agent 04 tyre degradation & pit-window advisory analyzer
+
+## Purpose, Algorithm & Runtime Role
+
+- Tracks stint age and compound (`S`/`M`/`H`/`I`/`W`); fits `FuelCompensatedDegradationModel` (`>= 5` inliers and `>= 3` lap span required for `DRIVER_STINT_CALIBRATED`, otherwise `INSUFFICIENT_SAMPLES`); runs bounded `PitWindowStrategySimulator` (`strategy_scope="ADVISORY_LOCAL_PIT_WINDOW_ONLY"`, `is_globally_optimal=False`) under Green (`21.5s`), VSC (`11.0s`), and SC (`8.5s` backend prior).
+- **Related Diagrams:** [[Canvas/Multi-Agent Architecture.canvas]] · [[Canvas/Verification and Research Evidence.canvas]]
 
 ## Code Surface & Environment
 

@@ -35,7 +35,13 @@ tags:
 
 ## Classification Basis
 
-- Active backend application, package config, tests, or contract ledger
+- Active Agent 05 cross-domain fusion engine & epistemic policy gate
+
+## Purpose, Algorithm & Known Caveats
+
+- **Purpose:** Fuses findings from Agents `01–04` plus `INTEGRITY_ASSESSMENT` alerts from Agent `06` (`IntegrityAgent`), tracks active race regimes, creates/supersedes driver `Assessment` cards (`v1 -> v2 -> ...`), and enforces the 5-state `FindingStatus` confirmation gate (`OBSERVED`, `PROVISIONAL`, `CONFIRMED`, `REJECTED`, `SUPERSEDED`).
+- **Known Boundary (`DEF-03`):** Currently keys `_integrity_alerts` by `(session_id, driver_num)` rather than `(session_id, driver_num, contract_id)` and inspects scalar `(integrity_state, finality_status)` without consuming multidimensional `EvalOutput.content` vectors.
+- **Related Diagrams:** [[Canvas/Multi-Agent Architecture.canvas]] · [[Canvas/Runtime Pipeline Flow.canvas]] · [[Canvas/Master Architecture.canvas]]
 
 ## Code Surface & Environment
 

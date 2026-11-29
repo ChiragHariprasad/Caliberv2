@@ -1,6 +1,22 @@
-# CHANGELOG — PULSE (`pulse-reconstruction` & `pulse-phase-j-rc`)
+# CHANGELOG — PULSE (`pulse-reconstruction`, `pulse-phase-j-rc`, & `complete_rewamp`)
 
-All notable architectural, scientific, security, optimization, and documentation changes are recorded chronologically below with direct Git commit traceability. Preserved Phase I checkpoint: `f5fbc6a` on `pulse-reconstruction`; Release Candidate branch: `pulse-phase-j-rc`.
+All notable architectural, scientific, security, optimization, and documentation changes are recorded chronologically below with direct Git commit traceability. Preserved Phase I checkpoint: `f5fbc6a` on `pulse-reconstruction`; Release Candidate branch: `pulse-phase-j-rc`; Active branch: `complete_rewamp`.
+
+---
+
+## Post-Phase-K Updates — Restructuring, Obsidian Knowledge Graph & Live SignalR Ingestion (`complete_rewamp`)
+
+- **`feat(live,ui,circuits,db)` (`d418732` — `"live data ingention implemented"`):**
+  - Added direct Formula 1 public SignalR streaming integration (`livetiming.formula1.com`, SignalR Core + Legacy 1.5 with `User-Agent: BestHTTP`, `12` default `PUBLIC_STREAMS`, opt-in `.z` `TELEMETRY_STREAMS`) in [`main/backend/pulse/stream/live_timing.py`](main/backend/pulse/stream/live_timing.py) (`F1LiveStateHub`, `F1LiveEnvelopeTranslator`) and [`main/backend/pulse/stream/live_service.py`](main/backend/pulse/stream/live_service.py) (`LiveTimingService`).
+  - Added root standalone SignalR tools [`f1_live.py`](f1_live.py), [`f1_ui.py`](f1_ui.py), and [`main/scripts/f1_live_cli.py`](main/scripts/f1_live_cli.py).
+  - Registered `13th` session `f1-live-current` (`AVAILABLE_LIVE`, `PUBLIC` regime, `is_synthetic=False`) in [`main/backend/pulse/sessions/registry.py`](main/backend/pulse/sessions/registry.py), added `11th` circuit `lusail.json` (`qa-2004`, `5,380 m`), added `POST /api/live/{start,stop}` + `GET /api/live/{status,state}` + `LIVE_TIMING_UPDATED` SSE events, added `F1_LIVE_TIMING -> F1_FOM_TIMING` + 12s heartbeat throttling in [`main/backend/pulse/integrity/contracts.py`](main/backend/pulse/integrity/contracts.py), and added the 6th primary Cockpit view [`main/frontend/src/components/live/LiveTimingView.tsx`](main/frontend/src/components/live/LiveTimingView.tsx).
+  - Added [`main/backend/tests/test_live_timing_ingestion.py`](main/backend/tests/test_live_timing_ingestion.py) (`6` tests, expanding non-T2 test collection to `464` items + `10` Kafka `T1–T10` = `474` total), persisted `data/pulse_verdicts.sqlite` (`verdicts` table, `13,368` snapshot rows) alongside active WAL/SHM sidecars on `data/sia_ledger.sqlite`, and documented discrepancies vs historical offline-only claims.
+
+- **`refactor(repo),docs(vault)` (`07283f7`):**
+  - Restructured active codebases under `main/` (`main/backend`, `main/calibre_core`, `main/sia_core_v3`, `main/docker`, `main/frontend`, `main/scripts`), archived `146` historical artifacts under `legacy/` (`legacy/historical_documents`, `legacy/historical_results`, `legacy/archived_scripts`, `legacy/historical_code`), isolated `63` verified SHA-256 duplicate files under `redundant/`, and added the [`docs/obsidian-codebase-map/`](docs/obsidian-codebase-map/) knowledge graph vault (`00 - Start Here.md`; `458` post-migration non-T2 tests verified prior to `d418732`).
+
+- **Phase K Independent Reproduction Audit (`fbc05d3`, `2026-11-28`, [`reports/phase_k_independent_audit/`](reports/phase_k_independent_audit/AUDIT_EXECUTIVE_SUMMARY.md)):**
+  - Read-only audit across `47` Phase J claims (`35 REPRODUCED`, `12 PARTIALLY_REPRODUCED`, `0 CONTRADICTED/NOT_TESTABLE`) surfacing `DEF-01..DEF-10` (pre-admission `ReferenceFact` scope gap, `pulse.agent.integrity.findings.v1` catalogue omission, scalar fusion collapse, Pattern P3 `HEALTHY` retention, `is_wet` compound string mismatch, `upsert-kafka` post-Flink scatter, and `1600x1000` header overlap).
 
 ---
 
@@ -52,8 +68,8 @@ All notable architectural, scientific, security, optimization, and documentation
   - Verified raw broker 3-broker KRaft + Flink v3 (`36/36` subtasks) ingestion/drain metrics via `scripts/benchmark_kafka_sustained.py` (`12,320.9 msg/s` batch sweep, `10,585.9 msg/s` 3-session concurrent fan-in, `18,000` lag drained to `0` at `3,791 msg/s`, `0` dedup violations, `+18.63 MB` RSS; separated from E2E analytics throughput in Phase J `232f9a3`) and `10/10` live `T1–T10` failover tests.
 
 - **`docs` (`f5fbc6a` Stage 8/10 Consolidation):**
-  - Consolidated `24+` scattered Markdown files into a single canonical `12`-file documentation hierarchy indexed in [`docs/DOCUMENTATION_INDEX.md`](docs/DOCUMENTATION_INDEX.md), preserving legacy records read-only in [`reports/historical/INDEX.md`](legacy/historical_documents/INDEX.md).
-  - Documented claim-level Google Patents prior-art comparisons (`9` primary verified US patents + `US20080036587A1`) and Indian Section 3(k) / `2025` CRI Guidelines assessment in [`docs/research/RESEARCH_AND_PRIOR_ART.md`](docs/research/RESEARCH_AND_PRIOR_ART.md), enforced by [`scripts/check_docs.py`](main/scripts/check_docs.py).
+  - Consolidated `24+` scattered Markdown files into a single canonical `12`-file documentation hierarchy indexed in [`docs/DOCUMENTATION_INDEX.md`](docs/DOCUMENTATION_INDEX.md), preserving legacy records read-only in [`legacy/historical_documents/INDEX.md`](legacy/historical_documents/INDEX.md).
+  - Documented claim-level Google Patents prior-art comparisons (`9` primary verified US patents + `US20080036587A1`) and Indian Section 3(k) / `2025` CRI Guidelines assessment in [`docs/research/RESEARCH_AND_PRIOR_ART.md`](docs/research/RESEARCH_AND_PRIOR_ART.md), enforced by [`main/scripts/check_docs.py`](main/scripts/check_docs.py).
   - Completed Stage 9 final verification: **`460 passed, 0 failed, 0 skipped`** (`450` non-T2 across `sia_core_v3`/`calibre_core`/`backend` in `322.16s` + `10` live 3-broker `T1–T10` failover tests in `56.92s`), Vite build (`60` modules in `2.69s`), `70/70` Kafka topic verification (`0` drift), and `check_docs.py` (`12/12` canonical docs clean).
 
 ---

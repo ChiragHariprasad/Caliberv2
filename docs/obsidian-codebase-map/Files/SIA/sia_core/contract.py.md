@@ -37,6 +37,11 @@ tags:
 
 - Authoritative stdlib Scoped Integrity Algebra kernel & formal verification suite
 
+## Purpose & Contract Grammar
+
+- Parses and validates Decision Evidence Contracts (`Contract`, `RoleSpec`, `ConstraintSpec`, `FaultModel`, formula AST `Leaf`/`Op`) enforcing admissible source origins, typed time classes, freshness/slot horizons, and feasibility of `MANDATORY` corroboration against `OriginRegistry`.
+- **Related Diagrams:** [[Canvas/SIA Verification Architecture.canvas]] · [[Canvas/SIA Core v3 Dependency Graph.canvas]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** `ContractError`, `AgreementSpec`, `FreshnessSpec`, `SlotSpec`, `CorroborationSpec`, `RoleSpec`, `ConstraintSpec`, `FaultModel`, `Leaf`, `Op`, `Contract`, `Validation`

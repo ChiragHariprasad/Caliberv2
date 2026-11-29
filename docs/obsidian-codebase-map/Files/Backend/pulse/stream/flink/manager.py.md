@@ -37,6 +37,12 @@ tags:
 
 - Active backend application, package config, tests, or contract ledger
 
+## Purpose, Responsibilities & Runtime Role
+
+- **Purpose:** Manages Flink JobManager lifecycle at `PULSE_FLINK_REST_URL` (`http://127.0.0.1:8081`) in `KAFKA` mode, inspecting running jobs, checkpoints, and vertices via `client.py`, and ensuring `normalizer_job.sql` (`pulse-canonical-normalizer-v3`) is active cleanly on startup.
+- **Importance:** Prevents silent streaming hangs when Docker Flink JobManager starts empty before backend initialization.
+- **Related Diagrams:** [[Canvas/Kafka and Flink Streaming Graph.canvas]] · [[Canvas/Infrastructure and Execution.canvas]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** `FlinkStreamManager`

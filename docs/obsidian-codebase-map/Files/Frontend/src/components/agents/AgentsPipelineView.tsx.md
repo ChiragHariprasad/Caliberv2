@@ -37,6 +37,12 @@ tags:
 
 - Active React 19 + TypeScript Mission Control Cockpit
 
+## Architectural Role & Verified Behaviour
+
+`AgentsPipelineView.tsx` visualizes PULSE's specialist pipeline (`EventControlAgent` `01`, `TrackStateAgent` `02`, `VehicleResponseAgent` `03`, `TyreStrategyAgent` `04`, `IntegrityAgent` `06`, and `FusionAgent` `05`) along with per-agent verdict summaries and confidences.
+
+- **Links:** [[Subsystems/Frontend]], [[Subsystems/Multi Agent System]], [[Files/Backend/pulse/agents/fusion.py]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** None

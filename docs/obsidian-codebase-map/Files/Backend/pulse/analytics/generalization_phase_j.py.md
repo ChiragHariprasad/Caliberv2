@@ -35,7 +35,13 @@ tags:
 
 ## Classification Basis
 
-- Active backend application, package config, tests, or contract ledger
+- Active Phase J 17-race generalization & 2,000-replicate cluster bootstrap evaluation engine
+
+## Purpose, Methods & Known Caveats
+
+- Executes walk-forward (`15` folds), LORO-16, external `2023–2024` (`11` unseen OpenF1 races), and `2,000`-rep stint-clustered block bootstrap CIs (accounting for within-stint lag-1 autocorrelation `~+0.38..+0.40`).
+- **Known Caveats (`DEF-05`, `DEF-06`):** `is_wet` checks `comp in {"INTERMEDIATE", "WET"}` after `normalize_compound()` returns `"I"`/`"W"`, and `_build_neutralised_intervals()` (`line 101`) checks `"RED FLAG" in msg`, matching `"CHEQUERED FLAG"` messages.
+- **Related Diagrams:** [[Canvas/Dataset Lineage Graph.canvas]] · [[Canvas/Verification and Research Evidence.canvas]]
 
 ## Code Surface & Environment
 

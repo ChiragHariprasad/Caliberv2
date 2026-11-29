@@ -37,6 +37,13 @@ tags:
 
 - Active durable provenance, archive verifier, circuit geometry & A1-A5 contracts
 
+## Architectural Role & Verified Behaviour
+
+`calibre_core/kafka_io.py` (`49` lines) acts as a **reverse compatibility shim** that re-exports Kafka helpers and `TopicSpec` catalogue bindings from `pulse.stream.kafka_io` rather than maintaining duplicate Kafka client logic.
+
+- **Important Dependency Direction:** `calibre_core` imports from `pulse.stream.kafka_io` here, confirming `pulse` is the authoritative runtime streaming owner while `calibre_core` remains a companion library/verification suite.
+- **Links:** [[Subsystems/CALIBRE Core]], [[Subsystems/Kafka Pipeline]], [[Files/Backend/pulse/stream/kafka_io.py]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** None

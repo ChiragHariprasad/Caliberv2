@@ -37,6 +37,12 @@ tags:
 
 - Active React 19 + TypeScript Mission Control Cockpit
 
+## Architectural Role & Verified Behaviour
+
+`api/integrity.ts` provides typed `fetch` helpers for `/api/integrity/*` endpoints (`fetchIntegritySummary`, `fetchLedgerStats`, `fetchContracts`, `fetchDecisions`, `fetchAllVerdicts`, `fetchVerdictHistory`, `fetchVerdictExplanation`, `fetchVerdictAsOf`, `verifyHashChains`, `fetchQuarantinedEvidence`, `runLabScenario`). Note that like `api.ts`, it omits `X-API-Key` / `Authorization` headers when backend auth is enabled.
+
+- **Links:** [[Subsystems/Frontend]], [[Subsystems/Integrity Bridge]], [[Files/Backend/pulse/integrity/router.py]], [[Files/Frontend/src/components/replay/ReplayAuditView.tsx]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** None

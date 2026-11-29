@@ -37,6 +37,12 @@ tags:
 
 - Repository-root toolchain, Docker Compose, test runner, or environment config
 
+## Architectural Role & Verified Behaviour
+
+Root `pytest` configuration anchoring non-T2 test discovery across `main/sia_core_v3`, `main/calibre_core`, and `main/backend` (`464` non-T2 + `10` Kafka `T1–T10` = `474` total collected tests across `36` files).
+
+- **Links:** [[Subsystems/Verification & Testing]], [[10 - Tests and Validation]]
+
 ## Outgoing Dependencies
 
 - None recorded by static/runtime verification.

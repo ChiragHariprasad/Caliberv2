@@ -37,6 +37,12 @@ tags:
 
 - Active React 19 + TypeScript Mission Control Cockpit
 
+## Architectural Role & Verified Behaviour
+
+`ReplayAuditView.tsx` pairs replay timeline scrubbing (`ReplayControls.tsx`) with SIA verdict / WAL audit trails so operators can inspect exact historical state reconstructions per lap/tick across all `13` catalogued sessions.
+
+- **Links:** [[Subsystems/Frontend]], [[Subsystems/Replay Architecture]], [[Files/Backend/pulse/replay/controller.py]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** None

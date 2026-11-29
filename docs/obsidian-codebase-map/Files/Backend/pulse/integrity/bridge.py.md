@@ -35,7 +35,12 @@ tags:
 
 ## Classification Basis
 
-- Active backend application, package config, tests, or contract ledger
+- Active adapter converting Pydantic PULSE envelopes/findings into SIA Core v3 primitives
+
+## Purpose & Responsibilities
+
+- Maps provider/source tags into `OriginRegistry` closures (`DEFAULT_ORIGINS`, incl. `F1_LIVE_TIMING -> F1_FOM_TIMING` added in `d418732`), projects F1 scopes (`SESSION`, `DRIVER_SESSION`, `DRIVER_LAP`, `SECTOR`, `ZONE`), constructs content-addressed `EvidenceAtom`s, and formats deterministic `sia_assessment_to_dict()` / `sia_explain()` outputs for `/api/integrity/*` and the UI Logic Lab / Inspector.
+- **Related Diagrams:** [[Canvas/SIA Verification Architecture.canvas]] · [[Canvas/Multi-Agent Architecture.canvas]]
 
 ## Code Surface & Environment
 

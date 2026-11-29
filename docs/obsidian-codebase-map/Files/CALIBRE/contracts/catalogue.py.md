@@ -37,6 +37,13 @@ tags:
 
 - Active durable provenance, archive verifier, circuit geometry & A1-A5 contracts
 
+## Architectural Role & Verified Behaviour
+
+`calibre_core/contracts/catalogue.py` defines CALIBRE's contract catalogue covering standalone companion verification rules across circuits and telemetry streams.
+
+- **Distinction from PULSE Contracts:** Separate from PULSE's 5 runtime integrity contracts (`lap_time`, `pit_speed`, `sector_time`, `driver_position`, `weather_observation`) in [[Files/Backend/pulse/integrity/contracts.py]].
+- **Links:** [[Subsystems/CALIBRE Core]], [[Files/CALIBRE/admission.py]], [[Files/Backend/pulse/integrity/contracts.py]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** None

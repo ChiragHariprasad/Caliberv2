@@ -1,6 +1,6 @@
 # F1 track map geometry update
 
-This package updates the ten supplied JSON maps using the corresponding GeoJSON `LineString` geometries in the MIT-licensed `bacinger/f1-circuits` repository. The source files are OSM-derived.
+This package updates the ten initial supplied JSON maps—plus the Lusail International Circuit map (`lusail.json`, added in commit `d418732`)—using the corresponding GeoJSON `LineString` geometries in the MIT-licensed `bacinger/f1-circuits` repository. The source files are OSM-derived.
 
 Repository: https://github.com/bacinger/f1-circuits
 License: MIT (`LICENSE.md` in the repository)
@@ -23,6 +23,7 @@ Consequently, the new centreline is source-derived and detailed, but this packag
 | `cota.json` | `us-2012` |
 | `jeddah.json` | `sa-2021` |
 | `las_vegas.json` | `us-2023` |
+| `lusail.json` | `qa-2004` |
 | `monaco.json` | `mc-1929` |
 | `red_bull_ring.json` | `at-1969` |
 | `silverstone.json` | `gb-1948` |

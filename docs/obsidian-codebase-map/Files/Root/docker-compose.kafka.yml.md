@@ -37,6 +37,16 @@ tags:
 
 - Repository-root toolchain, Docker Compose, test runner, or environment config
 
+## Architectural Role & Verified Behaviour
+
+Defines the 6-service Kafka KRaft + Apache Flink Docker Compose stack at repository root:
+
+- `kafka-1`, `kafka-2`, `kafka-3` (`cp-kafka:7.7.0`, host ports `19092..19094`, internal `29092..29094`, `RF=3`, `min.insync.replicas=2`, `unclean.leader.election.enable=false`).
+- `kafka-ui` (`v0.7.2`, port `8080`).
+- `flink-jobmanager` (port `8081`) and `flink-taskmanager` (`4` task slots, `parallelism.default: 2`), mounting `main/docker/flink/lib/flink-sql-connector-kafka-3.1.0-1.18.jar`.
+- **Verified Note:** Does NOT include a `flink-sql-runner` container; `FlinkStreamManager` submits `normalizer_job.sql` dynamically at backend startup.
+- **Links:** [[Subsystems/Configuration & Infra]], [[Subsystems/Kafka Pipeline]], [[Subsystems/Flink Processing]], [[Files/Backend/pulse/stream/flink/manager.py]]
+
 ## Outgoing Dependencies
 
 - **MOUNTS_JAR** -> [[Files/Docker/flink/lib/flink-sql-connector-kafka-3.1.0-1.18.jar|main/docker/flink/lib/flink-sql-connector-kafka-3.1.0-1.18.jar]] (`VERIFIED` — Path reference matching flink-sql-connector-kafka-3\.1\.0-1\.18\.jar)

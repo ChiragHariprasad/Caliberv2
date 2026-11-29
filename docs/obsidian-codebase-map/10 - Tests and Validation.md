@@ -1,11 +1,12 @@
 # 10 — Tests & Verification Matrix
 
-> **Post-Migration Verification Result:** 458 passed, 0 failed, 0 skipped (non-T2: main/sia_core_v3/tests, main/calibre_core/tests, main/backend/tests --ignore=main/backend/tests/test_kafka_integration_t1_t10.py). See [[Canvas/Test Coverage Graph.canvas]] and [[Audit/Test Coverage Map.csv]].
+> **Static Pytest Collection (`complete_rewamp` / `d418732`):** **`464` non-T2 items** (`276` `sia_core_v3` + `23` `calibre_core` + `165` `backend` incl. `6` new tests in [[Files/Backend/tests/test_live_timing_ingestion.py|test_live_timing_ingestion.py]]) + **`10` Kafka `T1–T10`** = **`474` total collected items** across `36` test files. *(Historical baselines: `458` post-`07283f7` non-T2; `457+10` Phase J/K pre-move).* See [[Canvas/Test Coverage Graph.canvas]], [[Canvas/Verification and Research Evidence.canvas]], and [[Audit/Test Coverage Map.csv]].
 
 | Test File | Suite | Size | Scope |
 |---|---|---|---|
-| [[Files/Backend/tests/conftest.py|main/backend/tests/conftest.py]] | `backend` | 534 B |  |
-| [[Files/Backend/tests/test_acquisition_provenance.py|main/backend/tests/test_acquisition_provenance.py]] | `backend` | 2,241 B | Verification of conservative provenance metadata and declared dependencies. |
+| [[Files/Backend/tests/conftest.py|main/backend/tests/conftest.py]] | `backend` | 534 B | Pytest test fixtures / config |
+| [[Files/Backend/tests/test_acquisition_provenance.py|main/backend/tests/test_acquisition_provenance.py]] | `backend` | 2,241 B | Verification of conservative provenance metadata and declared dependencies |
+| [[Files/Backend/tests/test_live_timing_ingestion.py|main/backend/tests/test_live_timing_ingestion.py]] | `backend` | 9,598 B | SignalR Core/Legacy frame parsers, `.z` decompression, Lusail route, live service pipeline & `/api/live/*` (`6` tests, added `d418732`) |
 | [[Files/Backend/tests/test_agents.py|main/backend/tests/test_agents.py]] | `backend` | 3,302 B |  |
 | [[Files/Backend/tests/test_api.py|main/backend/tests/test_api.py]] | `backend` | 5,800 B |  |
 | [[Files/Backend/tests/test_baseline_comparison.py|main/backend/tests/test_baseline_comparison.py]] | `backend` | 6,186 B | Regression checks for Priority B baseline comparison and zero-leakage protocol. |

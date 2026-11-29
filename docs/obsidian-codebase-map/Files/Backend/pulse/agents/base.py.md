@@ -37,6 +37,12 @@ tags:
 
 - Active backend application, package config, tests, or contract ledger
 
+## Architectural Role & Verified Behaviour
+
+`agents/base.py` defines `BaseAgent` and `AgentExecutionMetrics`, providing the shared asyncio subscription lifecycle, bounded execution bookkeeping, and `StateStore` / `PulseEventBus` integration inherited by specialist Agents `01–04`, Integrity `06`, and Fusion `05`.
+
+- **Links:** [[Subsystems/Multi Agent System]], [[Files/Backend/pulse/agents/fusion.py]], [[Files/Backend/pulse/integrity/agent.py]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** `AgentExecutionMetrics`, `BaseAgent`

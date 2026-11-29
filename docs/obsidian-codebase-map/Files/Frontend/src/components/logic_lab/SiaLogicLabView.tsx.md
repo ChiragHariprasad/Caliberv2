@@ -37,6 +37,12 @@ tags:
 
 - Active React 19 + TypeScript Mission Control Cockpit
 
+## Architectural Role & Verified Behaviour
+
+`SiaLogicLabView.tsx` hosts interactive formal inspection tabs for SIA state structures: `StateAlgebraTree.tsx`, `SuperpositionView.tsx`, `ContextualityDag.tsx`, and `EntanglementGraph.tsx`.
+
+- **Links:** [[Subsystems/Frontend]], [[Subsystems/SIA Core]], [[Files/SIA/sia_core/algebra.py]], [[Files/SIA/sia_core/engine.py]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** None

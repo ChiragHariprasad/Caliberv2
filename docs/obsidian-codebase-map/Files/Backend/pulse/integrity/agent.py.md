@@ -35,7 +35,14 @@ tags:
 
 ## Classification Basis
 
-- Active backend application, package config, tests, or contract ledger
+- Active Agent 06 SIA Core v3 integration bridge and SQLite WAL host
+
+## Purpose, Responsibilities & Known Boundaries
+
+- **Purpose:** Translates incoming canonical `EventEnvelope`s (`REPLAY`, `SIMULATED`, and `LIVE` SignalR events) into `sia_core_v3` `EvidenceAtom`s, `ReferenceFact`s, and `GuardFact`s, runs `IntegrityEngine.tick(K)`, persists revision chains into `SIAWALStore` (`settings.sia_wal_path`), and emits `INTEGRITY_ASSESSMENT` findings to `Agent 05`.
+- **Throttling & Performance:** Throttles repetitive 1 Hz `position_report`/`vehicle_speed` heartbeats (`12s` window) cleanly; in sustained streaming (`~129 ms` p50), per-event `sync_engine()` SQLite WAL rewrites are the primary throughput governor (`~9.67–11.04 ev/s` Tier 2 ceiling).
+- **Known Boundary (`DEF-03`):** Forwards scalar `integrity_state` + `finality_status` inside `Finding.result` rather than complete `EvalOutput.content` vectors.
+- **Related Diagrams:** [[Canvas/SIA Verification Architecture.canvas]] · [[Canvas/Multi-Agent Architecture.canvas]] · [[Canvas/Database and WAL Topology.canvas]]
 
 ## Code Surface & Environment
 

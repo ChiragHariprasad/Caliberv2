@@ -37,6 +37,13 @@ tags:
 
 - Active backend application, package config, tests, or contract ledger
 
+## Purpose, Configuration & Security Posture
+
+- **Purpose:** Central `Pydantic` `BaseSettings` (`env_prefix="PULSE_"`, loading `.env`, `../.env`, `../../.env`) via cached `get_settings()`.
+- **Verified Code Defaults:** `host="127.0.0.1"`, `port=8000`, `transport_mode="KAFKA"`, `kafka_bootstrap_servers="localhost:19092,localhost:19093,localhost:19094"`, `kafka_group_id="pulse-api-v1"`, `driver_partitions=11`, `flink_rest_url="http://127.0.0.1:8081"`, `sia_wal_path="data/sia_ledger.sqlite"`, `max_sse_listeners=64`, `require_control_auth=True`, `groq_enabled=True`, `groq_model="openai/gpt-oss-120b"`.
+- **Security Gate:** `validate_security_posture()` fails closed on startup if non-dev `env`, `require_control_auth`, or non-loopback `host` runs with blank/`<16`-char `api_key`, wildcard `*` CORS, or default local CORS externally.
+- **Related Diagrams:** [[Canvas/PULSE Backend Dependency Graph.canvas]] · [[Canvas/Infrastructure and Execution.canvas]] · [[Canvas/Database and WAL Topology.canvas]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** `Settings`

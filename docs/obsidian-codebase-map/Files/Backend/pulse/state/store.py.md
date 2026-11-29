@@ -35,7 +35,13 @@ tags:
 
 ## Classification Basis
 
-- Active backend application, package config, tests, or contract ledger
+- Active thread-safe StateStore, event deduplicator & bounded SSE broadcaster
+
+## Purpose, Data Flow & Limits
+
+- **Purpose:** Holds live projected race snapshot state (`RaceStateProjector`), assessment supersession transitions (`SUPERSEDED`), retired run tracking (`deque(maxlen=500)`), duplicate event-ID suppression (`deque(maxlen=20000)`), `500`-event SSE history ring buffer, and atomic `try_add_listener(Settings.max_sse_listeners)` listener management (`64` cap -> HTTP `429`).
+- **SSE Events:** Broadcasts `SNAPSHOT`, `PING`, and `9` update event types including `LIVE_TIMING_UPDATED` (`d418732`).
+- **Related Diagrams:** [[Canvas/Replay Architecture.canvas]] · [[Canvas/Master Architecture.canvas]] · [[Canvas/PULSE Backend Dependency Graph.canvas]]
 
 ## Code Surface & Environment
 

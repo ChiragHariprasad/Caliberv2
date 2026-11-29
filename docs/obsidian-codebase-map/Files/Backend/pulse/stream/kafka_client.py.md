@@ -37,6 +37,12 @@ tags:
 
 - Active backend application, package config, tests, or contract ledger
 
+## Architectural Role & Verified Behaviour
+
+`kafka_client.py` implements `KafkaBroker` (`get_kafka_broker`), wrapping `aiokafka` and `confluent_kafka` admin/producer/consumer clients behind PULSE's partition-key routing (`_infer_driver_id` across `DriverSlots`, `20` partitions on driver-keyed high-frequency streams) and topic provisioning (`RF=3`, `min.insync.replicas=2`).
+
+- **Links:** [[Subsystems/Kafka Pipeline]], [[Files/Backend/pulse/stream/kafka_io.py]], [[Files/Backend/pulse/stream/bus.py]], [[Files/Backend/pulse/topics.py]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** `KafkaBroker`

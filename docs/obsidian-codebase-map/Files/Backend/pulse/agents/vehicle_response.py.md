@@ -35,7 +35,12 @@ tags:
 
 ## Classification Basis
 
-- Active backend application, package config, tests, or contract ledger
+- Active Agent 03 clean-air pace baseline & vehicle telemetry monitor
+
+## Purpose, Algorithm & Runtime Role
+
+- Updates per-car telemetry channels and history buffers; enforces causal `predict_baseline()` prior to `observe_lap()` via [[Files/Backend/pulse/analytics/pace_and_tyre.py|RollingCleanAirPaceEstimator]] (`1.8s` clean-air threshold, `CLEAN_AIR_UNKNOWN` blocks `CONFIRMED`); emits `PACE_DEVIATION` findings to `Agent 05`.
+- **Related Diagrams:** [[Canvas/Multi-Agent Architecture.canvas]] · [[Canvas/Verification and Research Evidence.canvas]]
 
 ## Code Surface & Environment
 

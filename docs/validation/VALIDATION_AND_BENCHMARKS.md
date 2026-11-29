@@ -1,28 +1,29 @@
 # PULSE — Validation, Scientific Benchmarks & Academic Demonstration Ledger
 
-**Status:** Canonical Authoritative Benchmark & Demo Ledger (Phase J Release Candidate)  
-**Machine-Readable Evidence:** [`baseline_comparison.json`](../../reports/benchmarks/baseline_comparison.json) · [`ablation_study.json`](../../reports/benchmarks/ablation_study.json) · [`phase_j_generalization.json`](../../reports/benchmarks/phase_j_generalization.json) · [`phase_j_replay_benchmarks.json`](../../reports/benchmarks/phase_j_replay_benchmarks.json) · [`phase_j_kafka_sustained.json`](../../reports/benchmarks/phase_j_kafka_sustained.json)
+**Status:** Canonical Authoritative Benchmark & Demo Ledger *(Historical Phase J/K Benchmarks Reconciled to Post-`07283f7`/`d418732` Paths)*  
+**Machine-Readable Evidence:** [`baseline_comparison.json`](../../reports/benchmarks/baseline_comparison.json) · [`ablation_study.json`](../../reports/benchmarks/ablation_study.json) · [`phase_j_generalization.json`](../../reports/benchmarks/phase_j_generalization.json) · [`phase_j_replay_benchmarks.json`](../../reports/benchmarks/phase_j_replay_benchmarks.json) · [`phase_j_kafka_sustained.json`](../../reports/benchmarks/phase_j_kafka_sustained.json) · [`AUDIT_EXECUTIVE_SUMMARY.md`](../../reports/phase_k_independent_audit/AUDIT_EXECUTIVE_SUMMARY.md)
 
 ---
 
 ## 1. Automated Verification Summary
 
-### 1.1 Preserved Phase I Baseline Check (`f5fbc6a`)
-- **`460 passed, 0 failed, 0 skipped`** (`450` non-T2 in `322.16s` + `10` live `T1–T10` in `56.92s`), Vite build (`60` modules, `2.69s`), `70/70` topics verified (`0` drift), `12/12` canonical docs clean.
+### 1.1 Historical Baseline Checks (`Phase I` -> `Phase J` -> `Phase K` -> `07283f7`)
+- **Preserved Phase I (`f5fbc6a`):** `460 passed, 0 failed, 0 skipped` (`450` non-T2 + `10` live `T1–T10`), Vite build (`60` modules, `2.69s`), `70/70` topics verified, `12/12` canonical docs clean.
+- **Phase J Release Candidate (`fbc05d3`, historical pre-restructuring paths):** `467 passed, 0 failed, 0 skipped` (`457` non-T2 in `192.01s` — comprising `276` `sia_core_v3`, `23` `calibre_core`, and `158` `backend` tests — plus `10` live `T1–T10` in `56.26s`). *(Corrected package allocation per Phase K `SCIENTIFIC_REPRODUCTION`/`SIA_REPRODUCTION` audit).*
+- **Phase K Independent Audit (`2026-11-28`, `fbc05d3`):** Audited `47` Phase J claims (`35 REPRODUCED`, `12 PARTIALLY_REPRODUCED`, `0 CONTRADICTED/NOT_TESTABLE`): `457/457` non-T2 passed cleanly, `10/10` `T1–T10` passed (`9` combined + `T3` standalone), Tier 2 E2E reproduced at `11.04 ev/s` internal (`9.59 ev/s` startup-inclusive, `1,187/1,187` WAL parity), and `13`-step walkthrough ran with `0` console/HTTP errors.
+- **Post-Restructuring Pre-Live Migration (`07283f7`):** `458 passed` non-T2 tests reported in [`docs/obsidian-codebase-map/Audit/`](../obsidian-codebase-map/Audit/) (`Audit Summary.md`) alongside `npm run build` (`60` modules) and `main/scripts/check_docs.py` (`12/12`).
 
-### 1.2 Phase J Release Candidate Final Clean Verification (`pulse-phase-j-rc`)
+### 1.2 Current Static Test Collection (`complete_rewamp` / `d418732`)
 
-Executed against the live 3-broker KRaft + Apache Flink 1.18.1 cluster (`kafka-1/2/3`, `calibre-flink-jobmanager/taskmanager`, after stopping demo UI servers and removing temporary `demo_sia_ledger.sqlite*`):
-
-| Verification Command | Scope | Observed Result | Duration |
+| Verification Command *(from `E:\Caliberv2`)* | Scope | Current Collected Items / Check | Notes |
 |---|---|---|---|
-| `npm run build` (`frontend/`) | TypeScript compilation (`tsc -b`) + Vite production bundle | **`60 modules transformed`**, zero warnings (`120s` seek timeout + reconciled topic strings) | `1.38s` |
-| `python -m pulse.stream.kafka_io --verify` | Live 3-broker Kafka 70-topic catalog verification | **`70 / 70` topics verified (`0` drift)** | `< 2s` |
-| Non-T2 `pytest sia_core_v3/tests calibre_core/tests backend/tests --ignore=backend/tests/test_kafka_integration_t1_t10.py -q --tb=short` | SIA formal + Phase J semantics (`276`), legacy kernel (`33`), security acceptance (`3`), API/isolation (`15`), OpenF1 generalization (`2`), F1 scientific/replay (`128`) | **`457 passed, 0 failed, 0 skipped`** (`2` upstream lib deprecation/future warnings) | `192.01s` |
-| Live Kafka chaos `pytest backend/tests/test_kafka_integration_t1_t10.py -v --tb=short` | Live 3-broker failover, ISR, EOS `read_committed`, static standby, `SHA-256` partition invariance (`T1–T10`) | **`10 passed, 0 failed, 0 skipped`** | `56.26s` |
-| `python scripts/check_docs.py` | `12`-doc canonical structure, link resolution, zero stale claims | **PASS** (`12 / 12` docs verified, `0` errors) | `< 1s` |
+| `cd main/frontend && npm run build` | TypeScript compilation (`tsc -b`) + Vite bundle | Reconciled `6` Cockpit views (incl. `LiveTimingView.tsx`) | Must re-run after frontend source changes |
+| `python -m pulse.stream.kafka_io --verify` | Live 3-broker Kafka 70-spec catalog verification | `70` catalogued `TopicSpec` (`pulse.agent.integrity.findings.v1` uncatalogued `DEF-02`) | Set `PYTHONPATH=E:\Caliberv2;E:\Caliberv2\main\backend;E:\Caliberv2\main\sia_core_v3` |
+| Non-T2 `pytest main/sia_core_v3/tests main/calibre_core/tests main/backend/tests --ignore=main/backend/tests/test_kafka_integration_t1_t10.py` | `sia_core_v3` (`276`), `calibre_core` (`23`), `backend` (`165` incl. `6` new SignalR tests in `test_live_timing_ingestion.py`) | **`464` collected items** (`278` `def test_` functions) | Always set `PULSE_SIA_WAL_PATH` to a temp path to avoid mutating tracked SQLite WAL files |
+| Live Kafka chaos `pytest main/backend/tests/test_kafka_integration_t1_t10.py` | Live 3-broker failover, ISR, EOS `read_committed`, static standby, `SHA-256` partition invariance (`T1–T10`) | **`10` collected items** | Requires `docker compose -f docker-compose.kafka.yml up -d` |
+| `python main/scripts/check_docs.py` | `12`-doc canonical structure, link resolution, unique H1 titles | **Re-verified on every doc edit** (`12 / 12` docs) | Read-only verification script |
 
-**Combined Phase J Automated Python Pass Count:** **`467 passed, 0 failed, 0 skipped`** (`457 + 10`, zero test modifications after run; `check_docs.py` re-verified after this final Markdown table update).
+*(Note: Combined post-`d418732` static inventory is **`474` collected pytest items** across `36` test files; runtime pass metrics cited below remain attributed strictly to the preserved Phase J/K runs recorded before `d418732`.)*
 
 ---
 
@@ -108,24 +109,25 @@ Verified across `3` comprehensive security test functions (`18` total API/securi
 ### 6.1 Reproducible Clean-Environment Startup Procedure
 1. **Start Infrastructure (Docker 3-Broker KRaft + Flink 1.18.1):**
    ```powershell
+   cd E:\Caliberv2
    docker compose -f docker-compose.kafka.yml up -d
    # Verify Flink normalizer-v3 or auto-provision via backend:
-   $env:PYTHONPATH="E:\Caliberv2;E:\Caliberv2\backend;E:\Caliberv2\sia_core_v3"
+   $env:PYTHONPATH="E:\Caliberv2;E:\Caliberv2\main\backend;E:\Caliberv2\main\sia_core_v3"
    python -m pulse.stream.kafka_io --ensure --verify
    ```
-2. **Start FastAPI Backend (`KAFKA` + Flink v3 + Fresh SIA WAL):**
+2. **Start FastAPI Backend (`KAFKA` + Flink v3 + Isolated SIA WAL):**
    ```powershell
-   Remove-Item E:\Caliberv2\data\demo_sia_ledger.sqlite* -ErrorAction SilentlyContinue
+   Remove-Item $env:TEMP\demo_sia_ledger.sqlite* -ErrorAction SilentlyContinue
    $env:PULSE_TRANSPORT_MODE="KAFKA"
    $env:PULSE_FLINK_REQUIRED="true"
-   $env:PULSE_ENV="development"
+   $env:PULSE_ENV="dev"
    $env:PULSE_REQUIRE_CONTROL_AUTH="false"
-   $env:PULSE_SIA_WAL_PATH="E:\Caliberv2\data\demo_sia_ledger.sqlite"
+   $env:PULSE_SIA_WAL_PATH="$env:TEMP\demo_sia_ledger.sqlite"
    python -m uvicorn pulse.main:app --host 127.0.0.1 --port 8000
    ```
 3. **Start React 19 Cockpit (UI):**
    ```powershell
-   cd E:\Caliberv2\frontend
+   cd E:\Caliberv2\main\frontend
    npm run build
    npm run preview -- --port 5173 --host 127.0.0.1
    ```
@@ -147,9 +149,9 @@ Verified across `3` comprehensive security test functions (`18` total API/securi
 13. **Demonstrate Recovery & Replay Determinism:** Query **Bitemporal `As-Of (K)`** (e.g., `2023-07-09T14:01:22.550000Z` on `driver_position@...|10|1` -> `HEALTHY`, `v11`, `Content Hash: 72395e…e69cec` matching `K∞`) and verify `SIAWALStore` process-restart recovery yields `0` hash mismatches (`phase_j_replay_benchmarks.json`, `phase_j_kafka_sustained.json`).
 
 ### 6.3 Known Limitations Disclosed Openly in Every Demonstration
-- **Historical & Synthetic Data Only:** No live `formula1.com` / F1TV timing feeds are accessed or simulated as official FIA stewards telemetry.
-- **Synchronous E2E Throughput Ceiling (`~9.67 ev/s`):** Real-time sustained Flink+6-Agent+unpaused-SIA-WAL rate is bounded by per-event synchronous SQLite WAL fsync (`vs 18.5k msg/s` batched consumer drain); cold uncached mid-race seeks take `~15s` uncontended (`~70s` under severe CPU contention; UI timeout `120s`).
-- **Wet-Weather Calibration & Local Advice Scope:** Wet/rain PI95 coverage reaches `91.28%` (`[89.14%, 93.25%]`) rather than `95%`; pit strategy is strictly advisory (`is_globally_optimal=False`); multi-tenant production security (OIDC, RBAC, mTLS/SASL Kafka, encrypted WAL) is out of scope.
+- **Historical & Public Live Separation:** Replay captures (`SYNTHETIC`/`LAB`) remain distinct from live unauthenticated F1 public SignalR streaming (`f1-live-current` added in `d418732`); offline scientific benchmarks never ingest live SignalR streams and F1TV paywalls are never bypassed.
+- **Synchronous E2E Throughput Ceiling (`~9.67–11.04 ev/s`) & Dual WALs:** Real-time sustained Flink+6-Agent+unpaused-SIA-WAL rate is bounded by per-event synchronous SQLite WAL fsync (`vs 18.5k msg/s` batched consumer drain); Kafka offsets, `data/pulse_verdicts.sqlite`, and `data/sia_ledger.sqlite` are uncoordinated across a 2PC boundary, and cold uncached mid-race seeks take `~15–21s` uncontended (`~70s` under CPU contention; UI timeout `120s`).
+- **Wet-Weather Calibration, Phase K Caveats & Security Scope:** Wet/rain PI95 coverage reaches `91.28%` (`93.38%` when `is_wet` fixes `I`/`W`); benchmark conformal scaling (`94.28–94.41%`) differs from live `RollingCleanAirPaceEstimator` (`90.40%`); `#circuit-select` overlaps `'Replay & Audit'` at `1600x1000` viewport widths (`1920px` clears); pit strategy is strictly advisory (`is_globally_optimal=False`); and multi-tenant production security (OIDC, RBAC, mTLS/SASL Kafka, encrypted WAL) is out of scope.
 
 ---
 

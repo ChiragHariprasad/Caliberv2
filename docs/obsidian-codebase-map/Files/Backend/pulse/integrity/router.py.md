@@ -37,6 +37,12 @@ tags:
 
 - Active backend application, package config, tests, or contract ledger
 
+## Architectural Role & Verified Behaviour
+
+Exposes FastAPI `/api/integrity/*` endpoints (`get_integrity_summary`, `get_ledger_stats`, `get_contracts`, `get_decisions`, `get_all_verdicts`, `get_verdict`, `get_verdict_history`, `explain_verdict`, `get_verdict_as_of`, `verify_chains`, `get_quarantined`, `execute_lab_scenario`) protected by optional API-key dependency from `pulse/api/security.py`.
+
+- **Links:** [[Subsystems/Integrity Bridge]], [[Files/Backend/pulse/integrity/agent.py]], [[Files/Frontend/src/api/integrity.ts]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** `LabScenarioRequest`

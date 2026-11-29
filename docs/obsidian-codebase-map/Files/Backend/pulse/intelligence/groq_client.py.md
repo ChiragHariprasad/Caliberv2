@@ -37,6 +37,13 @@ tags:
 
 - Active backend application, package config, tests, or contract ledger
 
+## Architectural Role & Verified Behaviour
+
+`groq_client.py` defines `GroqRaceAnalyst` (`get_groq_analyst`), reading `Settings.groq_enabled` (`True` default) and `Settings.groq_model` (`"openai/gpt-oss-120b"`).
+
+- **Verified Discrepancy / Non-Wiring:** Despite being exported by `pulse/intelligence/__init__.py` and configured in `config.py`, **zero** modules across `main/backend/pulse/` import or invoke `GroqRaceAnalyst` or `get_groq_analyst` at runtime.
+- **Links:** [[Subsystems/PULSE Backend]], [[Files/Backend/pulse/config.py]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** `GroqRaceAnalyst`

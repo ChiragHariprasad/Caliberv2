@@ -37,6 +37,13 @@ tags:
 
 - Active backend application, package config, tests, or contract ledger
 
+## Architectural Role & Verified Behaviour
+
+Minimal Python 3.12 container definition (`208` bytes) running `uvicorn pulse.main:app --host 0.0.0.0 --port 8000` after copying `pyproject.toml` and `pulse/`.
+
+- **Build-Context Caveat:** Copying only `main/backend/` leaves sibling `main/sia_core_v3/` outside the image build context (`pulse/__init__.py` expects `../sia_core_v3`), so standalone container builds need multi-stage or repo-root context adjustments if SIA modules are required in-container.
+- **Links:** [[Subsystems/Configuration & Infra]], [[Files/Backend/pulse/main.py]], [[Files/Backend/pyproject.toml]]
+
 ## Outgoing Dependencies
 
 - None recorded by static/runtime verification.

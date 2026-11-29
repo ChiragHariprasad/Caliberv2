@@ -37,6 +37,12 @@ tags:
 
 - Active backend application, package config, tests, or contract ledger
 
+## Purpose, API Surface & Runtime Role
+
+- **Purpose:** FastAPI `/api/*` REST and SSE endpoint layer serving cockpit state, session management, replay controls, live F1 SignalR controls (`d418732`), circuits (`11` incl. `lusail`), and pipeline health.
+- **Key Route Groups:** Read endpoints (`/health`, `/session`, `/sessions`, `/drivers`, `/telemetry/{n}`, `/timeline`, `/assessments`, `/findings`, `/agents`, `/circuits`, `/snapshot`, `/pipeline/*`, `/live/status`, `/live/state`, `/replay/status`), bounded SSE `/api/stream` (`500`-event catch-up ring, `try_add_listener(64)`, HTTP `429`), and `12` local POST mutators (plus `/integrity/lab-scenario` = `13` total protected routes) gated by `Depends(require_control_api_key)`.
+- **Related Diagrams:** [[Canvas/PULSE Backend Dependency Graph.canvas]] · [[Canvas/Frontend Component Graph.canvas]] · [[Canvas/Replay Architecture.canvas]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** `ControlPayload`, `SessionSelectPayload`, `ReplaySeekPayload`, `ReplaySpeedPayload`

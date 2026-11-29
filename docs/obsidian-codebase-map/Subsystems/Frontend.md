@@ -1,18 +1,24 @@
 ---
 subsystem: Frontend
 package: main/frontend/
-file_count: 49
+file_count: 51
 tags:
   - subsystem
 ---
 
 # Frontend
 
-> React 19 + TypeScript Mission Control Cockpit (Trackside, Integrity Board, Logic Lab, Agents, Replay Audit).
+> React 19 + TypeScript 6-view Mission Control Cockpit (`Trackside`, `Live F1 Timing`, `Integrity Board`, `SIA Logic Lab`, `Agents & Pipeline`, `Replay & Audit`) + standalone `f1_ui.py` HTML viewer.
 
-- **Canonical Location:** `main/frontend/`
-- **Total Mapped Artifacts:** 49 ({'MAIN': 42, 'LEGACY': 7})
-- **Navigation:** [[00 - Start Here]] · [[02 - System Architecture]] · [[Canvas/Master Architecture.canvas]]
+- **Canonical Location:** `main/frontend/` (+ root `f1_ui.py`)
+- **Total Mapped Artifacts:** 51 ({'MAIN': 44, 'LEGACY': 7})
+- **Navigation:** [[00 - Start Here]] · [[02 - System Architecture]] · [[Canvas/Frontend Component Graph.canvas]]
+
+## Architecture & Known UI Boundaries
+
+- **6 Primary Views:** Managed by `activeView: PulseView` in [[Files/Frontend/src/App.tsx|App.tsx]] (comments in `AppHeader.tsx` still mention `5 views`).
+- **Live SignalR Tab (`d418732`):** [[Files/Frontend/src/components/live/LiveTimingView.tsx|LiveTimingView.tsx]] polls `/api/live/{status,state}` and subscribes to `LIVE_TIMING_UPDATED` SSE updates.
+- **Auth & Layout Caveats:** `postJson()` in [[Files/Frontend/src/api.ts|api.ts]] does not attach `X-PULSE-API-Key` automatically (requires loopback `PULSE_REQUIRE_CONTROL_AUTH=false` or reverse-proxy injection); `SessionInfo` status union in `types.ts` lacks `'AVAILABLE_LIVE'`; Phase K observed header `#circuit-select` overlap over `Replay & Audit` at `1600x1000`.
 
 ## Component Inventory
 
@@ -36,7 +42,9 @@ tags:
 | [[Files/Frontend/src/components/integrity/IntegrityMatrix.tsx|main/frontend/src/components/integrity/IntegrityMatrix.tsx]] | `MAIN` | Source | 29,426 B |
 | [[Files/Legacy/historical_code/frontend_v1_components/RequirementsTree.tsx|legacy/historical_code/frontend_v1_components/RequirementsTree.tsx]] | `LEGACY` | Legacy UI Component | 4,580 B |
 | [[Files/Frontend/src/components/integrity/ThresholdMarginGauge.tsx|main/frontend/src/components/integrity/ThresholdMarginGauge.tsx]] | `MAIN` | Source | 4,075 B |
+| [[Files/Frontend/src/components/live/LiveTimingView.tsx|main/frontend/src/components/live/LiveTimingView.tsx]] | `MAIN` | Source | 13,321 B |
 | [[Files/Legacy/historical_code/frontend_v1_components/LeaderboardTable.tsx|legacy/historical_code/frontend_v1_components/LeaderboardTable.tsx]] | `LEGACY` | Legacy UI Component | 7,748 B |
+| [[Files/Root/f1_ui.py|f1_ui.py]] | `MAIN` | Root Standalone Viewer (:8000) | 16,373 B |
 | [[Files/Frontend/src/components/logic_lab/ContextualityDag.tsx|main/frontend/src/components/logic_lab/ContextualityDag.tsx]] | `MAIN` | Source | 12,933 B |
 | [[Files/Frontend/src/components/logic_lab/EntanglementGraph.tsx|main/frontend/src/components/logic_lab/EntanglementGraph.tsx]] | `MAIN` | Source | 19,007 B |
 | [[Files/Frontend/src/components/logic_lab/SiaLogicLabView.tsx|main/frontend/src/components/logic_lab/SiaLogicLabView.tsx]] | `MAIN` | Source | 10,302 B |

@@ -37,6 +37,15 @@ tags:
 
 - Active React 19 + TypeScript Mission Control Cockpit
 
+## Architectural Role & Verified Behaviour
+
+`api.ts` implements the typed `fetch` / `EventSource` client communicating with the FastAPI backend via Vite's `/api` dev proxy (to `http://localhost:8000`) or direct `VITE_API_BASE`.
+
+- **Operational & Security Caveats:**
+  - **Authentication Omission:** `api.ts` does NOT attach bearer tokens or `X-API-Key` headers by default; enabling `PULSE_API_KEY` on the backend without adding matching client headers causes `401 Unauthorized` responses from the SPA.
+  - **Seek Timeout:** Replay seek requests use a `120s` timeout budget to accommodate full specialist recomputation over dense historical sessions.
+- **Links:** [[Subsystems/Frontend]], [[Files/Frontend/src/App.tsx]], [[Files/Backend/pulse/api/router.py]], [[Files/Backend/pulse/api/security.py]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** None

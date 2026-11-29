@@ -37,6 +37,12 @@ tags:
 
 - Active backend application, package config, tests, or contract ledger
 
+## Architectural Role & Verified Behaviour
+
+`projections.py` implements `RaceStateProjector` (`44,782` bytes), which consumes normalized `EventEnvelope` records to project driver towers, track status transitions, stints, lap deltas, and historical telemetry series into `StateStore` (`_generate_synthetic_telemetry_history` fallback where needed).
+
+- **Links:** [[Subsystems/Kafka Pipeline]], [[Files/Backend/pulse/state/store.py]], [[Files/Backend/pulse/contracts.py]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** `RaceStateProjector`

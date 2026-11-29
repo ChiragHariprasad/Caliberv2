@@ -37,6 +37,12 @@ tags:
 
 - Authoritative stdlib Scoped Integrity Algebra kernel & formal verification suite
 
+## Purpose, Pipeline & Verified Caveat
+
+- Pure deterministic evaluator (`evaluate_decision`) executing: role leaves (scope, supersession, typed time, freshness, Bron-Kerbosch disjoint cliques), cross-role constraints (`bounds`, `abs_diff`, `ratio`, `linear`, `interval`), minimal hitting-set diagnosis (`<= diagnosis_budget`), `k`-origin resilience SPOF detection, and `StateSet` envelope collapse (`OPEN -> STATE_RESOLVED -> TUPLE_RESOLVED`).
+- **Caveat (`DEF-04`):** Pattern P3 `bounds` constraints emit `WITHIN_UNCERTAINTY` witness within `±unc` while leaving constraint state at `HEALTHY` inside `[lo, hi]`.
+- **Related Diagrams:** [[Canvas/SIA Verification Architecture.canvas]] · [[Canvas/SIA Core v3 Dependency Graph.canvas]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** `EngineConfig`, `_Obs`, `Edge`, `RoleResult`, `ConstraintResult`, `_Ctx`, `Core`, `Diagnosis`, `EvalOutput`

@@ -1,7 +1,7 @@
 # PULSE — Research Literature, F1 Data Governance & Claim-Level Patentability Analysis
 
-**Audit Date:** 2026-11-26 *(Phase J Re-Affirmed: 2026-11-27)*  
-**Scope:** Peer-reviewed motorsport strategy research, Formula 1 data source & licensing boundaries, Google Patents primary-source Independent Claim 1 audit, and Indian Patents Act Section 3(k) / 2025 CRI Guidelines legal assessment.
+**Audit Date:** 2026-11-26 *(Phase J Re-Affirmed: 2026-11-27 · Post-Live SignalR Update: 2026-11-29)*  
+**Scope:** Peer-reviewed motorsport strategy research, Formula 1 data source & licensing boundaries (reconciled for commit `d418732` public SignalR support), Google Patents primary-source Independent Claim 1 audit, and Indian Patents Act Section 3(k) / 2025 CRI Guidelines legal assessment.
 
 ---
 
@@ -20,10 +20,11 @@
 
 | Source / Regime | Scope & Technical Resolution | Terms & Legal / Scientific Boundaries | PULSE Runtime Policy |
 |---|---|---|---|
-| **Official F1 Digital Products** (`formula1.com`, F1TV, SignalR Live Timing) | Proprietary live timing, multi-car telemetry, FOM feeds | Strictly prohibits scraping, bots, paywall bypass, and automated Text & Data Mining (TDM). | **Never accessed, scraped, or bypassed.** Missing CAN-bus channels remain `UNAVAILABLE`. |
+| **Live Public F1 SignalR Timing** (`livetiming.formula1.com`, commit `d418732`) | Real-time SignalR Core / Legacy 1.5 public timing streams (`12` `PUBLIC_STREAMS`, plus server-gated `.z` telemetry opt-in) | Unofficial public endpoints; automated TDM/commercial redistribution restrictions apply per Formula 1 terms | **Actively supported in runtime (`d418732`)** via `live_timing.py`, `live_service.py`, `f1_live.py`, and `f1_ui.py` under `f1-live-current` (`PUBLIC` regime, `F1_FOM_TIMING` upstream depth `1`). Does **not** bypass F1TV paywalls; never mixed into offline scientific benchmark caches. |
+| **Paywalled F1TV Video / Protected Subscriber Streams** | Proprietary paid media & restricted car-telemetry channels | Strictly prohibits credential bypass, scraping, and paywall circumvention | **Never accessed or bypassed.** High-rate binary telemetry (`.z`) remains disabled by default and gated by upstream server auth. |
 | **FastF1 (v3.9.0+)** | ~3–4 Hz resampled car telemetry, laps, sectors, `LapStartTime`, weather, race control | Unofficial community wrapper over public replay endpoints; redistribution of proprietary payloads restricted. | Used **strictly offline** from workspace cache (`data/fastf1_cache/`) across held-out/calibration validation (`2021–2022`). |
 | **OpenF1** (`api.openf1.org`) & **Jolpica-F1** (`api.jolpi.ca/ergast/f1/`) | Community REST/WebSocket (2023+ OpenF1; 1950+ Jolpica CC BY-NC-SA lap/pit summaries) | Lacks surveyed timing-loop transponder pulses and high-rate ECU traces; non-official. | Phase J caches **11** free historical `2023–2024` OpenF1 race bundles strictly offline (`data/openf1_cache/`) with causal crossing-order reconstruction and `F1_FOM_TIMING` upstream depth `1`. |
-| **`SYNTHETIC` / `LAB` / `PREVIEW`** (Runtime Sessions) | Scenario replays, fault-injected stress harnesses, geometry previews | Zero independent hardware redundancy (`source depth = 1` on public feeds). | `_apply_honest_session_provenance()` labels all 12 registry entries truthfully (`PULSE_SYNTHETIC_SIMULATOR`, `JOLPICA_OPEN_AND_SYNTHETIC_TELEMETRY`, `PULSE_LAB_REPLAY_CAPTURE`, `PREVIEW_GEOMETRY_CATALOGUE`). |
+| **`SYNTHETIC` / `LAB` / `PREVIEW`** (Runtime Sessions) | Scenario replays, fault-injected stress harnesses, geometry previews | Zero independent hardware redundancy (`source depth = 1` on public feeds). | `_apply_honest_session_provenance()` labels the `13` registry entries truthfully (`PULSE_SYNTHETIC_SIMULATOR`, `JOLPICA_OPEN_AND_SYNTHETIC_TELEMETRY`, `PULSE_LAB_REPLAY_CAPTURE`, `PREVIEW_GEOMETRY_CATALOGUE`, and `F1_LIVE_TIMING` for `f1-live-current`). |
 
 ---
 

@@ -35,7 +35,13 @@ tags:
 
 ## Classification Basis
 
-- Active backend application, package config, tests, or contract ledger
+- Active circuit catalogue loader & arc-length track coordinate interpolator (`11` circuits incl. `lusail.json`)
+
+## Purpose & Responsibilities
+
+- Scans `circuits/data/*.json` (skipping `geometry_audit.json`) into `CircuitGeometry` models across **`11` circuits** (adding `lusail` in `d418732` with aliases `"lusail"`, `"losail"`, `"qatar"`, `"qa-2004"`).
+- Implements `interpolate_track_position()` and `resolve_driver_position()` along cumulative `LOCAL_NORMALIZED_1000` centreline Euclidean arc length.
+- **Related Diagrams:** [[Canvas/PULSE Backend Dependency Graph.canvas]] · [[Canvas/Complete Data Lifecycle.canvas]]
 
 ## Code Surface & Environment
 
@@ -51,6 +57,7 @@ tags:
 - **LOADS_CIRCUIT_JSON** -> [[Files/Backend/pulse/circuits/data/cota.json|main/backend/pulse/circuits/data/cota.json]] (`VERIFIED` — Dynamic _DATA_DIR/*.json scan)
 - **LOADS_CIRCUIT_JSON** -> [[Files/Backend/pulse/circuits/data/jeddah.json|main/backend/pulse/circuits/data/jeddah.json]] (`VERIFIED` — Dynamic _DATA_DIR/*.json scan)
 - **LOADS_CIRCUIT_JSON** -> [[Files/Backend/pulse/circuits/data/las_vegas.json|main/backend/pulse/circuits/data/las_vegas.json]] (`VERIFIED` — Dynamic _DATA_DIR/*.json scan)
+- **LOADS_CIRCUIT_JSON** -> [[Files/Backend/pulse/circuits/data/lusail.json|main/backend/pulse/circuits/data/lusail.json]] (`VERIFIED` — Dynamic _DATA_DIR/*.json scan, added d418732)
 - **LOADS_CIRCUIT_JSON** -> [[Files/Backend/pulse/circuits/data/monaco.json|main/backend/pulse/circuits/data/monaco.json]] (`VERIFIED` — Dynamic _DATA_DIR/*.json scan)
 - **LOADS_CIRCUIT_JSON** -> [[Files/Backend/pulse/circuits/data/red_bull_ring.json|main/backend/pulse/circuits/data/red_bull_ring.json]] (`VERIFIED` — Dynamic _DATA_DIR/*.json scan)
 - **LOADS_CIRCUIT_JSON** -> [[Files/Backend/pulse/circuits/data/silverstone.json|main/backend/pulse/circuits/data/silverstone.json]] (`VERIFIED` — Dynamic _DATA_DIR/*.json scan)

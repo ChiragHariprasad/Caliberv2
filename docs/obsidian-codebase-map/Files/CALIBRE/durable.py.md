@@ -37,6 +37,13 @@ tags:
 
 - Active durable provenance, archive verifier, circuit geometry & A1-A5 contracts
 
+## Architectural Role & Verified Behaviour
+
+`durable.py` provides the companion CALIBRE v4 durable execution log and provenance helpers for standalone CALIBRE pipelines and verification tests.
+
+- **Runtime Boundary with PULSE:** `main/calibre_core/` is preserved as an actively tested companion package (`23` collected tests) rather than being imported by `main/backend/pulse/` FastAPI routes at runtime. Both `pulse` and `calibre_core` insert `main/sia_core_v3` onto `sys.path` independently.
+- **Links:** [[Subsystems/CALIBRE Core]], [[Files/CALIBRE/archive.py]], [[Files/CALIBRE/source_pack.py]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** `DataRegime`, `TimeScale`, `TimeScaleReference`, `ThresholdWitness`, `DomainPack`

@@ -1,18 +1,23 @@
 ---
 subsystem: Circuits & Track Geometry
 package: main/backend/pulse/circuits/
-file_count: 15
+file_count: 16
 tags:
   - subsystem
 ---
 
 # Circuits & Track Geometry
 
-> OSM/geodetic Planar SVG track maps (`LOCAL_NORMALIZED_1000`) & circuit catalogue/geometry models.
+> **11** OSM/geodetic Planar SVG track maps (`LOCAL_NORMALIZED_1000`, incl. `lusail.json` added in `d418732`) & circuit catalogue/geometry models.
 
 - **Canonical Location:** `main/backend/pulse/circuits/`
-- **Total Mapped Artifacts:** 15 ({'MAIN': 15})
-- **Navigation:** [[00 - Start Here]] · [[02 - System Architecture]] · [[Canvas/Master Architecture.canvas]]
+- **Total Mapped Artifacts:** 16 ({'MAIN': 16})
+- **Navigation:** [[00 - Start Here]] · [[02 - System Architecture]] · [[Canvas/Master Architecture.canvas]] · [[Canvas/PULSE Backend Dependency Graph.canvas]]
+
+## Architecture & Geometry Boundary
+
+- Loads all JSON circuit maps from `circuits/data/` (skipping `geometry_audit.json`) with fuzzy aliases (`"losail"` / `"qatar"` -> `"lusail"`, `"abu dhabi"` -> `"yas_marina"`, etc.).
+- Per [[Files/Backend/pulse/circuits/data/README.md|circuits/data/README.md]], centrelines derive from `bacinger/f1-circuits` OSM `LineString` GeoJSONs; `inner_boundary`, `outer_boundary`, `pit_lane.path`, and `drs_zones` are cleared and apex pins are progress-remapped (not independent FIA surveys).
 
 ## Component Inventory
 
@@ -25,6 +30,7 @@ tags:
 | [[Files/Backend/pulse/circuits/data/geometry_audit.json|main/backend/pulse/circuits/data/geometry_audit.json]] | `MAIN` | Config | 3,944 B |
 | [[Files/Backend/pulse/circuits/data/jeddah.json|main/backend/pulse/circuits/data/jeddah.json]] | `MAIN` | Config | 9,647 B |
 | [[Files/Backend/pulse/circuits/data/las_vegas.json|main/backend/pulse/circuits/data/las_vegas.json]] | `MAIN` | Config | 7,680 B |
+| [[Files/Backend/pulse/circuits/data/lusail.json|main/backend/pulse/circuits/data/lusail.json]] | `MAIN` | Config | 10,000 B |
 | [[Files/Backend/pulse/circuits/data/monaco.json|main/backend/pulse/circuits/data/monaco.json]] | `MAIN` | Config | 12,796 B |
 | [[Files/Backend/pulse/circuits/data/README.md|main/backend/pulse/circuits/data/README.md]] | `MAIN` | Source | 2,129 B |
 | [[Files/Backend/pulse/circuits/data/red_bull_ring.json|main/backend/pulse/circuits/data/red_bull_ring.json]] | `MAIN` | Config | 7,037 B |

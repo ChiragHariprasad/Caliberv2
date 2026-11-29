@@ -37,6 +37,12 @@ tags:
 
 - Authoritative stdlib Scoped Integrity Algebra kernel & formal verification suite
 
+## Purpose & Scope Locality Model
+
+- Defines `ScopeClass` (`SESSION`, `DRIVER_SESSION`, `DRIVER_LAP`, `SECTOR`, `ZONE`) and `SCOPE_FIELDS`, transitive cycle-safe `OriginRegistry` closures, and content-addressed `EvidenceAtom`, `ReferenceFact`, `GuardFact`, and `DecisionInstance` records.
+- **Boundary Note:** Sub-session `SCOPE_FIELDS` currently retain F1 keys (`driver_id`, `lap_number`, `sector_number`, `zone_id`); non-motorsport domains execute cleanly at `ScopeClass.SESSION`.
+- **Related Diagrams:** [[Canvas/SIA Verification Architecture.canvas]] · [[Canvas/SIA Core v3 Dependency Graph.canvas]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** `ScopeClass`, `OriginRegistry`, `EvidenceAtom`, `ReferenceFact`, `GuardFact`, `DecisionInstance`

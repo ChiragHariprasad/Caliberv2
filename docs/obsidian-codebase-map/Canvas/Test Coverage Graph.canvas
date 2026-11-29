@@ -1,23 +1,32 @@
 {
 	"nodes":[
-		{"id":"title","x":0,"y":-140,"width":480,"height":80,"type":"text","text":"## Test Coverage Graph\nPost-migration verified graph","color":"4"},
-		{"id":"n0","x":-420,"y":0,"width":360,"height":170,"type":"file","file":"10 - Tests and Validation.md","color":"1"},
-		{"id":"n1","x":0,"y":0,"width":360,"height":170,"type":"file","file":"Files/Root/pytest.ini.md","color":"2"},
-		{"id":"n2","x":420,"y":0,"width":360,"height":170,"type":"file","file":"Files/SIA/tests/test_formal_invariants.py.md","color":"3"},
-		{"id":"n3","x":-420,"y":220,"width":360,"height":170,"type":"file","file":"Files/SIA/tests/test_phase_j_sia_semantics.py.md","color":"4"},
-		{"id":"n4","x":0,"y":220,"width":360,"height":170,"type":"file","file":"Files/CALIBRE/tests/test_agents_and_contracts.py.md","color":"5"},
-		{"id":"n5","x":420,"y":220,"width":360,"height":170,"type":"file","file":"Files/CALIBRE/tests/test_durable_platform.py.md","color":"1"},
-		{"id":"n6","x":-420,"y":440,"width":360,"height":170,"type":"file","file":"Files/Backend/tests/test_phase4_reliability.py.md","color":"2"},
-		{"id":"n7","x":0,"y":440,"width":360,"height":170,"type":"file","file":"Files/Backend/tests/test_phase_j_security.py.md","color":"3"},
-		{"id":"n8","x":420,"y":440,"width":360,"height":170,"type":"file","file":"Files/Backend/tests/test_kafka_integration_t1_t10.py.md","color":"4"}
+		{"id":"title","type":"text","text":"## Test Coverage Graph\n474 Collected Pytest Items (276 SIA + 23 CALIBRE + 165 Backend + 10 T1-T10)","x":0,"y":-160,"width":360,"height":110,"color":"4"},
+		{"id":"doc10","type":"file","file":"10 - Tests and Validation.md","x":0,"y":0,"width":360,"height":160,"color":"1"},
+		{"id":"ini","type":"file","file":"Files/Root/pytest.ini.md","x":0,"y":240,"width":360,"height":160,"color":"2"},
+		{"id":"cdoc","type":"file","file":"Files/Scripts/check_docs.py.md","x":0,"y":480,"width":360,"height":160,"color":"3"},
+		{"id":"s_inv","type":"file","file":"Files/SIA/tests/test_formal_invariants.py.md","x":520,"y":0,"width":360,"height":160,"color":"3"},
+		{"id":"s_pj","type":"file","file":"Files/SIA/tests/test_phase_j_sia_semantics.py.md","x":520,"y":240,"width":360,"height":160,"color":"4"},
+		{"id":"c_agt","type":"file","file":"Files/CALIBRE/tests/test_agents_and_contracts.py.md","x":520,"y":480,"width":360,"height":160,"color":"5"},
+		{"id":"c_dur","type":"file","file":"Files/CALIBRE/tests/test_durable_platform.py.md","x":520,"y":720,"width":360,"height":160,"color":"1"},
+		{"id":"b_rel","type":"file","file":"Files/Backend/tests/test_phase4_reliability.py.md","x":1040,"y":0,"width":360,"height":160,"color":"2"},
+		{"id":"b_sec","type":"file","file":"Files/Backend/tests/test_phase_j_security.py.md","x":1040,"y":240,"width":360,"height":160,"color":"3"},
+		{"id":"b_liv","type":"file","file":"Files/Backend/tests/test_live_timing_ingestion.py.md","x":1040,"y":480,"width":360,"height":160,"color":"6"},
+		{"id":"b_t10","type":"file","file":"Files/Backend/tests/test_kafka_integration_t1_t10.py.md","x":1040,"y":720,"width":360,"height":160,"color":"4"},
+		{"id":"totals","type":"text","text":"## Collection Breakdown (36 test_*.py Files)\n- sia_core_v3: 276\n- calibre_core: 23\n- backend non-T2: 165 (+6 d418732 live tests)\n- Kafka/Flink T1-T10 (manual): 10","x":1560,"y":240,"width":360,"height":160,"color":"2"}
 	],
 	"edges":[
-		{"id":"e1","fromNode":"n1","toNode":"n2","fromSide":"right","toSide":"left","label":"COLLECTS"},
-		{"id":"e2","fromNode":"n1","toNode":"n3","fromSide":"right","toSide":"left","label":"COLLECTS"},
-		{"id":"e3","fromNode":"n1","toNode":"n4","fromSide":"right","toSide":"left","label":"COLLECTS"},
-		{"id":"e4","fromNode":"n1","toNode":"n5","fromSide":"right","toSide":"left","label":"COLLECTS"},
-		{"id":"e5","fromNode":"n1","toNode":"n6","fromSide":"right","toSide":"left","label":"COLLECTS"},
-		{"id":"e6","fromNode":"n1","toNode":"n7","fromSide":"right","toSide":"left","label":"COLLECTS"},
-		{"id":"e7","fromNode":"n1","toNode":"n8","fromSide":"right","toSide":"left","label":"MANUAL_T2"}
+		{"id":"e_hdr","fromNode":"title","toNode":"doc10","fromSide":"bottom","toSide":"top","label":"COVERAGE_INDEX"},
+		{"id":"e1","fromNode":"doc10","toNode":"ini","fromSide":"bottom","toSide":"top","label":"PYTEST_ROOT"},
+		{"id":"e2","fromNode":"doc10","toNode":"cdoc","fromSide":"bottom","toSide":"top","label":"DOC_LINT_GATE"},
+		{"id":"e3","fromNode":"ini","toNode":"s_inv","fromSide":"right","toSide":"left","label":"SIA_SUITE"},
+		{"id":"e4","fromNode":"ini","toNode":"s_pj","fromSide":"right","toSide":"left","label":"SIA_PHASE_J"},
+		{"id":"e5","fromNode":"ini","toNode":"c_agt","fromSide":"right","toSide":"left","label":"CALIBRE_AGENTS"},
+		{"id":"e6","fromNode":"ini","toNode":"c_dur","fromSide":"right","toSide":"left","label":"CALIBRE_DURABLE"},
+		{"id":"e7","fromNode":"ini","toNode":"b_rel","fromSide":"right","toSide":"left","label":"BACKEND_RELIABILITY"},
+		{"id":"e8","fromNode":"ini","toNode":"b_sec","fromSide":"right","toSide":"left","label":"BACKEND_SECURITY"},
+		{"id":"e9","fromNode":"ini","toNode":"b_liv","fromSide":"right","toSide":"left","label":"LIVE_SIGNALR_6"},
+		{"id":"e10","fromNode":"ini","toNode":"b_t10","fromSide":"right","toSide":"left","label":"MANUAL_T2_SUITE"},
+		{"id":"e11","fromNode":"b_rel","toNode":"totals","fromSide":"right","toSide":"left","label":"NON_T2_464"},
+		{"id":"e12","fromNode":"b_t10","toNode":"totals","fromSide":"right","toSide":"left","label":"LIVE_BROKERS_10"}
 	]
 }

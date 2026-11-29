@@ -37,6 +37,12 @@ tags:
 
 - Active React 19 + TypeScript Mission Control Cockpit
 
+## Architectural Role & Verified Behaviour
+
+`IntegrityMatrix.tsx` displays live and replayed SIA contract evaluation matrices across sessions, drivers, and sectors, integrating `DecisionInspector.tsx` and `ThresholdMarginGauge.tsx`.
+
+- **Links:** [[Subsystems/Frontend]], [[Subsystems/Integrity Bridge]], [[Files/Backend/pulse/integrity/agent.py]], [[Files/SIA/sia_core/verdict.py]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** None

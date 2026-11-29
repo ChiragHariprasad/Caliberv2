@@ -8,11 +8,18 @@ tags:
 
 # Analytics & Evaluation
 
-> Rolling causal pace estimator, fuel-compensated stint degradation, LORO baselines & Phase J generalization.
+> Rolling causal pace estimator (`1.8s` clean-air threshold, `[0.045, 0.095] s/lap` fuel burn), fuel-compensated stint degradation, 6-baseline LORO & `17`-race Phase J generalization.
 
 - **Canonical Location:** `main/backend/pulse/analytics/`
 - **Total Mapped Artifacts:** 4 ({'MAIN': 4})
-- **Navigation:** [[00 - Start Here]] · [[02 - System Architecture]] · [[Canvas/Master Architecture.canvas]]
+- **Navigation:** [[00 - Start Here]] · [[02 - System Architecture]] · [[Canvas/Verification and Research Evidence.canvas]] · [[Canvas/Dataset Lineage Graph.canvas]]
+
+## Scientific Notes & Discrepancies
+
+- Strictly causal (`predict_baseline()` before `observe_lap()`); `2,000`-rep stint cluster bootstrap across `17` races (`6` FastF1 + `11` OpenF1).
+- Documented Phase K caveats: outer conformal PI wrapper in `baseline_comparison.py` (`94.28–94.41%`) vs live `RollingCleanAirPaceEstimator` (`90.40%`), `is_wet` `"INTERMEDIATE"/"WET"` check vs `"I"/"W"` (`line 233`), and `"RED FLAG"` substring match in `_build_neutralised_intervals()` (`generalization_phase_j.py:101`).
+
+## Component Inventory
 
 ## Component Inventory
 

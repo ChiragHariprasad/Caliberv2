@@ -37,6 +37,12 @@ tags:
 
 - Active React 19 + TypeScript Mission Control Cockpit
 
+## Architectural Role & Verified Behaviour
+
+`ReplayControls.tsx` renders interactive transport controls (play/pause, speed multiplier, lap/tick scrub slider, reset) wired through `App.tsx` to `POST /api/replay/{start,pause,resume,seek,reset}` (`api.ts`).
+
+- **Links:** [[Subsystems/Frontend]], [[Subsystems/Replay Architecture]], [[Files/Frontend/src/App.tsx]], [[Files/Backend/pulse/replay/controller.py]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** None

@@ -33,9 +33,14 @@ tags:
 | **Git Status** | `tracked` | VERIFIED |
 | **Sensitive** | `No` (never exposed in vault) | VERIFIED |
 
-## Classification Basis
+## Purpose, Schema & Runtime Role
 
-- Active backend application, package config, tests, or contract ledger
+- Pre-seeded contract-only SIA SQLite WAL database inside `main/backend/data/` (`5` rows in `sia_contracts`; `0` rows in `sia_atoms`, `sia_facts`, `sia_guards`, `sia_decisions`, `sia_assessments`, `sia_quarantine`; `32,768 B` `-shm` sidecar).
+- Activated unintentionally as the live ledger if `uvicorn pulse.main:app` is started with working directory `E:\Caliberv2\main\backend` using the default relative `Settings.sia_wal_path = "data/sia_ledger.sqlite"` instead of launching from repo root `E:\Caliberv2`.
+
+## Related Diagrams
+
+- [[Canvas/Database and WAL Topology.canvas]] · [[06 - Database Architecture]]
 
 ## Outgoing Dependencies
 

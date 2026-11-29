@@ -35,7 +35,13 @@ tags:
 
 ## Classification Basis
 
-- Active backend application, package config, tests, or contract ledger
+- Active runtime Decision Evidence Contract (DEC) catalogue (5 Python specs)
+
+## Purpose, Contracts & Policy Caveats
+
+- Defines the `5` active SIA contracts parsed at runtime (`lap_time`, `pit_speed`, `sector_time`, `driver_position`, `weather_observation`), replacing any legacy YAML expectations.
+- **Important Details:** Only `pit_speed` (`SECTOR`) enables `MANDATORY` `min_source_depth=1` corroboration (`timing_speed`, `vehicle_speed`), `resilience_requirement=1`, and Pattern P3 guard bands (`[0.0, 80.5]`, `uncertainty=0.15`); the other `4` contracts run with `INFORMATIONAL` corroboration and `resilience_requirement=0`.
+- **Related Diagrams:** [[Canvas/SIA Verification Architecture.canvas]] · [[Canvas/Multi-Agent Architecture.canvas]]
 
 ## Code Surface & Environment
 

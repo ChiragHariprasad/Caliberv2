@@ -8,11 +8,18 @@ tags:
 
 # CALIBRE Core
 
-> Companion provenance, admission chain, durable v4 archive verifier, circuit geometry & A1-A5 contracts.
+> Companion `v4` durable `ArchiveBundle` / stdlib verifier, `SourcePack` regime provenance, `LOG v1.0` admission chain, `A1–A5` & `C01–C13` specs *(NOT imported by live PULSE FastAPI runtime)*.
 
 - **Canonical Location:** `main/calibre_core/`
 - **Total Mapped Artifacts:** 30 ({'MAIN': 30})
-- **Navigation:** [[00 - Start Here]] · [[02 - System Architecture]] · [[Canvas/Master Architecture.canvas]]
+- **Navigation:** [[00 - Start Here]] · [[02 - System Architecture]] · [[Canvas/CALIBRE Core Relationship Graph.canvas]] · [[Canvas/Master Architecture.canvas]]
+
+## Relationship with PULSE & SIA
+
+- Imports `sia_core` via `sys.path` insertion (`calibre_core/__init__.py`) for `AdmissionLogWriter` and `A1–A5` agent conformance tests (`23` unit/scenario tests).
+- `calibre_core/kafka_io.py` is a reverse compatibility shim re-exporting symbols **from** `pulse.stream.kafka_io`; PULSE runtime (`main/backend/pulse/`) does **not** import `calibre_core`, while `main/scripts/archive_capture.py` uses `capture_archive.py` to build portable verified bundles.
+
+## Component Inventory
 
 ## Component Inventory
 

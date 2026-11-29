@@ -35,7 +35,13 @@ tags:
 
 ## Classification Basis
 
-- Active backend application, package config, tests, or contract ledger
+- Authoritative causal pace, fuel-compensated degradation, and bounded pit-window simulation library
+
+## Purpose, Math & Known Boundaries
+
+- Implements tri-state `resolve_clean_air_status(threshold_sec=1.8)`, `estimate_fuel_burn_rate()` (`(100.0 / total_laps) * 0.035` clamped to `[0.045, 0.095]` or fallback `0.060 s/lap`), `RollingCleanAirPaceEstimator` (rolling median + MAD, fast restart recovery), `FuelCompensatedDegradationModel` (Empirical-Bayes hierarchical compound shrinkage), and `PitWindowStrategySimulator`.
+- **Known Caveat:** Direct runtime calls to `RollingCleanAirPaceEstimator.predict_baseline()` produce `90.40%` PI95 vs `94.28%–94.41%` conformal intervals wrapped in `baseline_comparison.py`.
+- **Related Diagrams:** [[Canvas/Multi-Agent Architecture.canvas]] · [[Canvas/Verification and Research Evidence.canvas]] · [[Canvas/Dataset Lineage Graph.canvas]]
 
 ## Code Surface & Environment
 

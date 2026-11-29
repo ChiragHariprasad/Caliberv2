@@ -37,6 +37,13 @@ tags:
 
 - Active backend application, package config, tests, or contract ledger
 
+## Purpose, Topic Inventory & Routing Role
+
+- **Purpose:** Authoritative runtime definition of `29` versioned `pulse.*` topics across `6` channel families (`9` `RAW_TOPICS`, `5` `NORMALISED_TOPICS`, `3` `FEATURE_TOPICS`, `6` `AGENT_TOPICS`, `4` `INTELLIGENCE_TOPICS`, `2` `OPS_TOPICS`).
+- **Routing:** `raw_topic_for_event()` maps canonical `EventEnvelope.event_type` -> raw Kafka topic; `routing_key()` computes partition affinity (`session|driver_number` or `session|track`).
+- **Caveat:** Includes `pulse.agent.integrity.findings.v1`, which is currently omitted from `build_topic_catalogue()` inside [[Files/Backend/pulse/stream/kafka_io.py|kafka_io.py]] (`DEF-02`).
+- **Related Diagrams:** [[Canvas/Kafka and Flink Streaming Graph.canvas]] · [[Canvas/PULSE Backend Dependency Graph.canvas]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** None

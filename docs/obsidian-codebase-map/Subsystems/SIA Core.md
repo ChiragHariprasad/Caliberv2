@@ -8,11 +8,18 @@ tags:
 
 # SIA Core
 
-> Pure stdlib Scoped Integrity Algebra kernel v3.0.0 (algebra, bitemporal timelines, JCS, WAL).
+> Pure stdlib Scoped Integrity Algebra kernel `v3.0.0` (`main/sia_core_v3/`): 4-state distributive lattice, bitemporal `V`/`K` timelines, RFC 8785 JCS, WAL (`276` tests).
 
 - **Canonical Location:** `main/sia_core_v3/`
 - **Total Mapped Artifacts:** 24 ({'LEGACY': 2, 'MAIN': 22})
-- **Navigation:** [[00 - Start Here]] · [[02 - System Architecture]] · [[Canvas/Master Architecture.canvas]]
+- **Navigation:** [[00 - Start Here]] · [[02 - System Architecture]] · [[Canvas/SIA Verification Architecture.canvas]] · [[Canvas/SIA Core v3 Dependency Graph.canvas]]
+
+## Architecture & Known Phase K Notes
+
+- Zero third-party runtime dependencies (`ADR-01` / `PULSE-ADR-011`); imported via `sys.path` by both `main/backend/pulse/` and `main/calibre_core/`.
+- Verified boundaries: `ScopeClass` is now imported at `engine.py:19`, while `_has_open_target_for_fact()` (`engine.py:180-194`) still skips `scope_in` across unrelated open instances for non-SESSION reference facts; Pattern P3 (`evaluator.py:536-556`) emits `WITHIN_UNCERTAINTY` witnesses while keeping in-bounds constraint state at `HEALTHY`.
+
+## Component Inventory
 
 ## Component Inventory
 

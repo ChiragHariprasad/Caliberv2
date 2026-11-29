@@ -37,6 +37,13 @@ tags:
 
 - Active backend application, package config, tests, or contract ledger
 
+## Purpose, Data Contracts & Runtime Role
+
+- **Purpose:** Defines canonical Pydantic v2 models (`PulseModel`) and epistemic enums shared across producers, Flink sinks, agents, replay, and REST responses.
+- **Key Enums & Schemas:** `RunMode` (`SIMULATED|REPLAY|LIVE`), `FindingStatus` (`OBSERVED|PROVISIONAL|CONFIRMED|REJECTED|SUPERSEDED|UNRESOLVED|WITHDRAWN`), `CleanAirStatus` (`CLEAN_AIR_CONFIRMED|TRAFFIC_AFFECTED|CLEAN_AIR_UNKNOWN`), `Interpretation`, `Completeness`, `UnitValidation`, `EventEnvelope`, `Finding`, `Assessment`, `DriverState`, `RunRecord`, `PipelineHealth`.
+- **Importance:** Enforces schema consistency and prevents silent promotion or fabricated telemetry across ingestion, replay, and fusion.
+- **Related Diagrams:** [[Canvas/Master Architecture.canvas]] · [[Canvas/Complete Data Lifecycle.canvas]] · [[Canvas/Multi-Agent Architecture.canvas]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** `RunMode`, `Interpretation`, `Completeness`, `UnitValidation`, `FindingStatus`, `CleanAirStatus`, `RunStatus`, `PulseModel`, `SourceRef`, `RunContext`, `SessionRef`, `EventTime`, `Subject`, `Quality`, `EventEnvelope`, `Finding`, `Forecast`, `Impact`, `Assessment`, `DriverState`

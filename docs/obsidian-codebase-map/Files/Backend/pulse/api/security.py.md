@@ -37,6 +37,13 @@ tags:
 
 - Active backend application, package config, tests, or contract ledger
 
+## Purpose, Auth Enforcement & Caveats
+
+- **Purpose:** FastAPI dependency `require_control_api_key` enforcing constant-time (`secrets.compare_digest`) validation against `X-PULSE-API-Key` or `Authorization: Bearer` headers on all POST mutator endpoints.
+- **Fail-Closed Behavior:** Returns HTTP `503` if auth is required with empty `PULSE_API_KEY`; returns HTTP `401` on invalid/missing tokens; skips checks only when `require_control_auth=False`.
+- **Caveat:** Frontend `postJson()` does not currently send API keys automatically, requiring loopback auth relaxation or proxy header injection during browser control.
+- **Related Diagrams:** [[Canvas/PULSE Backend Dependency Graph.canvas]] · [[Canvas/Infrastructure and Execution.canvas]]
+
 ## Code Surface & Environment
 
 - **Classes / Types:** None

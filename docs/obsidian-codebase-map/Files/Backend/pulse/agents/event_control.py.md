@@ -35,7 +35,12 @@ tags:
 
 ## Classification Basis
 
-- Active backend application, package config, tests, or contract ledger
+- Active Agent 01 race control & session status classifier
+
+## Purpose, Algorithm & Runtime Role
+
+- Subscribes to `RACE_CONTROL`, `TRACK_STATUS`, `SESSION_STATUS`, and `INCIDENT` events; parses FIA/timing strings (`SC`, `VSC`, `RED FLAG`, `TRACK CLEAR`, `PENALTY`, `RETIRED`, `DRS`) into structured `RACE_EVENT_LIFECYCLE` / `DRIVER_EVENT_EXPOSURE` findings emitted to `Agent 05`.
+- **Related Diagrams:** [[Canvas/Multi-Agent Architecture.canvas]] · [[Canvas/Runtime Pipeline Flow.canvas]]
 
 ## Code Surface & Environment
 
