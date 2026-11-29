@@ -1,0 +1,170 @@
+{
+  "nodes": [
+    {
+      "id": "title",
+      "x": 0,
+      "y": -140,
+      "width": 480,
+      "height": 80,
+      "type": "text",
+      "text": "## SIA Verification Architecture\nPost-migration verified graph",
+      "color": "4"
+    },
+    {
+      "id": "n0",
+      "x": -420,
+      "y": 0,
+      "width": 360,
+      "height": 170,
+      "type": "file",
+      "file": "Files/SIA/sia_core/algebra.py.md",
+      "color": "1"
+    },
+    {
+      "id": "n1",
+      "x": 0,
+      "y": 0,
+      "width": 360,
+      "height": 170,
+      "type": "file",
+      "file": "Files/SIA/sia_core/model.py.md",
+      "color": "2"
+    },
+    {
+      "id": "n2",
+      "x": 420,
+      "y": 0,
+      "width": 360,
+      "height": 170,
+      "type": "file",
+      "file": "Files/SIA/sia_core/contract.py.md",
+      "color": "3"
+    },
+    {
+      "id": "n3",
+      "x": -420,
+      "y": 220,
+      "width": 360,
+      "height": 170,
+      "type": "file",
+      "file": "Files/SIA/sia_core/evaluator.py.md",
+      "color": "4"
+    },
+    {
+      "id": "n4",
+      "x": 0,
+      "y": 220,
+      "width": 360,
+      "height": 170,
+      "type": "file",
+      "file": "Files/SIA/sia_core/engine.py.md",
+      "color": "5"
+    },
+    {
+      "id": "n5",
+      "x": 420,
+      "y": 220,
+      "width": 360,
+      "height": 170,
+      "type": "file",
+      "file": "Files/SIA/sia_core/verdict.py.md",
+      "color": "1"
+    },
+    {
+      "id": "n6",
+      "x": -420,
+      "y": 440,
+      "width": 360,
+      "height": 170,
+      "type": "file",
+      "file": "Files/SIA/sia_core/wal.py.md",
+      "color": "2"
+    },
+    {
+      "id": "n7",
+      "x": 0,
+      "y": 440,
+      "width": 360,
+      "height": 170,
+      "type": "file",
+      "file": "Files/Backend/pulse/integrity/bridge.py.md",
+      "color": "3"
+    },
+    {
+      "id": "n8",
+      "x": 420,
+      "y": 440,
+      "width": 360,
+      "height": 170,
+      "type": "file",
+      "file": "Files/CALIBRE/admission.py.md",
+      "color": "4"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "fromNode": "n0",
+      "toNode": "n3",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "LATTICE"
+    },
+    {
+      "id": "e2",
+      "fromNode": "n1",
+      "toNode": "n3",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ATOMS"
+    },
+    {
+      "id": "e3",
+      "fromNode": "n2",
+      "toNode": "n3",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "DEC"
+    },
+    {
+      "id": "e4",
+      "fromNode": "n3",
+      "toNode": "n4",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "EVAL"
+    },
+    {
+      "id": "e5",
+      "fromNode": "n4",
+      "toNode": "n5",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "VERDICT"
+    },
+    {
+      "id": "e6",
+      "fromNode": "n4",
+      "toNode": "n6",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "PERSIST"
+    },
+    {
+      "id": "e7",
+      "fromNode": "n7",
+      "toNode": "n4",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "PULSE_BRIDGE"
+    },
+    {
+      "id": "e8",
+      "fromNode": "n8",
+      "toNode": "n1",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "ADMISSION"
+    }
+  ]
+}

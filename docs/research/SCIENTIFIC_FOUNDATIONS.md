@@ -2,7 +2,7 @@
 
 **Status:** Canonical Authoritative Reference (Phase J Release-Candidate Validated)  
 **Scope:** SIA Research Contribution, Epistemic Lattice vs Multidimensional Projections, Statistical F1 Domain Semantics, Expanded Corpus (`2021–2024`), and Evidence Matrix  
-**Modules:** [`sia_core_v3/sia_core/`](../../sia_core_v3/sia_core/engine.py), [`backend/pulse/agents/`](../../backend/pulse/agents/fusion.py), [`backend/pulse/analytics/pace_and_tyre.py`](../../backend/pulse/analytics/pace_and_tyre.py)
+**Modules:** [`sia_core_v3/sia_core/`](../../main/sia_core_v3/sia_core/engine.py), [`backend/pulse/agents/`](../../main/backend/pulse/agents/fusion.py), [`backend/pulse/analytics/pace_and_tyre.py`](../../main/backend/pulse/analytics/pace_and_tyre.py)
 
 ---
 
@@ -33,10 +33,10 @@ Ordinary **event sourcing** reproduces application state by replaying append log
 4. **Cross-Boundary Replay Equivalence:** Coupling RFC 8785 (`jcs()`) canonicalization and SQLite WAL checkpoints with Kafka/Flink manual offset commits preserves exact bit-identical `verdict_hash` continuity across crash recovery and deterministic replay.
 
 **Formal & Comparative Review of Scalar Collapse vs Multidimensional Lattices (Phase I/J):**
-Property-based verification in [`test_formal_invariants.py`](../../sia_core_v3/tests/test_formal_invariants.py) and Phase J's comparative projection tests in [`test_phase_j_sia_semantics.py`](../../sia_core_v3/tests/test_phase_j_sia_semantics.py) prove bounded distributive lattice axioms across all `and_state`, `or_state`, and `k_of_n_state` combinations while explicitly testing the two scalar masking boundaries:
+Property-based verification in [`test_formal_invariants.py`](../../main/sia_core_v3/tests/test_formal_invariants.py) and Phase J's comparative projection tests in [`test_phase_j_sia_semantics.py`](../../main/sia_core_v3/tests/test_phase_j_sia_semantics.py) prove bounded distributive lattice axioms across all `and_state`, `or_state`, and `k_of_n_state` combinations while explicitly testing the two scalar masking boundaries:
 1. **Missing vs Contradictory Evidence & Conjunction Masking:** Within single-slot evaluation, absent required roles yield `UNKNOWN` (`STALLED`/`DEGRADED` on hard expiration without voiding), whereas conflicting evidence yields `DEGRADED` (`CONSTRAINT_VIOLATION` / `UNRESOLVED_CONFLICT`). However, under `and_state(SUSPECT, UNKNOWN) == UNKNOWN` (occurring on compound contracts like `lap_time` `AND(lap_record, lap_start, session_t0)` when `lap_record` is `SUSPECT` and `session_t0` is missing), the scalar grade collapses to `UNKNOWN`.
 2. **Disjunction Masking (`or_state(DEGRADED, UNKNOWN) == UNKNOWN`):** A `DEGRADED` branch combined via `OR` with an `UNKNOWN` branch elevates to scalar `UNKNOWN` rather than flagging `DEGRADED`.
-3. **Multidimensional Fidelity Comparison (`_project_multidim`):** [`test_phase_j_sia_semantics.py`](../../sia_core_v3/tests/test_phase_j_sia_semantics.py) reconstructs `(availability, consistency, corroboration, finality)` vectors directly from `EvalOutput.content` (distinguishing `COMPLETE/PARTIAL/MISSING` availability, `AGREED/QUESTIONABLE/CONFLICTED` consistency, `INDEPENDENT/DEPENDENT_OR_SINGLE_POINT/UNCORROBORATED` depth, and `OPEN/FINAL` finality) without changing `algebra.py`. Updating downstream consumers (`ConsequenceFusionEngine`) to inspect `content` fields alongside scalar `integrity_state` captures full multidimensional precision without breaking kernel compatibility (`PULSE-ADR-010`).
+3. **Multidimensional Fidelity Comparison (`_project_multidim`):** [`test_phase_j_sia_semantics.py`](../../main/sia_core_v3/tests/test_phase_j_sia_semantics.py) reconstructs `(availability, consistency, corroboration, finality)` vectors directly from `EvalOutput.content` (distinguishing `COMPLETE/PARTIAL/MISSING` availability, `AGREED/QUESTIONABLE/CONFLICTED` consistency, `INDEPENDENT/DEPENDENT_OR_SINGLE_POINT/UNCORROBORATED` depth, and `OPEN/FINAL` finality) without changing `algebra.py`. Updating downstream consumers (`ConsequenceFusionEngine`) to inspect `content` fields alongside scalar `integrity_state` captures full multidimensional precision without breaking kernel compatibility (`PULSE-ADR-010`).
 
 **Architectural Verdict (`PULSE-ADR-010` Retained):** Replacing `algebra.py` with a 4D product lattice has **no genuine engineering advantage** because `EvalOutput.content` already exposes the complete orthogonal vector lossless of scalar rank (`roles`, `witnesses`, `envelope`, `resilience`, `finality_status`). Only `SCOPE_FIELDS` (`model.py`) retains F1 key names (`driver_id`, `lap_number`, `sector_number`, `zone_id`) for sub-session scopes; arbitrary non-F1 domains currently execute cleanly at `ScopeClass.SESSION` unless `SCOPE_FIELDS` is generalized.
 
@@ -59,7 +59,7 @@ All nine core SIA invariants are mechanically exercised across unit, adversarial
 | 9 | **Incremental vs. Full Verification Equivalence** | `verify_incremental()` produces identical boolean verification results and detects injected ledger tampering equivalently to full `verify()` | **PASS** |
 
 **Domain Independence & Supersession Boundaries:**  
-`sia_core_v3` passes an isolated Clinical ICU haemodynamic & sepsis fixture (`ScopeClass.SESSION`) with zero motorsport imports, and `test_phase_j_sia_semantics.py` verifies bitemporal `as_of(k)` read-only fidelity plus rejection of unauthorized/lower-priority contract supersession. However, direct inspection of `SCOPE_FIELDS` in [`sia_core_v3/sia_core/model.py`](../../sia_core_v3/sia_core/model.py) confirms that sub-session scope bindings (`DRIVER_SESSION`, `DRIVER_LAP`, `SECTOR`, `ZONE`) currently hardcode F1 key names (`driver_id`, `lap_number`, `sector_number`, `zone_id`). Arbitrary non-motorsport sub-session domains require either `ScopeClass.SESSION` or parameterizing `SCOPE_FIELDS`.
+`sia_core_v3` passes an isolated Clinical ICU haemodynamic & sepsis fixture (`ScopeClass.SESSION`) with zero motorsport imports, and `test_phase_j_sia_semantics.py` verifies bitemporal `as_of(k)` read-only fidelity plus rejection of unauthorized/lower-priority contract supersession. However, direct inspection of `SCOPE_FIELDS` in [`sia_core_v3/sia_core/model.py`](../../main/sia_core_v3/sia_core/model.py) confirms that sub-session scope bindings (`DRIVER_SESSION`, `DRIVER_LAP`, `SECTOR`, `ZONE`) currently hardcode F1 key names (`driver_id`, `lap_number`, `sector_number`, `zone_id`). Arbitrary non-motorsport sub-session domains require either `ScopeClass.SESSION` or parameterizing `SCOPE_FIELDS`.
 
 ---
 
@@ -67,7 +67,7 @@ All nine core SIA invariants are mechanically exercised across unit, adversarial
 
 ### 2.1 Finding Status Lifecycle (`backend/pulse/contracts.py`, `backend/pulse/agents/fusion.py`)
 
-Downstream multi-agent intelligence distinguishes **epistemic certainty** from **integrity alerts**. Under Phase I strict evidence semantics (`PULSE-ADR-012`), Agent 05 (`ConsequenceFusionEngine`) enforces a five-state lifecycle persisted atomically across [`backend/pulse/state/store.py`](../../backend/pulse/state/store.py) and rendered identically in [`frontend/src/types.ts`](../../frontend/src/types.ts):
+Downstream multi-agent intelligence distinguishes **epistemic certainty** from **integrity alerts**. Under Phase I strict evidence semantics (`PULSE-ADR-012`), Agent 05 (`ConsequenceFusionEngine`) enforces a five-state lifecycle persisted atomically across [`backend/pulse/state/store.py`](../../main/backend/pulse/state/store.py) and rendered identically in [`frontend/src/types.ts`](../../main/frontend/src/types.ts):
 
 - **`OBSERVED`**: Direct normalized measurement event with zero inferred model claims.
 - **`PROVISIONAL`**: Analytical output carrying uncalibrated priors (`PRIOR_UNMEASURED`), missing telemetry channels, insufficient sample count (`n < 5` or stint span `< 3` laps), or SIA `UNKNOWN` / `SUSPECT` evidence. **A missing SIA integrity alert is never treated as positive corroboration.**
@@ -77,7 +77,7 @@ Downstream multi-agent intelligence distinguishes **epistemic certainty** from *
 
 ### 2.2 Tri-State Clean-Air Estimation (`CleanAirStatus`)
 
-Previously, missing `interval_val` telemetry could silently fall through into clean-air lap training. Phase I enforces explicit tri-state classification via `resolve_clean_air_status()` in [`backend/pulse/analytics/pace_and_tyre.py`](../../backend/pulse/analytics/pace_and_tyre.py):
+Previously, missing `interval_val` telemetry could silently fall through into clean-air lap training. Phase I enforces explicit tri-state classification via `resolve_clean_air_status()` in [`backend/pulse/analytics/pace_and_tyre.py`](../../main/backend/pulse/analytics/pace_and_tyre.py):
 - **`CLEAN_AIR_CONFIRMED`**: Explicit positive interval telemetry satisfies the clean-air threshold (`interval >= threshold`). Only confirmed clean-air laps update `RollingCleanAirPaceEstimator` baselines and clean degradation fits.
 - **`TRAFFIC_AFFECTED`**: Positive interval below threshold indicates aerodynamic wake / traffic interaction.
 - **`CLEAN_AIR_UNKNOWN`**: Missing, null, or corrupted `interval_val`. Explicitly excluded from clean-air baseline training and marked uncertain in downstream stint diagnostics.
@@ -91,7 +91,7 @@ Previously, missing `interval_val` telemetry could silently fall through into cl
 
 ## 3. Historical F1 Controversy Corpus (`2021–2024`)
 
-PULSE evaluates integrity patterns against ten real-world Formula 1 incidents strictly separating **documented FIA/timing facts** from **disputed interpretations**. Full narrative dossiers and FIA document citations are archived in [`reports/historical/F1_CONTROVERSY_CORPUS.md`](../../reports/historical/F1_CONTROVERSY_CORPUS.md).
+PULSE evaluates integrity patterns against ten real-world Formula 1 incidents strictly separating **documented FIA/timing facts** from **disputed interpretations**. Full narrative dossiers and FIA document citations are archived in [`reports/historical/F1_CONTROVERSY_CORPUS.md`](../../legacy/historical_documents/F1_CONTROVERSY_CORPUS.md).
 
 | # | Grand Prix & Circuit | Date | Primary Evidentiary Dimension | Contracts Tested | Acquisition / Cache Status |
 |---:|---|---|---|---|---|
@@ -114,7 +114,7 @@ Per Section 4.5 (Research Integrity), every analytical and formal claim in PULSE
 
 | Claim Statement | Evidence Classification | Direct Basis / Location |
 |---|---|---|
-| Bounded distributive lattice axioms (`and`, `or`, `k_of_n`), scalar masking vs multidimensional `EvalOutput.content` fidelity, unauthorized supersession block, `verify_incremental` equivalence, transitive origin closure, and pre-finality quarantine | **Experimentally Demonstrated** | [`test_formal_invariants.py`](../../sia_core_v3/tests/test_formal_invariants.py), [`test_phase_j_sia_semantics.py`](../../sia_core_v3/tests/test_phase_j_sia_semantics.py) |
+| Bounded distributive lattice axioms (`and`, `or`, `k_of_n`), scalar masking vs multidimensional `EvalOutput.content` fidelity, unauthorized supersession block, `verify_incremental` equivalence, transitive origin closure, and pre-finality quarantine | **Experimentally Demonstrated** | [`test_formal_invariants.py`](../../main/sia_core_v3/tests/test_formal_invariants.py), [`test_phase_j_sia_semantics.py`](../../main/sia_core_v3/tests/test_phase_j_sia_semantics.py) |
 | Expanded **17-race `2021–2024` generalization** (zero-tuning unseen `2023–2024` `MAE = 0.5288s [0.4855, 0.5740]`, `PI95 = 94.41% [93.69%, 95.12%]`; LORO-16 `0.5239s [0.4882, 0.5595]`, `PI95 = 94.28%`; dry `94.72%`, post-restart `0.7616s vs 2.2101s` legacy) with `2,000`-rep stint/session block bootstrap (`lag-1 resid ACF = +0.38..+0.40`) | **Experimentally Demonstrated** *(with explicit limits on steady dry green laps vs `previous_lap` MAE & wet `PI95 91.28%` under-coverage)* | [`phase_j_generalization.json`](../../reports/benchmarks/phase_j_generalization.json), [`baseline_comparison.json`](../../reports/benchmarks/baseline_comparison.json) |
 | Empirical-Bayes shrinkage improves stint degradation MAE (`0.6851s -> 0.4772s`, `n=277` laps), and compound + track-evolution + clean-air filtering each contribute measurable RMSE/MAE reduction | **Experimentally Demonstrated** | [`ablation_study.json`](../../reports/benchmarks/ablation_study.json) |
 | Uncontended cold replay `seek(36321)` averages `14.98s` (`std=0.25s`, `89.04%` SIA+WAL sync, `1.64s` without SIA), `0.33s–1.16s` warm seek, `0.75s` SQLite WAL restart (`625/625` exact hashes); reconciles `14.69s` vs `70.88s` contended throttling | **Experimentally Demonstrated** | [`phase_j_replay_benchmarks.json`](../../reports/benchmarks/phase_j_replay_benchmarks.json), [`phase_i_replay_benchmarks.json`](../../reports/benchmarks/phase_i_replay_benchmarks.json) |

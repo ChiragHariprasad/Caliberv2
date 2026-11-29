@@ -11,9 +11,9 @@ PULSE strictly enforces empirical provenance tracking across every stored datase
 | **Offline Cached FastF1 Sessions** (`data/fastf1_cache/`) | **6 complete race datasets (`2021–2022`)** with lap times, weather, compounds & track status: `2021 Britain` (949 valid laps), `2021 Belgium` (58 laps), `2021 Saudi Arabia` (802 laps), `2021 Abu Dhabi` (998 laps), `2022 Monaco` (1,158 laps), `2022 Japan` (485 laps) | Calibration/holdout pace validation, LORO cross-validation, ablation studies, causal interval reconstruction | Reconstructed intervals from `LapStartTime`; never labeled as live official FIA feeds |
 | **Offline Cached OpenF1 Historical Sessions** (`data/openf1_cache/`) | **11 complete race JSON bundles (`2023–2024`)** fetched via free public historical OpenF1 REST API (`/laps`, `/stints`, `/pit`, `/weather`, `/race_control`, `/drivers`): `2023` (`Austria` 1,351 valid laps, `Great Britain` 970, `Netherlands` 1,323, `Singapore` 1,083, `Japan` 878); `2024` (`Saudi Arabia` 900, `Monaco` 1,217, `Canada` 1,267, `Great Britain` 959, `Monza` 1,008, `Brazil` 1,116) | Unseen external `2023–2024` zero-tuning holdout, 15-fold walk-forward, 16-race LORO, and wet/compound/SC stratifications | Loaded strictly offline from `data/openf1_cache/*.json`; intervals reconstructed causally in crossing order from prior same-lap cars; `2023 Monaco` excluded due to missing `/pit`; never labeled live official FIA feeds |
 | **Summary Historical Metadata** (`data/f1_corpus/2023_*`, `2024_*`) | 4 directories (`Australia`, `Austria`, `Las Vegas`, `United States 2024`) containing Jolpica summary metadata (`0` per-lap `lap_time_seconds` rows) | Metadata & incident cross-reference only | Excluded from lap-time pace modeling (`valid_lt = 0`) |
-| **Replay Capture Archives** (`captures/*/envelopes.jsonl`) | Pre-recorded race & stress-test streams (`f1-2023-silverstone-race` `72,642` events, `f1-2026-monaco-sim` `72,926` events, `f1-2026-suzuka-race` `72,617` events, etc.) | Pipeline throughput, deterministic replay, SIA chain & UI testing | Explicitly marked `SYNTHETIC` / `REPLAY` / `LAB` via [registry.py](../backend/pulse/sessions/registry.py) |
+| **Replay Capture Archives** (`captures/*/envelopes.jsonl`) | Pre-recorded race & stress-test streams (`f1-2023-silverstone-race` `72,642` events, `f1-2026-monaco-sim` `72,926` events, `f1-2026-suzuka-race` `72,617` events, etc.) | Pipeline throughput, deterministic replay, SIA chain & UI testing | Explicitly marked `SYNTHETIC` / `REPLAY` / `LAB` via [registry.py](../main/backend/pulse/sessions/registry.py) |
 
-**Epistemic Output Taxonomy ([contracts.py](../backend/pulse/contracts.py)):**
+**Epistemic Output Taxonomy ([contracts.py](../main/backend/pulse/contracts.py)):**
 - `OBSERVED`: Raw timing/telemetry measurement verified as received (`Interpretation.OBSERVED`, `FindingStatus.OBSERVED`).
 - `CALCULATED / DERIVED`: Mathematical transformation of observed inputs with explicit sample count and standard error (`Interpretation.DERIVED`).
 - `INFERRED`: Latent classification such as dirty-air traffic impedance (`Interpretation.INFERRED`).
@@ -34,7 +34,7 @@ Clean-air baseline estimation cannot assume missing interval telemetry equals fr
 
 ## 3. Causal Pace, Fuel Degradation & Strategy Modeling Scope
 
-1. **Pace Prediction ([pace_and_tyre.py](../backend/pulse/analytics/pace_and_tyre.py)):**
+1. **Pace Prediction ([pace_and_tyre.py](../main/backend/pulse/analytics/pace_and_tyre.py)):**
    - **Strict Causality:** On every lap `t`, `predict_baseline(target_lap=t)` runs *strictly before* `observe_lap(lap_number=t)`. Future laps `> t` never influence predictions at `<= t` (`test_zero_future_leakage_across_all_6_baselines`).
    - **Fuel Assumption Boundaries:** Uses generic `100 kg` usable race fuel distributed uniformly over `total_laps` at fixed `0.035 s/kg` (`[0.045, 0.095] s/lap`), falling back to `0.060 s/lap` (`GENERIC_FUEL_PRIOR`) when race distance `< 15` or unknown. Exact car/engine lift-and-coast fuel maps are unavailable in public timing feeds and therefore modeled only via explicit uncertainty bounds rather than over-parameterized unidentifiable regressions.
    - **Fast Regime Recovery (Phase I):** When returning from slow standing restarts or Safety Car periods (`lap_sec < cur_med - 6.0s`), `stint_laps` resets cleanly rather than averaging a `160s` restart lap with a `92.8s` flying lap, and `_advance_track_evo` ignores >`5.0s` field discontinuities so unflagged restarts do not corrupt track-evolution state.
@@ -45,7 +45,7 @@ Clean-air baseline estimation cannot assume missing interval telemetry equals fr
 
 ---
 
-## 4. Scientific Validation Protocol ([baseline_comparison.py](../backend/pulse/analytics/baseline_comparison.py) & [generalization_phase_j.py](../backend/pulse/analytics/generalization_phase_j.py))
+## 4. Scientific Validation Protocol ([baseline_comparison.py](../main/backend/pulse/analytics/baseline_comparison.py) & [generalization_phase_j.py](../main/backend/pulse/analytics/generalization_phase_j.py))
 
 All 6 pace baselines are evaluated strictly causally (`predict_baseline()` prior to `observe_lap()`) over **green-flag, non-pit, `CLEAN_AIR_CONFIRMED` flying laps (`lap >= 2`)**:
 - **Calibration / Development Split:** `2021 British GP`, `2021 Saudi Arabian GP`, `2022 Monaco GP` *(Phase I `fast_restart_recovery` and conformal parameters set here only)*.

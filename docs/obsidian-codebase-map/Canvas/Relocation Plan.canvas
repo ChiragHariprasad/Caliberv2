@@ -1,0 +1,126 @@
+{
+  "nodes": [
+    {
+      "id": "title",
+      "x": 0,
+      "y": -140,
+      "width": 480,
+      "height": 80,
+      "type": "text",
+      "text": "## Relocation Plan & Verification\nPost-migration verified graph",
+      "color": "4"
+    },
+    {
+      "id": "n0",
+      "x": -420,
+      "y": 0,
+      "width": 360,
+      "height": 170,
+      "type": "file",
+      "file": "12 - Relocation Mapping.md",
+      "color": "1"
+    },
+    {
+      "id": "n1",
+      "x": 0,
+      "y": 0,
+      "width": 360,
+      "height": 170,
+      "type": "file",
+      "file": "Audit/Relocation Manifest.csv",
+      "color": "2"
+    },
+    {
+      "id": "n2",
+      "x": 420,
+      "y": 0,
+      "width": 360,
+      "height": 170,
+      "type": "file",
+      "file": "Audit/Classification Ledger.csv",
+      "color": "3"
+    },
+    {
+      "id": "n3",
+      "x": -420,
+      "y": 220,
+      "width": 360,
+      "height": 170,
+      "type": "file",
+      "file": "Classification/Main Needed.md",
+      "color": "4"
+    },
+    {
+      "id": "n4",
+      "x": 0,
+      "y": 220,
+      "width": 360,
+      "height": 170,
+      "type": "file",
+      "file": "Classification/Redundant.md",
+      "color": "5"
+    },
+    {
+      "id": "n5",
+      "x": 420,
+      "y": 220,
+      "width": 360,
+      "height": 170,
+      "type": "file",
+      "file": "Classification/Legacy.md",
+      "color": "1"
+    },
+    {
+      "id": "n6",
+      "x": -420,
+      "y": 440,
+      "width": 360,
+      "height": 170,
+      "type": "file",
+      "file": "Classification/Unresolved.md",
+      "color": "2"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "fromNode": "n0",
+      "toNode": "n1",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "EVIDENCE"
+    },
+    {
+      "id": "e2",
+      "fromNode": "n0",
+      "toNode": "n2",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "CLASSIFIES"
+    },
+    {
+      "id": "e3",
+      "fromNode": "n1",
+      "toNode": "n3",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "MAIN"
+    },
+    {
+      "id": "e4",
+      "fromNode": "n1",
+      "toNode": "n4",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "REDUNDANT"
+    },
+    {
+      "id": "e5",
+      "fromNode": "n1",
+      "toNode": "n5",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "LEGACY"
+    }
+  ]
+}

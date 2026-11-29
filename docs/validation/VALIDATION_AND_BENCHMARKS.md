@@ -28,8 +28,8 @@ Executed against the live 3-broker KRaft + Apache Flink 1.18.1 cluster (`kafka-1
 
 ## 2. Scientific Generalization (`2021–2024`, 17 Races) & Uncertainty Analysis
 
-**Scripts:** [`scripts/run_baseline_comparison.py`](../../scripts/run_baseline_comparison.py), [`scripts/run_phase_j_generalization.py`](../../scripts/run_phase_j_generalization.py)  
-**Modules:** [`baseline_comparison.py`](../../backend/pulse/analytics/baseline_comparison.py), [`generalization_phase_j.py`](../../backend/pulse/analytics/generalization_phase_j.py)  
+**Scripts:** [`scripts/run_baseline_comparison.py`](../../main/scripts/run_baseline_comparison.py), [`scripts/run_phase_j_generalization.py`](../../main/scripts/run_phase_j_generalization.py)  
+**Modules:** [`baseline_comparison.py`](../../main/backend/pulse/analytics/baseline_comparison.py), [`generalization_phase_j.py`](../../main/backend/pulse/analytics/generalization_phase_j.py)  
 **Corpus:** **6** offline FastF1 races (`2021–2022`: British, Saudi Arabia, Monaco, Abu Dhabi, Japan, Belgium SC) + **11** offline OpenF1 races (`2023–2024`: `2023` Austria/Britain/Netherlands/Singapore/Japan; `2024` Saudi Arabia/Monaco/Canada/Britain/Monza/Brazil) = **17 races** (`16` full green-lap races + `2021` Belgium edge case).
 
 ### 2.1 LORO-5 Reconciliation (`n=1,560`, `PI95 = 93.91%`) & Correlated-Error CIs (`phase_j_generalization.json`)
@@ -66,7 +66,7 @@ Within-stint lap residuals are positively autocorrelated (`lag-1 signed residual
 
 ## 3. Cold Replay Reconciliation & Recovery (`phase_j_replay_benchmarks.json`)
 
-**Session:** `f1-2023-silverstone-race` (`72,642` events, target `36,321`) · **Scripts:** [`benchmark_phase_j_replay.py`](../../scripts/benchmark_phase_j_replay.py), [`profile_cold_seek.py`](../../scripts/profile_cold_seek.py)
+**Session:** `f1-2023-silverstone-race` (`72,642` events, target `36,321`) · **Scripts:** [`benchmark_phase_j_replay.py`](../../main/scripts/benchmark_phase_j_replay.py), [`profile_cold_seek.py`](../../main/scripts/profile_cold_seek.py)
 
 1. **7-Boundary Decomposition (`N=3` Clean Uncontended Trials):**
    - Python startup & imports: **`0.660s`**
@@ -78,13 +78,13 @@ Within-stint lap residuals are positively autocorrelated (`lag-1 signed residual
    - **Process Restart WAL Recovery (`SIAWALStore`):** **`0.7465s`** restoring all `625` decisions (`2,873` atoms, `303` facts) with **`0` hash mismatches (`exact_hash_match_with_cold_seek = True`)**.
    - **Live Uvicorn HTTP Round-Trips:** startup ready `3.3533s`, `switch_session` `2.2611s`, cold `seek(4500)` `1.1103s`, `4500 -> 36321` `13.8058s`, warm `18000` `0.2687s`.
 2. **Root Cause of `14.69s` vs `70.88s` Discrepancy & Performance Target:**
-   Back-to-back CPU-heavy Python subprocess loops trigger OS CPU thermal/frequency throttling under contention (`32s–81s` observed under contended Phase J probes; `70.88s mean` across `5` back-to-back Phase I subprocess trials), whereas isolated uncontended runs complete in `14.69s–15.47s`. Consequently, [`frontend/src/api.ts`](../../frontend/src/api.ts) sets the `seekReplay` HTTP timeout to **`120s`** so worst-case uncached cold mid-race seeks never abort prematurely, while warm keyframe targets remain **`< 1.5s`** once populated.
+   Back-to-back CPU-heavy Python subprocess loops trigger OS CPU thermal/frequency throttling under contention (`32s–81s` observed under contended Phase J probes; `70.88s mean` across `5` back-to-back Phase I subprocess trials), whereas isolated uncontended runs complete in `14.69s–15.47s`. Consequently, [`frontend/src/api.ts`](../../main/frontend/src/api.ts) sets the `seekReplay` HTTP timeout to **`120s`** so worst-case uncached cold mid-race seeks never abort prematurely, while warm keyframe targets remain **`< 1.5s`** once populated.
 
 ---
 
 ## 4. Sustained 3-Broker Kafka & Flink E2E Validation (`phase_j_kafka_sustained.json`)
 
-**Script:** [`scripts/benchmark_phase_j_kafka_sustained.py`](../../scripts/benchmark_phase_j_kafka_sustained.py) · **Chaos Suite:** [`test_kafka_integration_t1_t10.py`](../../backend/tests/test_kafka_integration_t1_t10.py) (`10/10` pass, `61.00s`)
+**Script:** [`scripts/benchmark_phase_j_kafka_sustained.py`](../../main/scripts/benchmark_phase_j_kafka_sustained.py) · **Chaos Suite:** [`test_kafka_integration_t1_t10.py`](../../main/backend/tests/test_kafka_integration_t1_t10.py) (`10/10` pass, `61.00s`)
 
 | Measurement Tier & Probe | Observed Phase J Result | Integrity / Resource Bounds |
 |---|---|---|

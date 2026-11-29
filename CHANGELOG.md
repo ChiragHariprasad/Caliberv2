@@ -52,8 +52,8 @@ All notable architectural, scientific, security, optimization, and documentation
   - Verified raw broker 3-broker KRaft + Flink v3 (`36/36` subtasks) ingestion/drain metrics via `scripts/benchmark_kafka_sustained.py` (`12,320.9 msg/s` batch sweep, `10,585.9 msg/s` 3-session concurrent fan-in, `18,000` lag drained to `0` at `3,791 msg/s`, `0` dedup violations, `+18.63 MB` RSS; separated from E2E analytics throughput in Phase J `232f9a3`) and `10/10` live `T1–T10` failover tests.
 
 - **`docs` (`f5fbc6a` Stage 8/10 Consolidation):**
-  - Consolidated `24+` scattered Markdown files into a single canonical `12`-file documentation hierarchy indexed in [`docs/DOCUMENTATION_INDEX.md`](docs/DOCUMENTATION_INDEX.md), preserving legacy records read-only in [`reports/historical/INDEX.md`](reports/historical/INDEX.md).
-  - Documented claim-level Google Patents prior-art comparisons (`9` primary verified US patents + `US20080036587A1`) and Indian Section 3(k) / `2025` CRI Guidelines assessment in [`docs/research/RESEARCH_AND_PRIOR_ART.md`](docs/research/RESEARCH_AND_PRIOR_ART.md), enforced by [`scripts/check_docs.py`](scripts/check_docs.py).
+  - Consolidated `24+` scattered Markdown files into a single canonical `12`-file documentation hierarchy indexed in [`docs/DOCUMENTATION_INDEX.md`](docs/DOCUMENTATION_INDEX.md), preserving legacy records read-only in [`reports/historical/INDEX.md`](legacy/historical_documents/INDEX.md).
+  - Documented claim-level Google Patents prior-art comparisons (`9` primary verified US patents + `US20080036587A1`) and Indian Section 3(k) / `2025` CRI Guidelines assessment in [`docs/research/RESEARCH_AND_PRIOR_ART.md`](docs/research/RESEARCH_AND_PRIOR_ART.md), enforced by [`scripts/check_docs.py`](main/scripts/check_docs.py).
   - Completed Stage 9 final verification: **`460 passed, 0 failed, 0 skipped`** (`450` non-T2 across `sia_core_v3`/`calibre_core`/`backend` in `322.16s` + `10` live 3-broker `T1–T10` failover tests in `56.92s`), Vite build (`60` modules in `2.69s`), `70/70` Kafka topic verification (`0` drift), and `check_docs.py` (`12/12` canonical docs clean).
 
 ---

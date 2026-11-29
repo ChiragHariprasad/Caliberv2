@@ -154,15 +154,15 @@ flowchart TD
 
 | Component | Path | Responsibility |
 | :--- | :--- | :--- |
-| SIA Core Engine | [sia_core_v3/](../../sia_core_v3/sia_core/__init__.py) | Pure domain-configurable integrity algebra, bitemporal timelines, SHA-256 JCS hash chains, SQLite WAL & quarantine |
-| Legacy Kernel Tests | [calibre_core/](../../calibre_core/__init__.py) | Historical provenance bundles, durable manifest tests, controversy replay regressions |
-| Analytics Models | [pace_and_tyre.py](../../backend/pulse/analytics/pace_and_tyre.py), [baseline_comparison.py](../../backend/pulse/analytics/baseline_comparison.py) | Causal rolling clean-air pace, fuel-compensated tyre degradation, advisory pit simulator, 6-baseline LORO evaluator |
-| Specialist Agents 01-05 | [backend/pulse/agents/](../../backend/pulse/agents/fusion.py) | Event control, track state, vehicle response, tyre strategy, strict epistemic consequence fusion |
-| SIA Bridge & Agent 06 | [backend/pulse/integrity/](../../backend/pulse/integrity/agent.py) | Maps canonical events into SIA contracts/decisions and publishes `INTEGRITY_ASSESSMENT` findings |
-| Kafka & Flink Layer | [backend/pulse/stream/](../../backend/pulse/stream/kafka_io.py) | 70-topic cluster topology manager, `DriverSlots` partitioner, Flink SQL v3 lifecycle manager, EOS consumer |
-| State & Replay | [store.py](../../backend/pulse/state/store.py), [controller.py](../../backend/pulse/replay/controller.py) | Deterministic checkpointed seek (`120s` client timeout), atomic SSE fan-out (`max_sse_listeners=64`), session isolation |
-| REST API & Security | [router.py](../../backend/pulse/api/router.py), [security.py](../../backend/pulse/api/security.py), [config.py](../../backend/pulse/config.py) | Fail-closed startup/runtime posture guard, CORS allowlist, mandatory non-dev/shared-demo `PULSE_API_KEY`, regex session validation |
-| Frontend Cockpit | [frontend/src/](../../frontend/src/App.tsx) | React 19 + TypeScript UI for Trackside Mission Control, Integrity Matrix, SIA Logic Lab, Agents & Replay Audit |
+| SIA Core Engine | [sia_core_v3/](../../main/sia_core_v3/sia_core/__init__.py) | Pure domain-configurable integrity algebra, bitemporal timelines, SHA-256 JCS hash chains, SQLite WAL & quarantine |
+| Legacy Kernel Tests | [calibre_core/](../../main/calibre_core/__init__.py) | Historical provenance bundles, durable manifest tests, controversy replay regressions |
+| Analytics Models | [pace_and_tyre.py](../../main/backend/pulse/analytics/pace_and_tyre.py), [baseline_comparison.py](../../main/backend/pulse/analytics/baseline_comparison.py) | Causal rolling clean-air pace, fuel-compensated tyre degradation, advisory pit simulator, 6-baseline LORO evaluator |
+| Specialist Agents 01-05 | [backend/pulse/agents/](../../main/backend/pulse/agents/fusion.py) | Event control, track state, vehicle response, tyre strategy, strict epistemic consequence fusion |
+| SIA Bridge & Agent 06 | [backend/pulse/integrity/](../../main/backend/pulse/integrity/agent.py) | Maps canonical events into SIA contracts/decisions and publishes `INTEGRITY_ASSESSMENT` findings |
+| Kafka & Flink Layer | [backend/pulse/stream/](../../main/backend/pulse/stream/kafka_io.py) | 70-topic cluster topology manager, `DriverSlots` partitioner, Flink SQL v3 lifecycle manager, EOS consumer |
+| State & Replay | [store.py](../../main/backend/pulse/state/store.py), [controller.py](../../main/backend/pulse/replay/controller.py) | Deterministic checkpointed seek (`120s` client timeout), atomic SSE fan-out (`max_sse_listeners=64`), session isolation |
+| REST API & Security | [router.py](../../main/backend/pulse/api/router.py), [security.py](../../main/backend/pulse/api/security.py), [config.py](../../main/backend/pulse/config.py) | Fail-closed startup/runtime posture guard, CORS allowlist, mandatory non-dev/shared-demo `PULSE_API_KEY`, regex session validation |
+| Frontend Cockpit | [frontend/src/](../../main/frontend/src/App.tsx) | React 19 + TypeScript UI for Trackside Mission Control, Integrity Matrix, SIA Logic Lab, Agents & Replay Audit |
 
 ---
 

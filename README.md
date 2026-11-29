@@ -45,7 +45,7 @@ See the full architecture guides in [`docs/DOCUMENTATION_INDEX.md`](docs/DOCUMEN
 Ensure Docker containers (`kafka-1`, `kafka-2`, `kafka-3`, `calibre-flink-jobmanager`, `calibre-flink-taskmanager`) are healthy, then verify topics and start the backend & frontend:
 
 ```powershell
-$env:PYTHONPATH="E:\Caliberv2;E:\Caliberv2\backend;E:\Caliberv2\sia_core_v3"
+$env:PYTHONPATH="E:\Caliberv2;E:\Caliberv2\main;E:\Caliberv2\main\backend;E:\Caliberv2\main\sia_core_v3"
 python -m pulse.stream.kafka_io --ensure --verify
 $env:PULSE_TRANSPORT_MODE="KAFKA"
 python -m uvicorn pulse.main:app --host 127.0.0.1 --port 8000 --log-level info
@@ -53,7 +53,7 @@ python -m uvicorn pulse.main:app --host 127.0.0.1 --port 8000 --log-level info
 
 ### Option B — Local Simulator Mode (Zero External Broker)
 ```powershell
-$env:PYTHONPATH="E:\Caliberv2;E:\Caliberv2\backend;E:\Caliberv2\sia_core_v3"
+$env:PYTHONPATH="E:\Caliberv2;E:\Caliberv2\main;E:\Caliberv2\main\backend;E:\Caliberv2\main\sia_core_v3"
 $env:PULSE_TRANSPORT_MODE="SIMULATOR"
 python -m uvicorn pulse.main:app --host 127.0.0.1 --port 8000 --log-level info
 ```
@@ -70,17 +70,17 @@ npm run preview
 ## Running Verification & Benchmarks
 
 ```powershell
-$env:PYTHONPATH="E:\Caliberv2;E:\Caliberv2\backend;E:\Caliberv2\sia_core_v3"
+$env:PYTHONPATH="E:\Caliberv2;E:\Caliberv2\main;E:\Caliberv2\main\backend;E:\Caliberv2\main\sia_core_v3"
 # 1. Non-chaos core suites (SIA formal invariants, contracts, API/security, scientific evaluation, replay/durability)
-pytest sia_core_v3/tests calibre_core/tests backend/tests --ignore=backend/tests/test_kafka_integration_t1_t10.py -v --tb=short
+pytest main/sia_core_v3/tests main/calibre_core/tests main/backend/tests --ignore=main/backend/tests/test_kafka_integration_t1_t10.py -v --tb=short
 
 # 2. Live 3-broker Kafka failover & EOS integration suite (requires healthy Docker cluster)
-pytest backend/tests/test_kafka_integration_t1_t10.py -v --tb=short
+pytest main/backend/tests/test_kafka_integration_t1_t10.py -v --tb=short
 
 # 3. Reproducible 6-race + 17-race (2021-2024) scientific baseline & generalization suites
-python scripts/run_baseline_comparison.py
-python scripts/run_phase_j_generalization.py
+python main/scripts/run_baseline_comparison.py
+python main/scripts/run_phase_j_generalization.py
 
 # 4. Documentation consistency audit
-python scripts/check_docs.py
+python main/scripts/check_docs.py
 ```

@@ -46,9 +46,9 @@ Driver-scoped telemetry preserves strict causal lap/segment ordering per car wit
 
 ## 3. Complete Topic Catalogue (29 App Channels, 70 Catalogued Specs, 71 Live Runtime Topics)
 
-Why do [topics.py](../../backend/pulse/topics.py), `build_topic_catalogue()` (`--verify`), and live cluster topic counts differ?
-- [topics.py](../../backend/pulse/topics.py) (`ALL_TOPICS`) exports **29** primary application channel names (`RAW_TOPICS` 9, `NORMALISED_TOPICS` 5, `FEATURE_TOPICS` 3, `AGENT_TOPICS` 6, `INTELLIGENCE_TOPICS` 4, `OPS_TOPICS` 2).
-- [kafka_io.py](../../backend/pulse/stream/kafka_io.py) (`build_topic_catalogue()`, verified `70/70` against live cluster via `python -m pulse.stream.kafka_io --verify`) provisions **70** `TopicSpec` entries: **`41` `calibre.*`** legacy/compat/DLQ topics (`calibre.dlq` included) plus **`29` `pulse.*`** topics (`28` from `topics.py` plus `pulse.dlq`).
+Why do [topics.py](../../main/backend/pulse/topics.py), `build_topic_catalogue()` (`--verify`), and live cluster topic counts differ?
+- [topics.py](../../main/backend/pulse/topics.py) (`ALL_TOPICS`) exports **29** primary application channel names (`RAW_TOPICS` 9, `NORMALISED_TOPICS` 5, `FEATURE_TOPICS` 3, `AGENT_TOPICS` 6, `INTELLIGENCE_TOPICS` 4, `OPS_TOPICS` 2).
+- [kafka_io.py](../../main/backend/pulse/stream/kafka_io.py) (`build_topic_catalogue()`, verified `70/70` against live cluster via `python -m pulse.stream.kafka_io --verify`) provisions **70** `TopicSpec` entries: **`41` `calibre.*`** legacy/compat/DLQ topics (`calibre.dlq` included) plus **`29` `pulse.*`** topics (`28` from `topics.py` plus `pulse.dlq`).
 - The 29th `topics.py` entry, **`pulse.agent.integrity.findings.v1`**, is created dynamically by `KafkaBroker.ensure_topics()` on backend startup, bringing the active live broker topic set to **71** topics when the Integrity Agent runs.
 
 | Domain Tier | Source Inventory | Exact Active Topic Names | Partitions |
@@ -63,9 +63,9 @@ Why do [topics.py](../../backend/pulse/topics.py), `build_topic_catalogue()` (`-
 
 ## 4. Apache Flink SQL v3 Normalizer (`normalizer_job.sql`)
 
-[normalizer_job.sql](../../backend/pulse/stream/flink/jobs/normalizer_job.sql) replaces v2 (which omitted high-frequency position/car telemetry mappings into `driver_state`) with full 9-to-5 canonical normalization across all 9 raw topics:
+[normalizer_job.sql](../../main/backend/pulse/stream/flink/jobs/normalizer_job.sql) replaces v2 (which omitted high-frequency position/car telemetry mappings into `driver_state`) with full 9-to-5 canonical normalization across all 9 raw topics:
 - Filters malformed null identifiers inline (`WHERE event_id IS NOT NULL AND event_type IS NOT NULL`) and deduplicates by primary key (`WHERE row_num = 1`) into `pulse.norm.*` sinks (`kafka` / `upsert-kafka`) before downstream Python agents consume events. *(It does not route rejected rows into a separate Flink DLQ topic; consumer poison messages use `calibre.dlq`.)*
-- [manager.py](../../backend/pulse/stream/flink/manager.py) automatically inspects `http://localhost:8081/jobs/overview` on startup in `KAFKA` mode and ensures `pulse-canonical-normalizer-v3` is running.
+- [manager.py](../../main/backend/pulse/stream/flink/manager.py) automatically inspects `http://localhost:8081/jobs/overview` on startup in `KAFKA` mode and ensures `pulse-canonical-normalizer-v3` is running.
 
 ---
 
@@ -73,6 +73,6 @@ Why do [topics.py](../../backend/pulse/topics.py), `build_topic_catalogue()` (`-
 
 1. **Producer Idempotency & Compression:** `acks="all"`, `enable.idempotence=True`, `max.in.flight.requests.per.connection=5`, runtime default **`compression.type="gzip"`** (`CalibreProducer` and `KafkaBroker` — selected over `zstd` for Flink 1.18 Kafka SQL compatibility under `PULSE-ADR-015`). `zstd` is measured only in isolated Tier 1 Python broker sweeps.
 2. **Read-Committed Consumer & Manual Commit:** Consumer uses `isolation.level="read_committed"`, `enable.auto.commit=False`, explicit synchronous `commit(asynchronous=False)` only after batch processing completes.
-3. **Consumer Idempotent Sink:** [IdempotentVerdictSink](../../backend/pulse/stream/kafka_io.py) backs SQLite WAL primary key `(topic, partition, offset)` (`INSERT OR IGNORE`) — duplicate delivery on cooperative rebalance (`test_t4`, `test_t6`, and sustained runs) yields `0` duplicate verdicts.
+3. **Consumer Idempotent Sink:** [IdempotentVerdictSink](../../main/backend/pulse/stream/kafka_io.py) backs SQLite WAL primary key `(topic, partition, offset)` (`INSERT OR IGNORE`) — duplicate delivery on cooperative rebalance (`test_t4`, `test_t6`, and sustained runs) yields `0` duplicate verdicts.
 4. **Dead-Letter Queue:** Non-transient poison JSON/schema records caught by Python consumers publish asynchronously via `CalibreProducer.publish_dlq()` to `calibre.dlq` (with `pulse.dlq` provisioned in the topic catalogue) rather than halting partition progress (`test_t7`).
 5. **Broker Ingest vs Complete E2E Throughput (`phase_j_kafka_sustained.json`):** Isolated broker sweeps reach `73,662 msg/s` (`gzip`) to `83,809 msg/s` (`zstd`), 3-session concurrent fan-in reaches `30,569 msg/s`, and batched SQLite consumer draining reaches `18,471 msg/s`. By contrast, the **complete E2E pipeline** (`Kafka -> Flink v3 -> 6 Agents -> unpaused SIA WAL -> per-event SQLite VerdictSink`) sustains **`9.67 ev/s`** across `110.86s` (`24` Flink checkpoints, `0` failed, `0` backpressure vertices, `978/978` SIA WAL decisions intact after mid-stream consumer crash/restart), proving per-event synchronous SIA WAL commits — not Kafka or Flink — bound E2E rate.

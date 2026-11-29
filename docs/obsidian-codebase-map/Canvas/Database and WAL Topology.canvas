@@ -1,0 +1,118 @@
+{
+  "nodes": [
+    {
+      "id": "title",
+      "x": 0,
+      "y": -140,
+      "width": 480,
+      "height": 80,
+      "type": "text",
+      "text": "## Database and WAL Topology\nPost-migration verified graph",
+      "color": "4"
+    },
+    {
+      "id": "n0",
+      "x": -420,
+      "y": 0,
+      "width": 360,
+      "height": 170,
+      "type": "file",
+      "file": "06 - Database Architecture.md",
+      "color": "1"
+    },
+    {
+      "id": "n1",
+      "x": 0,
+      "y": 0,
+      "width": 360,
+      "height": 170,
+      "type": "file",
+      "file": "Files/Datasets/sia_ledger.sqlite.md",
+      "color": "2"
+    },
+    {
+      "id": "n2",
+      "x": 420,
+      "y": 0,
+      "width": 360,
+      "height": 170,
+      "type": "file",
+      "file": "Files/Backend/data/sia_ledger.sqlite.md",
+      "color": "3"
+    },
+    {
+      "id": "n3",
+      "x": -420,
+      "y": 220,
+      "width": 360,
+      "height": 170,
+      "type": "file",
+      "file": "Files/Reports/phase_k_independent_audit/logs/demo_sia_ledger.sqlite.md",
+      "color": "4"
+    },
+    {
+      "id": "n4",
+      "x": 0,
+      "y": 220,
+      "width": 360,
+      "height": 170,
+      "type": "file",
+      "file": "Files/Generated/data_fastf1_cache.md",
+      "color": "5"
+    },
+    {
+      "id": "n5",
+      "x": 420,
+      "y": 220,
+      "width": 360,
+      "height": 170,
+      "type": "file",
+      "file": "Files/SIA/sia_core/wal.py.md",
+      "color": "1"
+    },
+    {
+      "id": "n6",
+      "x": -420,
+      "y": 440,
+      "width": 360,
+      "height": 170,
+      "type": "file",
+      "file": "Files/Backend/pulse/config.py.md",
+      "color": "2"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "fromNode": "n6",
+      "toNode": "n1",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "DEFAULT_WAL"
+    },
+    {
+      "id": "e2",
+      "fromNode": "n5",
+      "toNode": "n1",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "WRITES"
+    },
+    {
+      "id": "e3",
+      "fromNode": "n5",
+      "toNode": "n2",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "DEV_CONTRACTS"
+    },
+    {
+      "id": "e4",
+      "fromNode": "n5",
+      "toNode": "n3",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "PHASE_K_DEMO"
+    }
+  ]
+}

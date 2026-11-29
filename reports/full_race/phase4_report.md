@@ -23,9 +23,9 @@
 
 | Circuit | Asset Path | CRS | Coordinates Source | Centreline Validity | Classification |
 |---|---|---|---|---|---|
-| **Monaco** | `backend/pulse/circuits/monaco.json` | `LOCAL_NORMALIZED_1000` | Official Circuit Vector Planar Map | Homologated 19 Turns, Tunnel, Chicane | **`APPROXIMATE`** |
-| **Silverstone** | `backend/pulse/circuits/silverstone.json` | `LOCAL_NORMALIZED_1000` | Official Circuit Vector Planar Map | Homologated 18 Turns, Wellington, Hangar | **`APPROXIMATE`** |
-| **Suzuka** | `backend/pulse/circuits/suzuka.json` | `LOCAL_NORMALIZED_1000` | Official Circuit Vector Planar Map | Figure-8 Overpass, Degner, 130R | **`APPROXIMATE`** |
+| **Monaco** | `main/backend/pulse/circuits/data/monaco.json` | `LOCAL_NORMALIZED_1000` | Official Circuit Vector Planar Map | Homologated 19 Turns, Tunnel, Chicane | **`APPROXIMATE`** |
+| **Silverstone** | `main/backend/pulse/circuits/data/silverstone.json` | `LOCAL_NORMALIZED_1000` | Official Circuit Vector Planar Map | Homologated 18 Turns, Wellington, Hangar | **`APPROXIMATE`** |
+| **Suzuka** | `main/backend/pulse/circuits/data/suzuka.json` | `LOCAL_NORMALIZED_1000` | Official Circuit Vector Planar Map | Figure-8 Overpass, Degner, 130R | **`APPROXIMATE`** |
 
 > [!NOTE]
 > Geometry coordinates use calibrated 2D planar reference (`LOCAL_NORMALIZED_1000`) suitable for cockpit SVG rendering rather than geodetic WGS84 GPS. SHA-256 integrity checks confirm file authenticity, while geographic classification is strictly documented as **`APPROXIMATE`** per architectural audit standards.
@@ -74,18 +74,18 @@
 
 | Stage Name | Status | In | Out | Drop | Latency (ms) | Reconciliation |
 |---|---|---|---|---|---|---|
-| `0.VALIDATE_CAPTURE_MANIFEST` | **`PASSED`** | 0 | 0 | 0 | 0.50 | **`100.0%`** |
-| `1.PREFLIGHT` | **`PASSED`** | 0 | 1 | 0 | 1138.26 | **`100.0%`** |
-| `2.HISTORICAL_CAPTURE_INGEST_KAFKA` | **`PASSED`** | 72642 | 72642 | 0 | 97337.38 | **`100.0%`** |
-| `3.FLINK_STREAM_NORMALIZATION` | **`PASSED`** | 72642 | 72642 | 0 | 6251.26 | **`100.0%`** |
-| `4.AGENT_1_EVENT_CONTROL` | **`PASSED`** | 13 | 17 | 0 | 277.97 | **`100.0%`** |
-| `5.AGENT_2_TRACK_STATE` | **`PASSED`** | 8 | 8 | 0 | 529.52 | **`100.0%`** |
-| `6.AGENT_3_VEHICLE_RESPONSE` | **`PASSED`** | 600 | 258 | 0 | 12223.88 | **`100.0%`** |
-| `7.AGENT_4_TYRE_STRATEGY` | **`PASSED`** | 663 | 68 | 0 | 3303.59 | **`100.0%`** |
-| `8.AGENT_5_CONSEQUENCE_FUSION` | **`PASSED`** | 351 | 262 | 0 | 12493.88 | **`100.0%`** |
-| `9.FAULT_INJECTION_AND_DATA_QUALITY` | **`PASSED`** | 2 | 2 | 0 | 58.15 | **`100.0%`** |
-| `10.RACE_INTELLIGENCE_EVALUATION` | **`PASSED`** | 10 | 13 | 0 | 1.03 | **`100.0%`** |
-| `11.STATE_STORE_LINEAGE_AND_API` | **`PASSED`** | 613 | 613 | 0 | 1729.95 | **`100.0%`** |
+| `0.VALIDATE_CAPTURE_MANIFEST` | **`PASSED`** | 0 | 0 | 0 | 0.39 | **`100.0%`** |
+| `1.PREFLIGHT` | **`PASSED`** | 0 | 1 | 0 | 1024.01 | **`100.0%`** |
+| `2.HISTORICAL_CAPTURE_INGEST_KAFKA` | **`PASSED`** | 72642 | 72642 | 0 | 99419.24 | **`100.0%`** |
+| `3.FLINK_STREAM_NORMALIZATION` | **`PASSED`** | 72642 | 72642 | 0 | 3417.53 | **`100.0%`** |
+| `4.AGENT_1_EVENT_CONTROL` | **`PASSED`** | 13 | 17 | 0 | 279.14 | **`100.0%`** |
+| `5.AGENT_2_TRACK_STATE` | **`PASSED`** | 8 | 8 | 0 | 510.36 | **`100.0%`** |
+| `6.AGENT_3_VEHICLE_RESPONSE` | **`PASSED`** | 600 | 258 | 0 | 12020.91 | **`100.0%`** |
+| `7.AGENT_4_TYRE_STRATEGY` | **`PASSED`** | 663 | 68 | 0 | 3156.78 | **`100.0%`** |
+| `8.AGENT_5_CONSEQUENCE_FUSION` | **`PASSED`** | 351 | 262 | 0 | 11861.19 | **`100.0%`** |
+| `9.FAULT_INJECTION_AND_DATA_QUALITY` | **`PASSED`** | 2 | 2 | 0 | 12.87 | **`100.0%`** |
+| `10.RACE_INTELLIGENCE_EVALUATION` | **`PASSED`** | 10 | 13 | 0 | 2.21 | **`100.0%`** |
+| `11.STATE_STORE_LINEAGE_AND_API` | **`PASSED`** | 613 | 613 | 0 | 1726.97 | **`100.0%`** |
 
 ---
 
@@ -93,11 +93,11 @@
 
 | Agent Name | Inputs | Processed | Findings Emitted | Valid No-Finding | Insufficient Data | Latency | Status |
 |---|---|---|---|---|---|---|---|
-| **Race Event & Control Intelligence** | 13 | 13 | 17 | 0 | 0 | 13.59 ms | **`VERIFIED`** |
-| **Track-State Intelligence** | 8 | 8 | 8 | 0 | 0 | 64.20 ms | **`VERIFIED`** |
-| **Vehicle-Response Intelligence** | 601 | 600 | 258 | 342 | 1 | 0.01 ms | **`VERIFIED`** |
+| **Race Event & Control Intelligence** | 13 | 13 | 17 | 0 | 0 | 15.83 ms | **`VERIFIED`** |
+| **Track-State Intelligence** | 8 | 8 | 8 | 0 | 0 | 59.03 ms | **`VERIFIED`** |
+| **Vehicle-Response Intelligence** | 601 | 600 | 258 | 342 | 1 | 0.00 ms | **`VERIFIED`** |
 | **Tyre Strategy & Degradation** | 663 | 663 | 68 | 601 | 0 | 0.01 ms | **`VERIFIED`** |
-| **Race Consequence & Forecast Intelligence** | 352 | 352 | 263 | 81 | 0 | 57.78 ms | **`VERIFIED`** |
+| **Race Consequence & Forecast Intelligence** | 352 | 352 | 263 | 81 | 0 | 12.51 ms | **`VERIFIED`** |
 | **SIA Integrity Engine** | 0 | 0 | 0 | 0 | 0 | 0.00 ms | **`VERIFIED`** |
 
 ---

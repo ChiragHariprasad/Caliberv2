@@ -26,5 +26,5 @@
 ## Visual Assets & Historical Archives (Non-Canonical Read-Only Records)
 
 - **UI Screenshot Catalogs:** [`docs/screenshots/`](screenshots/) · [`reports/browser-validation/screenshots/`](../reports/browser-validation/screenshots/)
-- **Historical Audit & Pre-Phase-I Archives:** [`reports/historical/INDEX.md`](../reports/historical/INDEX.md) *(contains preserved Phase 0 audits, Phase H verification reports, early `COMPREHENSIVE_SYSTEM_AUDIT_2026.md`, `F1_CONTROVERSY_CORPUS.md` full narratives, and `benchmark_run_1..10`)*
+- **Historical Audit & Pre-Phase-I Archives:** [`reports/historical/INDEX.md`](../legacy/historical_documents/INDEX.md) *(contains preserved Phase 0 audits, Phase H verification reports, early `COMPREHENSIVE_SYSTEM_AUDIT_2026.md`, `F1_CONTROVERSY_CORPUS.md` full narratives, and `benchmark_run_1..10`)*
 - **Machine-Readable Baselines & Benchmarks:** [`reports/benchmarks/`](../reports/benchmarks/) · [`reports/validation/baselines/`](../reports/validation/baselines/)
