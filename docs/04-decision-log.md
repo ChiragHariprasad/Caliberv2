@@ -1,6 +1,6 @@
 # 04 — Decision Log
 
-> **How to read an entry.** *Context* is the situation; *Decision* is what the code does today; *Alternatives* are realistic options (some named by the project, some added by this documentation and marked **[Inferred]**); *Why* gives the recorded rationale where one exists (**[Doc]** with source) and otherwise the most plausible reasoning (**[Inferred]**, with basis); *Consequences* are effects visible in code, tests or benchmarks. "ADR-0xx" refers to the original decision table in the first commit (`git show 8404aee:docs/09-decision-log.md`); "PULSE-ADR-0xx" refers to the later table that was in `docs/decisions/DECISION_LOG.md` (retrievable from git history).
+> **How to read an entry.** *Context* is the situation; *Decision* is what the code does today; *Alternatives* are realistic options (some named by the project, some added by this documentation and marked **[Inferred]**); *Why* gives the recorded rationale where one exists (**[Doc]** with source) and otherwise the most plausible reasoning (**[Inferred]**, with basis); *Consequences* are effects visible in code, tests or benchmarks. "ADR-0xx" refers to the original decision table in the first commit (`git show 8404aee:docs/09-decision-log.md`); "PULSE-ADR-0xx" refers to the later table that was in `22acdd6:docs/decisions/DECISION_LOG.md` (retrievable from git history).
 
 ## Index
 
@@ -51,21 +51,21 @@
 - **Context.** Single-broker setups lose data when the broker fails.
 - **Decision.** Three combined broker/controller nodes in KRaft mode (no ZooKeeper), `replication.factor=3`, `min.insync.replicas=2`, unclean leader election disabled, topic auto-creation disabled [Code: `docker-compose.kafka.yml`, `kafka_io.py::TopicSpec`].
 - **Alternatives.** Single broker; ZooKeeper-based cluster; managed Kafka (Confluent Cloud, MSK) [Inferred].
-- **Why.** Recorded as a migration "from a single Confluent broker with ZooKeeper" to tolerate one broker failure without data loss [Doc: `docs/kafka/DECISIONS.md` at badc07f].
+- **Why.** Recorded as a migration "from a single Confluent broker with ZooKeeper" to tolerate one broker failure without data loss [Doc: `badc07f:docs/kafka/DECISIONS.md`].
 - **Consequences.** Verified by tests T2 (one broker down, no data loss) and T3 (two brokers down → producer refuses writes) [Code: `tests/test_kafka_integration_t1_t10.py`]. Requires ~6 containers locally. The integrity findings topic is missing from the catalogue and was observed at replication factor 1 during the Phase K audit (DEF-02) [Code + Doc].
 
 ### D03 — Hybrid Kafka client and a central I/O module
 - **Context.** The first version used `aiokafka` only.
 - **Decision.** Producer uses `confluent-kafka` (idempotent, `acks=all`, gzip) wrapped by `KafkaBroker`; consumers still use `aiokafka`; topic catalogue, partitioning, DLQ and the idempotent sink live in `kafka_io.py` [Code: `stream/kafka_client.py`, `kafka_io.py`].
 - **Alternatives.** Stay on `aiokafka`; move fully to `confluent-kafka` consumers (the unused `CalibreConsumer` class does this) [Code]; use Faust or a Kafka Streams sidecar [Inferred].
-- **Why.** "aiokafka does not support Kafka transactional producers … required for EOS" [Doc: `docs/kafka/DECISIONS.md`]. Keeping `aiokafka` consumers is [Inferred] for asyncio-native consumption inside FastAPI.
+- **Why.** "aiokafka does not support Kafka transactional producers … required for EOS" [Doc: `badc07f:docs/kafka/DECISIONS.md`]. Keeping `aiokafka` consumers is [Inferred] for asyncio-native consumption inside FastAPI.
 - **Consequences.** The runtime **does not use transactions**; `TransactionalProcessor` is defined but unused, and exactly-once is only tested directly against the broker (T5) [Code]. Two client libraries must be installed.
 
 ### D04 — Driver-affine partitioning with 11 driver partitions
 - **Context.** Per-driver ordering matters (lap N before lap N+1) and the grid has ~20–22 cars.
 - **Decision.** Driver-scoped topics have 11 partitions; a driver's dense "slot" number modulo the partition count selects the partition [Code: `kafka_io.py::DriverSlots`, `driver_partition`].
 - **Alternatives.** Default key hashing; one partition per driver; per-team partitions [Inferred].
-- **Why.** "22 drivers map to 11 partitions with exactly 2 drivers per partition … preventing skew while avoiding hash-partitioner collision hotspots" [Doc: `docs/kafka/DECISIONS.md`].
+- **Why.** "22 drivers map to 11 partitions with exactly 2 drivers per partition … preventing skew while avoiding hash-partitioner collision hotspots" [Doc: `badc07f:docs/kafka/DECISIONS.md`].
 - **Consequences.** Even distribution measured (skew 1.1) [Code: `phase_j_kafka_sustained.json`]. However, slots are never seeded from the entry list at runtime, and the Flink job re-keys normalised topics by `event_id`, so per-driver ordering is **not** preserved after Flink (Phase K DEF-08) [Code: `normalizer_job.sql`; Doc: Phase K].
 
 ### D05 — Flink SQL job as the normaliser, with a Python fallback
@@ -204,7 +204,7 @@
 ### D27 — CALIBRE v4 as a separate archive library
 - **Decision.** Immutable directory bundles with a SHA-256 manifest and a copied standard-library verifier; admission log, reference registry, source packs and A1–A5/C01–C13 references live in `calibre_core` [Code].
 - **Alternatives.** Archive SIA WAL files directly; use Kafka retention as the record.
-- **Why.** Module docstring: "object storage is the record, not Kafka"; verifiers must work "without project dependencies" [Code: `archive.py`, tests]. An implementation plan existed [Doc: `docs/12-calibre-v4-implementation-plan.md` at 1d96aa0].
+- **Why.** Module docstring: "object storage is the record, not Kafka"; verifiers must work "without project dependencies" [Code: `archive.py`, tests]. An implementation plan existed [Doc: `1d96aa0:docs/12-calibre-v4-implementation-plan.md`].
 - **Consequences.** Not integrated into PULSE; two parallel agent/contract families exist (runtime vs reference).
 
 ### D28 — Reorganise into `main/`, `legacy/`, `redundant/`

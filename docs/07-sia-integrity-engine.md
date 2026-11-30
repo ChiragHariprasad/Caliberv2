@@ -69,7 +69,7 @@ flowchart LR
 | `UNKNOWN` | Required evidence not yet available while the slot is still open |
 | `DEGRADED` | Slot deadline passed with no usable evidence; beyond hard freshness; constraint unevaluable at cutoff; reference validity expired |
 
-[Code: `evaluator.py`]. Note: an older document states that conflicting evidence yields `DEGRADED`; in the code, conflicts and constraint violations yield **`SUSPECT`** [Doc: `docs/research/SCIENTIFIC_FOUNDATIONS.md` vs Code: `evaluator.py`].
+[Code: `evaluator.py`]. Note: an older document states that conflicting evidence yields `DEGRADED`; in the code, conflicts and constraint violations yield **`SUSPECT`** [Doc: `22acdd6:docs/research/SCIENTIFIC_FOUNDATIONS.md` vs Code: `evaluator.py`].
 
 **Known masking.** Because the order is total, `AND(UNKNOWN, SUSPECT) = UNKNOWN` and `OR(DEGRADED, UNKNOWN) = UNKNOWN`. These cases are tested explicitly, and the design decision to keep the scalar lattice (rather than a multi-dimensional one) is recorded as PULSE-ADR-010 [Code: `tests/test_formal_invariants.py`, `test_phase_j_sia_semantics.py`; Doc].
 

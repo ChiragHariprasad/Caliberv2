@@ -28,7 +28,7 @@ A Formula 1 race is roughly 50–80 *laps* (one complete circuit of the track) b
 
 ### 2.2 The analytical problem (PULSE)
 
-The original project charter (first commit, 2026-11-05) states the mission as continuously answering four questions [Doc: `docs/00-project-charter.md` at History 8404aee]:
+The original project charter (first commit, 2026-11-05) states the mission as continuously answering four questions [Doc: `8404aee:docs/00-project-charter.md`]:
 
 1. What happened and what is currently active?
 2. Which drivers and circuit segments are affected?
@@ -63,7 +63,7 @@ The combination is the project's thesis: race-intelligence outputs (e.g., "pit w
 | Integrity auditors / stewards-style reviewers (intended) | Integrity Board, Decision Inspector, Replay & Audit (hash-chain verification, as-of queries) | [Code: `main/frontend/src/components/integrity/`, `replay/ReplayAuditView.tsx`] |
 | Researchers / examiners (actual) | Benchmarks, tests, reproducible replays, documentation | [Code: `reports/benchmarks/*.json`, tests] |
 
-The repository is, in practice, an **academic research and demonstration system**. It runs on synthetic and lab-composed data plus one public live feed; it is not deployed for a team, and its own security notes call it "NOT production multi-tenant ready" [Doc: `docs/architecture/CURRENT_ARCHITECTURE.md`; Code: `main/backend/pulse/config.py`].
+The repository is, in practice, an **academic research and demonstration system**. It runs on synthetic and lab-composed data plus one public live feed; it is not deployed for a team, and its own security notes call it "NOT production multi-tenant ready" [Doc: `22acdd6:docs/architecture/CURRENT_ARCHITECTURE.md`; Code: `main/backend/pulse/config.py`].
 
 ---
 

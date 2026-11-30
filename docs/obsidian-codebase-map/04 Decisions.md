@@ -12,7 +12,7 @@ related: ["[[03 History Timeline]]", "[[02 System Architecture]]", "[[16 Gaps an
 | ID | Decision | Embodied in | Rationale |
 |---|---|---|---|
 | D01 | Kafka backbone | `pulse/stream/*`, `topics.py` | Recorded (ADR-003) |
-| D02 | 3-broker KRaft, RF 3, ISR 2 | `docker-compose.kafka.yml`, `kafka_io.TopicSpec` | Recorded (`docs/kafka/DECISIONS.md` @badc07f) |
+| D02 | 3-broker KRaft, RF 3, ISR 2 | `docker-compose.kafka.yml`, `kafka_io.TopicSpec` | Recorded (`badc07f:docs/kafka/DECISIONS.md`) |
 | D03 | Hybrid client, central `kafka_io` | `kafka_client.KafkaBroker`, `kafka_io` | Recorded (EOS motive) |
 | D04 | Driver-affine 11 partitions | `kafka_io.DriverSlots`, `driver_partition` | Recorded |
 | D05 | Flink SQL normaliser + Python fallback | `stream/flink/*`, `normalizer.py` | Original intent recorded; current role **unexplained** |
@@ -38,7 +38,7 @@ related: ["[[03 History Timeline]]", "[[02 System Architecture]]", "[[16 Gaps an
 | D25 | Public live timing feed | `stream/live_timing.py` | Recorded (PULSE-ADR-019); licensing open |
 | D26 | OpenF1 for evaluation | `analytics/generalization_phase_j.py` | Reversal of ADR-011 unexplained |
 | D27 | CALIBRE v4 library | `calibre_core/*` | Recorded in docstrings and plan doc |
-| D28 | `main/legacy/redundant` layout | repository | Recorded (PULSE-ADR-018) |
+| D28 | `main/`, `legacy/`, `redundant/` layout | repository | Recorded (PULSE-ADR-018) |
 | D29 | No patents | — | Recorded (PULSE-ADR-016) |
 | D30 | Template explanations | `verdict.explain` | Inferred |
 

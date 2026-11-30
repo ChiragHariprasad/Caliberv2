@@ -46,7 +46,7 @@ Every file: 3 sectors, 0 DRS zones, empty pit-lane path, `view_box` 1000 × 650 
 
 ```mermaid
 flowchart LR
-    LAP["LAP_COMPLETED lap and position"] --> P["progress = lap x 0.17 + (21 - pos) x 0.048, mod 1"]
+    LAP["LAP_COMPLETED lap and position"] --> P["progress from lap and position by fixed formula"]
     LIVE["live mini-sector status"] --> P2["progress = completed segments fraction"]
     P --> TM["TrackMap arc-length interpolation"]
     P2 --> TM

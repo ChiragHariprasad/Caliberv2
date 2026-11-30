@@ -56,7 +56,7 @@ Every catalogue topic gets replication factor 3, `min.insync.replicas=2`, `uncle
 
 ### 3.4 Partitioning
 
-For multi-partition topics the producer computes the partition as `slot(driver) mod partitions`, where `slot` is a dense number assigned to each driver in first-seen order (`DriverSlots`) [Code: `kafka_io.py`]. The design intent (11 partitions, 2 drivers each) is recorded in `docs/kafka/DECISIONS.md` [Doc]. Two caveats: slots are never pre-seeded from the entry list at runtime, so the mapping depends on arrival order; and Flink re-keys normalised topics by `event_id`, so per-driver ordering is not guaranteed downstream of Flink [Code; Doc: Phase K DEF-08].
+For multi-partition topics the producer computes the partition as `slot(driver) mod partitions`, where `slot` is a dense number assigned to each driver in first-seen order (`DriverSlots`) [Code: `kafka_io.py`]. The design intent (11 partitions, 2 drivers each) is recorded in `badc07f:docs/kafka/DECISIONS.md` [Doc]. Two caveats: slots are never pre-seeded from the entry list at runtime, so the mapping depends on arrival order; and Flink re-keys normalised topics by `event_id`, so per-driver ordering is not guaranteed downstream of Flink [Code; Doc: Phase K DEF-08].
 
 ---
 

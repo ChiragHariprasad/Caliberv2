@@ -1,6 +1,6 @@
 # 14 — Research Context and Prior Art
 
-> **Evidence note.** Entries marked **[Doc]** come from the project's own literature and patent review (`docs/research/RESEARCH_AND_PRIOR_ART.md`, retrievable from git history; summarised here, not re-verified against the original sources). Entries marked **[Inferred]** are standard references added by this documentation because the code clearly implements or resembles the idea; they are offered as context for a reader or examiner, not as claims the project made.
+> **Evidence note.** Entries marked **[Doc]** come from the project's own literature and patent review (`22acdd6:docs/research/RESEARCH_AND_PRIOR_ART.md`; summarised here, not re-verified against the original sources). Entries marked **[Inferred]** are standard references added by this documentation because the code clearly implements or resembles the idea; they are offered as context for a reader or examiner, not as claims the project made.
 
 ---
 

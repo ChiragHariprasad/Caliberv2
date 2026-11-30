@@ -106,7 +106,7 @@ This is the honest ledger: what the system does not do, where older documents di
 9. **Claims for reports.** Which headline numbers should reports use — own-subset or common-support metrics (see [12](12-testing-validation-benchmarks.md) §5.2)?
 10. **Security target.** Is the intended deployment strictly local research, or a shared demo that needs UI support for the API key and authenticated reads?
 11. **Documentation tooling.** Should `main/scripts/check_docs.py` be updated to this documentation layout or retired?
-12. **README.** The working tree contained an uncommitted README edit linking `docs/handbook/README.md`; the handbook folder has been folded into this documentation set — update or discard that README edit.
+12. **README.** The working tree contained an uncommitted README edit linking docs/handbook/README.md (a folder from an earlier, uncommitted documentation pass); the handbook folder has been folded into this documentation set — update or discard that README edit.
 
 ---
 

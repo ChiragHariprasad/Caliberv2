@@ -40,6 +40,6 @@ related: ["[[07 Agents and Fusion]]", "[[08 SIA Engine]]", "[[11 Data and Lineag
 9. Which metrics (own-subset vs common-support) for reports?
 10. Target deployment security level?
 11. Update or retire `main/scripts/check_docs.py`?
-12. Keep or drop the uncommitted README link to the removed `docs/handbook/`?
+12. Keep or drop the uncommitted README link to the removed docs/handbook folder?
 
 Related: [[03 History Timeline]] · [[04 Decisions]]

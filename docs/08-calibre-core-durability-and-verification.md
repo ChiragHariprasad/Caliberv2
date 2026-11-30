@@ -58,7 +58,7 @@ sequenceDiagram
 
 Manifest fields: `schema`, `archive_id`, `created_at`, `canonicalization`, `pack`, `data_regime`, `time_scale`, `execution_profile` (`batch-v1`), `evaluator_capsule` (`python-stdlib-verifier/1`), `reference_bindings`, `entries[{path, media_type, size_bytes, digest}]`, `manifest_digest` [Code].
 
-`archive_legacy_capture` packages a PULSE capture as `raw/envelopes.jsonl`, `legacy/capture_manifest.json`, `pack/source-pack.json`, `references/effective-references.json` (empty) and optionally `legacy/entry_list.json`, defaulting to regime `LAB` "without upgrading its evidence claim" because legacy captures lack licence and lineage records [Code]. Command-line wrapper: `main/scripts/archive_capture.py`.
+`archive_legacy_capture` packages a PULSE capture as `<bundle>/raw/envelopes.jsonl`, `<bundle>/legacy/capture_manifest.json`, `<bundle>/pack/source-pack.json`, `<bundle>/references/effective-references.json` (empty) and optionally `<bundle>/legacy/entry_list.json`, defaulting to regime `LAB` "without upgrading its evidence claim" because legacy captures lack licence and lineage records [Code]. Command-line wrapper: `main/scripts/archive_capture.py`.
 
 ---
 
