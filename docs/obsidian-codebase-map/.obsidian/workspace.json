@@ -11,10 +11,17 @@
             "id": "5559942317f1c978",
             "type": "leaf",
             "state": {
-              "type": "empty",
-              "state": {},
-              "icon": "lucide-file",
-              "title": "New tab"
+              "type": "canvas",
+              "state": {
+                "file": "Canvas/09 Test and Validation Map.canvas",
+                "viewState": {
+                  "x": 1655.0814724460902,
+                  "y": 535.4203749047045,
+                  "zoom": -1.5449365905701629
+                }
+              },
+              "icon": "lucide-layout-dashboard",
+              "title": "09 Test and Validation Map"
             }
           }
         ]
@@ -184,10 +191,8 @@
       "bases:Create new base": false
     }
   },
-  "active": "5559942317f1c978",
+  "active": "b35232b7ab44cadb",
   "lastOpenFiles": [
-    "00 Start Here.md.tmp.34920.b3cb6fb56e54",
-    "Canvas/09 Test and Validation Map.canvas",
     "Canvas/08 Evolution Timeline.canvas",
     "Canvas/07 Kafka and Flink Topology.canvas",
     "Canvas/06 Agents and Fusion.canvas",
@@ -196,6 +201,14 @@
     "Canvas/03 Data Lifecycle.canvas",
     "Canvas/02 Low-Level Architecture.canvas",
     "Canvas/01 Master Architecture.canvas",
+    "05 PULSE Backend.md",
+    "04 Decisions.md",
+    "03 History Timeline.md",
+    "02 System Architecture.md",
+    "01 Project Overview.md",
+    "00 Start Here.md",
+    "00 Start Here.md.tmp.34920.b3cb6fb56e54",
+    "Canvas/09 Test and Validation Map.canvas",
     "16 Gaps and Open Questions.md",
     "16 Gaps and Open Questions.md.tmp.34920.46b6add94af8",
     "15 Glossary.md",
@@ -215,14 +228,7 @@
     "07 Agents and Fusion.md",
     "07 Agents and Fusion.md.tmp.34920.dfd50b324524",
     "06 Streaming Kafka and Flink.md",
-    "05 PULSE Backend.md",
     "05 PULSE Backend.md.tmp.34920.d868b993d6e3",
-    "04 Decisions.md",
-    "04 Decisions.md.tmp.34920.ba91bc044f8d",
-    "03 History Timeline.md",
-    "02 System Architecture.md",
-    "01 Project Overview.md",
-    "00 Start Here.md",
     "04 - File Dependency Map.md",
     "Canvas/Relocation Plan.canvas",
     "00 - Start Here.md",

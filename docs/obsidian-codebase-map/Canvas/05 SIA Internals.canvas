@@ -1,506 +1,59 @@
 {
-  "nodes": [
-    {
-      "id": "grp-in",
-      "type": "group",
-      "label": "Inputs (PULSE side)",
-      "x": 0,
-      "y": 0,
-      "width": 540,
-      "height": 794,
-      "color": "#e8b600"
-    },
-    {
-      "id": "ev",
-      "type": "text",
-      "text": "**Normalised event**\nEventEnvelope",
-      "x": 40,
-      "y": 90,
-      "width": 460,
-      "height": 100,
-      "color": "#e8b600"
-    },
-    {
-      "id": "br",
-      "type": "text",
-      "text": "**integrity/bridge.py**\nrole map, single source origin\nquality grade",
-      "x": 40,
-      "y": 250,
-      "width": 460,
-      "height": 128,
-      "color": "#e8b600"
-    },
-    {
-      "id": "facts",
-      "type": "text",
-      "text": "**Reference facts**\nsession_t0, lap_start\norigin PULSE_PIPELINE",
-      "x": 40,
-      "y": 438,
-      "width": 460,
-      "height": 128,
-      "color": "#e8b600"
-    },
-    {
-      "id": "ctr",
-      "type": "text",
-      "text": "**integrity/contracts.py**\nlap_time, pit_speed, sector_time\ndriver_position, weather_observation",
-      "x": 40,
-      "y": 626,
-      "width": 460,
-      "height": 128,
-      "color": "#e8b600"
-    },
-    {
-      "id": "grp-adm",
-      "type": "group",
-      "label": "Admission (engine.py, ledger.py)",
-      "x": 660,
-      "y": 0,
-      "width": 540,
-      "height": 766,
-      "color": "#f08c00"
-    },
-    {
-      "id": "quar",
-      "type": "text",
-      "text": "**Finality quarantine**\nsealed target, no open target\nPOST_FINALITY_QUARANTINED",
-      "x": 700,
-      "y": 90,
-      "width": 460,
-      "height": 128,
-      "color": "#f08c00"
-    },
-    {
-      "id": "led",
-      "type": "text",
-      "text": "**Ledger admit**\nreject malformed, no kt regression\ncontent hash check",
-      "x": 700,
-      "y": 278,
-      "width": 460,
-      "height": 128,
-      "color": "#f08c00"
-    },
-    {
-      "id": "auto",
-      "type": "text",
-      "text": "**auto_open**\nopen decision from first evidence",
-      "x": 700,
-      "y": 466,
-      "width": 460,
-      "height": 100,
-      "color": "#f08c00"
-    },
-    {
-      "id": "tick",
-      "type": "text",
-      "text": "**tick(K)**\ndirty or wake time reached",
-      "x": 700,
-      "y": 626,
-      "width": 460,
-      "height": 100,
-      "color": "#f08c00"
-    },
-    {
-      "id": "grp-evl",
-      "type": "group",
-      "label": "Evaluation (evaluator.py)",
-      "x": 1320,
-      "y": 0,
-      "width": 540,
-      "height": 898,
-      "color": "#2f9e44"
-    },
-    {
-      "id": "e1",
-      "type": "text",
-      "text": "**1 Role leaves**\nscope, supersession, typed time\nfreshness, agreement, corroboration",
-      "x": 1360,
-      "y": 90,
-      "width": 460,
-      "height": 128,
-      "color": "#2f9e44"
-    },
-    {
-      "id": "e2",
-      "type": "text",
-      "text": "**2 Constraints**\nbounds, ratio, abs_diff, interval",
-      "x": 1360,
-      "y": 278,
-      "width": 460,
-      "height": 100,
-      "color": "#2f9e44"
-    },
-    {
-      "id": "e3",
-      "type": "text",
-      "text": "**3 Diagnosis**\nminimal hitting sets, budget f",
-      "x": 1360,
-      "y": 438,
-      "width": 460,
-      "height": 100,
-      "color": "#2f9e44"
-    },
-    {
-      "id": "e4",
-      "type": "text",
-      "text": "**4 Resilience**\nremove k origins, common cause",
-      "x": 1360,
-      "y": 598,
-      "width": 460,
-      "height": 100,
-      "color": "#2f9e44"
-    },
-    {
-      "id": "e5",
-      "type": "text",
-      "text": "**5 Envelope and finality**\nFINAL when all slots closed",
-      "x": 1360,
-      "y": 758,
-      "width": 460,
-      "height": 100,
-      "color": "#2f9e44"
-    },
-    {
-      "id": "grp-rev",
-      "type": "group",
-      "label": "Revisions (verdict.py)",
-      "x": 1980,
-      "y": 0,
-      "width": 540,
-      "height": 710,
-      "color": "#1098ad"
-    },
-    {
-      "id": "mk",
-      "type": "text",
-      "text": "**make_record**\ncontent hash, record hash chain",
-      "x": 2020,
-      "y": 90,
-      "width": 460,
-      "height": 100,
-      "color": "#1098ad"
-    },
-    {
-      "id": "idx",
-      "type": "text",
-      "text": "**BitemporalIndex**\nas_of K, state_as_of V K",
-      "x": 2020,
-      "y": 250,
-      "width": 460,
-      "height": 100,
-      "color": "#1098ad"
-    },
-    {
-      "id": "vc",
-      "type": "text",
-      "text": "**verify_chain**\nlinks, hashes, kt monotone",
-      "x": 2020,
-      "y": 410,
-      "width": 460,
-      "height": 100,
-      "color": "#1098ad"
-    },
-    {
-      "id": "ex",
-      "type": "text",
-      "text": "**explain**\ntemplate text, no LLM",
-      "x": 2020,
-      "y": 570,
-      "width": 460,
-      "height": 100,
-      "color": "#1098ad"
-    },
-    {
-      "id": "grp-per",
-      "type": "group",
-      "label": "Persistence (wal.py)",
-      "x": 2640,
-      "y": 0,
-      "width": 540,
-      "height": 650,
-      "color": "#1098ad"
-    },
-    {
-      "id": "w1",
-      "type": "text",
-      "text": "**sia_contracts, sia_decisions**",
-      "x": 2680,
-      "y": 90,
-      "width": 460,
-      "height": 80,
-      "color": "#1098ad"
-    },
-    {
-      "id": "w2",
-      "type": "text",
-      "text": "**sia_atoms, sia_facts, sia_guards**",
-      "x": 2680,
-      "y": 230,
-      "width": 460,
-      "height": 80,
-      "color": "#1098ad"
-    },
-    {
-      "id": "w3",
-      "type": "text",
-      "text": "**sia_assessments**\nrevision chain rows",
-      "x": 2680,
-      "y": 370,
-      "width": 460,
-      "height": 100,
-      "color": "#1098ad"
-    },
-    {
-      "id": "w4",
-      "type": "text",
-      "text": "**sia_quarantine**",
-      "x": 2680,
-      "y": 530,
-      "width": 460,
-      "height": 80,
-      "color": "#1098ad"
-    },
-    {
-      "id": "grp-out",
-      "type": "group",
-      "label": "Outputs",
-      "x": 3300,
-      "y": 0,
-      "width": 540,
-      "height": 418,
-      "color": "#7048e8"
-    },
-    {
-      "id": "f",
-      "type": "text",
-      "text": "**INTEGRITY_ASSESSMENT finding**\nstate, finality, hashes, witness\nto Agent 05",
-      "x": 3340,
-      "y": 90,
-      "width": 460,
-      "height": 128,
-      "color": "#7048e8"
-    },
-    {
-      "id": "api",
-      "type": "text",
-      "text": "**/api/integrity/***\nverdicts, history, as-of, verify",
-      "x": 3340,
-      "y": 278,
-      "width": 460,
-      "height": 100,
-      "color": "#7048e8"
-    },
-    {
-      "id": "grp-notes",
-      "type": "group",
-      "label": "Vault notes",
-      "x": 3960,
-      "y": 0,
-      "width": 540,
-      "height": 290,
-      "color": "#4c6ef5"
-    },
-    {
-      "id": "n08",
-      "type": "file",
-      "file": "08 SIA Engine.md",
-      "x": 4000,
-      "y": 90,
-      "width": 460,
-      "height": 160,
-      "color": "#4c6ef5"
-    }
-  ],
-  "edges": [
-    {
-      "id": "e000-ev-br",
-      "fromNode": "ev",
-      "fromSide": "bottom",
-      "toNode": "br",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "label": "translate"
-    },
-    {
-      "id": "e001-br-quar",
-      "fromNode": "br",
-      "fromSide": "right",
-      "toNode": "quar",
-      "toSide": "left",
-      "toEnd": "arrow",
-      "label": "atom"
-    },
-    {
-      "id": "e002-facts-quar",
-      "fromNode": "facts",
-      "fromSide": "right",
-      "toNode": "quar",
-      "toSide": "left",
-      "toEnd": "arrow",
-      "label": "fact"
-    },
-    {
-      "id": "e003-ctr-e1",
-      "fromNode": "ctr",
-      "fromSide": "right",
-      "toNode": "e1",
-      "toSide": "left",
-      "toEnd": "arrow",
-      "label": "rules"
-    },
-    {
-      "id": "e004-quar-led",
-      "fromNode": "quar",
-      "fromSide": "bottom",
-      "toNode": "led",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "label": "if open"
-    },
-    {
-      "id": "e005-led-auto",
-      "fromNode": "led",
-      "fromSide": "bottom",
-      "toNode": "auto",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e006-auto-tick",
-      "fromNode": "auto",
-      "fromSide": "bottom",
-      "toNode": "tick",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e007-tick-e1",
-      "fromNode": "tick",
-      "fromSide": "right",
-      "toNode": "e1",
-      "toSide": "left",
-      "toEnd": "arrow",
-      "label": "evaluate"
-    },
-    {
-      "id": "e008-e1-e2",
-      "fromNode": "e1",
-      "fromSide": "bottom",
-      "toNode": "e2",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e009-e2-e3",
-      "fromNode": "e2",
-      "fromSide": "bottom",
-      "toNode": "e3",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e010-e3-e4",
-      "fromNode": "e3",
-      "fromSide": "bottom",
-      "toNode": "e4",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e011-e4-e5",
-      "fromNode": "e4",
-      "fromSide": "bottom",
-      "toNode": "e5",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e012-e5-mk",
-      "fromNode": "e5",
-      "fromSide": "right",
-      "toNode": "mk",
-      "toSide": "left",
-      "toEnd": "arrow",
-      "label": "content"
-    },
-    {
-      "id": "e013-mk-idx",
-      "fromNode": "mk",
-      "fromSide": "bottom",
-      "toNode": "idx",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "label": "append"
-    },
-    {
-      "id": "e014-idx-vc",
-      "fromNode": "idx",
-      "fromSide": "bottom",
-      "toNode": "vc",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e015-idx-ex",
-      "fromNode": "idx",
-      "fromSide": "bottom",
-      "toNode": "ex",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e016-led-w2",
-      "fromNode": "led",
-      "fromSide": "right",
-      "toNode": "w2",
-      "toSide": "left",
-      "toEnd": "arrow",
-      "label": "save"
-    },
-    {
-      "id": "e017-mk-w3",
-      "fromNode": "mk",
-      "fromSide": "right",
-      "toNode": "w3",
-      "toSide": "left",
-      "toEnd": "arrow",
-      "label": "save"
-    },
-    {
-      "id": "e018-quar-w4",
-      "fromNode": "quar",
-      "fromSide": "right",
-      "toNode": "w4",
-      "toSide": "left",
-      "toEnd": "arrow",
-      "label": "save"
-    },
-    {
-      "id": "e019-ctr-w1",
-      "fromNode": "ctr",
-      "fromSide": "right",
-      "toNode": "w1",
-      "toSide": "left",
-      "toEnd": "arrow",
-      "label": "save"
-    },
-    {
-      "id": "e020-mk-f",
-      "fromNode": "mk",
-      "fromSide": "right",
-      "toNode": "f",
-      "toSide": "left",
-      "toEnd": "arrow",
-      "label": "changed revision"
-    },
-    {
-      "id": "e021-idx-api",
-      "fromNode": "idx",
-      "fromSide": "right",
-      "toNode": "api",
-      "toSide": "left",
-      "toEnd": "arrow",
-      "label": "query"
-    }
-  ]
+	"nodes":[
+		{"id":"grp-in","type":"group","label":"Inputs (PULSE side)","x":0,"y":0,"width":540,"height":794,"color":"#e8b600"},
+		{"id":"ev","type":"text","text":"**Normalised event**\nEventEnvelope","x":40,"y":90,"width":460,"height":100,"color":"#e8b600"},
+		{"id":"br","type":"text","text":"**integrity/bridge.py**\nrole map, single source origin\nquality grade","x":40,"y":250,"width":460,"height":128,"color":"#e8b600"},
+		{"id":"facts","type":"text","text":"**Reference facts**\nsession_t0, lap_start\norigin PULSE_PIPELINE","x":40,"y":438,"width":460,"height":128,"color":"#e8b600"},
+		{"id":"ctr","type":"text","text":"**integrity/contracts.py**\nlap_time, pit_speed, sector_time\ndriver_position, weather_observation","x":40,"y":626,"width":460,"height":128,"color":"#e8b600"},
+		{"id":"grp-adm","type":"group","label":"Admission (engine.py, ledger.py)","x":660,"y":0,"width":540,"height":766,"color":"#f08c00"},
+		{"id":"quar","type":"text","text":"**Finality quarantine**\nsealed target, no open target\nPOST_FINALITY_QUARANTINED","x":700,"y":90,"width":460,"height":128,"color":"#f08c00"},
+		{"id":"led","type":"text","text":"**Ledger admit**\nreject malformed, no kt regression\ncontent hash check","x":700,"y":278,"width":460,"height":128,"color":"#f08c00"},
+		{"id":"auto","type":"text","text":"**auto_open**\nopen decision from first evidence","x":700,"y":466,"width":460,"height":100,"color":"#f08c00"},
+		{"id":"tick","type":"text","text":"**tick(K)**\ndirty or wake time reached","x":700,"y":626,"width":460,"height":100,"color":"#f08c00"},
+		{"id":"grp-evl","type":"group","label":"Evaluation (evaluator.py)","x":1320,"y":0,"width":540,"height":898,"color":"#2f9e44"},
+		{"id":"e1","type":"text","text":"**1 Role leaves**\nscope, supersession, typed time\nfreshness, agreement, corroboration","x":1360,"y":90,"width":460,"height":128,"color":"#2f9e44"},
+		{"id":"e2","type":"text","text":"**2 Constraints**\nbounds, ratio, abs_diff, interval","x":1360,"y":278,"width":460,"height":100,"color":"#2f9e44"},
+		{"id":"e3","type":"text","text":"**3 Diagnosis**\nminimal hitting sets, budget f","x":1360,"y":438,"width":460,"height":100,"color":"#2f9e44"},
+		{"id":"e4","type":"text","text":"**4 Resilience**\nremove k origins, common cause","x":1360,"y":598,"width":460,"height":100,"color":"#2f9e44"},
+		{"id":"e5","type":"text","text":"**5 Envelope and finality**\nFINAL when all slots closed","x":1360,"y":758,"width":460,"height":100,"color":"#2f9e44"},
+		{"id":"grp-rev","type":"group","label":"Revisions (verdict.py)","x":1980,"y":0,"width":540,"height":710,"color":"#1098ad"},
+		{"id":"mk","type":"text","text":"**make_record**\ncontent hash, record hash chain","x":2020,"y":90,"width":460,"height":100,"color":"#1098ad"},
+		{"id":"idx","type":"text","text":"**BitemporalIndex**\nas_of K, state_as_of V K","x":2020,"y":250,"width":460,"height":100,"color":"#1098ad"},
+		{"id":"vc","type":"text","text":"**verify_chain**\nlinks, hashes, kt monotone","x":2020,"y":410,"width":460,"height":100,"color":"#1098ad"},
+		{"id":"ex","type":"text","text":"**explain**\ntemplate text, no LLM","x":2020,"y":570,"width":460,"height":100,"color":"#1098ad"},
+		{"id":"grp-per","type":"group","label":"Persistence (wal.py)","x":2640,"y":0,"width":540,"height":650,"color":"#1098ad"},
+		{"id":"w1","type":"text","text":"**sia_contracts, sia_decisions**","x":2680,"y":90,"width":460,"height":80,"color":"#1098ad"},
+		{"id":"w2","type":"text","text":"**sia_atoms, sia_facts, sia_guards**","x":2680,"y":230,"width":460,"height":80,"color":"#1098ad"},
+		{"id":"w3","type":"text","text":"**sia_assessments**\nrevision chain rows","x":2680,"y":370,"width":460,"height":100,"color":"#1098ad"},
+		{"id":"w4","type":"text","text":"**sia_quarantine**","x":2680,"y":530,"width":460,"height":80,"color":"#1098ad"},
+		{"id":"grp-out","type":"group","label":"Outputs","x":3300,"y":0,"width":540,"height":418,"color":"#7048e8"},
+		{"id":"f","type":"text","text":"**INTEGRITY_ASSESSMENT finding**\nstate, finality, hashes, witness\nto Agent 05","x":3340,"y":90,"width":460,"height":128,"color":"#7048e8"},
+		{"id":"api","type":"text","text":"**/api/integrity/***\nverdicts, history, as-of, verify","x":3340,"y":278,"width":460,"height":100,"color":"#7048e8"},
+		{"id":"grp-notes","type":"group","label":"Vault notes","x":3960,"y":0,"width":540,"height":290,"color":"#4c6ef5"},
+		{"id":"n08","type":"file","file":"08 SIA Engine.md","x":4000,"y":90,"width":460,"height":160,"color":"#4c6ef5"}
+	],
+	"edges":[
+		{"id":"e000-ev-br","fromNode":"ev","fromSide":"bottom","toNode":"br","toSide":"top","toEnd":"arrow","label":"translate"},
+		{"id":"e001-br-quar","fromNode":"br","fromSide":"right","toNode":"quar","toSide":"left","toEnd":"arrow","label":"atom"},
+		{"id":"e002-facts-quar","fromNode":"facts","fromSide":"right","toNode":"quar","toSide":"left","toEnd":"arrow","label":"fact"},
+		{"id":"e003-ctr-e1","fromNode":"ctr","fromSide":"right","toNode":"e1","toSide":"left","toEnd":"arrow","label":"rules"},
+		{"id":"e004-quar-led","fromNode":"quar","fromSide":"bottom","toNode":"led","toSide":"top","toEnd":"arrow","label":"if open"},
+		{"id":"e005-led-auto","fromNode":"led","fromSide":"bottom","toNode":"auto","toSide":"top","toEnd":"arrow"},
+		{"id":"e006-auto-tick","fromNode":"auto","fromSide":"bottom","toNode":"tick","toSide":"top","toEnd":"arrow"},
+		{"id":"e007-tick-e1","fromNode":"tick","fromSide":"right","toNode":"e1","toSide":"left","toEnd":"arrow","label":"evaluate"},
+		{"id":"e008-e1-e2","fromNode":"e1","fromSide":"bottom","toNode":"e2","toSide":"top","toEnd":"arrow"},
+		{"id":"e009-e2-e3","fromNode":"e2","fromSide":"bottom","toNode":"e3","toSide":"top","toEnd":"arrow"},
+		{"id":"e010-e3-e4","fromNode":"e3","fromSide":"bottom","toNode":"e4","toSide":"top","toEnd":"arrow"},
+		{"id":"e011-e4-e5","fromNode":"e4","fromSide":"bottom","toNode":"e5","toSide":"top","toEnd":"arrow"},
+		{"id":"e012-e5-mk","fromNode":"e5","fromSide":"right","toNode":"mk","toSide":"left","toEnd":"arrow","label":"content"},
+		{"id":"e013-mk-idx","fromNode":"mk","fromSide":"bottom","toNode":"idx","toSide":"top","toEnd":"arrow","label":"append"},
+		{"id":"e014-idx-vc","fromNode":"idx","fromSide":"bottom","toNode":"vc","toSide":"top","toEnd":"arrow"},
+		{"id":"e015-idx-ex","fromNode":"idx","fromSide":"bottom","toNode":"ex","toSide":"top","toEnd":"arrow"},
+		{"id":"e016-led-w2","fromNode":"led","fromSide":"right","toNode":"w2","toSide":"left","toEnd":"arrow","label":"save"},
+		{"id":"e017-mk-w3","fromNode":"mk","fromSide":"right","toNode":"w3","toSide":"left","toEnd":"arrow","label":"save"},
+		{"id":"e018-quar-w4","fromNode":"quar","fromSide":"right","toNode":"w4","toSide":"left","toEnd":"arrow","label":"save"},
+		{"id":"e019-ctr-w1","fromNode":"ctr","fromSide":"right","toNode":"w1","toSide":"left","toEnd":"arrow","label":"save"},
+		{"id":"e020-mk-f","fromNode":"mk","fromSide":"right","toNode":"f","toSide":"left","toEnd":"arrow","label":"changed revision"},
+		{"id":"e021-idx-api","fromNode":"idx","fromSide":"right","toNode":"api","toSide":"left","toEnd":"arrow","label":"query"}
+	]
 }

@@ -1,574 +1,69 @@
 {
-  "nodes": [
-    {
-      "id": "grp-prod",
-      "type": "group",
-      "label": "Producer side",
-      "x": 0,
-      "y": 0,
-      "width": 540,
-      "height": 418,
-      "color": "#e03131"
-    },
-    {
-      "id": "pre",
-      "type": "text",
-      "text": "**process_replay_event**\nraw_topic_for_event, routing_key",
-      "x": 40,
-      "y": 90,
-      "width": 460,
-      "height": 100,
-      "color": "#e03131"
-    },
-    {
-      "id": "kb",
-      "type": "text",
-      "text": "**KafkaBroker.publish**\nconfluent idempotent, acks all, gzip\npartition = driver slot mod n",
-      "x": 40,
-      "y": 250,
-      "width": 460,
-      "height": 128,
-      "color": "#e03131"
-    },
-    {
-      "id": "grp-raw",
-      "type": "group",
-      "label": "Raw topics (pulse.raw.*.v1)",
-      "x": 660,
-      "y": 0,
-      "width": 540,
-      "height": 1330,
-      "color": "#f08c00"
-    },
-    {
-      "id": "r1",
-      "type": "text",
-      "text": "**race_control** (1 partition)",
-      "x": 700,
-      "y": 90,
-      "width": 460,
-      "height": 80,
-      "color": "#f08c00"
-    },
-    {
-      "id": "r2",
-      "type": "text",
-      "text": "**session_status** (1)",
-      "x": 700,
-      "y": 230,
-      "width": 460,
-      "height": 80,
-      "color": "#f08c00"
-    },
-    {
-      "id": "r3",
-      "type": "text",
-      "text": "**track_status** (1)",
-      "x": 700,
-      "y": 370,
-      "width": 460,
-      "height": 80,
-      "color": "#f08c00"
-    },
-    {
-      "id": "r4",
-      "type": "text",
-      "text": "**weather** (1)",
-      "x": 700,
-      "y": 510,
-      "width": 460,
-      "height": 80,
-      "color": "#f08c00"
-    },
-    {
-      "id": "r5",
-      "type": "text",
-      "text": "**timing.laps** (11)",
-      "x": 700,
-      "y": 650,
-      "width": 460,
-      "height": 80,
-      "color": "#f08c00"
-    },
-    {
-      "id": "r6",
-      "type": "text",
-      "text": "**timing.positions** (11)",
-      "x": 700,
-      "y": 790,
-      "width": 460,
-      "height": 80,
-      "color": "#f08c00"
-    },
-    {
-      "id": "r7",
-      "type": "text",
-      "text": "**telemetry.car** (11)",
-      "x": 700,
-      "y": 930,
-      "width": 460,
-      "height": 80,
-      "color": "#f08c00"
-    },
-    {
-      "id": "r8",
-      "type": "text",
-      "text": "**tyres.stints** (11)",
-      "x": 700,
-      "y": 1070,
-      "width": 460,
-      "height": 80,
-      "color": "#f08c00"
-    },
-    {
-      "id": "r9",
-      "type": "text",
-      "text": "**pit.events** (11)",
-      "x": 700,
-      "y": 1210,
-      "width": 460,
-      "height": 80,
-      "color": "#f08c00"
-    },
-    {
-      "id": "grp-fl",
-      "type": "group",
-      "label": "Flink job pulse-canonical-normalizer-v3",
-      "x": 1320,
-      "y": 0,
-      "width": 540,
-      "height": 286,
-      "color": "#e8b600"
-    },
-    {
-      "id": "job",
-      "type": "text",
-      "text": "**Statement set, 9 INSERTs**\nJSON_VALUE event_id, event_type\nROW_NUMBER first row, TTL 5 min\ncheckpoint 5 s",
-      "x": 1360,
-      "y": 90,
-      "width": 460,
-      "height": 156,
-      "color": "#e8b600"
-    },
-    {
-      "id": "grp-nrm",
-      "type": "group",
-      "label": "Normalised topics (pulse.norm.*.v1)",
-      "x": 1980,
-      "y": 0,
-      "width": 540,
-      "height": 770,
-      "color": "#f08c00"
-    },
-    {
-      "id": "n1",
-      "type": "text",
-      "text": "**race_events** (1)",
-      "x": 2020,
-      "y": 90,
-      "width": 460,
-      "height": 80,
-      "color": "#f08c00"
-    },
-    {
-      "id": "n2",
-      "type": "text",
-      "text": "**track_segments** (1)",
-      "x": 2020,
-      "y": 230,
-      "width": 460,
-      "height": 80,
-      "color": "#f08c00"
-    },
-    {
-      "id": "n3",
-      "type": "text",
-      "text": "**driver_laps** (11)",
-      "x": 2020,
-      "y": 370,
-      "width": 460,
-      "height": 80,
-      "color": "#f08c00"
-    },
-    {
-      "id": "n4",
-      "type": "text",
-      "text": "**driver_state** (11)",
-      "x": 2020,
-      "y": 510,
-      "width": 460,
-      "height": 80,
-      "color": "#f08c00"
-    },
-    {
-      "id": "n5",
-      "type": "text",
-      "text": "**tyre_stints** (11)",
-      "x": 2020,
-      "y": 650,
-      "width": 460,
-      "height": 80,
-      "color": "#f08c00"
-    },
-    {
-      "id": "grp-cons",
-      "type": "group",
-      "label": "Backend consumer (main.py)",
-      "x": 2640,
-      "y": 0,
-      "width": 540,
-      "height": 634,
-      "color": "#1098ad"
-    },
-    {
-      "id": "cl",
-      "type": "text",
-      "text": "**kafka_consumer_loop**\naiokafka group pulse-backend-normalised-consumer-v2\nread_committed, manual commit",
-      "x": 2680,
-      "y": 90,
-      "width": 460,
-      "height": 156,
-      "color": "#1098ad"
-    },
-    {
-      "id": "sink",
-      "type": "text",
-      "text": "**IdempotentVerdictSink**\ndata/pulse_verdicts.sqlite\nPK topic, partition, offset",
-      "x": 2680,
-      "y": 306,
-      "width": 460,
-      "height": 128,
-      "color": "#1098ad"
-    },
-    {
-      "id": "dlq",
-      "type": "text",
-      "text": "**calibre.dlq**\npoison records with coordinates",
-      "x": 2680,
-      "y": 494,
-      "width": 460,
-      "height": 100,
-      "color": "#1098ad"
-    },
-    {
-      "id": "grp-down",
-      "type": "group",
-      "label": "Downstream topics",
-      "x": 3300,
-      "y": 0,
-      "width": 540,
-      "height": 370,
-      "color": "#7048e8"
-    },
-    {
-      "id": "at",
-      "type": "text",
-      "text": "**pulse.agent.*.findings.v1**\n6 topics; integrity topic not in catalogue",
-      "x": 3340,
-      "y": 90,
-      "width": 460,
-      "height": 100,
-      "color": "#7048e8"
-    },
-    {
-      "id": "it",
-      "type": "text",
-      "text": "**pulse.intelligence.driver_impact.v1**",
-      "x": 3340,
-      "y": 250,
-      "width": 460,
-      "height": 80,
-      "color": "#7048e8"
-    },
-    {
-      "id": "grp-notes",
-      "type": "group",
-      "label": "Vault notes",
-      "x": 3960,
-      "y": 0,
-      "width": 540,
-      "height": 290,
-      "color": "#4c6ef5"
-    },
-    {
-      "id": "n06",
-      "type": "file",
-      "file": "06 Streaming Kafka and Flink.md",
-      "x": 4000,
-      "y": 90,
-      "width": 460,
-      "height": 160,
-      "color": "#4c6ef5"
-    }
-  ],
-  "edges": [
-    {
-      "id": "e000-pre-kb",
-      "fromNode": "pre",
-      "fromSide": "bottom",
-      "toNode": "kb",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e001-kb-r1",
-      "fromNode": "kb",
-      "fromSide": "right",
-      "toNode": "r1",
-      "toSide": "left",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e002-r1-job",
-      "fromNode": "r1",
-      "fromSide": "right",
-      "toNode": "job",
-      "toSide": "left",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e003-kb-r2",
-      "fromNode": "kb",
-      "fromSide": "right",
-      "toNode": "r2",
-      "toSide": "left",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e004-r2-job",
-      "fromNode": "r2",
-      "fromSide": "right",
-      "toNode": "job",
-      "toSide": "left",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e005-kb-r3",
-      "fromNode": "kb",
-      "fromSide": "right",
-      "toNode": "r3",
-      "toSide": "left",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e006-r3-job",
-      "fromNode": "r3",
-      "fromSide": "right",
-      "toNode": "job",
-      "toSide": "left",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e007-kb-r4",
-      "fromNode": "kb",
-      "fromSide": "right",
-      "toNode": "r4",
-      "toSide": "left",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e008-r4-job",
-      "fromNode": "r4",
-      "fromSide": "right",
-      "toNode": "job",
-      "toSide": "left",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e009-kb-r5",
-      "fromNode": "kb",
-      "fromSide": "right",
-      "toNode": "r5",
-      "toSide": "left",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e010-r5-job",
-      "fromNode": "r5",
-      "fromSide": "right",
-      "toNode": "job",
-      "toSide": "left",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e011-kb-r6",
-      "fromNode": "kb",
-      "fromSide": "right",
-      "toNode": "r6",
-      "toSide": "left",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e012-r6-job",
-      "fromNode": "r6",
-      "fromSide": "right",
-      "toNode": "job",
-      "toSide": "left",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e013-kb-r7",
-      "fromNode": "kb",
-      "fromSide": "right",
-      "toNode": "r7",
-      "toSide": "left",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e014-r7-job",
-      "fromNode": "r7",
-      "fromSide": "right",
-      "toNode": "job",
-      "toSide": "left",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e015-kb-r8",
-      "fromNode": "kb",
-      "fromSide": "right",
-      "toNode": "r8",
-      "toSide": "left",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e016-r8-job",
-      "fromNode": "r8",
-      "fromSide": "right",
-      "toNode": "job",
-      "toSide": "left",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e017-kb-r9",
-      "fromNode": "kb",
-      "fromSide": "right",
-      "toNode": "r9",
-      "toSide": "left",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e018-r9-job",
-      "fromNode": "r9",
-      "fromSide": "right",
-      "toNode": "job",
-      "toSide": "left",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e019-job-n1",
-      "fromNode": "job",
-      "fromSide": "right",
-      "toNode": "n1",
-      "toSide": "left",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e020-n1-cl",
-      "fromNode": "n1",
-      "fromSide": "right",
-      "toNode": "cl",
-      "toSide": "left",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e021-job-n2",
-      "fromNode": "job",
-      "fromSide": "right",
-      "toNode": "n2",
-      "toSide": "left",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e022-n2-cl",
-      "fromNode": "n2",
-      "fromSide": "right",
-      "toNode": "cl",
-      "toSide": "left",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e023-job-n3",
-      "fromNode": "job",
-      "fromSide": "right",
-      "toNode": "n3",
-      "toSide": "left",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e024-n3-cl",
-      "fromNode": "n3",
-      "fromSide": "right",
-      "toNode": "cl",
-      "toSide": "left",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e025-job-n4",
-      "fromNode": "job",
-      "fromSide": "right",
-      "toNode": "n4",
-      "toSide": "left",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e026-n4-cl",
-      "fromNode": "n4",
-      "fromSide": "right",
-      "toNode": "cl",
-      "toSide": "left",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e027-job-n5",
-      "fromNode": "job",
-      "fromSide": "right",
-      "toNode": "n5",
-      "toSide": "left",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e028-n5-cl",
-      "fromNode": "n5",
-      "fromSide": "right",
-      "toNode": "cl",
-      "toSide": "left",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e029-cl-sink",
-      "fromNode": "cl",
-      "fromSide": "bottom",
-      "toNode": "sink",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "label": "dedup"
-    },
-    {
-      "id": "e030-cl-dlq",
-      "fromNode": "cl",
-      "fromSide": "bottom",
-      "toNode": "dlq",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "label": "poison"
-    },
-    {
-      "id": "e031-cl-at",
-      "fromNode": "cl",
-      "fromSide": "right",
-      "toNode": "at",
-      "toSide": "left",
-      "toEnd": "arrow",
-      "label": "agents publish"
-    },
-    {
-      "id": "e032-at-it",
-      "fromNode": "at",
-      "fromSide": "bottom",
-      "toNode": "it",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "label": "fusion"
-    }
-  ]
+	"nodes":[
+		{"id":"grp-prod","type":"group","label":"Producer side","x":0,"y":0,"width":540,"height":418,"color":"#e03131"},
+		{"id":"pre","type":"text","text":"**process_replay_event**\nraw_topic_for_event, routing_key","x":40,"y":90,"width":460,"height":100,"color":"#e03131"},
+		{"id":"kb","type":"text","text":"**KafkaBroker.publish**\nconfluent idempotent, acks all, gzip\npartition = driver slot mod n","x":40,"y":250,"width":460,"height":128,"color":"#e03131"},
+		{"id":"grp-raw","type":"group","label":"Raw topics (pulse.raw.*.v1)","x":660,"y":0,"width":540,"height":1330,"color":"#f08c00"},
+		{"id":"r1","type":"text","text":"**race_control** (1 partition)","x":700,"y":90,"width":460,"height":80,"color":"#f08c00"},
+		{"id":"r2","type":"text","text":"**session_status** (1)","x":700,"y":230,"width":460,"height":80,"color":"#f08c00"},
+		{"id":"r3","type":"text","text":"**track_status** (1)","x":700,"y":370,"width":460,"height":80,"color":"#f08c00"},
+		{"id":"r4","type":"text","text":"**weather** (1)","x":700,"y":510,"width":460,"height":80,"color":"#f08c00"},
+		{"id":"r5","type":"text","text":"**timing.laps** (11)","x":700,"y":650,"width":460,"height":80,"color":"#f08c00"},
+		{"id":"r6","type":"text","text":"**timing.positions** (11)","x":700,"y":790,"width":460,"height":80,"color":"#f08c00"},
+		{"id":"r7","type":"text","text":"**telemetry.car** (11)","x":700,"y":930,"width":460,"height":80,"color":"#f08c00"},
+		{"id":"r8","type":"text","text":"**tyres.stints** (11)","x":700,"y":1070,"width":460,"height":80,"color":"#f08c00"},
+		{"id":"r9","type":"text","text":"**pit.events** (11)","x":700,"y":1210,"width":460,"height":80,"color":"#f08c00"},
+		{"id":"grp-fl","type":"group","label":"Flink job pulse-canonical-normalizer-v3","x":1320,"y":0,"width":540,"height":286,"color":"#e8b600"},
+		{"id":"job","type":"text","text":"**Statement set, 9 INSERTs**\nJSON_VALUE event_id, event_type\nROW_NUMBER first row, TTL 5 min\ncheckpoint 5 s","x":1360,"y":90,"width":460,"height":156,"color":"#e8b600"},
+		{"id":"grp-nrm","type":"group","label":"Normalised topics (pulse.norm.*.v1)","x":1980,"y":0,"width":540,"height":770,"color":"#f08c00"},
+		{"id":"n1","type":"text","text":"**race_events** (1)","x":2020,"y":90,"width":460,"height":80,"color":"#f08c00"},
+		{"id":"n2","type":"text","text":"**track_segments** (1)","x":2020,"y":230,"width":460,"height":80,"color":"#f08c00"},
+		{"id":"n3","type":"text","text":"**driver_laps** (11)","x":2020,"y":370,"width":460,"height":80,"color":"#f08c00"},
+		{"id":"n4","type":"text","text":"**driver_state** (11)","x":2020,"y":510,"width":460,"height":80,"color":"#f08c00"},
+		{"id":"n5","type":"text","text":"**tyre_stints** (11)","x":2020,"y":650,"width":460,"height":80,"color":"#f08c00"},
+		{"id":"grp-cons","type":"group","label":"Backend consumer (main.py)","x":2640,"y":0,"width":540,"height":634,"color":"#1098ad"},
+		{"id":"cl","type":"text","text":"**kafka_consumer_loop**\naiokafka group pulse-backend-normalised-consumer-v2\nread_committed, manual commit","x":2680,"y":90,"width":460,"height":156,"color":"#1098ad"},
+		{"id":"sink","type":"text","text":"**IdempotentVerdictSink**\ndata/pulse_verdicts.sqlite\nPK topic, partition, offset","x":2680,"y":306,"width":460,"height":128,"color":"#1098ad"},
+		{"id":"dlq","type":"text","text":"**calibre.dlq**\npoison records with coordinates","x":2680,"y":494,"width":460,"height":100,"color":"#1098ad"},
+		{"id":"grp-down","type":"group","label":"Downstream topics","x":3300,"y":0,"width":540,"height":370,"color":"#7048e8"},
+		{"id":"at","type":"text","text":"**pulse.agent.*.findings.v1**\n6 topics; integrity topic not in catalogue","x":3340,"y":90,"width":460,"height":100,"color":"#7048e8"},
+		{"id":"it","type":"text","text":"**pulse.intelligence.driver_impact.v1**","x":3340,"y":250,"width":460,"height":80,"color":"#7048e8"},
+		{"id":"grp-notes","type":"group","label":"Vault notes","x":3960,"y":0,"width":540,"height":290,"color":"#4c6ef5"},
+		{"id":"n06","type":"file","file":"06 Streaming Kafka and Flink.md","x":4000,"y":90,"width":460,"height":160,"color":"#4c6ef5"}
+	],
+	"edges":[
+		{"id":"e000-pre-kb","fromNode":"pre","fromSide":"bottom","toNode":"kb","toSide":"top","toEnd":"arrow"},
+		{"id":"e001-kb-r1","fromNode":"kb","fromSide":"right","toNode":"r1","toSide":"left","toEnd":"arrow"},
+		{"id":"e002-r1-job","fromNode":"r1","fromSide":"right","toNode":"job","toSide":"left","toEnd":"arrow"},
+		{"id":"e003-kb-r2","fromNode":"kb","fromSide":"right","toNode":"r2","toSide":"left","toEnd":"arrow"},
+		{"id":"e004-r2-job","fromNode":"r2","fromSide":"right","toNode":"job","toSide":"left","toEnd":"arrow"},
+		{"id":"e005-kb-r3","fromNode":"kb","fromSide":"right","toNode":"r3","toSide":"left","toEnd":"arrow"},
+		{"id":"e006-r3-job","fromNode":"r3","fromSide":"right","toNode":"job","toSide":"left","toEnd":"arrow"},
+		{"id":"e007-kb-r4","fromNode":"kb","fromSide":"right","toNode":"r4","toSide":"left","toEnd":"arrow"},
+		{"id":"e008-r4-job","fromNode":"r4","fromSide":"right","toNode":"job","toSide":"left","toEnd":"arrow"},
+		{"id":"e009-kb-r5","fromNode":"kb","fromSide":"right","toNode":"r5","toSide":"left","toEnd":"arrow"},
+		{"id":"e010-r5-job","fromNode":"r5","fromSide":"right","toNode":"job","toSide":"left","toEnd":"arrow"},
+		{"id":"e011-kb-r6","fromNode":"kb","fromSide":"right","toNode":"r6","toSide":"left","toEnd":"arrow"},
+		{"id":"e012-r6-job","fromNode":"r6","fromSide":"right","toNode":"job","toSide":"left","toEnd":"arrow"},
+		{"id":"e013-kb-r7","fromNode":"kb","fromSide":"right","toNode":"r7","toSide":"left","toEnd":"arrow"},
+		{"id":"e014-r7-job","fromNode":"r7","fromSide":"right","toNode":"job","toSide":"left","toEnd":"arrow"},
+		{"id":"e015-kb-r8","fromNode":"kb","fromSide":"right","toNode":"r8","toSide":"left","toEnd":"arrow"},
+		{"id":"e016-r8-job","fromNode":"r8","fromSide":"right","toNode":"job","toSide":"left","toEnd":"arrow"},
+		{"id":"e017-kb-r9","fromNode":"kb","fromSide":"right","toNode":"r9","toSide":"left","toEnd":"arrow"},
+		{"id":"e018-r9-job","fromNode":"r9","fromSide":"right","toNode":"job","toSide":"left","toEnd":"arrow"},
+		{"id":"e019-job-n1","fromNode":"job","fromSide":"right","toNode":"n1","toSide":"left","toEnd":"arrow"},
+		{"id":"e020-n1-cl","fromNode":"n1","fromSide":"right","toNode":"cl","toSide":"left","toEnd":"arrow"},
+		{"id":"e021-job-n2","fromNode":"job","fromSide":"right","toNode":"n2","toSide":"left","toEnd":"arrow"},
+		{"id":"e022-n2-cl","fromNode":"n2","fromSide":"right","toNode":"cl","toSide":"left","toEnd":"arrow"},
+		{"id":"e023-job-n3","fromNode":"job","fromSide":"right","toNode":"n3","toSide":"left","toEnd":"arrow"},
+		{"id":"e024-n3-cl","fromNode":"n3","fromSide":"right","toNode":"cl","toSide":"left","toEnd":"arrow"},
+		{"id":"e025-job-n4","fromNode":"job","fromSide":"right","toNode":"n4","toSide":"left","toEnd":"arrow"},
+		{"id":"e026-n4-cl","fromNode":"n4","fromSide":"right","toNode":"cl","toSide":"left","toEnd":"arrow"},
+		{"id":"e027-job-n5","fromNode":"job","fromSide":"right","toNode":"n5","toSide":"left","toEnd":"arrow"},
+		{"id":"e028-n5-cl","fromNode":"n5","fromSide":"right","toNode":"cl","toSide":"left","toEnd":"arrow"},
+		{"id":"e029-cl-sink","fromNode":"cl","fromSide":"bottom","toNode":"sink","toSide":"top","toEnd":"arrow","label":"dedup"},
+		{"id":"e030-cl-dlq","fromNode":"cl","fromSide":"bottom","toNode":"dlq","toSide":"top","toEnd":"arrow","label":"poison"},
+		{"id":"e031-cl-at","fromNode":"cl","fromSide":"right","toNode":"at","toSide":"left","toEnd":"arrow","label":"agents publish"},
+		{"id":"e032-at-it","fromNode":"at","fromSide":"bottom","toNode":"it","toSide":"top","toEnd":"arrow","label":"fusion"}
+	]
 }

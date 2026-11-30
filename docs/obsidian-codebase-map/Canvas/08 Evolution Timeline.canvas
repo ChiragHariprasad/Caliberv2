@@ -1,298 +1,37 @@
 {
-  "nodes": [
-    {
-      "id": "grp-e1",
-      "type": "group",
-      "label": "E1 Nov 05",
-      "x": 0,
-      "y": 0,
-      "width": 540,
-      "height": 286,
-      "color": "#5f3dc4"
-    },
-    {
-      "id": "e1n",
-      "type": "text",
-      "text": "**E1 Scaffold**\n8404aee\nPULSE v0.1 dump: Kafka bus, Flink SQL, 5 agents, simulator, React, ADR-001..020",
-      "x": 40,
-      "y": 90,
-      "width": 460,
-      "height": 156,
-      "color": "#5f3dc4"
-    },
-    {
-      "id": "grp-e2",
-      "type": "group",
-      "label": "E2 Nov 05",
-      "x": 660,
-      "y": 0,
-      "width": 540,
-      "height": 258,
-      "color": "#5f3dc4"
-    },
-    {
-      "id": "e2n",
-      "type": "text",
-      "text": "**E2 Replay and cockpit V1**\n7840c8a 19e10d3 bd6c354 43d98a0\ncircuits, replay, registry, first captures",
-      "x": 700,
-      "y": 90,
-      "width": 460,
-      "height": 128,
-      "color": "#5f3dc4"
-    },
-    {
-      "id": "grp-e3",
-      "type": "group",
-      "label": "E3 Nov 12-13",
-      "x": 1320,
-      "y": 0,
-      "width": 540,
-      "height": 286,
-      "color": "#5f3dc4"
-    },
-    {
-      "id": "e3n",
-      "type": "text",
-      "text": "**E3 Kafka, SIA, CALIBRE**\nbadc07f 1d96aa0 ee08714\ncompose, kafka_io, sia_core_v3, integrity, calibre_core",
-      "x": 1360,
-      "y": 90,
-      "width": 460,
-      "height": 156,
-      "color": "#5f3dc4"
-    },
-    {
-      "id": "grp-e4",
-      "type": "group",
-      "label": "E4 Nov 14",
-      "x": 1980,
-      "y": 0,
-      "width": 540,
-      "height": 258,
-      "color": "#5f3dc4"
-    },
-    {
-      "id": "e4n",
-      "type": "text",
-      "text": "**E4 Corpus and UI redesign**\n24d63cf 3c1c6ed f3c63d4\nF1 corpus, 9 circuits, 7 captures, new views",
-      "x": 2020,
-      "y": 90,
-      "width": 460,
-      "height": 128,
-      "color": "#5f3dc4"
-    },
-    {
-      "id": "grp-e5",
-      "type": "group",
-      "label": "E5 Nov 22-23",
-      "x": 2640,
-      "y": 0,
-      "width": 540,
-      "height": 230,
-      "color": "#5f3dc4"
-    },
-    {
-      "id": "e5n",
-      "type": "text",
-      "text": "**E5 Docs and screenshots**\n9925090 1297a09",
-      "x": 2680,
-      "y": 90,
-      "width": 460,
-      "height": 100,
-      "color": "#5f3dc4"
-    },
-    {
-      "id": "grp-e6",
-      "type": "group",
-      "label": "E6 Nov 25-26",
-      "x": 3300,
-      "y": 0,
-      "width": 540,
-      "height": 258,
-      "color": "#5f3dc4"
-    },
-    {
-      "id": "e6n",
-      "type": "text",
-      "text": "**E6 Phase H and I**\n0017377 a130ef7 5afd7b9 b836b8b a24ff6c\nanalytics, WAL, strict policy, security",
-      "x": 3340,
-      "y": 90,
-      "width": 460,
-      "height": 128,
-      "color": "#5f3dc4"
-    },
-    {
-      "id": "grp-e7",
-      "type": "group",
-      "label": "E7 Nov 27-28",
-      "x": 3960,
-      "y": 0,
-      "width": 540,
-      "height": 258,
-      "color": "#5f3dc4"
-    },
-    {
-      "id": "e7n",
-      "type": "text",
-      "text": "**E7 Phase J and K**\n148a6b5 31a323b bc80bb0\ngeneralisation, OpenF1, audit",
-      "x": 4000,
-      "y": 90,
-      "width": 460,
-      "height": 128,
-      "color": "#5f3dc4"
-    },
-    {
-      "id": "grp-e8",
-      "type": "group",
-      "label": "E8 Nov 29",
-      "x": 4620,
-      "y": 0,
-      "width": 540,
-      "height": 258,
-      "color": "#5f3dc4"
-    },
-    {
-      "id": "e8n",
-      "type": "text",
-      "text": "**E8 Reorganisation**\n07283f7\nmain, legacy, redundant, old vault",
-      "x": 4660,
-      "y": 90,
-      "width": 460,
-      "height": 128,
-      "color": "#5f3dc4"
-    },
-    {
-      "id": "grp-e9",
-      "type": "group",
-      "label": "E9 Nov 29",
-      "x": 5280,
-      "y": 0,
-      "width": 540,
-      "height": 258,
-      "color": "#5f3dc4"
-    },
-    {
-      "id": "e9n",
-      "type": "text",
-      "text": "**E9 Live timing**\nd418732\nSignalR client, Lusail, live view",
-      "x": 5320,
-      "y": 90,
-      "width": 460,
-      "height": 128,
-      "color": "#5f3dc4"
-    },
-    {
-      "id": "grp-e10",
-      "type": "group",
-      "label": "E10 Nov 30",
-      "x": 5940,
-      "y": 0,
-      "width": 540,
-      "height": 230,
-      "color": "#5f3dc4"
-    },
-    {
-      "id": "e10n",
-      "type": "text",
-      "text": "**E10 Docs update**\n240fe45, PR 3",
-      "x": 5980,
-      "y": 90,
-      "width": 460,
-      "height": 100,
-      "color": "#5f3dc4"
-    },
-    {
-      "id": "grp-notes",
-      "type": "group",
-      "label": "Vault notes",
-      "x": 6600,
-      "y": 0,
-      "width": 540,
-      "height": 290,
-      "color": "#4c6ef5"
-    },
-    {
-      "id": "n03",
-      "type": "file",
-      "file": "03 History Timeline.md",
-      "x": 6640,
-      "y": 90,
-      "width": 460,
-      "height": 160,
-      "color": "#4c6ef5"
-    }
-  ],
-  "edges": [
-    {
-      "id": "e000-e1n-e2n",
-      "fromNode": "e1n",
-      "fromSide": "right",
-      "toNode": "e2n",
-      "toSide": "left",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e001-e2n-e3n",
-      "fromNode": "e2n",
-      "fromSide": "right",
-      "toNode": "e3n",
-      "toSide": "left",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e002-e3n-e4n",
-      "fromNode": "e3n",
-      "fromSide": "right",
-      "toNode": "e4n",
-      "toSide": "left",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e003-e4n-e5n",
-      "fromNode": "e4n",
-      "fromSide": "right",
-      "toNode": "e5n",
-      "toSide": "left",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e004-e5n-e6n",
-      "fromNode": "e5n",
-      "fromSide": "right",
-      "toNode": "e6n",
-      "toSide": "left",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e005-e6n-e7n",
-      "fromNode": "e6n",
-      "fromSide": "right",
-      "toNode": "e7n",
-      "toSide": "left",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e006-e7n-e8n",
-      "fromNode": "e7n",
-      "fromSide": "right",
-      "toNode": "e8n",
-      "toSide": "left",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e007-e8n-e9n",
-      "fromNode": "e8n",
-      "fromSide": "right",
-      "toNode": "e9n",
-      "toSide": "left",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "e008-e9n-e10n",
-      "fromNode": "e9n",
-      "fromSide": "right",
-      "toNode": "e10n",
-      "toSide": "left",
-      "toEnd": "arrow"
-    }
-  ]
+	"nodes":[
+		{"id":"grp-e1","type":"group","label":"E1 Nov 05","x":0,"y":0,"width":540,"height":286,"color":"#5f3dc4"},
+		{"id":"e1n","type":"text","text":"**E1 Scaffold**\n8404aee\nPULSE v0.1 dump: Kafka bus, Flink SQL, 5 agents, simulator, React, ADR-001..020","x":40,"y":90,"width":460,"height":156,"color":"#5f3dc4"},
+		{"id":"grp-e2","type":"group","label":"E2 Nov 05","x":660,"y":0,"width":540,"height":258,"color":"#5f3dc4"},
+		{"id":"e2n","type":"text","text":"**E2 Replay and cockpit V1**\n7840c8a 19e10d3 bd6c354 43d98a0\ncircuits, replay, registry, first captures","x":700,"y":90,"width":460,"height":128,"color":"#5f3dc4"},
+		{"id":"grp-e3","type":"group","label":"E3 Nov 12-13","x":1320,"y":0,"width":540,"height":286,"color":"#5f3dc4"},
+		{"id":"e3n","type":"text","text":"**E3 Kafka, SIA, CALIBRE**\nbadc07f 1d96aa0 ee08714\ncompose, kafka_io, sia_core_v3, integrity, calibre_core","x":1360,"y":90,"width":460,"height":156,"color":"#5f3dc4"},
+		{"id":"grp-e4","type":"group","label":"E4 Nov 14","x":1980,"y":0,"width":540,"height":258,"color":"#5f3dc4"},
+		{"id":"e4n","type":"text","text":"**E4 Corpus and UI redesign**\n24d63cf 3c1c6ed f3c63d4\nF1 corpus, 9 circuits, 7 captures, new views","x":2020,"y":90,"width":460,"height":128,"color":"#5f3dc4"},
+		{"id":"grp-e5","type":"group","label":"E5 Nov 22-23","x":2640,"y":0,"width":540,"height":230,"color":"#5f3dc4"},
+		{"id":"e5n","type":"text","text":"**E5 Docs and screenshots**\n9925090 1297a09","x":2680,"y":90,"width":460,"height":100,"color":"#5f3dc4"},
+		{"id":"grp-e6","type":"group","label":"E6 Nov 25-26","x":3300,"y":0,"width":540,"height":258,"color":"#5f3dc4"},
+		{"id":"e6n","type":"text","text":"**E6 Phase H and I**\n0017377 a130ef7 5afd7b9 b836b8b a24ff6c\nanalytics, WAL, strict policy, security","x":3340,"y":90,"width":460,"height":128,"color":"#5f3dc4"},
+		{"id":"grp-e7","type":"group","label":"E7 Nov 27-28","x":3960,"y":0,"width":540,"height":258,"color":"#5f3dc4"},
+		{"id":"e7n","type":"text","text":"**E7 Phase J and K**\n148a6b5 31a323b bc80bb0\ngeneralisation, OpenF1, audit","x":4000,"y":90,"width":460,"height":128,"color":"#5f3dc4"},
+		{"id":"grp-e8","type":"group","label":"E8 Nov 29","x":4620,"y":0,"width":540,"height":258,"color":"#5f3dc4"},
+		{"id":"e8n","type":"text","text":"**E8 Reorganisation**\n07283f7\nmain, legacy, redundant, old vault","x":4660,"y":90,"width":460,"height":128,"color":"#5f3dc4"},
+		{"id":"grp-e9","type":"group","label":"E9 Nov 29","x":5280,"y":0,"width":540,"height":258,"color":"#5f3dc4"},
+		{"id":"e9n","type":"text","text":"**E9 Live timing**\nd418732\nSignalR client, Lusail, live view","x":5320,"y":90,"width":460,"height":128,"color":"#5f3dc4"},
+		{"id":"grp-e10","type":"group","label":"E10 Nov 30","x":5940,"y":0,"width":540,"height":230,"color":"#5f3dc4"},
+		{"id":"e10n","type":"text","text":"**E10 Docs update**\n240fe45, PR 3","x":5980,"y":90,"width":460,"height":100,"color":"#5f3dc4"},
+		{"id":"grp-notes","type":"group","label":"Vault notes","x":6600,"y":0,"width":540,"height":290,"color":"#4c6ef5"},
+		{"id":"n03","type":"file","file":"03 History Timeline.md","x":6640,"y":90,"width":460,"height":160,"color":"#4c6ef5"}
+	],
+	"edges":[
+		{"id":"e000-e1n-e2n","fromNode":"e1n","fromSide":"right","toNode":"e2n","toSide":"left","toEnd":"arrow"},
+		{"id":"e001-e2n-e3n","fromNode":"e2n","fromSide":"right","toNode":"e3n","toSide":"left","toEnd":"arrow"},
+		{"id":"e002-e3n-e4n","fromNode":"e3n","fromSide":"right","toNode":"e4n","toSide":"left","toEnd":"arrow"},
+		{"id":"e003-e4n-e5n","fromNode":"e4n","fromSide":"right","toNode":"e5n","toSide":"left","toEnd":"arrow"},
+		{"id":"e004-e5n-e6n","fromNode":"e5n","fromSide":"right","toNode":"e6n","toSide":"left","toEnd":"arrow"},
+		{"id":"e005-e6n-e7n","fromNode":"e6n","fromSide":"right","toNode":"e7n","toSide":"left","toEnd":"arrow"},
+		{"id":"e006-e7n-e8n","fromNode":"e7n","fromSide":"right","toNode":"e8n","toSide":"left","toEnd":"arrow"},
+		{"id":"e007-e8n-e9n","fromNode":"e8n","fromSide":"right","toNode":"e9n","toSide":"left","toEnd":"arrow"},
+		{"id":"e008-e9n-e10n","fromNode":"e9n","fromSide":"right","toNode":"e10n","toSide":"left","toEnd":"arrow"}
+	]
 }

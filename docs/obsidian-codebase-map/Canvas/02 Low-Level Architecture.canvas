@@ -1,830 +1,92 @@
 {
-  "nodes": [
-    {
-      "id": "grp-src",
-      "type": "group",
-      "label": "Sources (pulse/)",
-      "x": 0,
-      "y": 0,
-      "width": 540,
-      "height": 1038,
-      "color": "#e03131"
-    },
-    {
-      "id": "rc",
-      "type": "text",
-      "text": "**replay/controller.py**\nReplayController: load capture, pace, seek, checkpoints\ncalls: StateStore, live service, processor",
-      "x": 40,
-      "y": 90,
-      "width": 460,
-      "height": 156,
-      "color": "#e03131"
-    },
-    {
-      "id": "rp",
-      "type": "text",
-      "text": "**replay/processor.py**\nReplayEventProcessor.process\ncalls: StreamNormalizer, dispatch",
-      "x": 40,
-      "y": 306,
-      "width": 460,
-      "height": 128,
-      "color": "#e03131"
-    },
-    {
-      "id": "sim",
-      "type": "text",
-      "text": "**simulator/runner.py**\nScenarioRunner, build_vsc_scenario\ncalls: PulseEventBus.publish",
-      "x": 40,
-      "y": 494,
-      "width": 460,
-      "height": 128,
-      "color": "#e03131"
-    },
-    {
-      "id": "ls",
-      "type": "text",
-      "text": "**stream/live_service.py**\nLiveTimingService.ingest_raw_frame\ncalls: translator, emitter",
-      "x": 40,
-      "y": 682,
-      "width": 460,
-      "height": 128,
-      "color": "#e03131"
-    },
-    {
-      "id": "lt",
-      "type": "text",
-      "text": "**stream/live_timing.py**\nSignalR negotiate, stream_signalr_forever\nF1LiveEnvelopeTranslator",
-      "x": 40,
-      "y": 870,
-      "width": 460,
-      "height": 128,
-      "color": "#e03131"
-    },
-    {
-      "id": "grp-tx",
-      "type": "group",
-      "label": "Transport (pulse/stream/)",
-      "x": 660,
-      "y": 0,
-      "width": 540,
-      "height": 1198,
-      "color": "#f08c00"
-    },
-    {
-      "id": "bus",
-      "type": "text",
-      "text": "**stream/bus.py**\nPulseEventBus.publish, local_only\ncalls: KafkaBroker.publish, handlers",
-      "x": 700,
-      "y": 90,
-      "width": 460,
-      "height": 128,
-      "color": "#f08c00"
-    },
-    {
-      "id": "kc",
-      "type": "text",
-      "text": "**stream/kafka_client.py**\nKafkaBroker: confluent producer, aiokafka consumer\ncalls: kafka_io",
-      "x": 700,
-      "y": 278,
-      "width": 460,
-      "height": 156,
-      "color": "#f08c00"
-    },
-    {
-      "id": "kio",
-      "type": "text",
-      "text": "**stream/kafka_io.py**\nbuild_topic_catalogue, DriverSlots\nCalibreProducer, IdempotentVerdictSink",
-      "x": 700,
-      "y": 494,
-      "width": 460,
-      "height": 128,
-      "color": "#f08c00"
-    },
-    {
-      "id": "norm",
-      "type": "text",
-      "text": "**stream/normalizer.py**\nStreamNormalizer.process\nPython routing fallback",
-      "x": 700,
-      "y": 682,
-      "width": 460,
-      "height": 128,
-      "color": "#f08c00"
-    },
-    {
-      "id": "fm",
-      "type": "text",
-      "text": "**stream/flink/manager.py**\nensure_normalizer_job_running\ncalls: FlinkClient (docker exec)",
-      "x": 700,
-      "y": 870,
-      "width": 460,
-      "height": 128,
-      "color": "#f08c00"
-    },
-    {
-      "id": "sql",
-      "type": "text",
-      "text": "**pulse/stream/flink/jobs/normalizer_job.sql**\n9 sources, ROW_NUMBER dedup, 5 upsert sinks",
-      "x": 700,
-      "y": 1058,
-      "width": 460,
-      "height": 100,
-      "color": "#f08c00"
-    },
-    {
-      "id": "grp-ag",
-      "type": "group",
-      "label": "Agents (pulse/agents, analytics, integrity)",
-      "x": 1320,
-      "y": 0,
-      "width": 540,
-      "height": 1734,
-      "color": "#e8b600"
-    },
-    {
-      "id": "base",
-      "type": "text",
-      "text": "**agents/base.py**\nBaseAgent.emit_finding, metrics\ncalls: bus, StateStore",
-      "x": 1360,
-      "y": 90,
-      "width": 460,
-      "height": 128,
-      "color": "#e8b600"
-    },
-    {
-      "id": "ec",
-      "type": "text",
-      "text": "**agents/event_control.py**\nAgent 01 lifecycle and exposure",
-      "x": 1360,
-      "y": 278,
-      "width": 460,
-      "height": 100,
-      "color": "#e8b600"
-    },
-    {
-      "id": "ts",
-      "type": "text",
-      "text": "**agents/track_state.py**\nAgent 02 weather and sectors",
-      "x": 1360,
-      "y": 438,
-      "width": 460,
-      "height": 100,
-      "color": "#e8b600"
-    },
-    {
-      "id": "vr",
-      "type": "text",
-      "text": "**agents/vehicle_response.py**\nAgent 03 pace deviation\ncalls: pace_and_tyre",
-      "x": 1360,
-      "y": 598,
-      "width": 460,
-      "height": 128,
-      "color": "#e8b600"
-    },
-    {
-      "id": "ty",
-      "type": "text",
-      "text": "**agents/tyre_strategy.py**\nAgent 04 degradation, pit window\ncalls: pace_and_tyre",
-      "x": 1360,
-      "y": 786,
-      "width": 460,
-      "height": 128,
-      "color": "#e8b600"
-    },
-    {
-      "id": "pt",
-      "type": "text",
-      "text": "**analytics/pace_and_tyre.py**\nRollingCleanAirPaceEstimator\nFuelCompensatedDegradationModel\nPitWindowStrategySimulator",
-      "x": 1360,
-      "y": 974,
-      "width": 460,
-      "height": 156,
-      "color": "#e8b600"
-    },
-    {
-      "id": "fu",
-      "type": "text",
-      "text": "**agents/fusion.py**\nAgent 05 ConsequenceFusionEngine\n_detect_conflicts, _classify_v2_status",
-      "x": 1360,
-      "y": 1190,
-      "width": 460,
-      "height": 128,
-      "color": "#e8b600"
-    },
-    {
-      "id": "ia",
-      "type": "text",
-      "text": "**integrity/agent.py**\nAgent 06 IntegrityAgent\ncalls: bridge, IntegrityEngine, SIAWALStore",
-      "x": 1360,
-      "y": 1378,
-      "width": 460,
-      "height": 128,
-      "color": "#e8b600"
-    },
-    {
-      "id": "br",
-      "type": "text",
-      "text": "**integrity/bridge.py**\nenvelope_to_atom, DEFAULT_ORIGINS\nsia_assessment_to_dict",
-      "x": 1360,
-      "y": 1566,
-      "width": 460,
-      "height": 128,
-      "color": "#e8b600"
-    },
-    {
-      "id": "grp-sia",
-      "type": "group",
-      "label": "SIA kernel (main/sia_core_v3/sia_core/)",
-      "x": 1980,
-      "y": 0,
-      "width": 540,
-      "height": 1274,
-      "color": "#2f9e44"
-    },
-    {
-      "id": "eng",
-      "type": "text",
-      "text": "**engine.py**\nIntegrityEngine: admit, evaluate, tick, as_of\ncalls: ledger, evaluator, verdict, wal",
-      "x": 2020,
-      "y": 90,
-      "width": 460,
-      "height": 128,
-      "color": "#2f9e44"
-    },
-    {
-      "id": "ev",
-      "type": "text",
-      "text": "**evaluator.py**\nevaluate_decision, diagnose\ncalls: contract, ledger, model, algebra",
-      "x": 2020,
-      "y": 278,
-      "width": 460,
-      "height": 128,
-      "color": "#2f9e44"
-    },
-    {
-      "id": "led",
-      "type": "text",
-      "text": "**ledger.py**\nLedger.admit_atom, admit_fact, facts_for",
-      "x": 2020,
-      "y": 466,
-      "width": 460,
-      "height": 100,
-      "color": "#2f9e44"
-    },
-    {
-      "id": "ver",
-      "type": "text",
-      "text": "**verdict.py**\nmake_record, verify_chain\nBitemporalIndex, explain",
-      "x": 2020,
-      "y": 626,
-      "width": 460,
-      "height": 128,
-      "color": "#2f9e44"
-    },
-    {
-      "id": "con",
-      "type": "text",
-      "text": "**contract.py**\nparse_contract, validate_contract",
-      "x": 2020,
-      "y": 814,
-      "width": 460,
-      "height": 100,
-      "color": "#2f9e44"
-    },
-    {
-      "id": "mod",
-      "type": "text",
-      "text": "**model.py, algebra.py, canon.py**\nscopes, origins, atoms, lattice, JCS",
-      "x": 2020,
-      "y": 974,
-      "width": 460,
-      "height": 100,
-      "color": "#2f9e44"
-    },
-    {
-      "id": "wal",
-      "type": "text",
-      "text": "**wal.py**\nSIAWALStore save, load_engine, sync_engine",
-      "x": 2020,
-      "y": 1134,
-      "width": 460,
-      "height": 100,
-      "color": "#2f9e44"
-    },
-    {
-      "id": "grp-stg",
-      "type": "group",
-      "label": "State (pulse/)",
-      "x": 2640,
-      "y": 0,
-      "width": 540,
-      "height": 738,
-      "color": "#1098ad"
-    },
-    {
-      "id": "store",
-      "type": "text",
-      "text": "**state/store.py**\nStateStore: record_*, switch_session\nexport_checkpoint, _notify_listeners",
-      "x": 2680,
-      "y": 90,
-      "width": 460,
-      "height": 128,
-      "color": "#1098ad"
-    },
-    {
-      "id": "proj",
-      "type": "text",
-      "text": "**stream/projections.py**\nRaceStateProjector.apply_event",
-      "x": 2680,
-      "y": 278,
-      "width": 460,
-      "height": 100,
-      "color": "#1098ad"
-    },
-    {
-      "id": "reg",
-      "type": "text",
-      "text": "**sessions/registry.py**\nSESSION_REGISTRY, provenance overlay",
-      "x": 2680,
-      "y": 438,
-      "width": 460,
-      "height": 100,
-      "color": "#1098ad"
-    },
-    {
-      "id": "circ",
-      "type": "text",
-      "text": "**circuits/catalogue.py**\nget_circuit, interpolate_track_position",
-      "x": 2680,
-      "y": 598,
-      "width": 460,
-      "height": 100,
-      "color": "#1098ad"
-    },
-    {
-      "id": "grp-api",
-      "type": "group",
-      "label": "Serving (pulse/)",
-      "x": 3300,
-      "y": 0,
-      "width": 540,
-      "height": 898,
-      "color": "#7048e8"
-    },
-    {
-      "id": "main",
-      "type": "text",
-      "text": "**main.py**\nlifespan wiring, process_replay_event\nkafka_consumer_loop",
-      "x": 3340,
-      "y": 90,
-      "width": 460,
-      "height": 128,
-      "color": "#7048e8"
-    },
-    {
-      "id": "rt",
-      "type": "text",
-      "text": "**api/router.py**\nREST and event_stream SSE",
-      "x": 3340,
-      "y": 278,
-      "width": 460,
-      "height": 100,
-      "color": "#7048e8"
-    },
-    {
-      "id": "sec",
-      "type": "text",
-      "text": "**api/security.py**\nrequire_control_api_key",
-      "x": 3340,
-      "y": 438,
-      "width": 460,
-      "height": 100,
-      "color": "#7048e8"
-    },
-    {
-      "id": "irt",
-      "type": "text",
-      "text": "**integrity/router.py**\n/api/integrity endpoints",
-      "x": 3340,
-      "y": 598,
-      "width": 460,
-      "height": 100,
-      "color": "#7048e8"
-    },
-    {
-      "id": "cfg",
-      "type": "text",
-      "text": "**config.py**\nSettings, validate_security_posture",
-      "x": 3340,
-      "y": 758,
-      "width": 460,
-      "height": 100,
-      "color": "#7048e8"
-    },
-    {
-      "id": "grp-ui",
-      "type": "group",
-      "label": "Frontend (main/frontend/src/)",
-      "x": 3960,
-      "y": 0,
-      "width": 540,
-      "height": 738,
-      "color": "#d6336c"
-    },
-    {
-      "id": "app",
-      "type": "text",
-      "text": "**App.tsx**\nstate, SSE callbacks, polling, views",
-      "x": 4000,
-      "y": 90,
-      "width": 460,
-      "height": 100,
-      "color": "#d6336c"
-    },
-    {
-      "id": "apits",
-      "type": "text",
-      "text": "**api.ts and api/integrity.ts**\nfetchJson, postJson, connectEventStream",
-      "x": 4000,
-      "y": 250,
-      "width": 460,
-      "height": 100,
-      "color": "#d6336c"
-    },
-    {
-      "id": "tm",
-      "type": "text",
-      "text": "**components/TrackMap.tsx**\ncars by progress on centreline",
-      "x": 4000,
-      "y": 410,
-      "width": 460,
-      "height": 100,
-      "color": "#d6336c"
-    },
-    {
-      "id": "views",
-      "type": "text",
-      "text": "**components/integrity, logic_lab, replay**\nIntegrityMatrix, DecisionInspector\nSiaLogicLabView, ReplayAuditView",
-      "x": 4000,
-      "y": 570,
-      "width": 460,
-      "height": 128,
-      "color": "#d6336c"
-    },
-    {
-      "id": "grp-notes",
-      "type": "group",
-      "label": "Vault notes",
-      "x": 4620,
-      "y": 0,
-      "width": 540,
-      "height": 510,
-      "color": "#4c6ef5"
-    },
-    {
-      "id": "n05",
-      "type": "file",
-      "file": "05 PULSE Backend.md",
-      "x": 4660,
-      "y": 90,
-      "width": 460,
-      "height": 160,
-      "color": "#4c6ef5"
-    },
-    {
-      "id": "n08",
-      "type": "file",
-      "file": "08 SIA Engine.md",
-      "x": 4660,
-      "y": 310,
-      "width": 460,
-      "height": 160,
-      "color": "#4c6ef5"
-    }
-  ],
-  "edges": [
-    {
-      "id": "e000-rc-main",
-      "fromNode": "rc",
-      "fromSide": "right",
-      "toNode": "main",
-      "toSide": "left",
-      "toEnd": "arrow",
-      "label": "processor"
-    },
-    {
-      "id": "e001-ls-main",
-      "fromNode": "ls",
-      "fromSide": "right",
-      "toNode": "main",
-      "toSide": "left",
-      "toEnd": "arrow",
-      "label": "emitter"
-    },
-    {
-      "id": "e002-lt-ls",
-      "fromNode": "lt",
-      "fromSide": "top",
-      "toNode": "ls",
-      "toSide": "bottom",
-      "toEnd": "arrow",
-      "label": "frames"
-    },
-    {
-      "id": "e003-main-rp",
-      "fromNode": "main",
-      "fromSide": "left",
-      "toNode": "rp",
-      "toSide": "right",
-      "toEnd": "arrow",
-      "label": "process"
-    },
-    {
-      "id": "e004-rp-norm",
-      "fromNode": "rp",
-      "fromSide": "right",
-      "toNode": "norm",
-      "toSide": "left",
-      "toEnd": "arrow",
-      "label": "route"
-    },
-    {
-      "id": "e005-sim-bus",
-      "fromNode": "sim",
-      "fromSide": "right",
-      "toNode": "bus",
-      "toSide": "left",
-      "toEnd": "arrow",
-      "label": "publish"
-    },
-    {
-      "id": "e006-main-bus",
-      "fromNode": "main",
-      "fromSide": "left",
-      "toNode": "bus",
-      "toSide": "right",
-      "toEnd": "arrow",
-      "label": "subscribe"
-    },
-    {
-      "id": "e007-bus-kc",
-      "fromNode": "bus",
-      "fromSide": "bottom",
-      "toNode": "kc",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "label": "publish"
-    },
-    {
-      "id": "e008-kc-kio",
-      "fromNode": "kc",
-      "fromSide": "bottom",
-      "toNode": "kio",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "label": "uses"
-    },
-    {
-      "id": "e009-main-fm",
-      "fromNode": "main",
-      "fromSide": "left",
-      "toNode": "fm",
-      "toSide": "right",
-      "toEnd": "arrow",
-      "label": "ensure job"
-    },
-    {
-      "id": "e010-fm-sql",
-      "fromNode": "fm",
-      "fromSide": "bottom",
-      "toNode": "sql",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "label": "submit"
-    },
-    {
-      "id": "e011-main-ec",
-      "fromNode": "main",
-      "fromSide": "left",
-      "toNode": "ec",
-      "toSide": "right",
-      "toEnd": "arrow",
-      "label": "handler"
-    },
-    {
-      "id": "e012-main-ia",
-      "fromNode": "main",
-      "fromSide": "left",
-      "toNode": "ia",
-      "toSide": "right",
-      "toEnd": "arrow",
-      "label": "handler"
-    },
-    {
-      "id": "e013-vr-pt",
-      "fromNode": "vr",
-      "fromSide": "bottom",
-      "toNode": "pt",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "label": "models"
-    },
-    {
-      "id": "e014-ty-pt",
-      "fromNode": "ty",
-      "fromSide": "bottom",
-      "toNode": "pt",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "label": "models"
-    },
-    {
-      "id": "e015-base-fu",
-      "fromNode": "base",
-      "fromSide": "bottom",
-      "toNode": "fu",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "label": "findings"
-    },
-    {
-      "id": "e016-ia-br",
-      "fromNode": "ia",
-      "fromSide": "bottom",
-      "toNode": "br",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "label": "translate"
-    },
-    {
-      "id": "e017-ia-eng",
-      "fromNode": "ia",
-      "fromSide": "right",
-      "toNode": "eng",
-      "toSide": "left",
-      "toEnd": "arrow",
-      "label": "admit and tick"
-    },
-    {
-      "id": "e018-eng-ev",
-      "fromNode": "eng",
-      "fromSide": "bottom",
-      "toNode": "ev",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "label": "evaluate"
-    },
-    {
-      "id": "e019-eng-led",
-      "fromNode": "eng",
-      "fromSide": "bottom",
-      "toNode": "led",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "label": "admit"
-    },
-    {
-      "id": "e020-eng-ver",
-      "fromNode": "eng",
-      "fromSide": "bottom",
-      "toNode": "ver",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "label": "chain"
-    },
-    {
-      "id": "e021-ev-con",
-      "fromNode": "ev",
-      "fromSide": "bottom",
-      "toNode": "con",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "label": "rules"
-    },
-    {
-      "id": "e022-ev-mod",
-      "fromNode": "ev",
-      "fromSide": "bottom",
-      "toNode": "mod",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "label": "types"
-    },
-    {
-      "id": "e023-eng-wal",
-      "fromNode": "eng",
-      "fromSide": "bottom",
-      "toNode": "wal",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "label": "persist"
-    },
-    {
-      "id": "e024-fu-store",
-      "fromNode": "fu",
-      "fromSide": "right",
-      "toNode": "store",
-      "toSide": "left",
-      "toEnd": "arrow",
-      "label": "assessments"
-    },
-    {
-      "id": "e025-store-proj",
-      "fromNode": "store",
-      "fromSide": "bottom",
-      "toNode": "proj",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "label": "apply"
-    },
-    {
-      "id": "e026-store-reg",
-      "fromNode": "store",
-      "fromSide": "bottom",
-      "toNode": "reg",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "label": "lookup"
-    },
-    {
-      "id": "e027-rt-store",
-      "fromNode": "rt",
-      "fromSide": "left",
-      "toNode": "store",
-      "toSide": "right",
-      "toEnd": "arrow",
-      "label": "read"
-    },
-    {
-      "id": "e028-rt-sec",
-      "fromNode": "rt",
-      "fromSide": "bottom",
-      "toNode": "sec",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "label": "POST guard"
-    },
-    {
-      "id": "e029-irt-ia",
-      "fromNode": "irt",
-      "fromSide": "left",
-      "toNode": "ia",
-      "toSide": "right",
-      "toEnd": "arrow",
-      "label": "query"
-    },
-    {
-      "id": "e030-main-cfg",
-      "fromNode": "main",
-      "fromSide": "bottom",
-      "toNode": "cfg",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "label": "settings"
-    },
-    {
-      "id": "e031-rt-circ",
-      "fromNode": "rt",
-      "fromSide": "left",
-      "toNode": "circ",
-      "toSide": "right",
-      "toEnd": "arrow",
-      "label": "geometry"
-    },
-    {
-      "id": "e032-apits-rt",
-      "fromNode": "apits",
-      "fromSide": "left",
-      "toNode": "rt",
-      "toSide": "right",
-      "toEnd": "arrow",
-      "label": "HTTP"
-    },
-    {
-      "id": "e033-app-apits",
-      "fromNode": "app",
-      "fromSide": "bottom",
-      "toNode": "apits",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "label": "calls"
-    },
-    {
-      "id": "e034-app-tm",
-      "fromNode": "app",
-      "fromSide": "bottom",
-      "toNode": "tm",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "label": "renders"
-    },
-    {
-      "id": "e035-app-views",
-      "fromNode": "app",
-      "fromSide": "bottom",
-      "toNode": "views",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "label": "renders"
-    }
-  ]
+	"nodes":[
+		{"id":"grp-src","type":"group","label":"Sources (pulse/)","x":0,"y":0,"width":540,"height":1038,"color":"#e03131"},
+		{"id":"rc","type":"text","text":"**replay/controller.py**\nReplayController: load capture, pace, seek, checkpoints\ncalls: StateStore, live service, processor","x":40,"y":90,"width":460,"height":156,"color":"#e03131"},
+		{"id":"rp","type":"text","text":"**replay/processor.py**\nReplayEventProcessor.process\ncalls: StreamNormalizer, dispatch","x":40,"y":306,"width":460,"height":128,"color":"#e03131"},
+		{"id":"sim","type":"text","text":"**simulator/runner.py**\nScenarioRunner, build_vsc_scenario\ncalls: PulseEventBus.publish","x":40,"y":494,"width":460,"height":128,"color":"#e03131"},
+		{"id":"ls","type":"text","text":"**stream/live_service.py**\nLiveTimingService.ingest_raw_frame\ncalls: translator, emitter","x":40,"y":682,"width":460,"height":128,"color":"#e03131"},
+		{"id":"lt","type":"text","text":"**stream/live_timing.py**\nSignalR negotiate, stream_signalr_forever\nF1LiveEnvelopeTranslator","x":40,"y":870,"width":460,"height":128,"color":"#e03131"},
+		{"id":"grp-tx","type":"group","label":"Transport (pulse/stream/)","x":660,"y":0,"width":540,"height":1198,"color":"#f08c00"},
+		{"id":"bus","type":"text","text":"**stream/bus.py**\nPulseEventBus.publish, local_only\ncalls: KafkaBroker.publish, handlers","x":700,"y":90,"width":460,"height":128,"color":"#f08c00"},
+		{"id":"kc","type":"text","text":"**stream/kafka_client.py**\nKafkaBroker: confluent producer, aiokafka consumer\ncalls: kafka_io","x":700,"y":278,"width":460,"height":156,"color":"#f08c00"},
+		{"id":"kio","type":"text","text":"**stream/kafka_io.py**\nbuild_topic_catalogue, DriverSlots\nCalibreProducer, IdempotentVerdictSink","x":700,"y":494,"width":460,"height":128,"color":"#f08c00"},
+		{"id":"norm","type":"text","text":"**stream/normalizer.py**\nStreamNormalizer.process\nPython routing fallback","x":700,"y":682,"width":460,"height":128,"color":"#f08c00"},
+		{"id":"fm","type":"text","text":"**stream/flink/manager.py**\nensure_normalizer_job_running\ncalls: FlinkClient (docker exec)","x":700,"y":870,"width":460,"height":128,"color":"#f08c00"},
+		{"id":"sql","type":"text","text":"**pulse/stream/flink/jobs/normalizer_job.sql**\n9 sources, ROW_NUMBER dedup, 5 upsert sinks","x":700,"y":1058,"width":460,"height":100,"color":"#f08c00"},
+		{"id":"grp-ag","type":"group","label":"Agents (pulse/agents, analytics, integrity)","x":1320,"y":0,"width":540,"height":1734,"color":"#e8b600"},
+		{"id":"base","type":"text","text":"**agents/base.py**\nBaseAgent.emit_finding, metrics\ncalls: bus, StateStore","x":1360,"y":90,"width":460,"height":128,"color":"#e8b600"},
+		{"id":"ec","type":"text","text":"**agents/event_control.py**\nAgent 01 lifecycle and exposure","x":1360,"y":278,"width":460,"height":100,"color":"#e8b600"},
+		{"id":"ts","type":"text","text":"**agents/track_state.py**\nAgent 02 weather and sectors","x":1360,"y":438,"width":460,"height":100,"color":"#e8b600"},
+		{"id":"vr","type":"text","text":"**agents/vehicle_response.py**\nAgent 03 pace deviation\ncalls: pace_and_tyre","x":1360,"y":598,"width":460,"height":128,"color":"#e8b600"},
+		{"id":"ty","type":"text","text":"**agents/tyre_strategy.py**\nAgent 04 degradation, pit window\ncalls: pace_and_tyre","x":1360,"y":786,"width":460,"height":128,"color":"#e8b600"},
+		{"id":"pt","type":"text","text":"**analytics/pace_and_tyre.py**\nRollingCleanAirPaceEstimator\nFuelCompensatedDegradationModel\nPitWindowStrategySimulator","x":1360,"y":974,"width":460,"height":156,"color":"#e8b600"},
+		{"id":"fu","type":"text","text":"**agents/fusion.py**\nAgent 05 ConsequenceFusionEngine\n_detect_conflicts, _classify_v2_status","x":1360,"y":1190,"width":460,"height":128,"color":"#e8b600"},
+		{"id":"ia","type":"text","text":"**integrity/agent.py**\nAgent 06 IntegrityAgent\ncalls: bridge, IntegrityEngine, SIAWALStore","x":1360,"y":1378,"width":460,"height":128,"color":"#e8b600"},
+		{"id":"br","type":"text","text":"**integrity/bridge.py**\nenvelope_to_atom, DEFAULT_ORIGINS\nsia_assessment_to_dict","x":1360,"y":1566,"width":460,"height":128,"color":"#e8b600"},
+		{"id":"grp-sia","type":"group","label":"SIA kernel (main/sia_core_v3/sia_core/)","x":1980,"y":0,"width":540,"height":1274,"color":"#2f9e44"},
+		{"id":"eng","type":"text","text":"**engine.py**\nIntegrityEngine: admit, evaluate, tick, as_of\ncalls: ledger, evaluator, verdict, wal","x":2020,"y":90,"width":460,"height":128,"color":"#2f9e44"},
+		{"id":"ev","type":"text","text":"**evaluator.py**\nevaluate_decision, diagnose\ncalls: contract, ledger, model, algebra","x":2020,"y":278,"width":460,"height":128,"color":"#2f9e44"},
+		{"id":"led","type":"text","text":"**ledger.py**\nLedger.admit_atom, admit_fact, facts_for","x":2020,"y":466,"width":460,"height":100,"color":"#2f9e44"},
+		{"id":"ver","type":"text","text":"**verdict.py**\nmake_record, verify_chain\nBitemporalIndex, explain","x":2020,"y":626,"width":460,"height":128,"color":"#2f9e44"},
+		{"id":"con","type":"text","text":"**contract.py**\nparse_contract, validate_contract","x":2020,"y":814,"width":460,"height":100,"color":"#2f9e44"},
+		{"id":"mod","type":"text","text":"**model.py, algebra.py, canon.py**\nscopes, origins, atoms, lattice, JCS","x":2020,"y":974,"width":460,"height":100,"color":"#2f9e44"},
+		{"id":"wal","type":"text","text":"**wal.py**\nSIAWALStore save, load_engine, sync_engine","x":2020,"y":1134,"width":460,"height":100,"color":"#2f9e44"},
+		{"id":"grp-stg","type":"group","label":"State (pulse/)","x":2640,"y":0,"width":540,"height":738,"color":"#1098ad"},
+		{"id":"store","type":"text","text":"**state/store.py**\nStateStore: record_*, switch_session\nexport_checkpoint, _notify_listeners","x":2680,"y":90,"width":460,"height":128,"color":"#1098ad"},
+		{"id":"proj","type":"text","text":"**stream/projections.py**\nRaceStateProjector.apply_event","x":2680,"y":278,"width":460,"height":100,"color":"#1098ad"},
+		{"id":"reg","type":"text","text":"**sessions/registry.py**\nSESSION_REGISTRY, provenance overlay","x":2680,"y":438,"width":460,"height":100,"color":"#1098ad"},
+		{"id":"circ","type":"text","text":"**circuits/catalogue.py**\nget_circuit, interpolate_track_position","x":2680,"y":598,"width":460,"height":100,"color":"#1098ad"},
+		{"id":"grp-api","type":"group","label":"Serving (pulse/)","x":3300,"y":0,"width":540,"height":898,"color":"#7048e8"},
+		{"id":"main","type":"text","text":"**main.py**\nlifespan wiring, process_replay_event\nkafka_consumer_loop","x":3340,"y":90,"width":460,"height":128,"color":"#7048e8"},
+		{"id":"rt","type":"text","text":"**api/router.py**\nREST and event_stream SSE","x":3340,"y":278,"width":460,"height":100,"color":"#7048e8"},
+		{"id":"sec","type":"text","text":"**api/security.py**\nrequire_control_api_key","x":3340,"y":438,"width":460,"height":100,"color":"#7048e8"},
+		{"id":"irt","type":"text","text":"**integrity/router.py**\n/api/integrity endpoints","x":3340,"y":598,"width":460,"height":100,"color":"#7048e8"},
+		{"id":"cfg","type":"text","text":"**config.py**\nSettings, validate_security_posture","x":3340,"y":758,"width":460,"height":100,"color":"#7048e8"},
+		{"id":"grp-ui","type":"group","label":"Frontend (main/frontend/src/)","x":3960,"y":0,"width":540,"height":738,"color":"#d6336c"},
+		{"id":"app","type":"text","text":"**App.tsx**\nstate, SSE callbacks, polling, views","x":4000,"y":90,"width":460,"height":100,"color":"#d6336c"},
+		{"id":"apits","type":"text","text":"**api.ts and api/integrity.ts**\nfetchJson, postJson, connectEventStream","x":4000,"y":250,"width":460,"height":100,"color":"#d6336c"},
+		{"id":"tm","type":"text","text":"**components/TrackMap.tsx**\ncars by progress on centreline","x":4000,"y":410,"width":460,"height":100,"color":"#d6336c"},
+		{"id":"views","type":"text","text":"**components/integrity, logic_lab, replay**\nIntegrityMatrix, DecisionInspector\nSiaLogicLabView, ReplayAuditView","x":4000,"y":570,"width":460,"height":128,"color":"#d6336c"},
+		{"id":"grp-notes","type":"group","label":"Vault notes","x":4620,"y":0,"width":540,"height":510,"color":"#4c6ef5"},
+		{"id":"n05","type":"file","file":"05 PULSE Backend.md","x":4660,"y":90,"width":460,"height":160,"color":"#4c6ef5"},
+		{"id":"n08","type":"file","file":"08 SIA Engine.md","x":4660,"y":310,"width":460,"height":160,"color":"#4c6ef5"}
+	],
+	"edges":[
+		{"id":"e000-rc-main","fromNode":"rc","fromSide":"right","toNode":"main","toSide":"left","toEnd":"arrow","label":"processor"},
+		{"id":"e001-ls-main","fromNode":"ls","fromSide":"right","toNode":"main","toSide":"left","toEnd":"arrow","label":"emitter"},
+		{"id":"e002-lt-ls","fromNode":"lt","fromSide":"top","toNode":"ls","toSide":"bottom","toEnd":"arrow","label":"frames"},
+		{"id":"e003-main-rp","fromNode":"main","fromSide":"left","toNode":"rp","toSide":"right","toEnd":"arrow","label":"process"},
+		{"id":"e004-rp-norm","fromNode":"rp","fromSide":"right","toNode":"norm","toSide":"left","toEnd":"arrow","label":"route"},
+		{"id":"e005-sim-bus","fromNode":"sim","fromSide":"right","toNode":"bus","toSide":"left","toEnd":"arrow","label":"publish"},
+		{"id":"e006-main-bus","fromNode":"main","fromSide":"left","toNode":"bus","toSide":"right","toEnd":"arrow","label":"subscribe"},
+		{"id":"e007-bus-kc","fromNode":"bus","fromSide":"bottom","toNode":"kc","toSide":"top","toEnd":"arrow","label":"publish"},
+		{"id":"e008-kc-kio","fromNode":"kc","fromSide":"bottom","toNode":"kio","toSide":"top","toEnd":"arrow","label":"uses"},
+		{"id":"e009-main-fm","fromNode":"main","fromSide":"left","toNode":"fm","toSide":"right","toEnd":"arrow","label":"ensure job"},
+		{"id":"e010-fm-sql","fromNode":"fm","fromSide":"bottom","toNode":"sql","toSide":"top","toEnd":"arrow","label":"submit"},
+		{"id":"e011-main-ec","fromNode":"main","fromSide":"left","toNode":"ec","toSide":"right","toEnd":"arrow","label":"handler"},
+		{"id":"e012-main-ia","fromNode":"main","fromSide":"left","toNode":"ia","toSide":"right","toEnd":"arrow","label":"handler"},
+		{"id":"e013-vr-pt","fromNode":"vr","fromSide":"bottom","toNode":"pt","toSide":"top","toEnd":"arrow","label":"models"},
+		{"id":"e014-ty-pt","fromNode":"ty","fromSide":"bottom","toNode":"pt","toSide":"top","toEnd":"arrow","label":"models"},
+		{"id":"e015-base-fu","fromNode":"base","fromSide":"bottom","toNode":"fu","toSide":"top","toEnd":"arrow","label":"findings"},
+		{"id":"e016-ia-br","fromNode":"ia","fromSide":"bottom","toNode":"br","toSide":"top","toEnd":"arrow","label":"translate"},
+		{"id":"e017-ia-eng","fromNode":"ia","fromSide":"right","toNode":"eng","toSide":"left","toEnd":"arrow","label":"admit and tick"},
+		{"id":"e018-eng-ev","fromNode":"eng","fromSide":"bottom","toNode":"ev","toSide":"top","toEnd":"arrow","label":"evaluate"},
+		{"id":"e019-eng-led","fromNode":"eng","fromSide":"bottom","toNode":"led","toSide":"top","toEnd":"arrow","label":"admit"},
+		{"id":"e020-eng-ver","fromNode":"eng","fromSide":"bottom","toNode":"ver","toSide":"top","toEnd":"arrow","label":"chain"},
+		{"id":"e021-ev-con","fromNode":"ev","fromSide":"bottom","toNode":"con","toSide":"top","toEnd":"arrow","label":"rules"},
+		{"id":"e022-ev-mod","fromNode":"ev","fromSide":"bottom","toNode":"mod","toSide":"top","toEnd":"arrow","label":"types"},
+		{"id":"e023-eng-wal","fromNode":"eng","fromSide":"bottom","toNode":"wal","toSide":"top","toEnd":"arrow","label":"persist"},
+		{"id":"e024-fu-store","fromNode":"fu","fromSide":"right","toNode":"store","toSide":"left","toEnd":"arrow","label":"assessments"},
+		{"id":"e025-store-proj","fromNode":"store","fromSide":"bottom","toNode":"proj","toSide":"top","toEnd":"arrow","label":"apply"},
+		{"id":"e026-store-reg","fromNode":"store","fromSide":"bottom","toNode":"reg","toSide":"top","toEnd":"arrow","label":"lookup"},
+		{"id":"e027-rt-store","fromNode":"rt","fromSide":"left","toNode":"store","toSide":"right","toEnd":"arrow","label":"read"},
+		{"id":"e028-rt-sec","fromNode":"rt","fromSide":"bottom","toNode":"sec","toSide":"top","toEnd":"arrow","label":"POST guard"},
+		{"id":"e029-irt-ia","fromNode":"irt","fromSide":"left","toNode":"ia","toSide":"right","toEnd":"arrow","label":"query"},
+		{"id":"e030-main-cfg","fromNode":"main","fromSide":"bottom","toNode":"cfg","toSide":"top","toEnd":"arrow","label":"settings"},
+		{"id":"e031-rt-circ","fromNode":"rt","fromSide":"left","toNode":"circ","toSide":"right","toEnd":"arrow","label":"geometry"},
+		{"id":"e032-apits-rt","fromNode":"apits","fromSide":"left","toNode":"rt","toSide":"right","toEnd":"arrow","label":"HTTP"},
+		{"id":"e033-app-apits","fromNode":"app","fromSide":"bottom","toNode":"apits","toSide":"top","toEnd":"arrow","label":"calls"},
+		{"id":"e034-app-tm","fromNode":"app","fromSide":"bottom","toNode":"tm","toSide":"top","toEnd":"arrow","label":"renders"},
+		{"id":"e035-app-views","fromNode":"app","fromSide":"bottom","toNode":"views","toSide":"top","toEnd":"arrow","label":"renders"}
+	]
 }
