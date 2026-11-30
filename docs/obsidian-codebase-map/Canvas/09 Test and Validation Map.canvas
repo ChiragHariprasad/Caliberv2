@@ -1,0 +1,442 @@
+{
+  "nodes": [
+    {
+      "id": "grp-tb",
+      "type": "group",
+      "label": "Backend tests (main/backend/tests)",
+      "x": 0,
+      "y": 0,
+      "width": 540,
+      "height": 1206,
+      "color": "#868e96"
+    },
+    {
+      "id": "t1",
+      "type": "text",
+      "text": "**test_agents, test_multi_agent_pipeline**\n**test_fusion**",
+      "x": 40,
+      "y": 90,
+      "width": 460,
+      "height": 100,
+      "color": "#868e96"
+    },
+    {
+      "id": "t2",
+      "type": "text",
+      "text": "**test_phase3_f1_scientific**\n**test_phase_i_scientific_semantics**\n**test_baseline_comparison**",
+      "x": 40,
+      "y": 250,
+      "width": 460,
+      "height": 128,
+      "color": "#868e96"
+    },
+    {
+      "id": "t3",
+      "type": "text",
+      "text": "**test_integrity, test_phase_h_verification**",
+      "x": 40,
+      "y": 438,
+      "width": 460,
+      "height": 80,
+      "color": "#868e96"
+    },
+    {
+      "id": "t4",
+      "type": "text",
+      "text": "**test_replay_processing, test_phase4_2_streaming**\n**test_phase_i_replay_and_durability**",
+      "x": 40,
+      "y": 578,
+      "width": 460,
+      "height": 128,
+      "color": "#868e96"
+    },
+    {
+      "id": "t5",
+      "type": "text",
+      "text": "**test_kafka_unit**\n**test_kafka_integration_t1_t10** (cluster)",
+      "x": 40,
+      "y": 766,
+      "width": 460,
+      "height": 100,
+      "color": "#868e96"
+    },
+    {
+      "id": "t6",
+      "type": "text",
+      "text": "**test_api, test_phase_j_security**\n**test_phase10_audit_regressions**",
+      "x": 40,
+      "y": 926,
+      "width": 460,
+      "height": 100,
+      "color": "#868e96"
+    },
+    {
+      "id": "t7",
+      "type": "text",
+      "text": "**test_live_timing_ingestion**",
+      "x": 40,
+      "y": 1086,
+      "width": 460,
+      "height": 80,
+      "color": "#868e96"
+    },
+    {
+      "id": "grp-ts",
+      "type": "group",
+      "label": "Kernel tests",
+      "x": 660,
+      "y": 0,
+      "width": 540,
+      "height": 446,
+      "color": "#868e96"
+    },
+    {
+      "id": "s1",
+      "type": "text",
+      "text": "**sia_core_v3/tests**\n90 functions: lattice, contracts\nchain, quarantine, replay, WAL",
+      "x": 700,
+      "y": 90,
+      "width": 460,
+      "height": 128,
+      "color": "#868e96"
+    },
+    {
+      "id": "s2",
+      "type": "text",
+      "text": "**calibre_core/tests**\n23 functions: bundles, admission log\nA1-A5, C01-C13, scenarios",
+      "x": 700,
+      "y": 278,
+      "width": 460,
+      "height": 128,
+      "color": "#868e96"
+    },
+    {
+      "id": "grp-sub",
+      "type": "group",
+      "label": "Subsystems",
+      "x": 1320,
+      "y": 0,
+      "width": 540,
+      "height": 1190,
+      "color": "#e8b600"
+    },
+    {
+      "id": "x1",
+      "type": "text",
+      "text": "**Agents and fusion**",
+      "x": 1360,
+      "y": 90,
+      "width": 460,
+      "height": 80,
+      "color": "#e8b600"
+    },
+    {
+      "id": "x2",
+      "type": "text",
+      "text": "**Analytics models**",
+      "x": 1360,
+      "y": 230,
+      "width": 460,
+      "height": 80,
+      "color": "#e8b600"
+    },
+    {
+      "id": "x3",
+      "type": "text",
+      "text": "**SIA engine**",
+      "x": 1360,
+      "y": 370,
+      "width": 460,
+      "height": 80,
+      "color": "#e8b600"
+    },
+    {
+      "id": "x4",
+      "type": "text",
+      "text": "**Replay and SSE**",
+      "x": 1360,
+      "y": 510,
+      "width": 460,
+      "height": 80,
+      "color": "#e8b600"
+    },
+    {
+      "id": "x5",
+      "type": "text",
+      "text": "**Kafka and Flink**",
+      "x": 1360,
+      "y": 650,
+      "width": 460,
+      "height": 80,
+      "color": "#e8b600"
+    },
+    {
+      "id": "x6",
+      "type": "text",
+      "text": "**API and security**",
+      "x": 1360,
+      "y": 790,
+      "width": 460,
+      "height": 80,
+      "color": "#e8b600"
+    },
+    {
+      "id": "x7",
+      "type": "text",
+      "text": "**Live ingestion**",
+      "x": 1360,
+      "y": 930,
+      "width": 460,
+      "height": 80,
+      "color": "#e8b600"
+    },
+    {
+      "id": "x8",
+      "type": "text",
+      "text": "**CALIBRE core**",
+      "x": 1360,
+      "y": 1070,
+      "width": 460,
+      "height": 80,
+      "color": "#e8b600"
+    },
+    {
+      "id": "grp-evd",
+      "type": "group",
+      "label": "Committed evidence (reports/)",
+      "x": 1980,
+      "y": 0,
+      "width": 540,
+      "height": 810,
+      "color": "#1098ad"
+    },
+    {
+      "id": "b1",
+      "type": "text",
+      "text": "**benchmarks/baseline_comparison.json**\n**benchmarks/ablation_study.json**",
+      "x": 2020,
+      "y": 90,
+      "width": 460,
+      "height": 100,
+      "color": "#1098ad"
+    },
+    {
+      "id": "b2",
+      "type": "text",
+      "text": "**benchmarks/phase_j_generalization.json**",
+      "x": 2020,
+      "y": 250,
+      "width": 460,
+      "height": 80,
+      "color": "#1098ad"
+    },
+    {
+      "id": "b3",
+      "type": "text",
+      "text": "**benchmarks/phase_j_replay_benchmarks.json**",
+      "x": 2020,
+      "y": 390,
+      "width": 460,
+      "height": 80,
+      "color": "#1098ad"
+    },
+    {
+      "id": "b4",
+      "type": "text",
+      "text": "**benchmarks/phase_j_kafka_sustained.json**",
+      "x": 2020,
+      "y": 530,
+      "width": 460,
+      "height": 80,
+      "color": "#1098ad"
+    },
+    {
+      "id": "b5",
+      "type": "text",
+      "text": "**phase_k_independent_audit/**\n47 claims, DEF-01..10",
+      "x": 2020,
+      "y": 670,
+      "width": 460,
+      "height": 100,
+      "color": "#1098ad"
+    },
+    {
+      "id": "grp-gaps",
+      "type": "group",
+      "label": "Not covered",
+      "x": 2640,
+      "y": 0,
+      "width": 540,
+      "height": 350,
+      "color": "#e03131"
+    },
+    {
+      "id": "g1",
+      "type": "text",
+      "text": "**main.py topic routing to agents**",
+      "x": 2680,
+      "y": 90,
+      "width": 460,
+      "height": 80,
+      "color": "#e03131"
+    },
+    {
+      "id": "g2",
+      "type": "text",
+      "text": "**React components, Dockerfile**",
+      "x": 2680,
+      "y": 230,
+      "width": 460,
+      "height": 80,
+      "color": "#e03131"
+    },
+    {
+      "id": "grp-notes",
+      "type": "group",
+      "label": "Vault notes",
+      "x": 3300,
+      "y": 0,
+      "width": 540,
+      "height": 290,
+      "color": "#4c6ef5"
+    },
+    {
+      "id": "n13",
+      "type": "file",
+      "file": "13 Tests and Validation.md",
+      "x": 3340,
+      "y": 90,
+      "width": 460,
+      "height": 160,
+      "color": "#4c6ef5"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e000-t1-x1",
+      "fromNode": "t1",
+      "fromSide": "right",
+      "toNode": "x1",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e001-t2-x2",
+      "fromNode": "t2",
+      "fromSide": "right",
+      "toNode": "x2",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e002-t3-x3",
+      "fromNode": "t3",
+      "fromSide": "right",
+      "toNode": "x3",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e003-s1-x3",
+      "fromNode": "s1",
+      "fromSide": "right",
+      "toNode": "x3",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e004-t4-x4",
+      "fromNode": "t4",
+      "fromSide": "right",
+      "toNode": "x4",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e005-t5-x5",
+      "fromNode": "t5",
+      "fromSide": "right",
+      "toNode": "x5",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e006-t6-x6",
+      "fromNode": "t6",
+      "fromSide": "right",
+      "toNode": "x6",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e007-t7-x7",
+      "fromNode": "t7",
+      "fromSide": "right",
+      "toNode": "x7",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e008-s2-x8",
+      "fromNode": "s2",
+      "fromSide": "right",
+      "toNode": "x8",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e009-x2-b1",
+      "fromNode": "x2",
+      "fromSide": "right",
+      "toNode": "b1",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "measured"
+    },
+    {
+      "id": "e010-x2-b2",
+      "fromNode": "x2",
+      "fromSide": "right",
+      "toNode": "b2",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "measured"
+    },
+    {
+      "id": "e011-x4-b3",
+      "fromNode": "x4",
+      "fromSide": "right",
+      "toNode": "b3",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "measured"
+    },
+    {
+      "id": "e012-x5-b4",
+      "fromNode": "x5",
+      "fromSide": "right",
+      "toNode": "b4",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "measured"
+    },
+    {
+      "id": "e013-x3-b5",
+      "fromNode": "x3",
+      "fromSide": "right",
+      "toNode": "b5",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "audited"
+    },
+    {
+      "id": "e014-x1-g1",
+      "fromNode": "x1",
+      "fromSide": "right",
+      "toNode": "g1",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "gap"
+    }
+  ]
+}

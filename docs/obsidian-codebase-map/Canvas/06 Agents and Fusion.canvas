@@ -1,0 +1,473 @@
+{
+  "nodes": [
+    {
+      "id": "grp-tp",
+      "type": "group",
+      "label": "Normalised topics",
+      "x": 0,
+      "y": 0,
+      "width": 540,
+      "height": 870,
+      "color": "#f08c00"
+    },
+    {
+      "id": "re",
+      "type": "text",
+      "text": "**race_events**\nSESSION_STARTED, VSC, SC, flags",
+      "x": 40,
+      "y": 90,
+      "width": 460,
+      "height": 100,
+      "color": "#f08c00"
+    },
+    {
+      "id": "dl",
+      "type": "text",
+      "text": "**driver_laps**\nLAP_COMPLETED, SECTOR_COMPLETED",
+      "x": 40,
+      "y": 250,
+      "width": 460,
+      "height": 100,
+      "color": "#f08c00"
+    },
+    {
+      "id": "dst",
+      "type": "text",
+      "text": "**driver_state**\nPOSITION_UPDATE, CAR_TELEMETRY",
+      "x": 40,
+      "y": 410,
+      "width": 460,
+      "height": 100,
+      "color": "#f08c00"
+    },
+    {
+      "id": "tsg",
+      "type": "text",
+      "text": "**track_segments**\nTRACK_STATUS, WEATHER",
+      "x": 40,
+      "y": 570,
+      "width": 460,
+      "height": 100,
+      "color": "#f08c00"
+    },
+    {
+      "id": "tys",
+      "type": "text",
+      "text": "**tyre_stints**\nTYRE_FITTED, PIT events",
+      "x": 40,
+      "y": 730,
+      "width": 460,
+      "height": 100,
+      "color": "#f08c00"
+    },
+    {
+      "id": "grp-ag",
+      "type": "group",
+      "label": "Agents",
+      "x": 660,
+      "y": 0,
+      "width": 540,
+      "height": 898,
+      "color": "#e8b600"
+    },
+    {
+      "id": "a1",
+      "type": "text",
+      "text": "**01 Event Control**\nlifecycle, exposure, retirement",
+      "x": 700,
+      "y": 90,
+      "width": 460,
+      "height": 100,
+      "color": "#e8b600"
+    },
+    {
+      "id": "a2",
+      "type": "text",
+      "text": "**02 Track State**\nweather transition, sector state",
+      "x": 700,
+      "y": 250,
+      "width": 460,
+      "height": 100,
+      "color": "#e8b600"
+    },
+    {
+      "id": "a3",
+      "type": "text",
+      "text": "**03 Vehicle Response**\nPACE_DEVIATION vs causal baseline",
+      "x": 700,
+      "y": 410,
+      "width": 460,
+      "height": 100,
+      "color": "#e8b600"
+    },
+    {
+      "id": "a4",
+      "type": "text",
+      "text": "**04 Tyre Strategy**\nDEGRADATION_ANALYSIS\nPIT_WINDOW_OPPORTUNITY",
+      "x": 700,
+      "y": 570,
+      "width": 460,
+      "height": 128,
+      "color": "#e8b600"
+    },
+    {
+      "id": "a6",
+      "type": "text",
+      "text": "**06 Integrity**\nINTEGRITY_ASSESSMENT",
+      "x": 700,
+      "y": 758,
+      "width": 460,
+      "height": 100,
+      "color": "#e8b600"
+    },
+    {
+      "id": "grp-fz",
+      "type": "group",
+      "label": "Fusion (Agent 05)",
+      "x": 1320,
+      "y": 0,
+      "width": 540,
+      "height": 606,
+      "color": "#2f9e44"
+    },
+    {
+      "id": "buf",
+      "type": "text",
+      "text": "**Correlation buffer**\n25 findings per driver\nlast integrity alert per driver",
+      "x": 1360,
+      "y": 90,
+      "width": 460,
+      "height": 128,
+      "color": "#2f9e44"
+    },
+    {
+      "id": "conf",
+      "type": "text",
+      "text": "**_detect_conflicts**\ntraffic vs pit, uncalibrated prior\nsmall sample, SIA not final",
+      "x": 1360,
+      "y": 278,
+      "width": 460,
+      "height": 128,
+      "color": "#2f9e44"
+    },
+    {
+      "id": "cls",
+      "type": "text",
+      "text": "**_classify_v2_status**\nmissing SIA never confirms",
+      "x": 1360,
+      "y": 466,
+      "width": 460,
+      "height": 100,
+      "color": "#2f9e44"
+    },
+    {
+      "id": "grp-res",
+      "type": "group",
+      "label": "Assessment status",
+      "x": 1980,
+      "y": 0,
+      "width": 540,
+      "height": 766,
+      "color": "#1098ad"
+    },
+    {
+      "id": "ok",
+      "type": "text",
+      "text": "**CONFIRMED**\nempirical, no conflicts\nSIA healthy final or corroborated",
+      "x": 2020,
+      "y": 90,
+      "width": 460,
+      "height": 128,
+      "color": "#1098ad"
+    },
+    {
+      "id": "prov",
+      "type": "text",
+      "text": "**PROVISIONAL**\nhold verify, traffic risk\nprior unmeasured, awaiting",
+      "x": 2020,
+      "y": 278,
+      "width": 460,
+      "height": 128,
+      "color": "#1098ad"
+    },
+    {
+      "id": "rej",
+      "type": "text",
+      "text": "**REJECTED**\nSIA degraded or contradiction",
+      "x": 2020,
+      "y": 466,
+      "width": 460,
+      "height": 100,
+      "color": "#1098ad"
+    },
+    {
+      "id": "sup",
+      "type": "text",
+      "text": "**SUPERSEDED**\nv1 after v2 emitted",
+      "x": 2020,
+      "y": 626,
+      "width": 460,
+      "height": 100,
+      "color": "#1098ad"
+    },
+    {
+      "id": "grp-gap",
+      "type": "group",
+      "label": "Routing gap",
+      "x": 2640,
+      "y": 0,
+      "width": 540,
+      "height": 390,
+      "color": "#868e96"
+    },
+    {
+      "id": "g1",
+      "type": "text",
+      "text": "**driver_laps not routed to 04**\npit-loss and degradation learning idle",
+      "x": 2680,
+      "y": 90,
+      "width": 460,
+      "height": 100,
+      "color": "#868e96"
+    },
+    {
+      "id": "g2",
+      "type": "text",
+      "text": "**race_events not routed to 03**\nvsc_active never true",
+      "x": 2680,
+      "y": 250,
+      "width": 460,
+      "height": 100,
+      "color": "#868e96"
+    },
+    {
+      "id": "grp-notes",
+      "type": "group",
+      "label": "Vault notes",
+      "x": 3300,
+      "y": 0,
+      "width": 540,
+      "height": 290,
+      "color": "#4c6ef5"
+    },
+    {
+      "id": "n07",
+      "type": "file",
+      "file": "07 Agents and Fusion.md",
+      "x": 3340,
+      "y": 90,
+      "width": 460,
+      "height": 160,
+      "color": "#4c6ef5"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e000-re-a1",
+      "fromNode": "re",
+      "fromSide": "right",
+      "toNode": "a1",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e001-re-a2",
+      "fromNode": "re",
+      "fromSide": "right",
+      "toNode": "a2",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e002-re-a4",
+      "fromNode": "re",
+      "fromSide": "right",
+      "toNode": "a4",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e003-re-a6",
+      "fromNode": "re",
+      "fromSide": "right",
+      "toNode": "a6",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e004-dl-a3",
+      "fromNode": "dl",
+      "fromSide": "right",
+      "toNode": "a3",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e005-dl-a6",
+      "fromNode": "dl",
+      "fromSide": "right",
+      "toNode": "a6",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e006-dst-a3",
+      "fromNode": "dst",
+      "fromSide": "right",
+      "toNode": "a3",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e007-dst-a4",
+      "fromNode": "dst",
+      "fromSide": "right",
+      "toNode": "a4",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e008-dst-a6",
+      "fromNode": "dst",
+      "fromSide": "right",
+      "toNode": "a6",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e009-tsg-a2",
+      "fromNode": "tsg",
+      "fromSide": "right",
+      "toNode": "a2",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e010-tsg-a6",
+      "fromNode": "tsg",
+      "fromSide": "right",
+      "toNode": "a6",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e011-tys-a4",
+      "fromNode": "tys",
+      "fromSide": "right",
+      "toNode": "a4",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e012-tys-a6",
+      "fromNode": "tys",
+      "fromSide": "right",
+      "toNode": "a6",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e013-a1-buf",
+      "fromNode": "a1",
+      "fromSide": "right",
+      "toNode": "buf",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "exposure"
+    },
+    {
+      "id": "e014-a3-buf",
+      "fromNode": "a3",
+      "fromSide": "right",
+      "toNode": "buf",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "pace"
+    },
+    {
+      "id": "e015-a4-buf",
+      "fromNode": "a4",
+      "fromSide": "right",
+      "toNode": "buf",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "pit window"
+    },
+    {
+      "id": "e016-a6-buf",
+      "fromNode": "a6",
+      "fromSide": "right",
+      "toNode": "buf",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "integrity"
+    },
+    {
+      "id": "e017-buf-conf",
+      "fromNode": "buf",
+      "fromSide": "bottom",
+      "toNode": "conf",
+      "toSide": "top",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e018-conf-cls",
+      "fromNode": "conf",
+      "fromSide": "bottom",
+      "toNode": "cls",
+      "toSide": "top",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e019-cls-ok",
+      "fromNode": "cls",
+      "fromSide": "right",
+      "toNode": "ok",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e020-cls-prov",
+      "fromNode": "cls",
+      "fromSide": "right",
+      "toNode": "prov",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e021-cls-rej",
+      "fromNode": "cls",
+      "fromSide": "right",
+      "toNode": "rej",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e022-cls-sup",
+      "fromNode": "cls",
+      "fromSide": "right",
+      "toNode": "sup",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "v2 supersedes v1"
+    },
+    {
+      "id": "e023-dl-g1",
+      "fromNode": "dl",
+      "fromSide": "right",
+      "toNode": "g1",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "missing edge"
+    },
+    {
+      "id": "e024-re-g2",
+      "fromNode": "re",
+      "fromSide": "right",
+      "toNode": "g2",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "missing edge"
+    }
+  ]
+}
