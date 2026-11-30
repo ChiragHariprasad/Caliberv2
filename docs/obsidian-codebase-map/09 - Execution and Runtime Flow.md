@@ -2,6 +2,8 @@
 
 See [[Canvas/Runtime Pipeline Flow.canvas]], [[Canvas/Infrastructure and Execution.canvas]], and [[Canvas/Replay Architecture.canvas]].
 
+For the source-led walkthroughs—including the difference between normal Kafka publication and local-only seek reconstruction—read [Runtime and Data Flow](../handbook/02-runtime-and-data-flow.md). This note is the vault navigation summary; the handbook is the narrative source of truth.
+
 1. **Backend Initialization (`main/backend/pulse/main.py`):** `uvicorn pulse.main:app` with `PYTHONPATH=E:\Caliberv2;E:\Caliberv2\main\backend;E:\Caliberv2\main\sia_core_v3` runs `Settings.validate_security_posture()`, wires the 6 agents + `StateStore`, mounts `/api/*` + `/api/integrity/*` + `/api/live/*`, and connects `LiveTimingService.set_emitter(...)`.
 2. **Event Acquisition (`REPLAY`, `LIVE`, `SIMULATED`):**
    - `REPLAY`: [[Files/Backend/pulse/sessions/registry.py|registry.py]] (`13` sessions) -> [[Files/Backend/pulse/replay/controller.py|controller.py]] streams `captures/<session_id>/envelopes.jsonl` with keyframe checkpoints (`CHECKPOINT_INTERVAL=2000`, max `35`) and `publish=False` local seek rebuilds.

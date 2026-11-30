@@ -1,40 +1,23 @@
 {
-	"nodes":[
-		{"id":"title","type":"text","text":"## Runtime Pipeline Flow\nReplay/Kafka/Flink + Live SignalR Ingestion -> StateStore & UI","x":0,"y":-160,"width":360,"height":110,"color":"4"},
-		{"id":"cap","type":"file","file":"Files/Captures/f1-2023-silverstone-race/envelopes.jsonl.md","x":0,"y":0,"width":360,"height":160,"color":"1"},
-		{"id":"liv","type":"file","file":"Files/Backend/pulse/stream/live_timing.py.md","x":0,"y":240,"width":360,"height":160,"color":"6"},
-		{"id":"ctl","type":"file","file":"Files/Backend/pulse/replay/controller.py.md","x":520,"y":0,"width":360,"height":160,"color":"2"},
-		{"id":"lsv","type":"file","file":"Files/Backend/pulse/stream/live_service.py.md","x":520,"y":240,"width":360,"height":160,"color":"6"},
-		{"id":"kio","type":"file","file":"Files/Backend/pulse/stream/kafka_io.py.md","x":520,"y":480,"width":360,"height":160,"color":"3"},
-		{"id":"bus","type":"file","file":"Files/Backend/pulse/stream/bus.py.md","x":1040,"y":0,"width":360,"height":160,"color":"4"},
-		{"id":"sql","type":"file","file":"Files/Backend/pulse/stream/flink/jobs/normalizer_job.sql.md","x":1040,"y":240,"width":360,"height":160,"color":"4"},
-		{"id":"nrm","type":"file","file":"Files/Backend/pulse/stream/normalizer.py.md","x":1040,"y":480,"width":360,"height":160,"color":"4"},
-		{"id":"fus","type":"file","file":"Files/Backend/pulse/agents/fusion.py.md","x":1560,"y":0,"width":360,"height":160,"color":"5"},
-		{"id":"prj","type":"file","file":"Files/Backend/pulse/stream/projections.py.md","x":1560,"y":240,"width":360,"height":160,"color":"5"},
-		{"id":"agt","type":"file","file":"Files/Backend/pulse/integrity/agent.py.md","x":1560,"y":480,"width":360,"height":160,"color":"2"},
-		{"id":"sto","type":"file","file":"Files/Backend/pulse/state/store.py.md","x":2080,"y":0,"width":360,"height":160,"color":"3"},
-		{"id":"pvd","type":"file","file":"Files/Datasets/pulse_verdicts.sqlite.md","x":2080,"y":240,"width":360,"height":160,"color":"6"},
-		{"id":"sdb","type":"file","file":"Files/Datasets/sia_ledger.sqlite.md","x":2080,"y":480,"width":360,"height":160,"color":"2"},
-		{"id":"app","type":"file","file":"Files/Frontend/src/App.tsx.md","x":2600,"y":0,"width":360,"height":160,"color":"3"},
-		{"id":"ltv","type":"file","file":"Files/Frontend/src/components/live/LiveTimingView.tsx.md","x":2600,"y":240,"width":360,"height":160,"color":"6"}
-	],
-	"edges":[
-		{"id":"e_hdr","fromNode":"title","toNode":"cap","fromSide":"bottom","toSide":"top","label":"PIPELINE_ENTRY"},
-		{"id":"e1","fromNode":"cap","toNode":"ctl","fromSide":"right","toSide":"left","label":"READS_ENVELOPES"},
-		{"id":"e2","fromNode":"liv","toNode":"lsv","fromSide":"right","toSide":"left","label":"SIGNALR_FRAMES"},
-		{"id":"e3","fromNode":"ctl","toNode":"bus","fromSide":"right","toSide":"left","label":"DISPATCHES"},
-		{"id":"e4","fromNode":"ctl","toNode":"kio","fromSide":"bottom","toSide":"top","label":"KAFKA_PUBLISH"},
-		{"id":"e5","fromNode":"lsv","toNode":"bus","fromSide":"right","toSide":"left","label":"LIVE_ENVELOPES"},
-		{"id":"e6","fromNode":"lsv","toNode":"pvd","fromSide":"right","toSide":"left","label":"VERDICT_SINK"},
-		{"id":"e7","fromNode":"kio","toNode":"sql","fromSide":"right","toSide":"left","label":"FLINK_SQL"},
-		{"id":"e8","fromNode":"bus","toNode":"nrm","fromSide":"bottom","toSide":"top","label":"FALLBACK_NORM"},
-		{"id":"e9","fromNode":"sql","toNode":"prj","fromSide":"right","toSide":"left","label":"NORMALIZED"},
-		{"id":"e10","fromNode":"nrm","toNode":"agt","fromSide":"right","toSide":"left","label":"ENVELOPES"},
-		{"id":"e11","fromNode":"bus","toNode":"fus","fromSide":"right","toSide":"left","label":"AGENTS_01_05"},
-		{"id":"e12","fromNode":"fus","toNode":"sto","fromSide":"right","toSide":"left","label":"ASSESSMENTS"},
-		{"id":"e13","fromNode":"prj","toNode":"sto","fromSide":"right","toSide":"left","label":"DRIVER_TOWER"},
-		{"id":"e14","fromNode":"agt","toNode":"sdb","fromSide":"right","toSide":"left","label":"SIA_WAL"},
-		{"id":"e15","fromNode":"sto","toNode":"app","fromSide":"right","toSide":"left","label":"SSE_STREAM"},
-		{"id":"e16","fromNode":"app","toNode":"ltv","fromSide":"bottom","toSide":"top","label":"LIVE_TAB"}
-	]
+  "nodes": [
+    {"id":"title","type":"text","text":"# Runtime Pipeline Flow\n## One canonical handler path; two transport branches","x":0,"y":-160,"width":1700,"height":100,"color":"6"},
+    {"id":"source","type":"text","text":"## Source\nReplayController\nor LiveTimingService","x":0,"y":0,"width":260,"height":150,"color":"2"},
+    {"id":"processor","type":"text","text":"## ReplayEventProcessor\nCreates routing key\n`publish=True/False` controls source publication","x":350,"y":0,"width":280,"height":150,"color":"5"},
+    {"id":"local","type":"text","text":"## Local / memory / seek\nPython StreamNormalizer\nDispatches canonical event directly","x":720,"y":0,"width":280,"height":150,"color":"5"},
+    {"id":"broker","type":"text","text":"## Kafka branch\n`pulse.raw.*` → optional Flink\n→ `pulse.norm.*` consumer","x":720,"y":260,"width":280,"height":150,"color":"2"},
+    {"id":"dedupe","type":"text","text":"## Duplicate / error boundary\nlocal event IDs; Flink first row;\nconsumer coordinate SQLite; DLQ poison record","x":1090,"y":260,"width":280,"height":150,"color":"1"},
+    {"id":"handlers","type":"text","text":"## Normalised handlers\nRecord canonical event\nRoute only relevant agents","x":1090,"y":0,"width":280,"height":150,"color":"5"},
+    {"id":"outcome","type":"text","text":"## Outcomes\nFindings → Fusion → Assessment\nStateStore → REST/SSE → Cockpit","x":1460,"y":0,"width":280,"height":150,"color":"4"},
+    {"id":"seek","type":"text","text":"### Seek special case\nFresh run + checkpoint/cold rebuild\n`publish=False` inside `local_only()`\nRebuilds state without intentional source re-publication","x":0,"y":510,"width":630,"height":120,"color":"6"}
+  ],
+  "edges": [
+    {"id":"e1","fromNode":"source","toNode":"processor","fromSide":"right","toSide":"left","label":"envelope"},
+    {"id":"e2","fromNode":"processor","toNode":"local","fromSide":"right","toSide":"left","label":"local path"},
+    {"id":"e3","fromNode":"processor","toNode":"broker","fromSide":"bottom","toSide":"left","label":"KAFKA + publish"},
+    {"id":"e4","fromNode":"local","toNode":"handlers","fromSide":"right","toSide":"left","label":"normalised"},
+    {"id":"e5","fromNode":"broker","toNode":"dedupe","fromSide":"right","toSide":"left","label":"consumer record"},
+    {"id":"e6","fromNode":"dedupe","toNode":"handlers","fromSide":"top","toSide":"bottom","label":"route once"},
+    {"id":"e7","fromNode":"handlers","toNode":"outcome","fromSide":"right","toSide":"left","label":"findings / assessment"},
+    {"id":"e8","fromNode":"seek","toNode":"processor","fromSide":"top","toSide":"bottom","label":"rebuild path"}
+  ]
 }

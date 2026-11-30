@@ -1,4 +1,6 @@
-# 13 — Unresolved Dependencies (Zero Remaining)
+# 13 — Unresolved Dependencies and Operational Questions
+
+> The previous structural classification found zero unresolved *file-placement* items. That is not the same as having zero architectural questions. See [Limitations and Open Questions](../handbook/09-limitations-and-open-questions.md) for active implementation/deployment uncertainties.
 
 All architectural ambiguities investigated in Phase X are **100% resolved** (`UNRESOLVED = 0`).
 

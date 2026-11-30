@@ -1,40 +1,25 @@
 {
-	"nodes":[
-		{"id":"title","type":"text","text":"## SIA Core v3 Dependency Graph\nZero-Dependency Stdlib Kernel (276 Unit/Formal Property Tests)","x":0,"y":-160,"width":360,"height":110,"color":"4"},
-		{"id":"can","type":"file","file":"Files/SIA/sia_core/canon.py.md","x":0,"y":0,"width":360,"height":160,"color":"2"},
-		{"id":"tcls","type":"file","file":"Files/SIA/sia_core/timeclass.py.md","x":0,"y":240,"width":360,"height":160,"color":"3"},
-		{"id":"wit","type":"file","file":"Files/SIA/sia_core/witnesses.py.md","x":0,"y":480,"width":360,"height":160,"color":"4"},
-		{"id":"cal","type":"file","file":"Files/SIA/sia_core/calibration.py.md","x":0,"y":720,"width":360,"height":160,"color":"5"},
-		{"id":"alg","type":"file","file":"Files/SIA/sia_core/algebra.py.md","x":520,"y":0,"width":360,"height":160,"color":"1"},
-		{"id":"mod","type":"file","file":"Files/SIA/sia_core/model.py.md","x":520,"y":240,"width":360,"height":160,"color":"2"},
-		{"id":"cnt","type":"file","file":"Files/SIA/sia_core/contract.py.md","x":520,"y":480,"width":360,"height":160,"color":"3"},
-		{"id":"led","type":"file","file":"Files/SIA/sia_core/ledger.py.md","x":520,"y":720,"width":360,"height":160,"color":"1"},
-		{"id":"evl","type":"file","file":"Files/SIA/sia_core/evaluator.py.md","x":1040,"y":0,"width":360,"height":160,"color":"4"},
-		{"id":"eng","type":"file","file":"Files/SIA/sia_core/engine.py.md","x":1040,"y":240,"width":360,"height":160,"color":"5"},
-		{"id":"ini","type":"file","file":"Files/SIA/sia_core/__init__.py.md","x":1040,"y":480,"width":360,"height":160,"color":"1"},
-		{"id":"wal","type":"file","file":"Files/SIA/sia_core/wal.py.md","x":1040,"y":720,"width":360,"height":160,"color":"2"},
-		{"id":"dem","type":"file","file":"Files/SIA/demo_scenarios.py.md","x":1560,"y":0,"width":360,"height":160,"color":"2"},
-		{"id":"tfi","type":"file","file":"Files/SIA/tests/test_formal_invariants.py.md","x":1560,"y":240,"width":360,"height":160,"color":"3"},
-		{"id":"tpj","type":"file","file":"Files/SIA/tests/test_phase_j_sia_semantics.py.md","x":1560,"y":480,"width":360,"height":160,"color":"4"},
-		{"id":"tdr","type":"file","file":"Files/SIA/tests/test_sia_durability_and_hardening.py.md","x":1560,"y":720,"width":360,"height":160,"color":"4"}
-	],
-	"edges":[
-		{"id":"e_hdr","fromNode":"title","toNode":"can","fromSide":"bottom","toSide":"top","label":"STDLIB_KERNEL"},
-		{"id":"e1","fromNode":"can","toNode":"mod","fromSide":"right","toSide":"left","label":"JCS_HASH"},
-		{"id":"e2","fromNode":"can","toNode":"wal","fromSide":"bottom","toSide":"top","label":"HASH_CHAINS"},
-		{"id":"e3","fromNode":"tcls","toNode":"mod","fromSide":"right","toSide":"left","label":"TYPED_TIME"},
-		{"id":"e4","fromNode":"wit","toNode":"evl","fromSide":"right","toSide":"left","label":"WITNESSES"},
-		{"id":"e5","fromNode":"cal","toNode":"cnt","fromSide":"right","toSide":"left","label":"THRESHOLDS"},
-		{"id":"e6","fromNode":"alg","toNode":"evl","fromSide":"right","toSide":"left","label":"BELIEF_LATTICE"},
-		{"id":"e7","fromNode":"mod","toNode":"eng","fromSide":"right","toSide":"left","label":"STATE_MODEL"},
-		{"id":"e8","fromNode":"cnt","toNode":"evl","fromSide":"right","toSide":"left","label":"DEC_CONTRACTS"},
-		{"id":"e9","fromNode":"evl","toNode":"eng","fromSide":"bottom","toSide":"top","label":"EVAL_VERDICTS"},
-		{"id":"e10","fromNode":"eng","toNode":"ini","fromSide":"bottom","toSide":"top","label":"PUBLIC_API"},
-		{"id":"e11","fromNode":"led","toNode":"wal","fromSide":"right","toSide":"left","label":"LEDGER_SQLITE"},
-		{"id":"e12","fromNode":"eng","toNode":"wal","fromSide":"bottom","toSide":"top","label":"APPEND_EPOCHS"},
-		{"id":"e13","fromNode":"ini","toNode":"dem","fromSide":"right","toSide":"left","label":"DEMO_RUNNER"},
-		{"id":"e14","fromNode":"ini","toNode":"tfi","fromSide":"right","toSide":"left","label":"FORMAL_INVARIANTS"},
-		{"id":"e15","fromNode":"ini","toNode":"tpj","fromSide":"right","toSide":"left","label":"PHASE_J_SEMANTICS"},
-		{"id":"e16","fromNode":"wal","toNode":"tdr","fromSide":"right","toSide":"left","label":"WAL_DURABILITY"}
-	]
+  "nodes": [
+    {"id":"title","type":"text","text":"# SIA Core v3 — Kernel Layers\n## Evidence policy and bitemporal revision, not tactical racing analysis","x":0,"y":-160,"width":1660,"height":100,"color":"6"},
+    {"id":"canon","type":"text","text":"Canonicalisation\ninstants · JSON · tagged SHA-256","x":0,"y":0,"width":250,"height":130,"color":"6"},
+    {"id":"model","type":"text","text":"Model / time\nscope matching · origins\natoms, facts, guards","x":330,"y":0,"width":250,"height":130,"color":"6"},
+    {"id":"algebra","type":"text","text":"Four-state algebra\ncombination + timelines\nHEALTHY / uncertain conditions","x":660,"y":0,"width":250,"height":130,"color":"6"},
+    {"id":"contract","type":"text","text":"DEC contract\nroles, formula, freshness\nagreement, constraints, fault model","x":990,"y":0,"width":250,"height":130,"color":"6"},
+    {"id":"ledger","type":"text","text":"Ledger\nadmit scoped/time material\nlogical clock","x":330,"y":260,"width":250,"height":130,"color":"6"},
+    {"id":"eval","type":"text","text":"Evaluator\nselect evidence + refs\nwitnesses + validity timeline","x":660,"y":260,"width":250,"height":130,"color":"6"},
+    {"id":"engine","type":"text","text":"IntegrityEngine\ninstances · tick · finality\nquarantine + revision trigger","x":990,"y":260,"width":250,"height":130,"color":"6"},
+    {"id":"verdict","type":"text","text":"Verdict / index\nhash-linked assessment\nhistory + as-of + explanation","x":1320,"y":260,"width":250,"height":130,"color":"6"},
+    {"id":"wal","type":"text","text":"Optional SIAWALStore\ncontracts, evidence, decisions\nrevisions + recovery","x":1320,"y":0,"width":250,"height":130,"color":"6"},
+    {"id":"note","type":"text","text":"### Reading rule\nData flows down into an evaluation; assessment history flows right. PULSE Agent 06 adapts to this kernel but is outside it. See [[Subsystems/SIA Core]].","x":0,"y":530,"width":1240,"height":95}
+  ],
+  "edges": [
+    {"id":"e1","fromNode":"canon","toNode":"model","fromSide":"right","toSide":"left"},
+    {"id":"e2","fromNode":"model","toNode":"ledger","fromSide":"bottom","toSide":"top","label":"admit records"},
+    {"id":"e3","fromNode":"algebra","toNode":"eval","fromSide":"bottom","toSide":"top","label":"combine timelines"},
+    {"id":"e4","fromNode":"contract","toNode":"eval","fromSide":"bottom","toSide":"top","label":"policy"},
+    {"id":"e5","fromNode":"ledger","toNode":"eval","fromSide":"right","toSide":"left","label":"eligible material"},
+    {"id":"e6","fromNode":"eval","toNode":"engine","fromSide":"right","toSide":"left","label":"assessment content"},
+    {"id":"e7","fromNode":"engine","toNode":"verdict","fromSide":"right","toSide":"left","label":"append revision"},
+    {"id":"e8","fromNode":"engine","toNode":"wal","fromSide":"right","toSide":"bottom","label":"persist/recover"}
+  ]
 }

@@ -1,30 +1,22 @@
 {
-	"nodes":[
-		{"id":"title","type":"text","text":"## Legacy vs Active Code Map\nPost-07283f7 Classification + d418732 Active Additions","x":0,"y":-160,"width":360,"height":110,"color":"4"},
-		{"id":"ov","type":"file","file":"05 - Classification Overview.md","x":0,"y":0,"width":360,"height":160,"color":"1"},
-		{"id":"c_main","type":"file","file":"Classification/Main Needed.md","x":520,"y":0,"width":360,"height":160,"color":"1"},
-		{"id":"c_leg","type":"file","file":"Classification/Legacy.md","x":520,"y":240,"width":360,"height":160,"color":"2"},
-		{"id":"c_red","type":"file","file":"Classification/Redundant.md","x":520,"y":480,"width":360,"height":160,"color":"3"},
-		{"id":"l_rc","type":"file","file":"Files/Legacy/historical_code/frontend_v1_components/RaceControlView.tsx.md","x":1040,"y":0,"width":360,"height":160,"color":"5"},
-		{"id":"l_sql","type":"file","file":"Files/Legacy/archived_scripts/flink_test.sql.md","x":1040,"y":240,"width":360,"height":160,"color":"2"},
-		{"id":"l_doc","type":"file","file":"Files/Legacy/historical_documents/INDEX.md.md","x":1040,"y":480,"width":360,"height":160,"color":"4"},
-		{"id":"a_app","type":"file","file":"Files/Frontend/src/App.tsx.md","x":1560,"y":0,"width":360,"height":160,"color":"4"},
-		{"id":"a_sql","type":"file","file":"Files/Backend/pulse/stream/flink/jobs/normalizer_job.sql.md","x":1560,"y":240,"width":360,"height":160,"color":"1"},
-		{"id":"a_doc","type":"file","file":"Files/Documentation/DOCUMENTATION_INDEX.md.md","x":1560,"y":480,"width":360,"height":160,"color":"3"},
-		{"id":"a_liv","type":"file","file":"Files/Frontend/src/components/live/LiveTimingView.tsx.md","x":1560,"y":720,"width":360,"height":160,"color":"6"}
-	],
-	"edges":[
-		{"id":"e_hdr","fromNode":"title","toNode":"ov","fromSide":"bottom","toSide":"top","label":"TAXONOMY"},
-		{"id":"e1","fromNode":"ov","toNode":"c_main","fromSide":"right","toSide":"left","label":"MAIN_496"},
-		{"id":"e2","fromNode":"ov","toNode":"c_leg","fromSide":"right","toSide":"left","label":"LEGACY_146"},
-		{"id":"e3","fromNode":"ov","toNode":"c_red","fromSide":"right","toSide":"left","label":"REDUNDANT_63"},
-		{"id":"e4","fromNode":"c_leg","toNode":"l_rc","fromSide":"right","toSide":"left","label":"ARCHIVED_V1_UI"},
-		{"id":"e5","fromNode":"c_leg","toNode":"l_sql","fromSide":"right","toSide":"left","label":"ARCHIVED_SQL"},
-		{"id":"e6","fromNode":"c_leg","toNode":"l_doc","fromSide":"right","toSide":"left","label":"ARCHIVED_DOCS"},
-		{"id":"e7","fromNode":"l_rc","toNode":"a_app","fromSide":"right","toSide":"left","label":"SUPERSEDED_BY"},
-		{"id":"e8","fromNode":"l_sql","toNode":"a_sql","fromSide":"right","toSide":"left","label":"SUPERSEDED_BY"},
-		{"id":"e9","fromNode":"l_doc","toNode":"a_doc","fromSide":"right","toSide":"left","label":"SUPERSEDED_BY"},
-		{"id":"e10","fromNode":"c_main","toNode":"a_app","fromSide":"right","toSide":"left","label":"ACTIVE_COCKPIT"},
-		{"id":"e11","fromNode":"a_app","toNode":"a_liv","fromSide":"bottom","toSide":"top","label":"D418732_LIVE_VIEW"}
-	]
+  "nodes": [
+    {"id":"title","type":"text","text":"# Legacy versus Active\n## Classification board — not an execution diagram","x":0,"y":-160,"width":1530,"height":100,"color":"6"},
+    {"id":"active","type":"text","text":"## Active runtime\n`main/backend/pulse`\nFastAPI, agents, stream, replay, integrity","x":0,"y":0,"width":280,"height":155,"color":"5"},
+    {"id":"core","type":"text","text":"## Active kernels/tooling\n`main/sia_core_v3`\n`main/calibre_core` (offline companion)","x":370,"y":0,"width":280,"height":155,"color":"6"},
+    {"id":"frontend","type":"text","text":"## Active presentation\n`main/frontend`\nReact cockpit/API client","x":740,"y":0,"width":280,"height":155,"color":"4"},
+    {"id":"inputs","type":"text","text":"## Current supporting inputs\n`captures/`, `data/`, root compose/config\ninspect provenance/mode per artifact","x":1110,"y":0,"width":280,"height":155,"color":"2"},
+    {"id":"legacy","type":"text","text":"## Legacy / historical\n`legacy/`, historical code/results\nexplains prior states; not default runtime","x":0,"y":310,"width":280,"height":155},
+    {"id":"reports","type":"text","text":"## Reports / audits\n`reports/` preserved execution evidence\nread date and conditions","x":370,"y":310,"width":280,"height":155},
+    {"id":"vault","type":"text","text":"## Vault inventories\n`Files/`, `Audit/`, relocation/classification\nlookup and forensic context","x":740,"y":310,"width":280,"height":155},
+    {"id":"redundant","type":"text","text":"## Redundant/generated material\nclassification artifact or ignored output\nnot architecture authority","x":1110,"y":310,"width":280,"height":155,"color":"1"},
+    {"id":"note","type":"text","text":"### Read this board\nActive means current code path/reference point, not “better evidence.” Historical material can be the only support for a dated claim. Use [[05 - Classification Overview]] and the handbook history chapter.","x":0,"y":570,"width":1390,"height":90}
+  ],
+  "edges": [
+    {"id":"e1","fromNode":"active","toNode":"core","fromSide":"right","toSide":"left","label":"uses SIA"},
+    {"id":"e2","fromNode":"active","toNode":"frontend","fromSide":"right","toSide":"left","label":"serves"},
+    {"id":"e3","fromNode":"inputs","toNode":"active","fromSide":"left","toSide":"right","label":"feeds/configures"},
+    {"id":"e4","fromNode":"legacy","toNode":"active","fromSide":"top","toSide":"bottom","label":"historical context"},
+    {"id":"e5","fromNode":"reports","toNode":"active","fromSide":"top","toSide":"bottom","label":"dated evidence"},
+    {"id":"e6","fromNode":"vault","toNode":"active","fromSide":"top","toSide":"bottom","label":"navigation"}
+  ]
 }

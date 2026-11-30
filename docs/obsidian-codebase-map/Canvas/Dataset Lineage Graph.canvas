@@ -1,34 +1,24 @@
 {
-	"nodes":[
-		{"id":"title","type":"text","text":"## Dataset Lineage Graph\nCorpus (10 Races), Captures (10 Bundles), Circuits (11) -> Scientific Eval","x":0,"y":-160,"width":360,"height":110,"color":"4"},
-		{"id":"doc07","type":"file","file":"07 - Dataset Lineage.md","x":0,"y":0,"width":360,"height":160,"color":"1"},
-		{"id":"acq_c","type":"file","file":"Files/Scripts/acquire_f1_corpus.py.md","x":0,"y":240,"width":360,"height":160,"color":"2"},
-		{"id":"acq_r","type":"file","file":"Files/Scripts/acquire_historical_race.py.md","x":0,"y":480,"width":360,"height":160,"color":"3"},
-		{"id":"lus","type":"file","file":"Files/Backend/pulse/circuits/data/lusail.json.md","x":0,"y":720,"width":360,"height":160,"color":"6"},
-		{"id":"crp","type":"file","file":"Files/Datasets/f1_corpus/corpus_manifest.json.md","x":520,"y":0,"width":360,"height":160,"color":"2"},
-		{"id":"silv","type":"file","file":"Files/Captures/f1-2023-silverstone-race/envelopes.jsonl.md","x":520,"y":240,"width":360,"height":160,"color":"4"},
-		{"id":"mon","type":"file","file":"Files/Captures/f1-2026-monaco-sim/envelopes.jsonl.md","x":520,"y":480,"width":360,"height":160,"color":"5"},
-		{"id":"cat","type":"file","file":"Files/Backend/pulse/circuits/catalogue.py.md","x":520,"y":720,"width":360,"height":160,"color":"6"},
-		{"id":"pat","type":"file","file":"Files/Backend/pulse/analytics/pace_and_tyre.py.md","x":1040,"y":0,"width":360,"height":160,"color":"1"},
-		{"id":"bas","type":"file","file":"Files/Backend/pulse/analytics/baseline_comparison.py.md","x":1040,"y":240,"width":360,"height":160,"color":"2"},
-		{"id":"gpj","type":"file","file":"Files/Backend/pulse/analytics/generalization_phase_j.py.md","x":1040,"y":480,"width":360,"height":160,"color":"2"},
-		{"id":"bmk","type":"file","file":"Files/Reports/benchmarks/phase_j_generalization.json.md","x":1560,"y":240,"width":360,"height":160,"color":"3"},
-		{"id":"abs","type":"file","file":"Files/Reports/benchmarks/ablation_study.json.md","x":1560,"y":480,"width":360,"height":160,"color":"3"}
-	],
-	"edges":[
-		{"id":"e_hdr","fromNode":"title","toNode":"doc07","fromSide":"bottom","toSide":"top","label":"LINEAGE_OVERVIEW"},
-		{"id":"e1","fromNode":"doc07","toNode":"acq_c","fromSide":"bottom","toSide":"top","label":"CORPUS_SCRIPT"},
-		{"id":"e2","fromNode":"acq_c","toNode":"crp","fromSide":"right","toSide":"left","label":"10_RACE_MANIFEST"},
-		{"id":"e3","fromNode":"acq_c","toNode":"acq_r","fromSide":"bottom","toSide":"top","label":"CAPTURE_SCRIPT"},
-		{"id":"e4","fromNode":"acq_r","toNode":"silv","fromSide":"right","toSide":"left","label":"HISTORICAL_JSONL"},
-		{"id":"e5","fromNode":"silv","toNode":"mon","fromSide":"bottom","toSide":"top","label":"SIM_SIBLING_BUNDLE"},
-		{"id":"e6","fromNode":"lus","toNode":"cat","fromSide":"right","toSide":"left","label":"11_CIRCUIT_GEOMETRY"},
-		{"id":"e6b","fromNode":"doc07","toNode":"lus","fromSide":"bottom","toSide":"top","label":"TRACK_DATASETS"},
-		{"id":"e7","fromNode":"crp","toNode":"gpj","fromSide":"right","toSide":"left","label":"HOLDOUT_CORPUS"},
-		{"id":"e8","fromNode":"silv","toNode":"pat","fromSide":"right","toSide":"left","label":"PACE_AND_TYRE"},
-		{"id":"e9","fromNode":"pat","toNode":"bas","fromSide":"bottom","toSide":"top","label":"SHRINKAGE_MATH"},
-		{"id":"e10","fromNode":"bas","toNode":"gpj","fromSide":"bottom","toSide":"top","label":"LOAO_HARNESS"},
-		{"id":"e11","fromNode":"gpj","toNode":"bmk","fromSide":"right","toSide":"left","label":"OUTPUTS_GENERALIZATION"},
-		{"id":"e12","fromNode":"bas","toNode":"abs","fromSide":"right","toSide":"left","label":"OUTPUTS_ABLATION"}
-	]
+  "nodes": [
+    {"id":"title","type":"text","text":"# Dataset Lineage\n## Source regime must travel with an analytical or verification claim","x":0,"y":-160,"width":1700,"height":100,"color":"6"},
+    {"id":"live","type":"text","text":"Live public SignalR\ntranslated frames/deltas\navailability/provider boundary","x":0,"y":0,"width":260,"height":145,"color":"2"},
+    {"id":"capture","type":"text","text":"Capture JSONL + manifest\nhistorical/lab composed\ndeterministic replay input","x":350,"y":0,"width":260,"height":145,"color":"2"},
+    {"id":"corpus","type":"text","text":"Corpus/cache material\nFastF1 / OpenF1 / circuit data\nmethod/evaluation input","x":700,"y":0,"width":260,"height":145,"color":"2"},
+    {"id":"sim","type":"text","text":"Synthetic simulation\nconstructed scenario envelopes\nbehavior demonstration","x":1050,"y":0,"width":260,"height":145,"color":"2"},
+    {"id":"env","type":"text","text":"PULSE EventEnvelope\nsource, licence, time, run\nquality / subject / payload","x":1400,"y":0,"width":260,"height":145,"color":"5"},
+    {"id":"provenance","type":"text","text":"Lineage / source pack\nprovider + shared-source caveat\nregime claims remain explicit","x":350,"y":290,"width":260,"height":145,"color":"6"},
+    {"id":"runtime","type":"text","text":"Runtime/replay processing\nfindings + integrity\noperational projection","x":700,"y":290,"width":260,"height":145,"color":"5"},
+    {"id":"research","type":"text","text":"Evaluation artifacts\nbaseline / ablation / generalisation\nconditions bound conclusion","x":1050,"y":290,"width":260,"height":145,"color":"6"},
+    {"id":"note","type":"text","text":"### Reading rule\nA cache, capture, simulation, and live feed may share data domains but are not evidence-equivalent. Provenance does not automatically establish source independence. See [[07 - Dataset Lineage]].","x":0,"y":560,"width":1310,"height":90}
+  ],
+  "edges": [
+    {"id":"e1","fromNode":"live","toNode":"env","fromSide":"right","toSide":"left","label":"translate"},
+    {"id":"e2","fromNode":"capture","toNode":"env","fromSide":"right","toSide":"left","label":"replay"},
+    {"id":"e3","fromNode":"sim","toNode":"env","fromSide":"right","toSide":"left","label":"emit"},
+    {"id":"e4","fromNode":"capture","toNode":"provenance","fromSide":"bottom","toSide":"top","label":"manifest"},
+    {"id":"e5","fromNode":"corpus","toNode":"provenance","fromSide":"bottom","toSide":"top","label":"metadata"},
+    {"id":"e6","fromNode":"env","toNode":"runtime","fromSide":"bottom","toSide":"top","label":"process"},
+    {"id":"e7","fromNode":"corpus","toNode":"research","fromSide":"bottom","toSide":"top","label":"evaluate"},
+    {"id":"e8","fromNode":"provenance","toNode":"research","fromSide":"right","toSide":"left","label":"qualifies claim"}
+  ]
 }

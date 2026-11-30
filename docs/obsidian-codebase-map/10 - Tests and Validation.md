@@ -1,5 +1,7 @@
 # 10 — Tests & Verification Matrix
 
+> The count below is a historical static-collection record, not a fresh result from this documentation audit. See [Validation and Evidence](../handbook/08-validation-and-evidence.md) for how to interpret the suite, reports, and provenance claims.
+
 > **Static Pytest Collection (`complete_rewamp` / `d418732`):** **`464` non-T2 items** (`276` `sia_core_v3` + `23` `calibre_core` + `165` `backend` incl. `6` new tests in [[Files/Backend/tests/test_live_timing_ingestion.py|test_live_timing_ingestion.py]]) + **`10` Kafka `T1–T10`** = **`474` total collected items** across `36` test files. *(Historical baselines: `458` post-`07283f7` non-T2; `457+10` Phase J/K pre-move).* See [[Canvas/Test Coverage Graph.canvas]], [[Canvas/Verification and Research Evidence.canvas]], and [[Audit/Test Coverage Map.csv]].
 
 | Test File | Suite | Size | Scope |

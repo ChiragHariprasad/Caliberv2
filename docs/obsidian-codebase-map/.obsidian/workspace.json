@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "13 - Unresolved Dependencies.md",
+                "file": "04 - File Dependency Map.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "13 - Unresolved Dependencies"
+              "title": "04 - File Dependency Map"
             }
           }
         ]
@@ -190,27 +190,31 @@
   },
   "active": "5559942317f1c978",
   "lastOpenFiles": [
+    "Canvas/Relocation Plan.canvas",
+    "Canvas/Verification and Research Evidence.canvas",
+    "Canvas/Test Coverage Graph.canvas",
+    "Canvas/Legacy vs Active Code Map.canvas",
+    "Canvas/Infrastructure and Execution.canvas",
+    "Canvas/Dataset Lineage Graph.canvas",
+    "Canvas/Database and WAL Topology.canvas",
+    "Canvas/Frontend Component Graph.canvas",
+    "Canvas/Replay Architecture.canvas",
+    "Canvas/PULSE Backend Dependency Graph.canvas",
+    "Canvas/SIA Verification Architecture.canvas",
+    "00 - Start Here.md",
+    "Canvas Guide.md",
+    "03 - Complete File Index.md",
+    "02 - System Architecture.md",
+    "01 - Repository Overview.md",
+    "Classification/Unresolved.md",
+    "Classification/Redundant.md",
     "12 - Relocation Mapping.md",
     "11 - Historical Development.md",
     "04 - File Dependency Map.md",
-    "02 - System Architecture.md",
-    "01 - Repository Overview.md",
-    "00 - Start Here.md",
     "Files/Backend/data/sia_ledger.sqlite.md",
     "Files/Backend/pyproject.toml.md",
     "Classification/Main Needed.md",
     "Classification/Legacy.md",
-    "Canvas/Verification and Research Evidence.canvas",
-    "Canvas/Test Coverage Graph.canvas",
-    "Canvas/SIA Verification Architecture.canvas",
-    "Canvas/SIA Core v3 Dependency Graph.canvas",
-    "Canvas/Runtime Pipeline Flow.canvas",
-    "Canvas/Replay Architecture.canvas",
-    "Canvas/Relocation Plan.canvas",
-    "Canvas/PULSE Backend Dependency Graph.canvas",
-    "Canvas/Multi-Agent Architecture.canvas",
-    "Canvas/Master Architecture.canvas",
-    "13 - Unresolved Dependencies.md",
     "10 - Tests and Validation.md",
     "09 - Execution and Runtime Flow.md",
     "08 - Environment and Configuration.md",
@@ -218,7 +222,6 @@
     "06 - Database Architecture.md",
     "05 - Classification Overview.md",
     "Subsystems/CALIBRE Core.md",
-    "Subsystems/Analytics & Evaluation.md",
-    "Classification/Unresolved.md"
+    "Subsystems/Analytics & Evaluation.md"
   ]
 }

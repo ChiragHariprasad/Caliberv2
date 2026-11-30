@@ -1,32 +1,50 @@
-# PULSE — Canonical Documentation Index
+# PULSE Documentation Index
 
-**Repository:** `E:\Caliberv2` · **Current Branch:** `complete_rewamp` *(post-Phase-J/K restructuring `07283f7` & live SignalR commit `d418732`)* · **Total Canonical Markdown Documents:** `12` (`README.md`, `CHANGELOG.md`, and `10` documents inside `docs/`)
+This is the canonical map for a reader regaining technical ownership. It deliberately separates current implementation explanation, executable evidence, historical material, and the Obsidian lookup vault. Start with the handbook; do not begin with a generated file inventory.
 
----
+## Source-of-truth hierarchy
 
-## Canonical Documentation Hierarchy
+| Question | First source | Then corroborate with |
+|---|---|---|
+| What does the checked-out system do now? | [Technical Ownership Handbook](handbook/README.md) and source referenced in its [evidence ledger](handbook/00-evidence-ledger.md) | Relevant tests and API/contracts. |
+| What evidence supports a specific claim? | [Evidence ledger](handbook/00-evidence-ledger.md) | Named test, report, Git diff, or source location. |
+| How did an architecture decision evolve? | [Historical development](handbook/14-historical-development.md) | Actual Git diffs and archived reports. |
+| How do I run/read operational details? | [README](../README.md) and [runtime lifecycle](handbook/03-runtime-and-data-lifecycle.md) | `config.py`, compose, scripts, environment-specific validation. |
+| What did a historical report claim? | `legacy/` or `reports/` document itself | Its date, input, command, and the current implementation. |
+| Where is a file or dependency reference? | [Obsidian vault](obsidian-codebase-map/00%20-%20Start%20Here.md) | The actual file, not the generated note alone. |
 
-| # | Document | Audience | Authoritative Scope |
-|---:|---|---|---|
-| 1 | [`README.md`](../README.md) | All Engineers & Researchers | Self-contained authoritative system guide: mission, full architecture diagrams, live SignalR & replay/simulator modes, Kafka/Flink, SIA Core v3, `calibre_core`, API/security, config, local setup, tests & limitations |
-| 2 | [`CHANGELOG.md`](../CHANGELOG.md) | Reviewers & Release Maintainers | Chronological commits across Pre-Reconstruction (`9f1af40`), Phase H (`0017377`), Phase I (`f5fbc6a`), Phase J (`148a6b5`–`fbc05d3`), Phase K Audit, Restructuring (`07283f7`), and Live SignalR (`d418732`) |
-| 3 | [`docs/DOCUMENTATION_INDEX.md`](DOCUMENTATION_INDEX.md) | All Readers | Master navigation map enforcing clean single-source-of-truth documentation |
-| 4 | [`docs/architecture/CURRENT_ARCHITECTURE.md`](architecture/CURRENT_ARCHITECTURE.md) | Systems & Backend Engineers | Live runtime architecture (`main/` layout), `KAFKA`/`MEMORY` transport + `REPLAY`/`LIVE`/`SIMULATED` modes, SignalR bridge, dual SQLite WALs (`sia_ledger.sqlite` + `pulse_verdicts.sqlite`), 6 UI views & fail-closed security |
-| 5 | [`docs/architecture/ARCHITECTURE_HISTORY.md`](architecture/ARCHITECTURE_HISTORY.md) | Architects & Auditors | Reconstruction evolution from legacy CALIBRE prototypes (`calibre_core`) through Phase J, Phase K Audit, `07283f7` migration & `d418732` live SignalR ingestion |
-| 6 | [`docs/architecture/KAFKA_ARCHITECTURE.md`](architecture/KAFKA_ARCHITECTURE.md) | Streaming & Infra Engineers | 3-broker KRaft cluster, `70` catalogued vs `29` runtime topics (`pulse.agent.integrity.findings.v1` gap), `upsert-kafka` scatter, `IdempotentVerdictSink` & Tier 1 vs Tier 2 E2E |
-| 7 | [`docs/architecture/AGENT_ARCHITECTURE.md`](architecture/AGENT_ARCHITECTURE.md) | Multi-Agent & ML Engineers | Agents `01–05`, SIA Core v3 `IntegrityAgent` (`5` Python contract dicts + live throttling), `FindingStatus` & clean-air states, plus `calibre_core` & unused `GroqRaceAnalyst` notes |
-| 8 | [`docs/METHODOLOGY.md`](METHODOLOGY.md) | Scientists & Evaluators | 17-race FastF1/OpenF1 causal evaluation, live `f1-live-current` regime separation, walk-forward/LORO, stint cluster bootstrap, and Phase K methodology caveats |
-| 9 | [`docs/research/SCIENTIFIC_FOUNDATIONS.md`](research/SCIENTIFIC_FOUNDATIONS.md) | Researchers & Formal Reviewers | SIA contribution statement, 4-state lattice vs multidimensional fidelity, verified invariants (with Phase K runtime boundaries), controversy corpus (`2021–2024`), and evidence matrix |
-| 10 | [`docs/research/RESEARCH_AND_PRIOR_ART.md`](research/RESEARCH_AND_PRIOR_ART.md) | Legal / IP & Academic Reviewers | Literature survey, updated F1 data governance (live public SignalR vs offline cache vs paywall boundaries), verified claim-level US patent audit, Sec 3(k) / 2025 CRI posture |
-| 11 | [`docs/validation/VALIDATION_AND_BENCHMARKS.md`](validation/VALIDATION_AND_BENCHMARKS.md) | QA, Perf & Scientific Reviewers | Preserved Phase J/K benchmarks & 13-step walkthrough reconciled to `main/` paths, current `464`+`10` collected tests, and disclosed limitations |
-| 12 | [`docs/decisions/DECISION_LOG.md`](decisions/DECISION_LOG.md) | Maintainers | Legacy `ADR-01..ADR-12` + `PULSE-ADR-009..PULSE-ADR-019` (Phase H/I/J + Restructuring `07283f7` + Live SignalR `d418732`) |
+## Recommended route
 
----
+1. [Foundation and scope](handbook/01-foundation-and-scope.md)
+2. [Complete system architecture](handbook/02-complete-system-architecture.md)
+3. [Runtime and data lifecycle](handbook/03-runtime-and-data-lifecycle.md)
+4. [PULSE backend](handbook/04-pulse-backend-deep-dive.md), [SIA](handbook/06-sia-deep-dive.md), and [CALIBRE](handbook/05-calibre-deep-dive.md)
+5. [Agents](handbook/07-multi-agent-architecture.md), [streaming](handbook/08-kafka-and-flink.md), [persistence](handbook/09-persistence-and-reliability.md), [replay](handbook/10-replay-and-verification.md), and [frontend](handbook/11-frontend.md)
+6. [Validation](handbook/12-research-and-validation.md), [decisions](handbook/13-architectural-decisions.md), [history](handbook/14-historical-development.md), and [learning guide](handbook/16-developer-learning-guide.md)
 
-## Visual Assets, Knowledge Pack & Historical Archives
+## Current explanatory material
 
-- **Obsidian Codebase Knowledge Pack:** [`docs/obsidian-codebase-map/`](obsidian-codebase-map/) *(entrypoint `00 - Start Here.md`, subsystem maps, CSV ledgers & `.canvas` architecture diagrams)*
-- **Phase K Independent Reproduction Audit:** [`reports/phase_k_independent_audit/AUDIT_EXECUTIVE_SUMMARY.md`](../reports/phase_k_independent_audit/AUDIT_EXECUTIVE_SUMMARY.md)
-- **UI Screenshot Catalogs:** [`docs/screenshots/`](screenshots/) · [`reports/browser-validation/screenshots/`](../reports/browser-validation/screenshots/)
-- **Historical Audit & Pre-Phase-I Archives:** [`legacy/historical_documents/INDEX.md`](../legacy/historical_documents/INDEX.md) *(preserved Phase 0 audits, Phase H reports, early `COMPREHENSIVE_SYSTEM_AUDIT_2026.md`, `F1_CONTROVERSY_CORPUS.md`, and `benchmark_run_1..10`)*
-- **Machine-Readable Baselines & Benchmarks:** [`reports/benchmarks/`](../reports/benchmarks/) · [`reports/validation/baselines/`](../reports/validation/baselines/)
+| Material | Use it for | Important boundary |
+|---|---|---|
+| [Technical Ownership Handbook](handbook/README.md) | Source-referenced architecture, runtime, subsystems, trade-offs, history, learning. | It points to code/tests/history rather than replacing them. |
+| [Forensic Audit](FORENSIC_AUDIT.md) | Quality assessment of the prior documentation, gap matrix, scope/validation record. | It audits documentation; it is not a product specification. |
+| [README](../README.md) | Operational overview, setup, API/configuration orientation. | Use the handbook for deeper explanation and evidence qualification. |
+| `architecture/` | Focused historical/current architecture notes. | Reconcile any claim with the handbook ledger/current code. |
+| `decisions/`, `research/`, `validation/`, `METHODOLOGY.md` | Detailed decision/research/benchmark context. | Reports and named counts are dated evidence with stated conditions. |
+
+## Obsidian vault
+
+Open [`docs/obsidian-codebase-map/`](obsidian-codebase-map/) directly as an Obsidian vault.
+
+- [Start Here](obsidian-codebase-map/00%20-%20Start%20Here.md) offers sequential and question-driven routes.
+- [Canvas Guide](obsidian-codebase-map/Canvas%20Guide.md) explains the 18 boards, their colour/arrow language, and visual-validation limits.
+- `Subsystems/` provides concise landing pages; the handbook provides deep narrative.
+- `Files/` and `Audit/*.csv` are inventories/lookups, not primary evidence or tutorial prose.
+
+## Historical and generated material
+
+`legacy/`, historical results, archived scripts, `reports/`, and vault relocation/classification notes are preserved because they can establish what happened at a point in time. They are not automatically current instructions. The [history chapter](handbook/14-historical-development.md) and evidence grades tell readers how to use them safely.
+
+## Claim-writing rule
+
+Use the handbook’s convention: **A** = current code/configuration; **B** = test/report result; **C** = Git/history; **D** = interpretation; **E** = unknown. Never promote a report, screenshot, comment, default configuration, or generated file note into a stronger claim than its evidence supports.

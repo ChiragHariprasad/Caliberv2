@@ -1,32 +1,22 @@
 {
-	"nodes":[
-		{"id":"title","type":"text","text":"## Test Coverage Graph\n474 Collected Pytest Items (276 SIA + 23 CALIBRE + 165 Backend + 10 T1-T10)","x":0,"y":-160,"width":360,"height":110,"color":"4"},
-		{"id":"doc10","type":"file","file":"10 - Tests and Validation.md","x":0,"y":0,"width":360,"height":160,"color":"1"},
-		{"id":"ini","type":"file","file":"Files/Root/pytest.ini.md","x":0,"y":240,"width":360,"height":160,"color":"2"},
-		{"id":"cdoc","type":"file","file":"Files/Scripts/check_docs.py.md","x":0,"y":480,"width":360,"height":160,"color":"3"},
-		{"id":"s_inv","type":"file","file":"Files/SIA/tests/test_formal_invariants.py.md","x":520,"y":0,"width":360,"height":160,"color":"3"},
-		{"id":"s_pj","type":"file","file":"Files/SIA/tests/test_phase_j_sia_semantics.py.md","x":520,"y":240,"width":360,"height":160,"color":"4"},
-		{"id":"c_agt","type":"file","file":"Files/CALIBRE/tests/test_agents_and_contracts.py.md","x":520,"y":480,"width":360,"height":160,"color":"5"},
-		{"id":"c_dur","type":"file","file":"Files/CALIBRE/tests/test_durable_platform.py.md","x":520,"y":720,"width":360,"height":160,"color":"1"},
-		{"id":"b_rel","type":"file","file":"Files/Backend/tests/test_phase4_reliability.py.md","x":1040,"y":0,"width":360,"height":160,"color":"2"},
-		{"id":"b_sec","type":"file","file":"Files/Backend/tests/test_phase_j_security.py.md","x":1040,"y":240,"width":360,"height":160,"color":"3"},
-		{"id":"b_liv","type":"file","file":"Files/Backend/tests/test_live_timing_ingestion.py.md","x":1040,"y":480,"width":360,"height":160,"color":"6"},
-		{"id":"b_t10","type":"file","file":"Files/Backend/tests/test_kafka_integration_t1_t10.py.md","x":1040,"y":720,"width":360,"height":160,"color":"4"},
-		{"id":"totals","type":"text","text":"## Collection Breakdown (36 test_*.py Files)\n- sia_core_v3: 276\n- calibre_core: 23\n- backend non-T2: 165 (+6 d418732 live tests)\n- Kafka/Flink T1-T10 (manual): 10","x":1560,"y":240,"width":360,"height":160,"color":"2"}
-	],
-	"edges":[
-		{"id":"e_hdr","fromNode":"title","toNode":"doc10","fromSide":"bottom","toSide":"top","label":"COVERAGE_INDEX"},
-		{"id":"e1","fromNode":"doc10","toNode":"ini","fromSide":"bottom","toSide":"top","label":"PYTEST_ROOT"},
-		{"id":"e2","fromNode":"doc10","toNode":"cdoc","fromSide":"bottom","toSide":"top","label":"DOC_LINT_GATE"},
-		{"id":"e3","fromNode":"ini","toNode":"s_inv","fromSide":"right","toSide":"left","label":"SIA_SUITE"},
-		{"id":"e4","fromNode":"ini","toNode":"s_pj","fromSide":"right","toSide":"left","label":"SIA_PHASE_J"},
-		{"id":"e5","fromNode":"ini","toNode":"c_agt","fromSide":"right","toSide":"left","label":"CALIBRE_AGENTS"},
-		{"id":"e6","fromNode":"ini","toNode":"c_dur","fromSide":"right","toSide":"left","label":"CALIBRE_DURABLE"},
-		{"id":"e7","fromNode":"ini","toNode":"b_rel","fromSide":"right","toSide":"left","label":"BACKEND_RELIABILITY"},
-		{"id":"e8","fromNode":"ini","toNode":"b_sec","fromSide":"right","toSide":"left","label":"BACKEND_SECURITY"},
-		{"id":"e9","fromNode":"ini","toNode":"b_liv","fromSide":"right","toSide":"left","label":"LIVE_SIGNALR_6"},
-		{"id":"e10","fromNode":"ini","toNode":"b_t10","fromSide":"right","toSide":"left","label":"MANUAL_T2_SUITE"},
-		{"id":"e11","fromNode":"b_rel","toNode":"totals","fromSide":"right","toSide":"left","label":"NON_T2_464"},
-		{"id":"e12","fromNode":"b_t10","toNode":"totals","fromSide":"right","toSide":"left","label":"LIVE_BROKERS_10"}
-	]
+  "nodes": [
+    {"id":"title","type":"text","text":"# Test Coverage Graph\n## Test strata support different claim types; no single green check proves the whole system","x":0,"y":-160,"width":1720,"height":100,"color":"6"},
+    {"id":"contracts","type":"text","text":"Unit/contracts\nPydantic routing, agent logic\nmodels and utilities","x":0,"y":0,"width":250,"height":145,"color":"5"},
+    {"id":"sia","type":"text","text":"SIA kernel tests\ncore/properties/invariants\nsemantics/WAL/domain independence","x":350,"y":0,"width":250,"height":145,"color":"6"},
+    {"id":"calibre","type":"text","text":"CALIBRE tests\narchetypes/contracts\nbundles/provenance/scenarios","x":700,"y":0,"width":250,"height":145,"color":"6"},
+    {"id":"pipeline","type":"text","text":"PULSE integration\nagents/fusion/integrity\nreplay/API/live ingestion","x":1050,"y":0,"width":250,"height":145,"color":"5"},
+    {"id":"infra","type":"text","text":"Infrastructure-qualified\nKafka T1–T10, browser/e2e\nrequires stated environment","x":1400,"y":0,"width":250,"height":145,"color":"2"},
+    {"id":"benchmark","type":"text","text":"Benchmarks/evaluation\nlatency/replay/Kafka\nbaseline/ablation/generalisation","x":525,"y":300,"width":300,"height":145,"color":"6"},
+    {"id":"claims","type":"text","text":"Claim discipline\nA code · B test/report · C history\nD inference · E unknown","x":1050,"y":300,"width":300,"height":145,"color":"4"},
+    {"id":"note","type":"text","text":"### Reading rule\nA test establishes its expected behaviour for its fixtures/conditions. A benchmark/report records a protocol result. Neither alone proves a production SLA or external truth. See [[10 - Tests and Validation]].","x":0,"y":560,"width":1350,"height":90}
+  ],
+  "edges": [
+    {"id":"e1","fromNode":"contracts","toNode":"pipeline","fromSide":"right","toSide":"left","label":"component foundation"},
+    {"id":"e2","fromNode":"sia","toNode":"pipeline","fromSide":"right","toSide":"left","label":"integrity boundary"},
+    {"id":"e3","fromNode":"calibre","toNode":"benchmark","fromSide":"bottom","toSide":"top","label":"portable/scenario evidence"},
+    {"id":"e4","fromNode":"pipeline","toNode":"infra","fromSide":"right","toSide":"left","label":"end-to-end qualification"},
+    {"id":"e5","fromNode":"pipeline","toNode":"benchmark","fromSide":"bottom","toSide":"top","label":"measure"},
+    {"id":"e6","fromNode":"infra","toNode":"claims","fromSide":"bottom","toSide":"right","label":"bounded result"},
+    {"id":"e7","fromNode":"benchmark","toNode":"claims","fromSide":"right","toSide":"left","label":"report conditions"}
+  ]
 }

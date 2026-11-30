@@ -1,5 +1,7 @@
 # 02 — System Architecture & Three-Package Verdict
 
+For a source-led explanation rather than a package verdict table, read [PULSE Backend](../handbook/03-pulse-backend.md), [SIA Core](../handbook/04-sia-core.md), and [CALIBRE Core](../handbook/05-calibre-core.md). Those chapters make the live-runtime boundary explicit.
+
 See [[Canvas/Master Architecture.canvas]], [[Canvas/SIA Verification Architecture.canvas]], [[Canvas/Multi-Agent Architecture.canvas]], and [[Canvas/CALIBRE Core Relationship Graph.canvas]].
 
 ## Forensic Verdict on the Three Implementation Areas

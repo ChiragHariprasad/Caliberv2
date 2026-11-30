@@ -1,23 +1,19 @@
 {
-	"nodes":[
-		{"id":"title","type":"text","text":"## Relocation Plan & Verification\n07283f7 Structural Migration + d418732 Live Delta Ledger","x":0,"y":-160,"width":360,"height":110,"color":"4"},
-		{"id":"n0","type":"file","file":"12 - Relocation Mapping.md","x":0,"y":0,"width":360,"height":160,"color":"1"},
-		{"id":"ov","type":"file","file":"05 - Classification Overview.md","x":0,"y":240,"width":360,"height":160,"color":"1"},
-		{"id":"n1","type":"file","file":"Audit/Relocation Manifest.csv","x":520,"y":0,"width":360,"height":160,"color":"2"},
-		{"id":"n2","type":"file","file":"Audit/Classification Ledger.csv","x":520,"y":240,"width":360,"height":160,"color":"3"},
-		{"id":"n3","type":"file","file":"Classification/Main Needed.md","x":1040,"y":0,"width":360,"height":160,"color":"4"},
-		{"id":"n4","type":"file","file":"Classification/Redundant.md","x":1040,"y":240,"width":360,"height":160,"color":"5"},
-		{"id":"n5","type":"file","file":"Classification/Legacy.md","x":1040,"y":480,"width":360,"height":160,"color":"1"},
-		{"id":"n6","type":"file","file":"Classification/Unresolved.md","x":1040,"y":720,"width":360,"height":160,"color":"2"}
-	],
-	"edges":[
-		{"id":"e_hdr","fromNode":"title","toNode":"n0","fromSide":"bottom","toSide":"top","label":"MIGRATION_RECORD"},
-		{"id":"e1","fromNode":"n0","toNode":"ov","fromSide":"bottom","toSide":"top","label":"SUMMARY_COUNTS"},
-		{"id":"e2","fromNode":"n0","toNode":"n1","fromSide":"right","toSide":"left","label":"MOVE_EVIDENCE"},
-		{"id":"e3","fromNode":"n0","toNode":"n2","fromSide":"right","toSide":"left","label":"CLASSIFIES"},
-		{"id":"e4","fromNode":"n1","toNode":"n3","fromSide":"right","toSide":"left","label":"MAIN_496"},
-		{"id":"e5","fromNode":"n2","toNode":"n4","fromSide":"right","toSide":"left","label":"REDUNDANT_63"},
-		{"id":"e6","fromNode":"n2","toNode":"n5","fromSide":"right","toSide":"left","label":"LEGACY_146"},
-		{"id":"e7","fromNode":"n2","toNode":"n6","fromSide":"right","toSide":"left","label":"UNRESOLVED_0"}
-	]
+  "nodes": [
+    {"id":"title","type":"text","text":"# Relocation and Classification Record\n## Historical migration aid — not a current runtime map","x":0,"y":-160,"width":1600,"height":100,"color":"6"},
+    {"id":"before","type":"text","text":"Pre-reorganisation repository\nactive, reports, caches, legacy\nintermixed in earlier layout","x":0,"y":0,"width":270,"height":145},
+    {"id":"inventory","type":"text","text":"Migration inventory\nfile/dependency/classification\nCSV and manifest records","x":370,"y":0,"width":270,"height":145},
+    {"id":"active","type":"text","text":"Current active anchors\n`main/`, root config, captures/data\nhandbook + current architecture","x":740,"y":0,"width":270,"height":145,"color":"5"},
+    {"id":"archive","type":"text","text":"Historical/legacy anchors\n`legacy/`, historical reports\nclassification/relocation notes","x":1110,"y":0,"width":270,"height":145},
+    {"id":"lookup","type":"text","text":"Obsidian reference layer\nFiles/ + Audit/ inventories\nuse to locate, then inspect source","x":370,"y":300,"width":270,"height":145,"color":"4"},
+    {"id":"evidence","type":"text","text":"Historical evidence rule\nretain original paths/counts/dates\ndo not rewrite snapshot as current fact","x":740,"y":300,"width":270,"height":145,"color":"6"},
+    {"id":"note","type":"text","text":"### Why this board remains\nIt preserves the information architecture of the 29 Nov reorganisation without implying that relocation records describe today's execution topology. See [[12 - Relocation Mapping]].","x":0,"y":550,"width":1380,"height":90}
+  ],
+  "edges": [
+    {"id":"e1","fromNode":"before","toNode":"inventory","fromSide":"right","toSide":"left","label":"classified"},
+    {"id":"e2","fromNode":"inventory","toNode":"active","fromSide":"right","toSide":"left","label":"current location"},
+    {"id":"e3","fromNode":"inventory","toNode":"archive","fromSide":"right","toSide":"left","label":"preserved history"},
+    {"id":"e4","fromNode":"inventory","toNode":"lookup","fromSide":"bottom","toSide":"top","label":"indexes"},
+    {"id":"e5","fromNode":"lookup","toNode":"evidence","fromSide":"right","toSide":"left","label":"qualifies"}
+  ]
 }

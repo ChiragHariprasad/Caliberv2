@@ -1,37 +1,21 @@
 {
-	"nodes":[
-		{"id":"title","type":"text","text":"## CALIBRE Core Relationship Graph\nCompanion v4 Standalone Platform (Not Imported by PULSE Runtime)","x":0,"y":-160,"width":360,"height":110,"color":"4"},
-		{"id":"sub","type":"file","file":"Subsystems/CALIBRE Core.md","x":0,"y":0,"width":360,"height":160,"color":"3"},
-		{"id":"ini","type":"file","file":"Files/CALIBRE/__init__.py.md","x":0,"y":240,"width":360,"height":160,"color":"1"},
-		{"id":"pkio","type":"file","file":"Files/Backend/pulse/stream/kafka_io.py.md","x":0,"y":480,"width":360,"height":160,"color":"4"},
-		{"id":"sia","type":"file","file":"Files/SIA/sia_core/__init__.py.md","x":0,"y":720,"width":360,"height":160,"color":"2"},
-		{"id":"ckio","type":"file","file":"Files/CALIBRE/kafka_io.py.md","x":520,"y":480,"width":360,"height":160,"color":"1"},
-		{"id":"dur","type":"file","file":"Files/CALIBRE/durable.py.md","x":520,"y":240,"width":360,"height":160,"color":"2"},
-		{"id":"cat","type":"file","file":"Files/CALIBRE/contracts/catalogue.py.md","x":520,"y":0,"width":360,"height":160,"color":"3"},
-		{"id":"agt","type":"file","file":"Files/CALIBRE/agents/spatial.py.md","x":520,"y":720,"width":360,"height":160,"color":"2"},
-		{"id":"adm","type":"file","file":"Files/CALIBRE/admission.py.md","x":1040,"y":240,"width":360,"height":160,"color":"5"},
-		{"id":"arc","type":"file","file":"Files/CALIBRE/archive.py.md","x":1040,"y":0,"width":360,"height":160,"color":"3"},
-		{"id":"stv","type":"file","file":"Files/CALIBRE/standalone_verifier.py.md","x":1040,"y":480,"width":360,"height":160,"color":"2"},
-		{"id":"tdr","type":"file","file":"Files/CALIBRE/tests/test_durable_platform.py.md","x":1040,"y":720,"width":360,"height":160,"color":"4"},
-		{"id":"cap","type":"file","file":"Files/CALIBRE/capture_archive.py.md","x":1560,"y":0,"width":360,"height":160,"color":"4"},
-		{"id":"cli","type":"file","file":"Files/Scripts/archive_capture.py.md","x":1560,"y":240,"width":360,"height":160,"color":"4"},
-		{"id":"bound","type":"text","text":"## Runtime Separation Verified\ncalibre_core/kafka_io.py is a reverse shim importing pulse.stream.kafka_io; PULSE FastAPI runtime does NOT import calibre_core.","x":1560,"y":480,"width":360,"height":160,"color":"6"}
-	],
-	"edges":[
-		{"id":"e_hdr","fromNode":"title","toNode":"sub","fromSide":"bottom","toSide":"top","label":"COMPANION_PACKAGE"},
-		{"id":"e1","fromNode":"sub","toNode":"ini","fromSide":"bottom","toSide":"top","label":"PACKAGE_ROOT"},
-		{"id":"e2","fromNode":"sub","toNode":"cat","fromSide":"right","toSide":"left","label":"CONTRACTS_A1_A5"},
-		{"id":"e3","fromNode":"ini","toNode":"dur","fromSide":"right","toSide":"left","label":"DURABLE_LOG"},
-		{"id":"e4","fromNode":"pkio","toNode":"ckio","fromSide":"right","toSide":"left","label":"IMPORTED_BY_SHIM"},
-		{"id":"e5","fromNode":"sia","toNode":"dur","fromSide":"right","toSide":"left","label":"SYS_PATH_SIA"},
-		{"id":"e6","fromNode":"ckio","toNode":"ini","fromSide":"left","toSide":"right","label":"TOPIC_REEXPORTS"},
-		{"id":"e7","fromNode":"cat","toNode":"arc","fromSide":"right","toSide":"left","label":"SPEC_SEALING"},
-		{"id":"e8","fromNode":"dur","toNode":"adm","fromSide":"right","toSide":"left","label":"JCS_ADMISSION"},
-		{"id":"e9","fromNode":"agt","toNode":"cat","fromSide":"top","toSide":"bottom","label":"A3_SPATIAL"},
-		{"id":"e10","fromNode":"dur","toNode":"stv","fromSide":"right","toSide":"left","label":"VERIFIES"},
-		{"id":"e11","fromNode":"dur","toNode":"tdr","fromSide":"right","toSide":"left","label":"TESTS_23"},
-		{"id":"e12","fromNode":"arc","toNode":"cap","fromSide":"right","toSide":"left","label":"BUNDLE_ARCHIVE"},
-		{"id":"e13","fromNode":"cli","toNode":"cap","fromSide":"top","toSide":"bottom","label":"ARCHIVE_CLI"},
-		{"id":"e14","fromNode":"stv","toNode":"bound","fromSide":"right","toSide":"left","label":"ISOLATION_BOUNDARY"}
-	]
+  "nodes": [
+    {"id":"title","type":"text","text":"# CALIBRE Core\n## Portable provenance/conformance companion — deliberately outside PULSE FastAPI hot path","x":0,"y":-160,"width":1500,"height":100,"color":"6"},
+    {"id":"sources","type":"text","text":"SourcePack / SourceOrigin\nData regime, origin lineage\nshared-source caveat","x":0,"y":0,"width":250,"height":150,"color":"2"},
+    {"id":"refs","type":"text","text":"ReferenceRegistry\nEffective-dated reference facts\nreject ambiguity","x":330,"y":0,"width":250,"height":150,"color":"6"},
+    {"id":"durable","type":"text","text":"Durable primitives\ncanonical JSON + digest\nDomainPack / witness","x":660,"y":0,"width":250,"height":150,"color":"6"},
+    {"id":"admission","type":"text","text":"Admission log\nordered hash-linked entries\nreader verifies chain","x":990,"y":0,"width":250,"height":150,"color":"6"},
+    {"id":"bundle","type":"text","text":"Portable archive bundle\nmanifest + payload digests\nstandalone verifier","x":1320,"y":0,"width":250,"height":150,"color":"4"},
+    {"id":"agents","type":"text","text":"A1–A5 CALIBRE archetypes\nC01–C13 catalogue\nhistorical/conformance scenarios","x":330,"y":280,"width":300,"height":150,"color":"5"},
+    {"id":"batch","type":"text","text":"Batch profile / replay result\nverifies archive as input\ndeterministic offline workflow","x":770,"y":280,"width":300,"height":150,"color":"5"},
+    {"id":"boundary","type":"text","text":"### PULSE boundary\nCALIBRE may package/verify artifacts used around PULSE, but PULSE `lifespan` constructs its own runtime agents. The Kafka re-export is compatibility direction, not live dependency.\nSee [[Subsystems/CALIBRE Core]].","x":0,"y":560,"width":1240,"height":110}
+  ],
+  "edges": [
+    {"id":"e1","fromNode":"sources","toNode":"refs","fromSide":"right","toSide":"left","label":"context"},
+    {"id":"e2","fromNode":"refs","toNode":"durable","fromSide":"right","toSide":"left","label":"binds"},
+    {"id":"e3","fromNode":"durable","toNode":"admission","fromSide":"right","toSide":"left","label":"digest"},
+    {"id":"e4","fromNode":"admission","toNode":"bundle","fromSide":"right","toSide":"left","label":"records"},
+    {"id":"e5","fromNode":"agents","toNode":"batch","fromSide":"right","toSide":"left","label":"diagnostics"},
+    {"id":"e6","fromNode":"batch","toNode":"bundle","fromSide":"top","toSide":"bottom","label":"archive output"}
+  ]
 }

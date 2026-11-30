@@ -1,5 +1,7 @@
 # 01 — Repository Overview (Post-Migration & Live SignalR Layout)
 
+For an evidence-led explanation of which areas are active runtime code, companion tooling, historical evidence, and generated artifacts, read [Foundation and Scope](../handbook/01-foundation-and-scope.md). The tree below is a useful physical map; it is not a deployment manifest.
+
 ```
 E:\Caliberv2\
   main/                  # Active production source, tests, scripts, docker connector, frontend

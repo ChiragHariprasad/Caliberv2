@@ -1,50 +1,86 @@
 ---
-title: PULSE Repository Knowledge Graph
-status: COMPLETE_POST_MIGRATION
+title: PULSE Technical Ownership Vault
+status: CURRENT-EVIDENCE-LED
 repository: E:/Caliberv2
 ---
 
-# PULSE Repository Knowledge Graph (`E:\Caliberv2`)
+# Start Here: PULSE Technical Ownership Vault
 
-> **Complete Post-Migration (`07283f7`) & Live SignalR (`d418732`) Architecture, Dependency Graph, Classification & Verification Vault.**
+> Open `docs/obsidian-codebase-map/` itself as the Obsidian vault. This vault is a navigation and reference layer; the [Technical Ownership Handbook](../handbook/README.md) is the source-led learning path.
 
-## Live Metrics Snapshot
+## Choose your route
 
-- **Project-Owned Non-Vault Files Inventoried:** `696` pre-live (`07283f7`, `UNRESOLVED = 0`) + **`9` active live-ingestion & verdict-sink additions (`d418732`)** = `705` active indexed file notes (`720` `Files/**/*.md` notes total incl. `15` cache/report groups)
-- **Classification Split (`07283f7` + `d418732`):** `MAIN = 496` (`487 + 9`), `REDUNDANT = 63`, `LEGACY = 146`, `GENERATED = 1 (.coverage) + 14 grouped dirs`, `UNRESOLVED = 0`
-- **Databases Persisted:** `data/sia_ledger.sqlite` (+ `-wal`/`-shm`), `data/pulse_verdicts.sqlite` (+ `-wal`/`-shm`), `main/backend/data/sia_ledger.sqlite` (+ `-shm`), `data/fastf1_cache/fastf1_http_cache.sqlite`, plus Phase K evidence `reports/phase_k_independent_audit/logs/demo_sia_ledger.sqlite`
-- **Circuits & Sessions:** **`11`** circuits (`lusail.json` added in `d418732`) · **`13`** sessions (`f1-live-current` added in `d418732`)
-- **Current Pytest Static Collection:** **`464` non-T2 items** (`276` `sia_core_v3` + `23` `calibre_core` + `165` `backend` incl. `6` live timing tests) + **`10` Kafka `T1–T10`** = **`474` total collected items** *(preserved baseline runs: `458` post-`07283f7` non-T2; `457+10` Phase J/K pre-move)*
+### I am returning to the project and need the whole story
 
-## Core Navigation Map
+1. [Handbook: Foundation](../handbook/01-foundation-and-scope.md)
+2. [Handbook: Complete Architecture](../handbook/02-complete-system-architecture.md)
+3. [Handbook: Runtime Lifecycle](../handbook/03-runtime-and-data-lifecycle.md)
+4. [Handbook: PULSE](../handbook/04-pulse-backend-deep-dive.md), [SIA](../handbook/06-sia-deep-dive.md), and [CALIBRE](../handbook/05-calibre-deep-dive.md)
+5. [Handbook: Learning Guide](../handbook/16-developer-learning-guide.md)
 
-1. [[01 - Repository Overview]] — Physical post-migration + `d418732` layout (`main/`, `legacy/`, `redundant/`, root SignalR tools & data)
-2. [[02 - System Architecture]] — `main/backend/pulse` + `main/sia_core_v3` + `main/calibre_core` + SignalR/Kafka/Flink + 6-view Cockpit
-3. [[03 - Complete File Index]] — File index across `696` `07283f7` artifacts (see [[Audit/Audit Summary.md]] for `d418732` additions)
-4. [[04 - File Dependency Map]] — Bidirectional AST/runtime/config/dataset/test dependency index
-5. [[05 - Classification Overview]] — Classification matrix (`MAIN` / `REDUNDANT` / `LEGACY` / `GENERATED`)
-6. [[06 - Database Architecture]] — Forensic audit of SQLite WAL databases (`sia_ledger.sqlite`, `pulse_verdicts.sqlite`, sidecars)
-7. [[07 - Dataset Lineage]] — 10 canonical capture sessions, `f1-live-current` SignalR stream, F1 corpus, FastF1 & OpenF1 caches
-8. [[08 - Environment and Configuration]] — Verified `PULSE_*` / `VITE_*` bindings & defaults from `config.py` (zero secret exposure)
-9. [[09 - Execution and Runtime Flow]] — End-to-end runtime paths (Live SignalR, Kafka+Flink, Memory replay, Replay seek, UI)
-10. [[10 - Tests and Validation]] — Complete `36`-file (`464` non-T2 + `10` T1-T10) test inventory & Phase J/K benchmark map
-11. [[11 - Historical Development]] — Evolution from CALIBRE prototype through Phase J, Phase K, `07283f7`, and `d418732`
-12. [[12 - Relocation Mapping]] — Complete pre-move -> post-move SHA-256 verification ledger
-13. [[13 - Unresolved Dependencies]] — Forensic resolution of all core packages & zero unresolved leftovers
+### I am diagnosing a runtime or UI observation
 
-## Visual Canvases (18)
+1. [[09 - Execution and Runtime Flow]]
+2. [[Subsystems/PULSE Backend]] → [[Subsystems/Multi Agent System]] → [[Subsystems/Integrity Bridge]]
+3. [[Canvas/Runtime Pipeline Flow.canvas]] and [[Canvas/Multi-Agent Architecture.canvas]]
+4. [Replay and verification](../handbook/10-replay-and-verification.md) or [Frontend](../handbook/11-frontend.md), as appropriate
 
-- [[Canvas/Master Architecture.canvas]] · [[Canvas/Complete Data Lifecycle.canvas]] · [[Canvas/Runtime Pipeline Flow.canvas]]
-- [[Canvas/Multi-Agent Architecture.canvas]] · [[Canvas/Replay Architecture.canvas]] · [[Canvas/Infrastructure and Execution.canvas]]
-- [[Canvas/SIA Verification Architecture.canvas]] · [[Canvas/SIA Core v3 Dependency Graph.canvas]] · [[Canvas/CALIBRE Core Relationship Graph.canvas]]
-- [[Canvas/PULSE Backend Dependency Graph.canvas]] · [[Canvas/Kafka and Flink Streaming Graph.canvas]] · [[Canvas/Frontend Component Graph.canvas]]
-- [[Canvas/Database and WAL Topology.canvas]] · [[Canvas/Dataset Lineage Graph.canvas]] · [[Canvas/Verification and Research Evidence.canvas]]
-- [[Canvas/Test Coverage Graph.canvas]] · [[Canvas/Legacy vs Active Code Map.canvas]] · [[Canvas/Relocation Plan.canvas]]
+### I am evaluating a claim, benchmark, or historical report
 
-## Subsystems (14)
+1. [Evidence Ledger](../handbook/00-evidence-ledger.md)
+2. [[10 - Tests and Validation]] and [[11 - Historical Development]]
+3. [Research and Validation](../handbook/12-research-and-validation.md)
+4. [Historical Development](../handbook/14-historical-development.md)
 
-[[Subsystems/PULSE Backend]] · [[Subsystems/Multi Agent System]] · [[Subsystems/SIA Core]] · [[Subsystems/CALIBRE Core]] · [[Subsystems/Integrity Bridge]] · [[Subsystems/Kafka Pipeline]] · [[Subsystems/Flink Processing]] · [[Subsystems/Frontend]] · [[Subsystems/Replay Architecture]] · [[Subsystems/Analytics & Evaluation]] · [[Subsystems/Circuits & Track Geometry]] · [[Subsystems/Data Acquisition & Captures]] · [[Subsystems/Verification & Testing]] · [[Subsystems/Configuration & Infra]]
+### I need to find a specific file, dataset, dependency, or relocation record
 
-## Audit Tables
+Use [[03 - Complete File Index]], [[04 - File Dependency Map]], `Files/`, and `Audit/`. These are reference inventories: consult the underlying source/data file before treating a note as evidence.
 
-[[Audit/Audit Summary.md]] · [[Audit/File Inventory.csv]] · [[Audit/Dependency Edges.csv]] · [[Audit/Database Inventory.csv]] · [[Audit/Dataset Inventory.csv]] · [[Audit/Dataset Lineage.csv]] · [[Audit/Environment Variable Map.csv]] · [[Audit/Script Inventory.csv]] · [[Audit/Test Coverage Map.csv]] · [[Audit/Classification Ledger.csv]] · [[Audit/Relocation Manifest.csv]]
+## Mental model in five sentences
+
+1. **PULSE** is the active FastAPI/replay/live/agent/projection/UI-serving system.
+2. **SIA Core v3** is PULSE’s embedded, decision-scoped integrity kernel; it evaluates evidence conditions and revision history, not racing strategy.
+3. **CALIBRE** is an adjacent offline provenance/archive/conformance toolkit, not the PULSE web-service runtime.
+4. **Kafka/Flink** are implemented optional transport/normalisation infrastructure; local/replay uses the same later canonical handler semantics without requiring that cluster.
+5. **StateStore**, SIA WAL, and Kafka-coordinate SQLite represent different state/durability roles. [Evidence Ledger](../handbook/00-evidence-ledger.md)
+
+## Vault sections
+
+| Section | Use |
+|---|---|
+| [[01 - Repository Overview]] / [[02 - System Architecture]] | Concise orientation to active boundaries. |
+| [[06 - Database Architecture]] / [[07 - Dataset Lineage]] / [[08 - Environment and Configuration]] | Supporting fact lookup; validate present configuration/source claims against code/metadata. |
+| [[09 - Execution and Runtime Flow]] / [[10 - Tests and Validation]] / [[11 - Historical Development]] | Runtime, evidence, and evolution bridges into the handbook. |
+| `Subsystems/` | One-page landing notes for PULSE, agents, SIA, CALIBRE, streaming, frontend, replay, data, and infrastructure. |
+| `Canvas/` | Eighteen single-concern diagrams. Read [[Canvas Guide]] first. |
+| `Audit/` and `Files/` | CSV/file-note lookup material; not a tutorial or a substitute for source code. |
+| `Classification/` and `12 - Relocation Mapping` | Historical migration/classification records, not current runtime topology. |
+
+## Diagram entry points
+
+Read [[Canvas Guide]] before a board. For orientation begin with [[Canvas/Master Architecture.canvas]], then [[Canvas/Runtime Pipeline Flow.canvas]], then the focused board for your question.
+
+```text
+System boundary      Master Architecture
+Actual event path    Runtime Pipeline Flow
+Agent/fusion path    Multi-Agent Architecture
+Evidence integrity   SIA Verification Architecture
+State/recovery       Database and WAL Topology + Replay Architecture
+Brokered mode        Kafka and Flink Streaming Graph
+```
+
+## Evidence discipline
+
+The handbook labels evidence as:
+
+- **A** current implementation/configuration
+- **B** test or retained execution report
+- **C** Git/history
+- **D** architectural interpretation
+- **E** unknown
+
+Avoid two common mistakes: calling a historical inventory count a current runtime fact, and calling a screenshot or configured default a live production guarantee. The [Forensic Audit](../FORENSIC_AUDIT.md) explains the prior documentation gaps and the reconstruction standard.
+
+## Historical inventory note
+
+The vault retains inventories, graphs, classification ledgers, migration mappings, reports, and legacy notes because they are useful forensic material. Counts and labels in those files are snapshots of the migration/validation work that produced them. Do not update them casually to match a new checkout; preserve the historical context and add a dated current evidence note where needed.

@@ -1,32 +1,23 @@
 {
-	"nodes":[
-		{"id":"title","type":"text","text":"## Database and WAL Topology\nSQLite WAL Ledgers, Live Verdict Store & Offline Source Caches","x":0,"y":-160,"width":360,"height":110,"color":"4"},
-		{"id":"doc06","type":"file","file":"06 - Database Architecture.md","x":0,"y":0,"width":360,"height":160,"color":"1"},
-		{"id":"cfg","type":"file","file":"Files/Backend/pulse/config.py.md","x":0,"y":240,"width":360,"height":160,"color":"2"},
-		{"id":"wal","type":"file","file":"Files/SIA/sia_core/wal.py.md","x":520,"y":0,"width":360,"height":160,"color":"1"},
-		{"id":"lsv","type":"file","file":"Files/Backend/pulse/stream/live_service.py.md","x":520,"y":240,"width":360,"height":160,"color":"6"},
-		{"id":"ff1","type":"file","file":"Files/Generated/data_fastf1_cache.md","x":520,"y":480,"width":360,"height":160,"color":"5"},
-		{"id":"of1","type":"file","file":"Files/Generated/data_openf1_cache.md","x":520,"y":720,"width":360,"height":160,"color":"5"},
-		{"id":"root_sia","type":"file","file":"Files/Datasets/sia_ledger.sqlite.md","x":1040,"y":0,"width":360,"height":160,"color":"2"},
-		{"id":"ver_db","type":"file","file":"Files/Datasets/pulse_verdicts.sqlite.md","x":1040,"y":240,"width":360,"height":160,"color":"6"},
-		{"id":"be_sia","type":"file","file":"Files/Backend/data/sia_ledger.sqlite.md","x":1040,"y":480,"width":360,"height":160,"color":"3"},
-		{"id":"pk_sia","type":"file","file":"Files/Reports/phase_k_independent_audit/logs/demo_sia_ledger.sqlite.md","x":1040,"y":720,"width":360,"height":160,"color":"4"},
-		{"id":"flv","type":"file","file":"Files/Root/f1_live.py.md","x":1560,"y":240,"width":360,"height":160,"color":"6"},
-		{"id":"wal_note","type":"text","text":"## Verified Active Row Counts & Sidecars\n- data/sia_ledger.sqlite: 15 contracts, 1,783 atoms, 253 facts, 2,780 assessments (+4.14 MB -wal).\n- data/pulse_verdicts.sqlite: 13,368 verdicts (+4.14 MB -wal).","x":1560,"y":0,"width":360,"height":160,"color":"2"}
-	],
-	"edges":[
-		{"id":"e_hdr","fromNode":"title","toNode":"doc06","fromSide":"bottom","toSide":"top","label":"DB_OVERVIEW"},
-		{"id":"e1","fromNode":"doc06","toNode":"cfg","fromSide":"bottom","toSide":"top","label":"PATH_RESOLUTION"},
-		{"id":"e2","fromNode":"doc06","toNode":"wal","fromSide":"right","toSide":"left","label":"WAL_SPEC"},
-		{"id":"e3","fromNode":"cfg","toNode":"root_sia","fromSide":"right","toSide":"left","label":"DEFAULT_LEDGER"},
-		{"id":"e4","fromNode":"cfg","toNode":"lsv","fromSide":"right","toSide":"left","label":"LIVE_SINK_CONFIG"},
-		{"id":"e5","fromNode":"cfg","toNode":"ff1","fromSide":"right","toSide":"left","label":"FASTF1_CACHE"},
-		{"id":"e6","fromNode":"cfg","toNode":"of1","fromSide":"right","toSide":"left","label":"OPENF1_CACHE"},
-		{"id":"e7","fromNode":"wal","toNode":"root_sia","fromSide":"right","toSide":"left","label":"WRITES_WAL_SHM"},
-		{"id":"e8","fromNode":"wal","toNode":"be_sia","fromSide":"right","toSide":"left","label":"DEV_5_CONTRACTS"},
-		{"id":"e9","fromNode":"wal","toNode":"pk_sia","fromSide":"right","toSide":"left","label":"PHASE_K_DEMO"},
-		{"id":"e10","fromNode":"lsv","toNode":"ver_db","fromSide":"right","toSide":"left","label":"IDEMPOTENT_SINK"},
-		{"id":"e11","fromNode":"ver_db","toNode":"flv","fromSide":"right","toSide":"left","label":"STANDALONE_LIVE"},
-		{"id":"e12","fromNode":"root_sia","toNode":"wal_note","fromSide":"right","toSide":"left","label":"LIVE_METRICS"}
-	]
+  "nodes": [
+    {"id":"title","type":"text","text":"# Database and WAL Topology\n## Separate state domains — do not call all three stores “the event database”","x":0,"y":-160,"width":1660,"height":100,"color":"6"},
+    {"id":"events","type":"text","text":"Canonical events\nsource/replay/live flow","x":0,"y":0,"width":260,"height":130,"color":"5"},
+    {"id":"state","type":"text","text":"StateStore (memory)\ncurrent projection + SSE\nrebuild from source/replay","x":360,"y":0,"width":260,"height":130,"color":"4"},
+    {"id":"siaengine","type":"text","text":"SIA IntegrityEngine\nledger + instances + index\nhistory/finality/quarantine","x":720,"y":0,"width":260,"height":130,"color":"6"},
+    {"id":"siawal","type":"text","text":"`sia_ledger.sqlite` WAL\ncontracts/atoms/facts/guards\ndecisions/assessment revisions","x":1080,"y":0,"width":260,"height":130,"color":"6"},
+    {"id":"kafka","type":"text","text":"Kafka normalised record\ntopic + partition + offset","x":0,"y":290,"width":260,"height":130,"color":"2"},
+    {"id":"coords","type":"text","text":"`pulse_verdicts.sqlite`\nconsumed coordinate idempotency\ncheck before commit","x":360,"y":290,"width":260,"height":130,"color":"6"},
+    {"id":"capture","type":"text","text":"Capture/corpus/report files\nsource/evaluation artifacts\nnot StateStore persistence","x":720,"y":290,"width":260,"height":130},
+    {"id":"api","type":"text","text":"API/cockpit\nprojection reads; integrity\nhistory/as-of queries","x":1080,"y":290,"width":260,"height":130,"color":"4"},
+    {"id":"note","type":"text","text":"### Recovery rule\nRestarting the service does not restore the StateStore by itself. SIA WAL can rebuild integrity state; source/capture replay rebuilds operational projection; coordinate SQLite avoids reapplying broker records. See [[06 - Database Architecture]].","x":0,"y":550,"width":1340,"height":100}
+  ],
+  "edges": [
+    {"id":"e1","fromNode":"events","toNode":"state","fromSide":"right","toSide":"left","label":"projects"},
+    {"id":"e2","fromNode":"events","toNode":"siaengine","fromSide":"right","toSide":"left","label":"evidence"},
+    {"id":"e3","fromNode":"siaengine","toNode":"siawal","fromSide":"right","toSide":"left","label":"persist/recover"},
+    {"id":"e4","fromNode":"kafka","toNode":"coords","fromSide":"right","toSide":"left","label":"record coordinate"},
+    {"id":"e5","fromNode":"state","toNode":"api","fromSide":"bottom","toSide":"top","label":"serves"},
+    {"id":"e6","fromNode":"siaengine","toNode":"api","fromSide":"bottom","toSide":"top","label":"integrity query"},
+    {"id":"e7","fromNode":"capture","toNode":"events","fromSide":"top","toSide":"bottom","label":"replay source"}
+  ]
 }

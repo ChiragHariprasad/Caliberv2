@@ -1,35 +1,25 @@
 {
-	"nodes":[
-		{"id":"title","type":"text","text":"## SIA Verification Architecture\nLattice, 5 PULSE Contracts, Evaluator, Engine, WAL & Quarantine","x":0,"y":-160,"width":360,"height":110,"color":"4"},
-		{"id":"alg","type":"file","file":"Files/SIA/sia_core/algebra.py.md","x":0,"y":0,"width":360,"height":160,"color":"1"},
-		{"id":"mod","type":"file","file":"Files/SIA/sia_core/model.py.md","x":0,"y":240,"width":360,"height":160,"color":"2"},
-		{"id":"cnt","type":"file","file":"Files/SIA/sia_core/contract.py.md","x":0,"y":480,"width":360,"height":160,"color":"3"},
-		{"id":"pcn","type":"file","file":"Files/Backend/pulse/integrity/contracts.py.md","x":0,"y":720,"width":360,"height":160,"color":"3"},
-		{"id":"adm","type":"file","file":"Files/CALIBRE/admission.py.md","x":0,"y":960,"width":360,"height":160,"color":"4"},
-		{"id":"evl","type":"file","file":"Files/SIA/sia_core/evaluator.py.md","x":520,"y":240,"width":360,"height":160,"color":"4"},
-		{"id":"brg","type":"file","file":"Files/Backend/pulse/integrity/bridge.py.md","x":520,"y":720,"width":360,"height":160,"color":"3"},
-		{"id":"eng","type":"file","file":"Files/SIA/sia_core/engine.py.md","x":1040,"y":240,"width":360,"height":160,"color":"5"},
-		{"id":"iag","type":"file","file":"Files/Backend/pulse/integrity/agent.py.md","x":1040,"y":720,"width":360,"height":160,"color":"3"},
-		{"id":"vrd","type":"file","file":"Files/SIA/sia_core/verdict.py.md","x":1560,"y":0,"width":360,"height":160,"color":"1"},
-		{"id":"wal","type":"file","file":"Files/SIA/sia_core/wal.py.md","x":1560,"y":240,"width":360,"height":160,"color":"2"},
-		{"id":"sdb","type":"file","file":"Files/Datasets/sia_ledger.sqlite.md","x":1560,"y":480,"width":360,"height":160,"color":"2"},
-		{"id":"irt","type":"file","file":"Files/Backend/pulse/integrity/router.py.md","x":1560,"y":720,"width":360,"height":160,"color":"3"},
-		{"id":"caveat","type":"text","text":"## Audited Semantics\nScopeClass import present at engine.py:19; _has_open_target_for_fact L180-194 omits containment for non-SESSION facts; P3 stays HEALTHY in [lo, hi].","x":1040,"y":960,"width":360,"height":160,"color":"6"}
-	],
-	"edges":[
-		{"id":"e_hdr","fromNode":"title","toNode":"alg","fromSide":"bottom","toSide":"top","label":"SIA_MODEL"},
-		{"id":"e1","fromNode":"alg","toNode":"evl","fromSide":"right","toSide":"left","label":"LATTICE_OPS"},
-		{"id":"e2","fromNode":"mod","toNode":"evl","fromSide":"right","toSide":"left","label":"ATOMS_AND_GUARDS"},
-		{"id":"e3","fromNode":"cnt","toNode":"evl","fromSide":"right","toSide":"left","label":"DEC_RULES"},
-		{"id":"e4","fromNode":"pcn","toNode":"brg","fromSide":"right","toSide":"left","label":"5_PULSE_CONTRACTS"},
-		{"id":"e5","fromNode":"adm","toNode":"mod","fromSide":"top","toSide":"bottom","label":"CALIBRE_ADMISSION"},
-		{"id":"e6","fromNode":"evl","toNode":"eng","fromSide":"right","toSide":"left","label":"EVALUATES"},
-		{"id":"e7","fromNode":"brg","toNode":"eng","fromSide":"right","toSide":"left","label":"ENVELOPES_TO_ATOMS"},
-		{"id":"e8","fromNode":"iag","toNode":"brg","fromSide":"left","toSide":"right","label":"INVOKES"},
-		{"id":"e9","fromNode":"eng","toNode":"vrd","fromSide":"right","toSide":"left","label":"EMITS_VERDICT"},
-		{"id":"e10","fromNode":"eng","toNode":"wal","fromSide":"right","toSide":"left","label":"HASH_CHAIN_WAL"},
-		{"id":"e11","fromNode":"wal","toNode":"sdb","fromSide":"bottom","toSide":"top","label":"SQLITE_PERSIST"},
-		{"id":"e12","fromNode":"iag","toNode":"irt","fromSide":"right","toSide":"left","label":"EXPOSES_REST"},
-		{"id":"e13","fromNode":"eng","toNode":"caveat","fromSide":"bottom","toSide":"top","label":"FORMAL_AUDIT_NOTES"}
-	]
+  "nodes": [
+    {"id":"title","type":"text","text":"# SIA Verification Architecture\n## A decision evidence contract produces inspectable, revisioned integrity conditions","x":0,"y":-160,"width":1600,"height":100,"color":"6"},
+    {"id":"contract","type":"text","text":"1. DEC contract\nroles + formula + thresholds\nfreshness/agreement/corroboration","x":0,"y":0,"width":260,"height":150,"color":"6"},
+    {"id":"instance","type":"text","text":"2. Decision instance\ncontract bound to scope\nopenness/finality","x":350,"y":0,"width":260,"height":150,"color":"6"},
+    {"id":"evidence","type":"text","text":"3. Evidence material\natoms · reference facts · guards\norigin, scope, typed time, quality","x":700,"y":0,"width":260,"height":150,"color":"6"},
+    {"id":"admit","type":"text","text":"4. Ledger admission\naccept/reject/quarantine\nknowledge time preserved","x":1050,"y":0,"width":260,"height":150,"color":"6"},
+    {"id":"evaluate","type":"text","text":"5. Evaluate at K\nrole selection + agreement\nconstraints + witnesses","x":350,"y":280,"width":260,"height":150,"color":"6"},
+    {"id":"assessment","type":"text","text":"6. Assessment\nintegrity state + timeline\nreason + revision number","x":700,"y":280,"width":260,"height":150,"color":"6"},
+    {"id":"history","type":"text","text":"7. Bitemporal history\nlatest / full chain / as-of K\nverify continuity","x":1050,"y":280,"width":260,"height":150,"color":"6"},
+    {"id":"wal","type":"text","text":"8. Optional SQLite WAL\nrecover contracts/ledger/index\nper session","x":1400,"y":280,"width":260,"height":150,"color":"6"},
+    {"id":"pulse","type":"text","text":"PULSE Agent 06 bridge\nnormalised envelope → compatible atom\nchanged revision → integrity finding","x":0,"y":280,"width":260,"height":150,"color":"5"},
+    {"id":"note","type":"text","text":"### Outcome\nA verdict says whether a declared evidence policy is satisfied at knowledge time K. It does not assert tactical truth. See [[Subsystems/Integrity Bridge]].","x":0,"y":550,"width":1310,"height":95}
+  ],
+  "edges": [
+    {"id":"e1","fromNode":"contract","toNode":"instance","fromSide":"right","toSide":"left","label":"bind scope"},
+    {"id":"e2","fromNode":"evidence","toNode":"admit","fromSide":"right","toSide":"left","label":"admit"},
+    {"id":"e3","fromNode":"instance","toNode":"evaluate","fromSide":"bottom","toSide":"top","label":"policy + scope"},
+    {"id":"e4","fromNode":"admit","toNode":"evaluate","fromSide":"bottom","toSide":"top","label":"eligible ledger"},
+    {"id":"e5","fromNode":"evaluate","toNode":"assessment","fromSide":"right","toSide":"left","label":"state + witnesses"},
+    {"id":"e6","fromNode":"assessment","toNode":"history","fromSide":"right","toSide":"left","label":"append revision"},
+    {"id":"e7","fromNode":"history","toNode":"wal","fromSide":"right","toSide":"left","label":"persist"},
+    {"id":"e8","fromNode":"pulse","toNode":"evidence","fromSide":"top","toSide":"bottom","label":"adapts"}
+  ]
 }

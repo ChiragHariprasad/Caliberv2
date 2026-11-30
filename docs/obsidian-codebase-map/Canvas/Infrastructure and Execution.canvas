@@ -1,48 +1,21 @@
 {
-	"nodes":[
-		{"id":"title","type":"text","text":"## Infrastructure & Execution Topology\nDocker KRaft/Flink, FastAPI (:8000), Vite (:5173), Standalone Launchers","x":0,"y":-160,"width":360,"height":110,"color":"4"},
-		{"id":"sub","type":"file","file":"Subsystems/Configuration & Infra.md","x":0,"y":0,"width":360,"height":160,"color":"1"},
-		{"id":"env","type":"file","file":"Files/Root/.env.example.md","x":0,"y":240,"width":360,"height":160,"color":"2"},
-		{"id":"cfg","type":"file","file":"Files/Backend/pulse/config.py.md","x":0,"y":480,"width":360,"height":160,"color":"2"},
-		{"id":"sec","type":"file","file":"Files/Backend/pulse/api/security.py.md","x":0,"y":720,"width":360,"height":160,"color":"2"},
-		{"id":"dc","type":"file","file":"Files/Root/docker-compose.kafka.yml.md","x":520,"y":0,"width":360,"height":160,"color":"4"},
-		{"id":"jar","type":"file","file":"Files/Docker/flink/lib/flink-sql-connector-kafka-3.1.0-1.18.jar.md","x":520,"y":240,"width":360,"height":160,"color":"4"},
-		{"id":"main","type":"file","file":"Files/Backend/pulse/main.py.md","x":520,"y":480,"width":360,"height":160,"color":"1"},
-		{"id":"dock","type":"file","file":"Files/Backend/Dockerfile.md","x":520,"y":720,"width":360,"height":160,"color":"5"},
-		{"id":"pyp","type":"file","file":"Files/Backend/pyproject.toml.md","x":520,"y":960,"width":360,"height":160,"color":"5"},
-		{"id":"fmg","type":"file","file":"Files/Backend/pulse/stream/flink/manager.py.md","x":1040,"y":0,"width":360,"height":160,"color":"4"},
-		{"id":"fcl","type":"file","file":"Files/Backend/pulse/stream/flink/client.py.md","x":1040,"y":240,"width":360,"height":160,"color":"4"},
-		{"id":"kcl","type":"file","file":"Files/Backend/pulse/stream/kafka_client.py.md","x":1040,"y":480,"width":360,"height":160,"color":"4"},
-		{"id":"flv","type":"file","file":"Files/Root/f1_live.py.md","x":1040,"y":720,"width":360,"height":160,"color":"6"},
-		{"id":"fui","type":"file","file":"Files/Root/f1_ui.py.md","x":1040,"y":960,"width":360,"height":160,"color":"6"},
-		{"id":"fcl2","type":"file","file":"Files/Scripts/f1_live_cli.py.md","x":1040,"y":1200,"width":360,"height":160,"color":"6"},
-		{"id":"vit","type":"file","file":"Files/Frontend/vite.config.ts.md","x":1560,"y":0,"width":360,"height":160,"color":"3"},
-		{"id":"fapi","type":"file","file":"Files/Frontend/src/api.ts.md","x":1560,"y":240,"width":360,"height":160,"color":"3"},
-		{"id":"sia_db","type":"file","file":"Files/Datasets/sia_ledger.sqlite.md","x":1560,"y":480,"width":360,"height":160,"color":"2"},
-		{"id":"ver_db","type":"file","file":"Files/Datasets/pulse_verdicts.sqlite.md","x":1560,"y":720,"width":360,"height":160,"color":"6"},
-		{"id":"port_note","type":"text","text":"## Port & Image Caveats\n1. Both main.py and f1_ui.py default to port 8000.\n2. Dockerfile omits sibling main/sia_core_v3 from build context.\n3. No flink-sql-runner container; manager.py submits SQL.","x":1560,"y":960,"width":360,"height":160,"color":"5"}
-	],
-	"edges":[
-		{"id":"e_hdr","fromNode":"title","toNode":"sub","fromSide":"bottom","toSide":"top","label":"INFRA_TOPOLOGY"},
-		{"id":"e1","fromNode":"sub","toNode":"dc","fromSide":"right","toSide":"left","label":"CONTAINERS"},
-		{"id":"e2","fromNode":"env","toNode":"cfg","fromSide":"bottom","toSide":"top","label":"ENV_SCHEMA"},
-		{"id":"e3","fromNode":"cfg","toNode":"main","fromSide":"right","toSide":"left","label":"SETTINGS"},
-		{"id":"e4","fromNode":"sec","toNode":"main","fromSide":"right","toSide":"left","label":"API_KEY_CORS"},
-		{"id":"e5","fromNode":"dc","toNode":"jar","fromSide":"bottom","toSide":"top","label":"MOUNTS_CONNECTOR"},
-		{"id":"e6","fromNode":"dc","toNode":"fcl","fromSide":"right","toSide":"left","label":"REST_8081"},
-		{"id":"e7","fromNode":"dc","toNode":"kcl","fromSide":"right","toSide":"left","label":"KRAFT_19092_94"},
-		{"id":"e8","fromNode":"main","toNode":"fmg","fromSide":"right","toSide":"left","label":"LIFESPAN_FLINK"},
-		{"id":"e9","fromNode":"fmg","toNode":"fcl","fromSide":"bottom","toSide":"top","label":"HTTP_SUBMIT"},
-		{"id":"e10","fromNode":"main","toNode":"kcl","fromSide":"right","toSide":"left","label":"KAFKA_MODE"},
-		{"id":"e11","fromNode":"pyp","toNode":"main","fromSide":"top","toSide":"bottom","label":"DEPS_SPEC"},
-		{"id":"e11b","fromNode":"sub","toNode":"dock","fromSide":"right","toSide":"left","label":"CONTAINER_SPEC"},
-		{"id":"e12","fromNode":"dock","toNode":"port_note","fromSide":"right","toSide":"left","label":"BUILD_CONTEXT"},
-		{"id":"e13","fromNode":"main","toNode":"vit","fromSide":"right","toSide":"left","label":"PROXY_5173_TO_8000"},
-		{"id":"e14","fromNode":"vit","toNode":"fapi","fromSide":"bottom","toSide":"top","label":"REST_SSE_CLIENT"},
-		{"id":"e15","fromNode":"main","toNode":"sia_db","fromSide":"right","toSide":"left","label":"DEFAULT_LEDGER"},
-		{"id":"e16","fromNode":"flv","toNode":"ver_db","fromSide":"right","toSide":"left","label":"LIVE_VERDICTS"},
-		{"id":"e17","fromNode":"fui","toNode":"ver_db","fromSide":"right","toSide":"left","label":"UI_SERVER_8000"},
-		{"id":"e18","fromNode":"fui","toNode":"port_note","fromSide":"right","toSide":"left","label":"PORT_8000_CONFLICT"},
-		{"id":"e19","fromNode":"flv","toNode":"fcl2","fromSide":"bottom","toSide":"top","label":"CLI_WRAPPER"}
-	]
+  "nodes": [
+    {"id":"title","type":"text","text":"# Infrastructure and Execution\n## Local application boundary versus optional broker/stream processor topology","x":0,"y":-160,"width":1740,"height":100,"color":"6"},
+    {"id":"browser","type":"text","text":"Browser\nVite/React cockpit\nREST + SSE client","x":0,"y":0,"width":250,"height":130,"color":"4"},
+    {"id":"api","type":"text","text":"PULSE FastAPI process\nsettings + security posture\nreplay/live/agents/API","x":350,"y":0,"width":270,"height":130,"color":"5"},
+    {"id":"files","type":"text","text":"Local filesystem\ncaptures · data · reports\noptional SIA/coordinate SQLite","x":730,"y":0,"width":270,"height":130,"color":"6"},
+    {"id":"kafka","type":"text","text":"Optional Kafka topology\ntopic catalogue/broker clients\nrequired only in KAFKA mode","x":1110,"y":0,"width":270,"height":130,"color":"2"},
+    {"id":"flink","type":"text","text":"Optional Flink cluster\nv3 normaliser SQL job\n`flink_required` changes startup behaviour","x":1490,"y":0,"width":270,"height":130,"color":"2"},
+    {"id":"live","type":"text","text":"External F1 SignalR\nprovider/availability boundary\nLiveTimingService translates","x":730,"y":285,"width":270,"height":130,"color":"2"},
+    {"id":"scripts","type":"text","text":"Tools/scripts\nacquisition, archive, benchmarks\nbrowser/document checks","x":1110,"y":285,"width":270,"height":130},
+    {"id":"note","type":"text","text":"### Operational rule\nConfiguration and compose files describe intended execution options. They do not prove this environment is running Kafka/Flink or has a production deployment. See [[08 - Environment and Configuration]].","x":0,"y":540,"width":1380,"height":90}
+  ],
+  "edges": [
+    {"id":"e1","fromNode":"browser","toNode":"api","fromSide":"right","toSide":"left","label":"REST/SSE"},
+    {"id":"e2","fromNode":"api","toNode":"files","fromSide":"right","toSide":"left","label":"captures / WAL"},
+    {"id":"e3","fromNode":"api","toNode":"kafka","fromSide":"right","toSide":"left","label":"KAFKA mode"},
+    {"id":"e4","fromNode":"kafka","toNode":"flink","fromSide":"right","toSide":"left","label":"raw/normalised"},
+    {"id":"e5","fromNode":"live","toNode":"api","fromSide":"left","toSide":"bottom","label":"translated envelopes"},
+    {"id":"e6","fromNode":"scripts","toNode":"files","fromSide":"left","toSide":"bottom","label":"read/write artifacts"}
+  ]
 }

@@ -1,36 +1,23 @@
 {
-	"nodes":[
-		{"id":"title","type":"text","text":"## Kafka and Flink Streaming Graph\n3-Broker KRaft, 70 TopicSpecs vs 29 pulse.* Topics & Dynamic SQL Submit","x":0,"y":-160,"width":360,"height":110,"color":"4"},
-		{"id":"dc","type":"file","file":"Files/Root/docker-compose.kafka.yml.md","x":0,"y":0,"width":360,"height":160,"color":"1"},
-		{"id":"jar","type":"file","file":"Files/Docker/flink/lib/flink-sql-connector-kafka-3.1.0-1.18.jar.md","x":0,"y":240,"width":360,"height":160,"color":"2"},
-		{"id":"top","type":"file","file":"Files/Backend/pulse/topics.py.md","x":0,"y":480,"width":360,"height":160,"color":"3"},
-		{"id":"sql","type":"file","file":"Files/Backend/pulse/stream/flink/jobs/normalizer_job.sql.md","x":520,"y":0,"width":360,"height":160,"color":"2"},
-		{"id":"fmg","type":"file","file":"Files/Backend/pulse/stream/flink/manager.py.md","x":520,"y":240,"width":360,"height":160,"color":"1"},
-		{"id":"kio","type":"file","file":"Files/Backend/pulse/stream/kafka_io.py.md","x":520,"y":480,"width":360,"height":160,"color":"4"},
-		{"id":"fcl","type":"file","file":"Files/Backend/pulse/stream/flink/client.py.md","x":1040,"y":0,"width":360,"height":160,"color":"2"},
-		{"id":"kcl","type":"file","file":"Files/Backend/pulse/stream/kafka_client.py.md","x":1040,"y":240,"width":360,"height":160,"color":"5"},
-		{"id":"bus","type":"file","file":"Files/Backend/pulse/stream/bus.py.md","x":1040,"y":480,"width":360,"height":160,"color":"5"},
-		{"id":"nrm","type":"file","file":"Files/Backend/pulse/stream/normalizer.py.md","x":1040,"y":720,"width":360,"height":160,"color":"4"},
-		{"id":"prj","type":"file","file":"Files/Backend/pulse/stream/projections.py.md","x":1560,"y":0,"width":360,"height":160,"color":"3"},
-		{"id":"sto","type":"file","file":"Files/Backend/pulse/state/store.py.md","x":1560,"y":240,"width":360,"height":160,"color":"3"},
-		{"id":"bmk","type":"file","file":"Files/Scripts/benchmark_phase_j_kafka_sustained.py.md","x":1560,"y":480,"width":360,"height":160,"color":"3"},
-		{"id":"t10","type":"file","file":"Files/Backend/tests/test_kafka_integration_t1_t10.py.md","x":1560,"y":720,"width":360,"height":160,"color":"4"}
-	],
-	"edges":[
-		{"id":"e_hdr","fromNode":"title","toNode":"dc","fromSide":"bottom","toSide":"top","label":"STREAM_INFRA"},
-		{"id":"e1","fromNode":"dc","toNode":"jar","fromSide":"bottom","toSide":"top","label":"MOUNTS_CONNECTOR"},
-		{"id":"e2","fromNode":"dc","toNode":"fmg","fromSide":"right","toSide":"left","label":"JOBMANAGER_8081"},
-		{"id":"e3","fromNode":"jar","toNode":"fmg","fromSide":"right","toSide":"left","label":"KAFKA_SQL_JAR"},
-		{"id":"e4","fromNode":"fmg","toNode":"sql","fromSide":"top","toSide":"bottom","label":"SUBMITS_DYNAMIC_SQL"},
-		{"id":"e5","fromNode":"fmg","toNode":"fcl","fromSide":"right","toSide":"left","label":"POLLS_METRICS"},
-		{"id":"e6","fromNode":"top","toNode":"kio","fromSide":"right","toSide":"left","label":"29_PULSE_TOPICS"},
-		{"id":"e7","fromNode":"kio","toNode":"kcl","fromSide":"right","toSide":"left","label":"70_TOPIC_SPECS"},
-		{"id":"e8","fromNode":"kcl","toNode":"bus","fromSide":"bottom","toSide":"top","label":"KAFKA_TRANSPORT"},
-		{"id":"e9","fromNode":"sql","toNode":"prj","fromSide":"right","toSide":"left","label":"NORMALIZED_EVENTS"},
-		{"id":"e10","fromNode":"bus","toNode":"nrm","fromSide":"bottom","toSide":"top","label":"IN_PROCESS_NORM"},
-		{"id":"e10b","fromNode":"bus","toNode":"sto","fromSide":"right","toSide":"left","label":"IN_PROCESS_FALLBACK"},
-		{"id":"e11","fromNode":"prj","toNode":"sto","fromSide":"bottom","toSide":"top","label":"PROJECTS_STATE"},
-		{"id":"e12","fromNode":"kcl","toNode":"bmk","fromSide":"right","toSide":"left","label":"SUSTAINED_BENCH"},
-		{"id":"e13","fromNode":"kcl","toNode":"t10","fromSide":"right","toSide":"left","label":"CHAOS_T1_T10"}
-	]
+  "nodes": [
+    {"id":"title","type":"text","text":"# Kafka and Flink Streaming\n## Brokered normalisation is optional infrastructure; handlers remain in PULSE Python","x":0,"y":-160,"width":1700,"height":100,"color":"6"},
+    {"id":"emit","type":"text","text":"PULSE source emitter\nLive / replay in KAFKA mode","x":0,"y":0,"width":250,"height":130,"color":"5"},
+    {"id":"raw","type":"text","text":"`pulse.raw.*.v1`\nTopic catalogue, keys, partitions\nretention / replication intent","x":360,"y":0,"width":270,"height":130,"color":"2"},
+    {"id":"flink","type":"text","text":"Optional Flink v3 job\nraw tables → first event_id row\ncheckpointed SQL normalisation","x":740,"y":0,"width":270,"height":130,"color":"2"},
+    {"id":"norm","type":"text","text":"`pulse.norm.*.v1`\nrace · laps · driver state\ntrack · tyre stints","x":1120,"y":0,"width":270,"height":130,"color":"2"},
+    {"id":"consumer","type":"text","text":"PULSE normalised consumer\nvalidate + active run/session filter\nmanual commit","x":1450,"y":0,"width":270,"height":130,"color":"5"},
+    {"id":"sink","type":"text","text":"Coordinate SQLite sink\n`topic, partition, offset`\nskip already handled records","x":1450,"y":260,"width":270,"height":130,"color":"6"},
+    {"id":"handlers","type":"text","text":"Same normalised handlers\nStateStore + relevant agents\nFusion / integrity continues in Python","x":1120,"y":260,"width":270,"height":130,"color":"5"},
+    {"id":"dlq","type":"text","text":"DLQ / poison path\nsource coordinate + error\noffset advances to avoid loop","x":740,"y":260,"width":270,"height":130,"color":"1"},
+    {"id":"fallback","type":"text","text":"### Fallback boundary\nIf Flink is optional and unavailable, PULSE uses Python StreamNormalizer. If Kafka is required and unavailable, startup fails.\nSee [[Subsystems/Kafka Pipeline]] and [[Subsystems/Flink Processing]].","x":0,"y":530,"width":1390,"height":100}
+  ],
+  "edges": [
+    {"id":"e1","fromNode":"emit","toNode":"raw","fromSide":"right","toSide":"left","label":"produce"},
+    {"id":"e2","fromNode":"raw","toNode":"flink","fromSide":"right","toSide":"left","label":"consume"},
+    {"id":"e3","fromNode":"flink","toNode":"norm","fromSide":"right","toSide":"left","label":"upsert normalised"},
+    {"id":"e4","fromNode":"norm","toNode":"consumer","fromSide":"right","toSide":"left","label":"read_committed"},
+    {"id":"e5","fromNode":"consumer","toNode":"sink","fromSide":"bottom","toSide":"top","label":"record coordinate"},
+    {"id":"e6","fromNode":"consumer","toNode":"handlers","fromSide":"bottom","toSide":"top","label":"route"},
+    {"id":"e7","fromNode":"consumer","toNode":"dlq","fromSide":"bottom","toSide":"top","label":"poison record"}
+  ]
 }
