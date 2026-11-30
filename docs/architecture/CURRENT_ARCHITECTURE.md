@@ -1,23 +1,25 @@
 # PULSE Current System Architecture
 
-**System:** PULSE — Predictive Unified Live Stream & Integrity Engine (formerly CALIBRE)  
-**Branch / Baseline:** `pulse-phase-j-rc` *(branched from preserved Phase I checkpoint `f5fbc6a` on `pulse-reconstruction`)*  
-**Primary Domain:** Formula 1 race telemetry, neutralisation events, pace estimation, tyre degradation, strategy advisory, and causal evidence integrity.
+**System:** PULSE — Predictive Unified Live Stream & Integrity Engine *(reorganized cleanly under `main/` in commit `07283f7`)*  
+**Branch / Baseline:** `complete_rewamp` *(post-Phase-J/K restructuring `07283f7` & live SignalR commit `d418732`)*  
+**Primary Domain:** Formula 1 race telemetry, neutralisation events, pace estimation, tyre degradation, strategy advisory, live SignalR ingestion, and causal evidence integrity.
 
 ---
 
 ## 1. High-Level Overview & Execution Modes
 
-PULSE separates **domain-independent cryptographic evidence verification** (`sia_core_v3`), **canonical event ingestion & stream normalization** (Apache Kafka KRaft + Apache Flink SQL v3), **asynchronous specialist race-intelligence synthesis** (`backend/pulse/agents/`), **deterministic replay & keyframe checkpoints** (`backend/pulse/replay/`, `backend/pulse/state/`), and a **real-time React 19 broadcast cockpit** (`frontend/`).
+PULSE separates **domain-independent cryptographic evidence verification** (`main/sia_core_v3`), **canonical event ingestion & stream normalization** (Apache Kafka KRaft + Apache Flink SQL v3), **live F1 SignalR ingestion** (`live_timing.py`, `live_service.py`), **asynchronous specialist race-intelligence synthesis** (`main/backend/pulse/agents/`), **deterministic replay & keyframe checkpoints** (`main/backend/pulse/replay/`, `main/backend/pulse/state/`), and a **6-view React 19 broadcast cockpit** (`main/frontend/`).
 
-| Runtime Mode (`PULSE_TRANSPORT_MODE`) | Ingestion & Transport | Flink Normalizer | Primary Purpose |
+| Runtime Dimension | Mode / Option | Ingestion & Transport | Primary Purpose |
 | :--- | :--- | :--- | :--- |
-| **`KAFKA`** (Production / Distributed) | 3-broker KRaft Kafka (`localhost:19092-19094` host, `kafka-1..3:29092` internal) | Active Flink 1.18.1 SQL v3 (`pulse-canonical-normalizer-v3`) | Multi-broker fault tolerance, EOS transactions, partitioned fan-out |
-| **`MEMORY`** (Local Research / Test) | In-process `PulseEventBus` + `StreamNormalizer` | Bypassed via deterministic Python normalizer | Reproducible offline FastAPI runs, pytest integration & replay benchmarks |
-| **`SIMULATOR`** | `ScenarioRunner` -> `PulseEventBus` | Bypassed | Synthetic stress scenarios and UI interactive exploration without live Kafka |
+| **Transport (`PULSE_TRANSPORT_MODE`)** | **`KAFKA`** *(default)* | 3-broker KRaft Kafka (`localhost:19092..19094` host, `kafka-1..3:29092` internal) + Flink 1.18.1 SQL (`normalizer_job.sql`, `upsert-kafka`) + `IdempotentVerdictSink` (`data/pulse_verdicts.sqlite`) | Multi-broker fault tolerance, partitioned fan-out, Flink canonical normalization |
+| **Transport (`PULSE_TRANSPORT_MODE`)** | **`MEMORY`** | In-process `PulseEventBus` + `StreamNormalizer` | Reproducible offline FastAPI runs, pytest integration & replay benchmarks |
+| **Run Mode (`RunMode`)** | **`REPLAY`** | `ReplayController` streaming `captures/<session>/envelopes.jsonl` with keyframe checkpoints | Deterministic historical playback & checkpointed seek |
+| **Run Mode (`RunMode`)** | **`LIVE`** *(commit `d418732`)* | `LiveTimingService` (`livetiming.formula1.com` SignalR Core / Legacy 1.5, `12` public streams, optional `.z` streams) -> `process_replay_event(..., publish=True)` | Real-time F1 timing ingestion into session `f1-live-current` |
+| **Run Mode (`RunMode`)** | **`SIMULATED`** | `ScenarioRunner` -> `PulseEventBus` (17-event VSC drill) | Interactive synthetic drill triggered via `/api/runs/{run_id}/controls` |
 
 > [!IMPORTANT]
-> Historical F1 captures (`f1-2023-silverstone-race`, `2021/2022` FastF1 datasets) and synthetic simulation captures (`f1-2026-monaco-sim`, `f1-2026-suzuka-race`) are strictly labeled by provenance in session metadata and are never presented as live official FIA timing feeds.
+> Historical F1 captures (`f1-2023-silverstone-race`, `2021/2022` FastF1 datasets), synthetic simulation captures (`f1-2026-monaco-sim`, `f1-2026-suzuka-race`), and live public SignalR streams (`f1-live-current`) carry explicit provenance (`SYNTHETIC`, `LAB`, `PUBLIC`, `AVAILABLE_NO_DATA`) in `SESSION_REGISTRY` (`13` sessions across `11` circuits incl. `lusail.json`) and remain separated cleanly from offline scientific validation bundles.
 
 ---
 
@@ -27,18 +29,20 @@ PULSE separates **domain-independent cryptographic evidence verification** (`sia
 
 ```mermaid
 flowchart LR
-    EXT["Historical Captures & FastF1 Offline Cache"] -->|"Raw JSONL / Timestamps"| ING["ReplayController or Producer"]
-    ING -->|"Untrusted Raw Boundary"| KVK["3-Broker KRaft Kafka Cluster"]
-    KVK -->|"Flink SQL v3 Normalization"| FIN["Flink 1.18.1 Normalizer"]
-    FIN -->|"Canonical Topics (9 Raw -> 5 Norm)"| CORE["PULSE FastAPI Backend"]
+    LIVE_SR["Live SignalR\nlivetiming.formula1.com"] -->|"LIVE Frames"| LV["LiveTimingService"]
+    EXT["Historical Captures (10) & ScenarioRunner"] -->|"JSONL / Sim Events"| ING["ReplayController"]
+    LV & ING -->|"EventEnvelope"| KVK["3-Broker KRaft Kafka Cluster (or PulseEventBus)"]
+    KVK -->|"Flink SQL v3 Normalization"| FIN["Flink 1.18.1 Normalizer (5 upsert sinks)"]
+    FIN -->|"pulse-backend-normalised-consumer-v2"| CORE["PULSE FastAPI Backend"]
     subgraph Trusted["Backend Execution & Persistence Boundary"]
         CORE --> AG["Agents 01-05 Specialist Pipeline"]
         CORE --> SIA["Agent 06 / SIA Core v3 Bridge"]
-        SIA <-->|"ACID WAL / Finality Quarantine"| WAL["SQLite WAL Ledger"]
-        AG <-->|"Idempotent Sink / Snapshot"| STORE["StateStore & RaceStateProjector"]
+        SIA <-->|"ACID WAL / Finality Quarantine"| WAL["SQLite WAL (data/sia_ledger.sqlite)"]
+        CORE -->|"IdempotentVerdictSink"| PV["SQLite WAL (data/pulse_verdicts.sqlite)"]
+        AG <-->|"Snapshot & Ring Buffer (500)"| STORE["StateStore & RaceStateProjector"]
     end
-    CORE -->|"REST API + Bounded SSE (/api/stream)"| UI["React 19 + TypeScript Cockpit"]
-    SEC["Control Auth Guard (Fail-Closed CORS + PULSE_API_KEY)"] -.->|"Protects POST Mutators"| CORE
+    CORE -->|"REST API + Bounded SSE (/api/stream)"| UI["React 19 Cockpit (6 Views)"]
+    SEC["Control Auth Guard (Fail-Closed CORS + PULSE_API_KEY)"] -.->|"Protects 13 POST Routes"| CORE
 ```
 
 ### 2.2 End-to-End Streaming Dataflow
@@ -154,15 +158,17 @@ flowchart TD
 
 | Component | Path | Responsibility |
 | :--- | :--- | :--- |
-| SIA Core Engine | [sia_core_v3/](../../sia_core_v3/sia_core/__init__.py) | Pure domain-configurable integrity algebra, bitemporal timelines, SHA-256 JCS hash chains, SQLite WAL & quarantine |
-| Legacy Kernel Tests | [calibre_core/](../../calibre_core/__init__.py) | Historical provenance bundles, durable manifest tests, controversy replay regressions |
-| Analytics Models | [pace_and_tyre.py](../../backend/pulse/analytics/pace_and_tyre.py), [baseline_comparison.py](../../backend/pulse/analytics/baseline_comparison.py) | Causal rolling clean-air pace, fuel-compensated tyre degradation, advisory pit simulator, 6-baseline LORO evaluator |
-| Specialist Agents 01-05 | [backend/pulse/agents/](../../backend/pulse/agents/fusion.py) | Event control, track state, vehicle response, tyre strategy, strict epistemic consequence fusion |
-| SIA Bridge & Agent 06 | [backend/pulse/integrity/](../../backend/pulse/integrity/agent.py) | Maps canonical events into SIA contracts/decisions and publishes `INTEGRITY_ASSESSMENT` findings |
-| Kafka & Flink Layer | [backend/pulse/stream/](../../backend/pulse/stream/kafka_io.py) | 70-topic cluster topology manager, `DriverSlots` partitioner, Flink SQL v3 lifecycle manager, EOS consumer |
-| State & Replay | [store.py](../../backend/pulse/state/store.py), [controller.py](../../backend/pulse/replay/controller.py) | Deterministic checkpointed seek (`120s` client timeout), atomic SSE fan-out (`max_sse_listeners=64`), session isolation |
-| REST API & Security | [router.py](../../backend/pulse/api/router.py), [security.py](../../backend/pulse/api/security.py), [config.py](../../backend/pulse/config.py) | Fail-closed startup/runtime posture guard, CORS allowlist, mandatory non-dev/shared-demo `PULSE_API_KEY`, regex session validation |
-| Frontend Cockpit | [frontend/src/](../../frontend/src/App.tsx) | React 19 + TypeScript UI for Trackside Mission Control, Integrity Matrix, SIA Logic Lab, Agents & Replay Audit |
+| SIA Core Engine | [`main/sia_core_v3/`](../../main/sia_core_v3/sia_core/__init__.py) | Pure domain-configurable integrity algebra (`3.0.0`), bitemporal timelines, SHA-256 JCS hash chains, SQLite WAL & quarantine |
+| Companion CALIBRE Core | [`main/calibre_core/`](../../main/calibre_core/__init__.py) | Companion v4 immutable archive bundles (`ArchiveBundle`), stdlib verifier, `SourcePack`, `A1–A5` & `C01–C13` specs *(not imported by live runtime)* |
+| Analytics Models | [`pace_and_tyre.py`](../../main/backend/pulse/analytics/pace_and_tyre.py), [`baseline_comparison.py`](../../main/backend/pulse/analytics/baseline_comparison.py) | Causal rolling clean-air pace (`1.8s` threshold), fuel-compensated tyre degradation, advisory pit simulator, `17`-race validation |
+| Specialist Agents 01-05 | [`main/backend/pulse/agents/`](../../main/backend/pulse/agents/fusion.py) | Event control, track state, vehicle response, tyre strategy, strict epistemic consequence fusion |
+| SIA Bridge & Agent 06 | [`main/backend/pulse/integrity/`](../../main/backend/pulse/integrity/agent.py) | Maps canonical events into `5` runtime SIA contracts/decisions (`F1_LIVE_TIMING` throttled over `12s`) and publishes `INTEGRITY_ASSESSMENT` |
+| Live SignalR Ingestion | [`live_timing.py`](../../main/backend/pulse/stream/live_timing.py), [`live_service.py`](../../main/backend/pulse/stream/live_service.py) | SignalR Core & Legacy 1.5 client (`PUBLIC_STREAMS` 12 + `.z`), `F1LiveStateHub`, `f1-live-current` coordinator; standalone [`f1_live.py`](../../f1_live.py) & [`f1_ui.py`](../../f1_ui.py) |
+| Kafka & Flink Layer | [`main/backend/pulse/stream/`](../../main/backend/pulse/stream/kafka_io.py) | `70`-spec topic catalogue, `DriverSlots`, Flink SQL v3 lifecycle manager, `IdempotentVerdictSink` (`data/pulse_verdicts.sqlite`) |
+| Circuits & Sessions | [`circuits/`](../../main/backend/pulse/circuits/catalogue.py), [`sessions/`](../../main/backend/pulse/sessions/registry.py) | `11` OSM-derived JSON circuits (incl. `lusail.json`) & `13` registered sessions (`f1-live-current` added) |
+| State & Replay | [`store.py`](../../main/backend/pulse/state/store.py), [`controller.py`](../../main/backend/pulse/replay/controller.py) | Deterministic checkpointed seek (`120s` client timeout), atomic SSE fan-out (`max_sse_listeners=64`), session isolation |
+| REST API & Security | [`router.py`](../../main/backend/pulse/api/router.py), [`security.py`](../../main/backend/pulse/api/security.py), [`config.py`](../../main/backend/pulse/config.py) | Fail-closed startup/runtime posture guard, CORS allowlist, mandatory non-dev/shared-demo `PULSE_API_KEY`, `13` protected POST route patterns |
+| Frontend Cockpit | [`main/frontend/src/`](../../main/frontend/src/App.tsx) | React 19 + TypeScript 6-view Cockpit (`Trackside`, `Live F1 Timing`, `Integrity Board`, `SIA Logic Lab`, `Agents & Pipeline`, `Replay & Audit`) |
 
 ---
 
@@ -170,6 +176,6 @@ flowchart TD
 
 | Tier | CORS Policy | Mutator Auth (`PULSE_API_KEY`) | Transport / Exposure | Appropriate Use |
 |---|---|---|---|---|
-| **Local Workstation** (default `PULSE_ENV=development`) | Restricted via `Settings.cors_origin_list` (`localhost:5173`, `127.0.0.1:5173`, `localhost:3000`); wildcard `*` raises startup error | Optional when bound strictly to loopback (`127.0.0.1`/`localhost`) and `PULSE_REQUIRE_CONTROL_AUTH=false`; runtime guard still fails closed (`HTTP 503`) if `requires_control_auth` is `True` with empty key | Defaults `host="127.0.0.1"`, plaintext HTTP/Kafka | Local single-user development, profiling, research runs |
-| **Controlled Shared Demo** (`PULSE_ENV=shared-demo` or `PULSE_REQUIRE_CONTROL_AUTH=true` or non-loopback `host`) | Explicit non-wildcard allowlist via `PULSE_CORS_ORIGINS` (must not stay default `localhost` origins when non-loopback/external) | **Fails closed at startup** (`validate_security_posture()`) unless non-placeholder `>=16`-char `PULSE_API_KEY` is configured; enforced on all `10` `POST` mutators via `X-PULSE-API-Key` or `Authorization: Bearer` | Reverse proxy TLS termination required externally; atomic `store.try_add_listener(64)` active (`HTTP 429`) | Controlled academic/lab demonstrations behind trusted LAN/VPN |
-| **Multi-Tenant / Public Production** *(Not Claimed / Not Implemented)* | Explicit tenant-scoped origins | Single shared symmetric key only — no per-user OIDC/JWT, RBAC, or multi-tenant audit trail | Unencrypted local Kafka/Flink containers & unencrypted local SQLite WAL | Explicitly **NOT production multi-tenant ready**; requires external KMS, SASL-SSL/mTLS Kafka, OIDC/RBAC, and distributed persistence |
+| **Local Workstation** (default `PULSE_ENV=dev`) | Restricted via `Settings.cors_origin_list` (`localhost:5173`, `127.0.0.1:5173`, `localhost:3000`); wildcard `*` raises startup error | Optional when bound strictly to loopback (`127.0.0.1`/`localhost`) and `PULSE_REQUIRE_CONTROL_AUTH=false`; runtime guard still fails closed (`HTTP 503`) if `require_control_auth` is `True` with empty key *(note: frontend `postJson()` does not transmit API keys automatically)* | Defaults `host="127.0.0.1"`, plaintext HTTP/Kafka | Local single-user development, profiling, research runs |
+| **Controlled Shared Demo** (`PULSE_ENV=shared-demo` or non-loopback `host`) | Explicit non-wildcard allowlist via `PULSE_CORS_ORIGINS` (must not stay default `localhost` origins when non-loopback/external) | **Fails closed at startup** (`validate_security_posture()`) unless non-placeholder `>=16`-char `PULSE_API_KEY` is configured; enforced on all POST mutators (`/live/*`, `/replay/*`, `/sessions/select`, `/runs/*/controls`, `/integrity/lab-scenario`) via `X-PULSE-API-Key` or `Authorization: Bearer` | Reverse proxy TLS termination required externally; atomic `store.try_add_listener(64)` active (`HTTP 429`) | Controlled academic/lab demonstrations behind trusted LAN/VPN |
+| **Multi-Tenant / Public Production** *(Not Claimed / Not Implemented)* | Explicit tenant-scoped origins | Single shared symmetric key only — no per-user OIDC/JWT, RBAC, or multi-tenant audit trail | Unencrypted local Kafka/Flink containers & dual local SQLite WAL files (`sia_ledger.sqlite` + `pulse_verdicts.sqlite`) | Explicitly **NOT production multi-tenant ready**; requires external KMS, SASL-SSL/mTLS Kafka, OIDC/RBAC, and distributed persistence |

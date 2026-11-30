@@ -1,0 +1,23 @@
+{
+	"nodes":[
+		{"id":"title","type":"text","text":"## Relocation Plan & Verification\n07283f7 Structural Migration + d418732 Live Delta Ledger","x":0,"y":-160,"width":360,"height":110,"color":"4"},
+		{"id":"n0","type":"file","file":"12 - Relocation Mapping.md","x":0,"y":0,"width":360,"height":160,"color":"1"},
+		{"id":"ov","type":"file","file":"05 - Classification Overview.md","x":0,"y":240,"width":360,"height":160,"color":"1"},
+		{"id":"n1","type":"file","file":"Audit/Relocation Manifest.csv","x":520,"y":0,"width":360,"height":160,"color":"2"},
+		{"id":"n2","type":"file","file":"Audit/Classification Ledger.csv","x":520,"y":240,"width":360,"height":160,"color":"3"},
+		{"id":"n3","type":"file","file":"Classification/Main Needed.md","x":1040,"y":0,"width":360,"height":160,"color":"4"},
+		{"id":"n4","type":"file","file":"Classification/Redundant.md","x":1040,"y":240,"width":360,"height":160,"color":"5"},
+		{"id":"n5","type":"file","file":"Classification/Legacy.md","x":1040,"y":480,"width":360,"height":160,"color":"1"},
+		{"id":"n6","type":"file","file":"Classification/Unresolved.md","x":1040,"y":720,"width":360,"height":160,"color":"2"}
+	],
+	"edges":[
+		{"id":"e_hdr","fromNode":"title","toNode":"n0","fromSide":"bottom","toSide":"top","label":"MIGRATION_RECORD"},
+		{"id":"e1","fromNode":"n0","toNode":"ov","fromSide":"bottom","toSide":"top","label":"SUMMARY_COUNTS"},
+		{"id":"e2","fromNode":"n0","toNode":"n1","fromSide":"right","toSide":"left","label":"MOVE_EVIDENCE"},
+		{"id":"e3","fromNode":"n0","toNode":"n2","fromSide":"right","toSide":"left","label":"CLASSIFIES"},
+		{"id":"e4","fromNode":"n1","toNode":"n3","fromSide":"right","toSide":"left","label":"MAIN_496"},
+		{"id":"e5","fromNode":"n2","toNode":"n4","fromSide":"right","toSide":"left","label":"REDUNDANT_63"},
+		{"id":"e6","fromNode":"n2","toNode":"n5","fromSide":"right","toSide":"left","label":"LEGACY_146"},
+		{"id":"e7","fromNode":"n2","toNode":"n6","fromSide":"right","toSide":"left","label":"UNRESOLVED_0"}
+	]
+}

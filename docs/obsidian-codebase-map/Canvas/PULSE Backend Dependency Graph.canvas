@@ -1,0 +1,43 @@
+{
+	"nodes":[
+		{"id":"title","type":"text","text":"## PULSE Backend Dependency Graph\nRuntime Entrypoints, Live SignalR, Circuits, Agents & Integrity","x":0,"y":-160,"width":360,"height":110,"color":"4"},
+		{"id":"ini","type":"file","file":"Files/Backend/pulse/__init__.py.md","x":0,"y":0,"width":360,"height":160,"color":"1"},
+		{"id":"cfg","type":"file","file":"Files/Backend/pulse/config.py.md","x":0,"y":240,"width":360,"height":160,"color":"2"},
+		{"id":"cnt","type":"file","file":"Files/Backend/pulse/contracts.py.md","x":0,"y":480,"width":360,"height":160,"color":"3"},
+		{"id":"top","type":"file","file":"Files/Backend/pulse/topics.py.md","x":0,"y":720,"width":360,"height":160,"color":"4"},
+		{"id":"sec","type":"file","file":"Files/Backend/pulse/api/security.py.md","x":0,"y":960,"width":360,"height":160,"color":"2"},
+		{"id":"main","type":"file","file":"Files/Backend/pulse/main.py.md","x":520,"y":240,"width":360,"height":160,"color":"5"},
+		{"id":"reg","type":"file","file":"Files/Backend/pulse/sessions/registry.py.md","x":520,"y":480,"width":360,"height":160,"color":"3"},
+		{"id":"cat","type":"file","file":"Files/Backend/pulse/circuits/catalogue.py.md","x":520,"y":720,"width":360,"height":160,"color":"3"},
+		{"id":"grq","type":"file","file":"Files/Backend/pulse/intelligence/groq_client.py.md","x":520,"y":960,"width":360,"height":160,"color":"6"},
+		{"id":"rtr","type":"file","file":"Files/Backend/pulse/api/router.py.md","x":1040,"y":0,"width":360,"height":160,"color":"1"},
+		{"id":"ctl","type":"file","file":"Files/Backend/pulse/replay/controller.py.md","x":1040,"y":240,"width":360,"height":160,"color":"4"},
+		{"id":"lsv","type":"file","file":"Files/Backend/pulse/stream/live_service.py.md","x":1040,"y":480,"width":360,"height":160,"color":"6"},
+		{"id":"ltm","type":"file","file":"Files/Backend/pulse/stream/live_timing.py.md","x":1040,"y":720,"width":360,"height":160,"color":"6"},
+		{"id":"fus","type":"file","file":"Files/Backend/pulse/agents/fusion.py.md","x":1560,"y":0,"width":360,"height":160,"color":"5"},
+		{"id":"iag","type":"file","file":"Files/Backend/pulse/integrity/agent.py.md","x":1560,"y":240,"width":360,"height":160,"color":"2"},
+		{"id":"sto","type":"file","file":"Files/Backend/pulse/state/store.py.md","x":1560,"y":480,"width":360,"height":160,"color":"3"},
+		{"id":"irt","type":"file","file":"Files/Backend/pulse/integrity/router.py.md","x":1560,"y":720,"width":360,"height":160,"color":"2"}
+	],
+	"edges":[
+		{"id":"e_hdr","fromNode":"title","toNode":"ini","fromSide":"bottom","toSide":"top","label":"PACKAGE_ROOT"},
+		{"id":"e1","fromNode":"ini","toNode":"main","fromSide":"right","toSide":"left","label":"SIA_SYS_PATH"},
+		{"id":"e2","fromNode":"cfg","toNode":"main","fromSide":"right","toSide":"left","label":"SETTINGS"},
+		{"id":"e3","fromNode":"cfg","toNode":"grq","fromSide":"right","toSide":"left","label":"GROQ_FLAGS_UNWIRED"},
+		{"id":"e4","fromNode":"top","toNode":"main","fromSide":"right","toSide":"left","label":"29_TOPICS"},
+		{"id":"e5","fromNode":"sec","toNode":"rtr","fromSide":"right","toSide":"left","label":"API_KEY_GUARD"},
+		{"id":"e6","fromNode":"cnt","toNode":"sto","fromSide":"right","toSide":"left","label":"ENVELOPES"},
+		{"id":"e7","fromNode":"main","toNode":"rtr","fromSide":"right","toSide":"left","label":"MOUNTS_API"},
+		{"id":"e8","fromNode":"main","toNode":"ctl","fromSide":"right","toSide":"left","label":"LIFESPAN_REPLAY"},
+		{"id":"e9","fromNode":"main","toNode":"lsv","fromSide":"right","toSide":"left","label":"LIFESPAN_LIVE"},
+		{"id":"e10","fromNode":"main","toNode":"irt","fromSide":"right","toSide":"left","label":"MOUNTS_INTEGRITY"},
+		{"id":"e11","fromNode":"reg","toNode":"ctl","fromSide":"right","toSide":"left","label":"13_SESSIONS"},
+		{"id":"e12","fromNode":"cat","toNode":"sto","fromSide":"right","toSide":"left","label":"11_CIRCUITS"},
+		{"id":"e13","fromNode":"ltm","toNode":"lsv","fromSide":"top","toSide":"bottom","label":"SIGNALR_CLIENT"},
+		{"id":"e14","fromNode":"ctl","toNode":"fus","fromSide":"right","toSide":"left","label":"DISPATCH"},
+		{"id":"e15","fromNode":"fus","toNode":"sto","fromSide":"bottom","toSide":"top","label":"FUSED_STATE"},
+		{"id":"e16","fromNode":"iag","toNode":"sto","fromSide":"bottom","toSide":"top","label":"VERDICTS"},
+		{"id":"e17","fromNode":"iag","toNode":"irt","fromSide":"bottom","toSide":"top","label":"QUERIES"},
+		{"id":"e18","fromNode":"sto","toNode":"rtr","fromSide":"left","toSide":"right","label":"READS_SNAPSHOT"}
+	]
+}

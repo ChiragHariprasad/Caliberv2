@@ -1,0 +1,37 @@
+{
+	"nodes":[
+		{"id":"title","type":"text","text":"## CALIBRE Core Relationship Graph\nCompanion v4 Standalone Platform (Not Imported by PULSE Runtime)","x":0,"y":-160,"width":360,"height":110,"color":"4"},
+		{"id":"sub","type":"file","file":"Subsystems/CALIBRE Core.md","x":0,"y":0,"width":360,"height":160,"color":"3"},
+		{"id":"ini","type":"file","file":"Files/CALIBRE/__init__.py.md","x":0,"y":240,"width":360,"height":160,"color":"1"},
+		{"id":"pkio","type":"file","file":"Files/Backend/pulse/stream/kafka_io.py.md","x":0,"y":480,"width":360,"height":160,"color":"4"},
+		{"id":"sia","type":"file","file":"Files/SIA/sia_core/__init__.py.md","x":0,"y":720,"width":360,"height":160,"color":"2"},
+		{"id":"ckio","type":"file","file":"Files/CALIBRE/kafka_io.py.md","x":520,"y":480,"width":360,"height":160,"color":"1"},
+		{"id":"dur","type":"file","file":"Files/CALIBRE/durable.py.md","x":520,"y":240,"width":360,"height":160,"color":"2"},
+		{"id":"cat","type":"file","file":"Files/CALIBRE/contracts/catalogue.py.md","x":520,"y":0,"width":360,"height":160,"color":"3"},
+		{"id":"agt","type":"file","file":"Files/CALIBRE/agents/spatial.py.md","x":520,"y":720,"width":360,"height":160,"color":"2"},
+		{"id":"adm","type":"file","file":"Files/CALIBRE/admission.py.md","x":1040,"y":240,"width":360,"height":160,"color":"5"},
+		{"id":"arc","type":"file","file":"Files/CALIBRE/archive.py.md","x":1040,"y":0,"width":360,"height":160,"color":"3"},
+		{"id":"stv","type":"file","file":"Files/CALIBRE/standalone_verifier.py.md","x":1040,"y":480,"width":360,"height":160,"color":"2"},
+		{"id":"tdr","type":"file","file":"Files/CALIBRE/tests/test_durable_platform.py.md","x":1040,"y":720,"width":360,"height":160,"color":"4"},
+		{"id":"cap","type":"file","file":"Files/CALIBRE/capture_archive.py.md","x":1560,"y":0,"width":360,"height":160,"color":"4"},
+		{"id":"cli","type":"file","file":"Files/Scripts/archive_capture.py.md","x":1560,"y":240,"width":360,"height":160,"color":"4"},
+		{"id":"bound","type":"text","text":"## Runtime Separation Verified\ncalibre_core/kafka_io.py is a reverse shim importing pulse.stream.kafka_io; PULSE FastAPI runtime does NOT import calibre_core.","x":1560,"y":480,"width":360,"height":160,"color":"6"}
+	],
+	"edges":[
+		{"id":"e_hdr","fromNode":"title","toNode":"sub","fromSide":"bottom","toSide":"top","label":"COMPANION_PACKAGE"},
+		{"id":"e1","fromNode":"sub","toNode":"ini","fromSide":"bottom","toSide":"top","label":"PACKAGE_ROOT"},
+		{"id":"e2","fromNode":"sub","toNode":"cat","fromSide":"right","toSide":"left","label":"CONTRACTS_A1_A5"},
+		{"id":"e3","fromNode":"ini","toNode":"dur","fromSide":"right","toSide":"left","label":"DURABLE_LOG"},
+		{"id":"e4","fromNode":"pkio","toNode":"ckio","fromSide":"right","toSide":"left","label":"IMPORTED_BY_SHIM"},
+		{"id":"e5","fromNode":"sia","toNode":"dur","fromSide":"right","toSide":"left","label":"SYS_PATH_SIA"},
+		{"id":"e6","fromNode":"ckio","toNode":"ini","fromSide":"left","toSide":"right","label":"TOPIC_REEXPORTS"},
+		{"id":"e7","fromNode":"cat","toNode":"arc","fromSide":"right","toSide":"left","label":"SPEC_SEALING"},
+		{"id":"e8","fromNode":"dur","toNode":"adm","fromSide":"right","toSide":"left","label":"JCS_ADMISSION"},
+		{"id":"e9","fromNode":"agt","toNode":"cat","fromSide":"top","toSide":"bottom","label":"A3_SPATIAL"},
+		{"id":"e10","fromNode":"dur","toNode":"stv","fromSide":"right","toSide":"left","label":"VERIFIES"},
+		{"id":"e11","fromNode":"dur","toNode":"tdr","fromSide":"right","toSide":"left","label":"TESTS_23"},
+		{"id":"e12","fromNode":"arc","toNode":"cap","fromSide":"right","toSide":"left","label":"BUNDLE_ARCHIVE"},
+		{"id":"e13","fromNode":"cli","toNode":"cap","fromSide":"top","toSide":"bottom","label":"ARCHIVE_CLI"},
+		{"id":"e14","fromNode":"stv","toNode":"bound","fromSide":"right","toSide":"left","label":"ISOLATION_BOUNDARY"}
+	]
+}

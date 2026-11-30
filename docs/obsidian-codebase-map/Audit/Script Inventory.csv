@@ -1,0 +1,37 @@
+Script Path,Classification,Purpose / Summary,Inputs / Datasets,Outputs,References / Status
+legacy/archived_scripts/flink_test.sql,LEGACY,Unused datagen->blackhole SQL sanity snippet,-,-,Archived Legacy
+legacy/archived_scripts/scratch/check_missing_css.py,LEGACY,One-off CSS migration scratch script with zero importers,-,-,Archived Legacy
+legacy/archived_scripts/scratch/generate_exact_css.py,LEGACY,One-off CSS migration scratch script with zero importers,-,-,Archived Legacy
+legacy/archived_scripts/scratch/inject_redesign_css.py,LEGACY,One-off CSS migration scratch script with zero importers,-,-,Archived Legacy
+main/scripts/acquire_f1_corpus.py,MAIN,CALIBRE — Historical F1 Corpus Acquisition & Normalization Pipeline.,-,-,Active
+main/scripts/acquire_historical_race.py,MAIN,"Acquires and builds the immutable historical capture for 2023 British Grand Prix (Round 10, Silverstone).",main/backend/pulse/contracts.py,-,Active
+main/scripts/archive_capture.py,MAIN,Create a CALIBRE v4 archive from a legacy PULSE capture directory.,"main/calibre_core/capture_archive.py, main/calibre_core/durable.py",-,Active
+main/scripts/benchmark_kafka_production.py,MAIN,Production Kafka Benchmark Suite for CALIBRE / PULSE.,"captures/f1-2023-silverstone-race/envelopes.jsonl, main/backend/pulse/config.py, main/backend/pulse/stream/kafka_io.py, ",-,Active
+main/scripts/benchmark_kafka_sustained.py,MAIN,"Priority E Sustained Kafka+Flink Load, Concurrent Sessions, Skew, Lag, and Memory Benchmark.","captures/f1-2023-silverstone-race/envelopes.jsonl, main/backend/pulse/config.py, main/backend/pulse/stream/kafka_io.py",reports/benchmarks/phase_i_kafka_sustained.json,Active
+main/scripts/benchmark_phase_i_replay.py,MAIN,"Reproducible Priority D multi-trial replay benchmark (cold vs cached, random/seq seeks, session switches).","main/backend/pulse/main.py, main/backend/pulse/replay/controller.py, main/backend/pulse/state/store.py",reports/benchmarks/phase_i_replay_benchmarks.json,Active
+main/scripts/benchmark_phase_j_kafka_sustained.py,MAIN,Phase J Distributed System Release Validation: Broker vs E2E Analytics Throughput.,"main/backend/pulse/agents/event_control.py, main/backend/pulse/agents/fusion.py, main/backend/pulse/agents/track_state.p",reports/benchmarks/phase_j_kafka_sustained.json,Active
+main/scripts/benchmark_phase_j_replay.py,MAIN,Phase J Release Replay Performance & Boundary Decomposition Benchmark.,"main/backend/pulse/integrity/agent.py, main/backend/pulse/main.py, main/backend/pulse/replay/controller.py, main/backend",reports/benchmarks/phase_j_replay_benchmarks.json,Active
+main/scripts/benchmark_pipeline_latency.py,MAIN,Comprehensive benchmark & reconciliation suite for the PULSE Formula 1 streaming pipeline.,"captures/f1-2023-silverstone-race/envelopes.jsonl, main/backend/pulse/agents/event_control.py, main/backend/pulse/agents",reports/pipeline_latency_report.json,Active
+main/scripts/capture_ui_screenshots.py,MAIN,"Active benchmark, acquisition, documentation guard, or validation script",-,-,Active
+main/scripts/check_docs.py,MAIN,"Consistency, link-integrity, and canonical inventory checker for PULSE docs.",-,-,Active
+main/scripts/check_fastf1_coverage.py,MAIN,"Active benchmark, acquisition, documentation guard, or validation script",-,-,Active
+main/scripts/generate_all_sessions_telemetry.py,MAIN,Generates complete high-frequency captures for all 7 landmark controversy F1 races.,-,-,Active
+main/scripts/generate_full_race_telemetry.py,MAIN,Full-Race Second-by-Second Telemetry & Event Generator for 3 Formula 1 Grand Prix sessions.,-,-,Active
+main/scripts/generate_new_circuits.py,MAIN,Generates high-precision 2D SVG Circuit Geometries for the 7 new F1 tracks.,-,-,Active
+main/scripts/profile_cold_seek.py,MAIN,Profile truly cold seek(36321) vs cached seeks in isolated cold subprocesses (zero singleton reuse).,"main/backend/pulse/main.py, main/backend/pulse/replay/controller.py, main/backend/pulse/state/store.py",-,Active
+main/scripts/run_baseline_comparison.py,MAIN,Run Priority B scientific validation across all cached FastF1 races and write reproducible JSON reports.,main/backend/pulse/analytics/baseline_comparison.py,"reports/benchmarks/ablation_study.json, reports/benchmarks/baseline_comparison.json",Active
+main/scripts/run_browser_system_validation.py,MAIN,Full-System Browser End-to-End Validation Script for CALIBRE / PULSE.,-,-,Active
+main/scripts/run_f1_scientific_eval.py,MAIN,"Held-Out Causal Evaluation of PULSE Scientific F1 Pace, Tyre & Strategy Models.",main/backend/pulse/analytics/pace_and_tyre.py,reports/f1_scientific_eval.json,Active
+main/scripts/run_phase_j_generalization.py,MAIN,Run Phase J extended scientific generalization & stint-level block bootstrap validation.,main/backend/pulse/analytics/generalization_phase_j.py,reports/benchmarks/phase_j_generalization.json,Active
+legacy/archived_scripts/test_fastf1_lap.py,LEGACY,Superseded exploratory probe or ad-hoc external artifact verifier,-,-,Archived Legacy
+legacy/archived_scripts/test_jolpica.py,LEGACY,Superseded exploratory probe or ad-hoc external artifact verifier,-,-,Archived Legacy
+legacy/archived_scripts/test_jolpica_feeds.py,LEGACY,Superseded exploratory probe or ad-hoc external artifact verifier,-,-,Archived Legacy
+legacy/archived_scripts/test_jolpica_limit1000.py,LEGACY,Superseded exploratory probe or ad-hoc external artifact verifier,-,-,Archived Legacy
+legacy/archived_scripts/test_jolpica_single_lap.py,LEGACY,Superseded exploratory probe or ad-hoc external artifact verifier,-,-,Archived Legacy
+legacy/archived_scripts/test_jolpica_total.py,LEGACY,Superseded exploratory probe or ad-hoc external artifact verifier,-,-,Archived Legacy
+legacy/archived_scripts/verify_app_browser.py,LEGACY,Comprehensive Visual & Interactive Browser Verification Script for PULSE F1 Redesign.,-,-,Archived Legacy
+main/scripts/verify_cockpit_browser.py,MAIN,Browser-based verification of PULSE F1 Cockpit and Operations UI using Playwright.,-,-,Active
+main/scripts/verify_e2e_streaming_browser.py,MAIN,Definitive End-to-End Browser Verification Suite for PULSE F1 Intelligence Platform.,-,-,Active
+legacy/archived_scripts/verify_redesign_pages.py,LEGACY,Visual and Interactive Browser Verification for Integrity Board & SIA Logic Lab Redesign.,-,-,Archived Legacy
+main/scripts/verify_subsecond_smoothness.py,MAIN,Verification script for sub-second 0.5s smoothness and continuous real-time streaming.,-,-,Active
+main/scripts/verify_suzuka_and_realtime_movement.py,MAIN,Verification script for Japanese Grand Prix and real-time car track movement.,-,-,Active

@@ -1,0 +1,56 @@
+---
+file_id: F0649
+path: main/scripts/capture_ui_screenshots.py
+pre_move_path: scripts/capture_ui_screenshots.py
+classification: MAIN
+subsystem: Operational Scripts
+category: Script
+sha256: 2341f93ee28049c36689f201202a595b540973558916a67bedcb4c3bcc8de4f8
+git_status: tracked
+size_bytes: 15600
+sensitive: No
+confidence: VERIFIED
+tags:
+  - class/main
+  - category/script
+---
+
+# `main/scripts/capture_ui_screenshots.py`
+
+> **Summary:** Active benchmark, acquisition, documentation guard, or validation script
+
+## Identity & Provenance
+
+| Field | Value | Confidence |
+|---|---|---|
+| **File ID** | `F0649` | VERIFIED |
+| **Current Path** | `main/scripts/capture_ui_screenshots.py` | VERIFIED |
+| **Pre-Move Path** | `scripts/capture_ui_screenshots.py` | VERIFIED |
+| **Classification** | [[Classification/Main Needed]] (`MAIN`) | VERIFIED |
+| **Subsystem** | [[Subsystems/Verification & Testing]] (Operational Scripts) | VERIFIED |
+| **Size** | 15,600 bytes | VERIFIED |
+| **SHA-256** | `2341f93ee28049c36689f201202a595b540973558916a67bedcb4c3bcc8de4f8` | VERIFIED |
+| **Git Status** | `tracked` | VERIFIED |
+| **Sensitive** | `No` (never exposed in vault) | VERIFIED |
+
+## Classification Basis
+
+- Active benchmark, acquisition, documentation guard, or validation script
+
+## Code Surface & Environment
+
+- **Classes / Types:** None
+- **Top-Level Functions / Exports:** `log`, `safe_close_modals`, `run`
+- **External / Stdlib Packages:** `os`, `playwright`
+- **Environment Variable Keys:** None
+
+## Outgoing Dependencies
+
+- None recorded by static/runtime verification.
+
+## Incoming Dependents & Callers
+
+- None recorded within indexed project-owned files.
+
+---
+Navigation: [[00 - Start Here]] · [[03 - Complete File Index]] · [[04 - File Dependency Map]]

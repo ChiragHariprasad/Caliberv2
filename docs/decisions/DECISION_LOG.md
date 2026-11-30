@@ -1,7 +1,7 @@
-# PULSE — Canonical Architecture Decision Log (`ADR-01` – `PULSE-ADR-017`)
+# PULSE — Canonical Architecture Decision Log (`ADR-01` – `PULSE-ADR-019`)
 
-**Status:** Canonical Living Registry (Migrated & Updated Phase J)  
-**Policy:** Historical CALIBRE decisions (`ADR-01`–`ADR-12`) are preserved with their original rationale while supersession tags link directly to reconstructed Phase H/I/J decisions (`PULSE-ADR-009`–`PULSE-ADR-017`). Rejected alternatives are explicitly recorded so abandoned refactors are not repeated.
+**Status:** Canonical Living Registry (Migrated & Updated through Commit `d418732`)  
+**Policy:** Historical CALIBRE decisions (`ADR-01`–`ADR-12`) are preserved with their original rationale while supersession tags link directly to reconstructed Phase H/I/J decisions (`PULSE-ADR-009`–`PULSE-ADR-017`) and Post-Phase-K additions (`PULSE-ADR-018`–`PULSE-ADR-019`). Rejected alternatives are explicitly recorded so abandoned refactors are not repeated.
 
 ---
 
@@ -57,7 +57,7 @@
 ### `PULSE-ADR-014` — Fail-Closed Control-Plane Auth, Restricted CORS & Atomic Bounded SSE Listeners
 - **Status:** Accepted & Hardened (Phase I `a24ff6c` -> Phase J `148a6b5`)
 - **Context:** FastAPI originally exposed `allow_origins=["*"]`, unauthenticated control routes (`start`, `pause`, `seek`, `reset`, `lab-scenario`), unvalidated `session_id` path strings, and unbounded SSE subscriber queues; Phase J additionally identified risks of non-dev or non-loopback deployments running with empty keys, wildcard CORS, or race conditions on concurrent SSE connects.
-- **Decision:** Add [`backend/pulse/api/security.py`](../../backend/pulse/api/security.py) (`require_control_api_key` via `X-PULSE-API-Key` or `Authorization: Bearer <token>`, failing closed with HTTP `503` if auth is required with empty key), enforce `validate_security_posture()` at startup/lifespan (`PULSE_HOST` defaults to `127.0.0.1`; non-dev `PULSE_ENV` including `shared-demo`, `PULSE_REQUIRE_CONTROL_AUTH=true`, or non-loopback bind requires non-placeholder `>=16`-char `PULSE_API_KEY` and forbids wildcard `*` or unmodified localhost CORS defaults), enforce `[a-zA-Z0-9._-]+` `session_id` validation, and enforce atomic `StateStore.try_add_listener(64)` (`HTTP 429`).
+- **Decision:** Add [`backend/pulse/api/security.py`](../../main/backend/pulse/api/security.py) (`require_control_api_key` via `X-PULSE-API-Key` or `Authorization: Bearer <token>`, failing closed with HTTP `503` if auth is required with empty key), enforce `validate_security_posture()` at startup/lifespan (`PULSE_HOST` defaults to `127.0.0.1`; non-dev `PULSE_ENV` including `shared-demo`, `PULSE_REQUIRE_CONTROL_AUTH=true`, or non-loopback bind requires non-placeholder `>=16`-char `PULSE_API_KEY` and forbids wildcard `*` or unmodified localhost CORS defaults), enforce `[a-zA-Z0-9._-]+` `session_id` validation, and enforce atomic `StateStore.try_add_listener(64)` (`HTTP 429`).
 
 ### `PULSE-ADR-015` — Unified Three-Broker KRaft + Flink `v3` Pipeline Across All 9 Raw Topics
 - **Status:** Accepted (Phase H/I)
@@ -72,4 +72,18 @@
 ### `PULSE-ADR-017` — Explicit Bottleneck Attribution, Cluster-Bootstrap CIs & Client Seek Timeout (`120s`)
 - **Status:** Accepted (Phase J `31a323b`, `c28c88f`, `232f9a3`)
 - **Context:** Phase I benchmarks left three ambiguities: (1) `14.69s` standalone cold seek vs `70.88s` 5-trial subprocess mean and `45s` frontend timeout risk; (2) raw Kafka throughput (`12k+ msg/s`) vs full Flink+6-Agent+SIA WAL E2E throughput; and (3) i.i.d. variance assumptions on positively autocorrelated within-stint laps (`lag-1 ACF = +0.38..+0.40`) plus wet-weather under-coverage.
-- **Decision:** Record `7`-boundary replay timing (`89.04%` SIA+WAL attribution) and raise `frontend/src/api.ts` `seekReplay` timeout from `45,000ms` to `120,000ms`; distinguish Tier 1 broker capacity from Tier 2 `9.67 ev/s` unbatched SIA WAL E2E throughput rather than hiding synchronous WAL fsync costs; report `2,000`-replicate stint/session block bootstrap CIs and surface wet `PI95 = 91.28%` under-coverage explicitly instead of post-hoc tuning on `2023–2024` test races.
+- **Decision:** Record `7`-boundary replay timing (`89.04%` SIA+WAL attribution) and raise `main/frontend/src/api.ts` `seekReplay` timeout from `45,000ms` to `120,000ms`; distinguish Tier 1 broker capacity from Tier 2 `9.67 ev/s` (`11.04 ev/s` Phase K reproduction) unbatched SIA WAL E2E throughput rather than hiding synchronous WAL fsync costs; report `2,000`-replicate stint/session block bootstrap CIs and surface wet `PI95 = 91.28%` under-coverage explicitly instead of post-hoc tuning on `2023–2024` test races.
+
+---
+
+### `PULSE-ADR-018` — Repository Consolidation (`main/`, `legacy/`, `redundant/`) & Obsidian Knowledge Graph
+- **Status:** Accepted (Commit `07283f7`, `2026-11-29`)
+- **Context:** Active backend/frontend/SIA/CALIBRE/scripts packages sat at repo root intermixed with `25` superseded phase reports, `83` `benchmark_run_1..10` artifacts, `7` orphaned v1 React components, and `63` SHA-256 duplicate assets (`redundant` PNGs, alias captures, and root report duplicates).
+- **Decision:** Relocate all active code, tests, Docker connectors, and scripts cleanly under `main/`, preserve canonical `captures/`, `data/`, `docs/`, `reports/`, `docker-compose.kafka.yml`, `pytest.ini`, and `.env*` at repo root, archive `146` historical items into `legacy/` and `63` verified byte-identical duplicates into `redundant/`, and maintain an interactive Obsidian Knowledge Graph vault (`docs/obsidian-codebase-map/`) alongside the 12 canonical docs (`main/scripts/check_docs.py`).
+- **Consequence:** Preserves 100% git history and `0` deleted evidence while eliminating ambiguous legacy files (`UNRESOLVED = 0`).
+
+### `PULSE-ADR-019` — Live Public Formula 1 SignalR Timing Ingestion & Lusail Track Support
+- **Status:** Accepted (Commit `d418732`, `2026-11-29`)
+- **Context:** Previously, runtime ingestion accepted offline/captured JSONL replay and synthetic simulations only, while documentation stated SignalR live feeds were never accessed.
+- **Decision:** Integrate an explicit live SignalR client (`main/backend/pulse/stream/live_timing.py`, `live_service.py`) connecting unauthenticated (`User-Agent: BestHTTP`) to `livetiming.formula1.com` SignalR Core / Legacy 1.5 across `12` public streams (`PUBLIC_STREAMS`, opt-in `.z` `TELEMETRY_STREAMS` gated by F1 TV Pro), translate frames into `RunMode.LIVE` `EventEnvelope`s (`f1-live-current`, `F1_LIVE_TIMING -> F1_FOM_TIMING`), surface `/api/live/{status,state,start,stop}` and `LiveTimingView.tsx` (6th view), persist consumer verdict coordinates in `data/pulse_verdicts.sqlite`, add `lusail.json` (`11`th circuit), and ship standalone CLI/viewer scripts (`f1_live.py`, `f1_ui.py`, `main/scripts/f1_live_cli.py`).
+- **Caveats:** Offline scientific evaluations (`data/fastf1_cache/`, `data/openf1_cache/`) remain strictly separated from live SignalR; `f1_ui.py` defaults to port `8000` (colliding with FastAPI unless overridden with `--port`); and `RESEARCH_AND_PRIOR_ART.md` / `CURRENT_ARCHITECTURE.md` explicitly distinguish public SignalR streaming from paywall bypass.

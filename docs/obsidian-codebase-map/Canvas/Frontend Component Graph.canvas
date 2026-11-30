@@ -1,0 +1,41 @@
+{
+	"nodes":[
+		{"id":"title","type":"text","text":"## Frontend Component Graph\nReact 19 Cockpit (6 Operational Views + Replay Audit & Live Timing)","x":0,"y":-160,"width":360,"height":110,"color":"4"},
+		{"id":"main","type":"file","file":"Files/Frontend/src/main.tsx.md","x":0,"y":0,"width":360,"height":160,"color":"1"},
+		{"id":"app","type":"file","file":"Files/Frontend/src/App.tsx.md","x":0,"y":240,"width":360,"height":160,"color":"2"},
+		{"id":"assump","type":"file","file":"Files/Frontend/src/components/shell/AssumptionsBar.tsx.md","x":0,"y":480,"width":360,"height":160,"color":"5"},
+		{"id":"api","type":"file","file":"Files/Frontend/src/api.ts.md","x":520,"y":0,"width":360,"height":160,"color":"3"},
+		{"id":"iapi","type":"file","file":"Files/Frontend/src/api/integrity.ts.md","x":520,"y":240,"width":360,"height":160,"color":"4"},
+		{"id":"rpc","type":"file","file":"Files/Frontend/src/components/ReplayControls.tsx.md","x":520,"y":480,"width":360,"height":160,"color":"3"},
+		{"id":"trk","type":"file","file":"Files/Frontend/src/components/TrackMap.tsx.md","x":1040,"y":0,"width":360,"height":160,"color":"5"},
+		{"id":"imt","type":"file","file":"Files/Frontend/src/components/integrity/IntegrityMatrix.tsx.md","x":1040,"y":240,"width":360,"height":160,"color":"1"},
+		{"id":"lab","type":"file","file":"Files/Frontend/src/components/logic_lab/SiaLogicLabView.tsx.md","x":1040,"y":480,"width":360,"height":160,"color":"2"},
+		{"id":"agp","type":"file","file":"Files/Frontend/src/components/agents/AgentsPipelineView.tsx.md","x":1040,"y":720,"width":360,"height":160,"color":"3"},
+		{"id":"rav","type":"file","file":"Files/Frontend/src/components/replay/ReplayAuditView.tsx.md","x":1040,"y":960,"width":360,"height":160,"color":"4"},
+		{"id":"ltv","type":"file","file":"Files/Frontend/src/components/live/LiveTimingView.tsx.md","x":1040,"y":1200,"width":360,"height":160,"color":"6"},
+		{"id":"lus","type":"file","file":"Files/Backend/pulse/circuits/data/lusail.json.md","x":1560,"y":0,"width":360,"height":160,"color":"6"},
+		{"id":"dins","type":"file","file":"Files/Frontend/src/components/integrity/DecisionInspector.tsx.md","x":1560,"y":240,"width":360,"height":160,"color":"1"},
+		{"id":"lsv","type":"file","file":"Files/Backend/pulse/stream/live_service.py.md","x":1560,"y":960,"width":360,"height":160,"color":"6"},
+		{"id":"fui","type":"file","file":"Files/Root/f1_ui.py.md","x":1560,"y":1200,"width":360,"height":160,"color":"6"},
+		{"id":"auth_note","type":"text","text":"## Auth & Seek Caveats\n1. api.ts & api/integrity.ts omit X-API-Key/Bearer headers.\n2. Seek requests carry a 120s timeout.\n3. f1_ui.py serves a standalone live dashboard on :8000.","x":1560,"y":480,"width":360,"height":160,"color":"5"}
+	],
+	"edges":[
+		{"id":"e_hdr","fromNode":"title","toNode":"main","fromSide":"bottom","toSide":"top","label":"ENTRY_POINT"},
+		{"id":"e1","fromNode":"main","toNode":"app","fromSide":"bottom","toSide":"top","label":"MOUNTS_ROOT"},
+		{"id":"e2","fromNode":"app","toNode":"assump","fromSide":"bottom","toSide":"top","label":"ASSUMPTIONS_BAR"},
+		{"id":"e3","fromNode":"app","toNode":"api","fromSide":"right","toSide":"left","label":"REST_SSE_CLIENT"},
+		{"id":"e4","fromNode":"app","toNode":"iapi","fromSide":"right","toSide":"left","label":"INTEGRITY_CLIENT"},
+		{"id":"e5","fromNode":"app","toNode":"rpc","fromSide":"right","toSide":"left","label":"REPLAY_BAR"},
+		{"id":"e6","fromNode":"api","toNode":"trk","fromSide":"right","toSide":"left","label":"CIRCUIT_SPLINES"},
+		{"id":"e7","fromNode":"iapi","toNode":"imt","fromSide":"right","toSide":"left","label":"VERDICT_MATRIX"},
+		{"id":"e8","fromNode":"iapi","toNode":"lab","fromSide":"right","toSide":"left","label":"FORMAL_LAB"},
+		{"id":"e9","fromNode":"api","toNode":"agp","fromSide":"right","toSide":"left","label":"AGENT_TELEMETRY"},
+		{"id":"e10","fromNode":"rpc","toNode":"rav","fromSide":"right","toSide":"left","label":"AUDIT_REPLAY"},
+		{"id":"e11","fromNode":"api","toNode":"ltv","fromSide":"right","toSide":"left","label":"LIVE_POLL_SSE"},
+		{"id":"e12","fromNode":"trk","toNode":"lus","fromSide":"right","toSide":"left","label":"11_TRACK_MAPS"},
+		{"id":"e13","fromNode":"imt","toNode":"dins","fromSide":"right","toSide":"left","label":"DRILLDOWN"},
+		{"id":"e14","fromNode":"ltv","toNode":"lsv","fromSide":"right","toSide":"left","label":"API_LIVE"},
+		{"id":"e15","fromNode":"ltv","toNode":"fui","fromSide":"right","toSide":"left","label":"STANDALONE_UI"},
+		{"id":"e16","fromNode":"api","toNode":"auth_note","fromSide":"right","toSide":"left","label":"CLIENT_LIMITS"}
+	]
+}

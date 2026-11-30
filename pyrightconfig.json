@@ -1,8 +1,9 @@
 {
   "extraPaths": [
     ".",
-    "backend",
-    "sia_core_v3"
+    "main",
+    "main/backend",
+    "main/sia_core_v3"
   ]
 }
 

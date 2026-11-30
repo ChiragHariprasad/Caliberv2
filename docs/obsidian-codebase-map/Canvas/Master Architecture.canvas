@@ -1,0 +1,39 @@
+{
+	"nodes":[
+		{"id":"title","type":"text","text":"## PULSE Master Architecture\nVerified 14-Subsystem Map (Post-07283f7 & d418732)","x":0,"y":-160,"width":360,"height":110,"color":"4"},
+		{"id":"n_acq","type":"file","file":"Subsystems/Data Acquisition & Captures.md","x":0,"y":0,"width":360,"height":160,"color":"1"},
+		{"id":"n_cir","type":"file","file":"Subsystems/Circuits & Track Geometry.md","x":0,"y":240,"width":360,"height":160,"color":"1"},
+		{"id":"n_cfg","type":"file","file":"Subsystems/Configuration & Infra.md","x":0,"y":480,"width":360,"height":160,"color":"5"},
+		{"id":"n_kaf","type":"file","file":"Subsystems/Kafka Pipeline.md","x":520,"y":0,"width":360,"height":160,"color":"4"},
+		{"id":"n_rep","type":"file","file":"Subsystems/Replay Architecture.md","x":520,"y":240,"width":360,"height":160,"color":"4"},
+		{"id":"n_ver","type":"file","file":"Subsystems/Verification & Testing.md","x":520,"y":480,"width":360,"height":160,"color":"2"},
+		{"id":"n_flk","type":"file","file":"Subsystems/Flink Processing.md","x":1040,"y":0,"width":360,"height":160,"color":"5"},
+		{"id":"n_be","type":"file","file":"Subsystems/PULSE Backend.md","x":1040,"y":240,"width":360,"height":160,"color":"1"},
+		{"id":"n_cal","type":"file","file":"Subsystems/CALIBRE Core.md","x":1040,"y":480,"width":360,"height":160,"color":"3"},
+		{"id":"n_mas","type":"file","file":"Subsystems/Multi Agent System.md","x":1560,"y":0,"width":360,"height":160,"color":"1"},
+		{"id":"n_int","type":"file","file":"Subsystems/Integrity Bridge.md","x":1560,"y":240,"width":360,"height":160,"color":"2"},
+		{"id":"n_anl","type":"file","file":"Subsystems/Analytics & Evaluation.md","x":1560,"y":480,"width":360,"height":160,"color":"5"},
+		{"id":"n_fe","type":"file","file":"Subsystems/Frontend.md","x":2080,"y":0,"width":360,"height":160,"color":"3"},
+		{"id":"n_sia","type":"file","file":"Subsystems/SIA Core.md","x":2080,"y":240,"width":360,"height":160,"color":"2"}
+	],
+	"edges":[
+		{"id":"e_hdr","fromNode":"title","toNode":"n_acq","fromSide":"bottom","toSide":"top","label":"SYSTEM_OVERVIEW"},
+		{"id":"e1","fromNode":"n_acq","toNode":"n_kaf","fromSide":"right","toSide":"left","label":"ENVELOPES_AND_LIVE"},
+		{"id":"e2","fromNode":"n_acq","toNode":"n_rep","fromSide":"right","toSide":"left","label":"CAPTURES"},
+		{"id":"e3","fromNode":"n_cir","toNode":"n_rep","fromSide":"right","toSide":"left","label":"11_TRACK_SPLINES"},
+		{"id":"e4","fromNode":"n_cfg","toNode":"n_kaf","fromSide":"right","toSide":"left","label":"KRAFT_DOCKER"},
+		{"id":"e5","fromNode":"n_cfg","toNode":"n_be","fromSide":"right","toSide":"left","label":"SETTINGS_ENV"},
+		{"id":"e6","fromNode":"n_kaf","toNode":"n_flk","fromSide":"right","toSide":"left","label":"RAW_TOPICS"},
+		{"id":"e7","fromNode":"n_flk","toNode":"n_mas","fromSide":"right","toSide":"left","label":"NORMALIZED"},
+		{"id":"e8","fromNode":"n_rep","toNode":"n_be","fromSide":"right","toSide":"left","label":"REPLAY_DRIVER"},
+		{"id":"e9","fromNode":"n_be","toNode":"n_mas","fromSide":"right","toSide":"left","label":"IN_PROCESS_BUS"},
+		{"id":"e10","fromNode":"n_be","toNode":"n_fe","fromSide":"right","toSide":"left","label":"REST_AND_SSE"},
+		{"id":"e11","fromNode":"n_mas","toNode":"n_int","fromSide":"bottom","toSide":"top","label":"AGENT_06_ATTEST"},
+		{"id":"e12","fromNode":"n_mas","toNode":"n_anl","fromSide":"bottom","toSide":"top","label":"PACE_AND_TYRE"},
+		{"id":"e13","fromNode":"n_int","toNode":"n_sia","fromSide":"right","toSide":"left","label":"ADMIT_AND_WAL"},
+		{"id":"e14","fromNode":"n_anl","toNode":"n_ver","fromSide":"left","toSide":"right","label":"SCIENTIFIC_EVAL"},
+		{"id":"e15","fromNode":"n_ver","toNode":"n_be","fromSide":"right","toSide":"left","label":"TESTS_474"},
+		{"id":"e16","fromNode":"n_cal","toNode":"n_kaf","fromSide":"left","toSide":"right","label":"IMPORTS_KAFKA_IO"},
+		{"id":"e17","fromNode":"n_cal","toNode":"n_sia","fromSide":"right","toSide":"left","label":"COMPANION_SYS_PATH"}
+	]
+}

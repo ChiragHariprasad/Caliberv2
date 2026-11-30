@@ -1,0 +1,657 @@
+{
+  "circuit_id": "lusail",
+  "name": "Lusail International Circuit",
+  "country": "Qatar",
+  "city": "Lusail",
+  "layout_id": "lusail-qa2004-v1",
+  "layout_version": "2024.1",
+  "length_meters": 5380.0,
+  "track_direction": "CLOCKWISE",
+  "coordinate_reference_system": "LOCAL_NORMALIZED_1000",
+  "source_attribution": "bacinger/f1-circuits, circuits/qa-2004.geojson (OpenStreetMap-derived geometry; MIT License)",
+  "centreline": [
+    [
+      368.061,
+      375.53
+    ],
+    [
+      317.752,
+      283.434
+    ],
+    [
+      298.014,
+      247.687
+    ],
+    [
+      296.709,
+      241.0
+    ],
+    [
+      297.557,
+      234.06
+    ],
+    [
+      300.069,
+      228.675
+    ],
+    [
+      304.017,
+      224.735
+    ],
+    [
+      310.085,
+      221.157
+    ],
+    [
+      317.034,
+      220.072
+    ],
+    [
+      323.592,
+      221.265
+    ],
+    [
+      373.803,
+      251.735
+    ],
+    [
+      378.599,
+      253.072
+    ],
+    [
+      384.929,
+      253.289
+    ],
+    [
+      392.204,
+      251.157
+    ],
+    [
+      398.077,
+      245.663
+    ],
+    [
+      401.437,
+      239.663
+    ],
+    [
+      402.253,
+      233.59
+    ],
+    [
+      401.111,
+      189.819
+    ],
+    [
+      401.829,
+      183.855
+    ],
+    [
+      403.623,
+      178.723
+    ],
+    [
+      406.038,
+      173.807
+    ],
+    [
+      409.496,
+      169.759
+    ],
+    [
+      481.11,
+      90.386
+    ],
+    [
+      485.057,
+      87.169
+    ],
+    [
+      491.158,
+      85.47
+    ],
+    [
+      497.031,
+      85.0
+    ],
+    [
+      503.002,
+      86.554
+    ],
+    [
+      507.667,
+      89.301
+    ],
+    [
+      528.939,
+      109.614
+    ],
+    [
+      531.321,
+      113.916
+    ],
+    [
+      532.397,
+      119.807
+    ],
+    [
+      532.169,
+      124.94
+    ],
+    [
+      530.734,
+      129.964
+    ],
+    [
+      527.634,
+      134.482
+    ],
+    [
+      481.11,
+      185.59
+    ],
+    [
+      479.087,
+      189.313
+    ],
+    [
+      478.956,
+      193.361
+    ],
+    [
+      480.033,
+      196.94
+    ],
+    [
+      482.317,
+      199.578
+    ],
+    [
+      485.677,
+      201.711
+    ],
+    [
+      490.31,
+      202.325
+    ],
+    [
+      493.54,
+      201.386
+    ],
+    [
+      497.749,
+      199.47
+    ],
+    [
+      579.02,
+      166.94
+    ],
+    [
+      584.338,
+      166.361
+    ],
+    [
+      590.895,
+      167.301
+    ],
+    [
+      596.409,
+      169.795
+    ],
+    [
+      600.716,
+      174.133
+    ],
+    [
+      603.359,
+      179.627
+    ],
+    [
+      604.403,
+      185.048
+    ],
+    [
+      604.305,
+      189.819
+    ],
+    [
+      602.739,
+      194.373
+    ],
+    [
+      599.411,
+      199.651
+    ],
+    [
+      596.638,
+      202.253
+    ],
+    [
+      590.308,
+      207.422
+    ],
+    [
+      583.261,
+      215.518
+    ],
+    [
+      577.388,
+      223.651
+    ],
+    [
+      572.495,
+      232.325
+    ],
+    [
+      568.547,
+      242.482
+    ],
+    [
+      566.296,
+      249.422
+    ],
+    [
+      563.881,
+      261.602
+    ],
+    [
+      561.859,
+      266.807
+    ],
+    [
+      558.4,
+      271.217
+    ],
+    [
+      554.681,
+      274.0
+    ],
+    [
+      549.689,
+      276.241
+    ],
+    [
+      503.491,
+      287.482
+    ],
+    [
+      499.445,
+      289.867
+    ],
+    [
+      496.346,
+      292.614
+    ],
+    [
+      494.551,
+      297.169
+    ],
+    [
+      493.834,
+      301.578
+    ],
+    [
+      494.649,
+      308.229
+    ],
+    [
+      499.674,
+      314.807
+    ],
+    [
+      508.287,
+      323.518
+    ],
+    [
+      521.566,
+      333.639
+    ],
+    [
+      535.432,
+      341.518
+    ],
+    [
+      549.526,
+      346.542
+    ],
+    [
+      563.62,
+      349.542
+    ],
+    [
+      577.388,
+      350.735
+    ],
+    [
+      592.429,
+      349.289
+    ],
+    [
+      661.465,
+      341.627
+    ],
+    [
+      667.795,
+      342.964
+    ],
+    [
+      675.103,
+      346.434
+    ],
+    [
+      680.714,
+      350.735
+    ],
+    [
+      685.967,
+      357.892
+    ],
+    [
+      701.986,
+      387.675
+    ],
+    [
+      703.291,
+      392.807
+    ],
+    [
+      703.291,
+      397.47
+    ],
+    [
+      702.574,
+      402.349
+    ],
+    [
+      699.246,
+      408.566
+    ],
+    [
+      674.385,
+      448.687
+    ],
+    [
+      671.253,
+      451.687
+    ],
+    [
+      666.62,
+      453.819
+    ],
+    [
+      661.824,
+      455.265
+    ],
+    [
+      655.364,
+      455.012
+    ],
+    [
+      575.986,
+      439.0
+    ],
+    [
+      570.341,
+      439.0
+    ],
+    [
+      564.73,
+      440.663
+    ],
+    [
+      559.966,
+      443.916
+    ],
+    [
+      556.606,
+      448.072
+    ],
+    [
+      501.338,
+      555.566
+    ],
+    [
+      496.901,
+      560.699
+    ],
+    [
+      491.876,
+      563.807
+    ],
+    [
+      484.601,
+      565.0
+    ],
+    [
+      479.087,
+      564.386
+    ],
+    [
+      473.704,
+      562.108
+    ],
+    [
+      468.222,
+      557.337
+    ],
+    [
+      368.061,
+      375.53
+    ]
+  ],
+  "inner_boundary": [],
+  "outer_boundary": [],
+  "corners": [
+    {
+      "number": 1,
+      "name": "Turn 1",
+      "x": 318.391,
+      "y": 284.605,
+      "sector": 1,
+      "apex_speed_kmh": null,
+      "track_progress": 0.0588
+    },
+    {
+      "number": 2,
+      "name": "Turn 2",
+      "x": 336.733,
+      "y": 229.24,
+      "sector": 1,
+      "apex_speed_kmh": null,
+      "track_progress": 0.1176
+    },
+    {
+      "number": 3,
+      "name": "Turn 3",
+      "x": 401.719,
+      "y": 213.114,
+      "sector": 1,
+      "apex_speed_kmh": null,
+      "track_progress": 0.1765
+    },
+    {
+      "number": 4,
+      "name": "Turn 4",
+      "x": 448.389,
+      "y": 126.652,
+      "sector": 1,
+      "apex_speed_kmh": null,
+      "track_progress": 0.2353
+    },
+    {
+      "number": 5,
+      "name": "Turn 5",
+      "x": 526.371,
+      "y": 107.161,
+      "sector": 1,
+      "apex_speed_kmh": null,
+      "track_progress": 0.2941
+    },
+    {
+      "number": 6,
+      "name": "Turn 6",
+      "x": 479.107,
+      "y": 189.277,
+      "sector": 2,
+      "apex_speed_kmh": null,
+      "track_progress": 0.3529
+    },
+    {
+      "number": 7,
+      "name": "Turn 7",
+      "x": 568.143,
+      "y": 171.294,
+      "sector": 2,
+      "apex_speed_kmh": null,
+      "track_progress": 0.4118
+    },
+    {
+      "number": 8,
+      "name": "Turn 8",
+      "x": 573.669,
+      "y": 230.243,
+      "sector": 2,
+      "apex_speed_kmh": null,
+      "track_progress": 0.4706
+    },
+    {
+      "number": 9,
+      "name": "Turn 9",
+      "x": 501.979,
+      "y": 288.373,
+      "sector": 2,
+      "apex_speed_kmh": null,
+      "track_progress": 0.5294
+    },
+    {
+      "number": 10,
+      "name": "Turn 10",
+      "x": 561.582,
+      "y": 349.108,
+      "sector": 2,
+      "apex_speed_kmh": null,
+      "track_progress": 0.5882
+    },
+    {
+      "number": 11,
+      "name": "Turn 11",
+      "x": 664.704,
+      "y": 342.311,
+      "sector": 2,
+      "apex_speed_kmh": null,
+      "track_progress": 0.6471
+    },
+    {
+      "number": 12,
+      "name": "Turn 12",
+      "x": 688.368,
+      "y": 426.121,
+      "sector": 3,
+      "apex_speed_kmh": null,
+      "track_progress": 0.7059
+    },
+    {
+      "number": 13,
+      "name": "Turn 13",
+      "x": 600.324,
+      "y": 443.909,
+      "sector": 3,
+      "apex_speed_kmh": null,
+      "track_progress": 0.7647
+    },
+    {
+      "number": 14,
+      "name": "Turn 14",
+      "x": 530.923,
+      "y": 498.025,
+      "sector": 3,
+      "apex_speed_kmh": null,
+      "track_progress": 0.8235
+    },
+    {
+      "number": 15,
+      "name": "Turn 15",
+      "x": 468.05,
+      "y": 557.025,
+      "sector": 3,
+      "apex_speed_kmh": null,
+      "track_progress": 0.8824
+    },
+    {
+      "number": 16,
+      "name": "Turn 16",
+      "x": 418.055,
+      "y": 466.277,
+      "sector": 3,
+      "apex_speed_kmh": null,
+      "track_progress": 0.9412
+    }
+  ],
+  "sectors": [
+    {
+      "sector_number": 1,
+      "start_progress": 0.0,
+      "end_progress": 0.33,
+      "checkpoint": [
+        505.448,
+        158.854
+      ]
+    },
+    {
+      "sector_number": 2,
+      "start_progress": 0.33,
+      "end_progress": 0.66,
+      "checkpoint": [
+        683.324,
+        354.291
+      ]
+    },
+    {
+      "sector_number": 3,
+      "start_progress": 0.66,
+      "end_progress": 1.0,
+      "checkpoint": [
+        368.061,
+        375.53
+      ]
+    }
+  ],
+  "pit_lane": {
+    "entry_point": null,
+    "exit_point": null,
+    "path": [],
+    "speed_limit_kmh": 80
+  },
+  "start_finish_line": [
+    [
+      355.775,
+      382.242
+    ],
+    [
+      380.347,
+      368.818
+    ]
+  ],
+  "drs_zones": [],
+  "view_box": {
+    "min_x": 0.0,
+    "min_y": 0.0,
+    "width": 1000.0,
+    "height": 650.0
+  },
+  "geometry_source": {
+    "repository": "https://github.com/bacinger/f1-circuits",
+    "source_file": "circuits/qa-2004.geojson",
+    "source_id": "qa-2004",
+    "geometry_type": "LineString",
+    "underlying_map_data": "OpenStreetMap-derived",
+    "license": "MIT",
+    "coordinate_operation": "Local equirectangular projection, uniformly scaled into 1000x650 view_box",
+    "source_vertex_count": 107
+  },
+  "geometry_notes": [
+    "Centreline projected directly from OpenStreetMap-derived qa-2004 GeoJSON vertices.",
+    "Pit-lane boundaries, DRS zones, and corner apex speeds are left unpopulated rather than guessed."
+  ],
+  "checksum_sha256": "fa098df3ecf7d6882aeed778af936e747664daae83788310925c037473758c7b"
+}
