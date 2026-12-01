@@ -17,6 +17,7 @@ from pulse.contracts import (
     Impact,
     Interpretation,
     Subject,
+    mark_superseded,
 )
 from pulse.topics import INTELLIGENCE_TOPICS
 
@@ -51,6 +52,14 @@ class ConsequenceFusionEngine(BaseAgent):
         self.latest_assessments: dict[int, Assessment] = {}
         self._scoped_assessments: dict[tuple[str, int], Assessment] = {}
         self.assessment_history: deque[Assessment] = deque(maxlen=max_history)
+        # Head revision of each (session_id, driver_number, chain); chains version independently.
+        self._chain_heads: dict[tuple[str, int, str], Assessment] = {}
+
+    def _next_revision(self, session_id: str, driver_number: int, chain: str) -> tuple[int, str, Assessment | None]:
+        """(version, assessment_id, previous head) for the next revision of a chain: existing + 1."""
+        prev = self._chain_heads.get((session_id, driver_number, chain))
+        version = prev.assessment_version + 1 if prev else 1
+        return version, f"impact-{session_id}-{driver_number}-{chain.lower()}-v{version}", prev
 
     def reset(self) -> None:
         """Resets correlation buffer and assessment history on scenario restart."""
@@ -59,6 +68,7 @@ class ConsequenceFusionEngine(BaseAgent):
         self._integrity_alerts.clear()
         self.latest_assessments.clear()
         self._scoped_assessments.clear()
+        self._chain_heads.clear()
         self.assessment_history.clear()
         self.reset_metrics()
         logger.info("ConsequenceFusionEngine state reset.")
@@ -324,36 +334,26 @@ class ConsequenceFusionEngine(BaseAgent):
                 return
 
             if finding.finding_type == "DRIVER_EVENT_EXPOSURE":
-                current = self._scoped_assessments.get((session_id, driver_num))
-                if current and current.assessment_version >= 2:
-                    v1_id = f"impact-{session_id}-{driver_num}-v1"
-                    if not any(a.assessment_id == v1_id for a in self.assessment_history):
-                        v1 = self._build_provisional_v1(driver_num, finding)
-                        self.assessment_history.appendleft(v1)
-                    current.supersedes_assessment_id = v1_id
-                    if finding.finding_id not in current.supporting_finding_refs:
-                        current.supporting_finding_refs.append(finding.finding_id)
-                    for ref in finding.evidence_refs:
-                        if ref not in current.evidence_refs:
-                            current.evidence_refs.append(ref)
-                elif not current:
+                version, assessment_id, head = self._next_revision(session_id, driver_num, "STRATEGY")
+                if head is None:
                     await self._publish_provisional_v1(driver_num, finding)
+                else:
+                    # Exposure after a pit-window revision: new revision with the extra evidence, same content.
+                    revision = head.model_copy(update={
+                        "assessment_id": assessment_id,
+                        "assessment_version": version,
+                        "supersedes_assessment_id": head.assessment_id,
+                        "supporting_finding_refs": list(dict.fromkeys([*head.supporting_finding_refs, finding.finding_id])),
+                        "evidence_refs": list(dict.fromkeys([*head.evidence_refs, *finding.evidence_refs, head.assessment_id])),
+                    })
+                    await self._emit_assessment(revision, f"{session_id}:{driver_num}")
 
                 latency = (time.perf_counter() - t0) * 1000.0
                 self.record_outcome("FINDING_EMITTED", latency_ms=latency)
                 return
 
             if finding.finding_type == "PIT_WINDOW_OPPORTUNITY":
-                current = self._scoped_assessments.get((session_id, driver_num))
-                if not current:
-                    v1 = self._build_provisional_v1(driver_num, finding)
-                    self.latest_assessments[driver_num] = v1
-                    self._scoped_assessments[(session_id, driver_num)] = v1
-                    self.assessment_history.append(v1)
-                    await self.bus.publish(self.output_topic, f"{session_id}:{driver_num}", v1)
-
-                if not current or current.assessment_version < 2:
-                    await self._publish_superseding_v2(driver_num, finding)
+                await self._publish_pit_window_revision(driver_num, finding)
 
                 latency = (time.perf_counter() - t0) * 1000.0
                 self.record_outcome("FINDING_EMITTED", latency_ms=latency)
@@ -369,7 +369,7 @@ class ConsequenceFusionEngine(BaseAgent):
             raise
 
     def _build_provisional_v1(self, driver_number: int, finding: Finding) -> Assessment:
-        assessment_id = f"impact-{finding.session_id}-{driver_number}-v1"
+        _, assessment_id, _ = self._next_revision(finding.session_id, driver_number, "STRATEGY")
         return Assessment(
             assessment_id=assessment_id,
             assessment_version=1,
@@ -409,18 +409,15 @@ class ConsequenceFusionEngine(BaseAgent):
     async def _emit_assessment(self, assessment: Assessment, routing_key: str) -> None:
         self.emitted_findings += 1
         if assessment.supersedes_assessment_id:
-            for prev in self.assessment_history:
-                if (
-                    prev.assessment_id == assessment.supersedes_assessment_id
-                    and prev.status not in {FindingStatus.REJECTED, FindingStatus.WITHDRAWN, FindingStatus.SUPERSEDED}
-                ):
-                    prev.status = FindingStatus.SUPERSEDED
+            mark_superseded(self.assessment_history, assessment.supersedes_assessment_id)
         if assessment.assessment_id not in self.output_finding_ids:
             self.output_finding_ids.append(assessment.assessment_id)
         dn = assessment.subject.driver_number
         if dn is not None:
             self.latest_assessments[dn] = assessment
             self._scoped_assessments[(assessment.session_id, dn)] = assessment
+            chain = "PACE" if assessment.trigger.get("type") in {"PACE_DEVIATION", "VEHICLE_ANOMALY"} else "STRATEGY"
+            self._chain_heads[(assessment.session_id, dn, chain)] = assessment
         if not any(a.assessment_id == assessment.assessment_id for a in self.assessment_history):
             self.assessment_history.append(assessment)
         await self.bus.publish(self.output_topic, routing_key, assessment)
@@ -434,10 +431,9 @@ class ConsequenceFusionEngine(BaseAgent):
         assessment = self._build_provisional_v1(driver_number, finding)
         await self._emit_assessment(assessment, f"{finding.session_id}:{driver_number}")
 
-    async def _publish_superseding_v2(self, driver_number: int, strat_finding: Finding) -> None:
-        v1 = self._scoped_assessments.get((strat_finding.session_id, driver_number))
-        v1_id = v1.assessment_id if v1 else f"impact-{strat_finding.session_id}-{driver_number}-v1"
-        assessment_id = f"impact-{strat_finding.session_id}-{driver_number}-v2"
+    async def _publish_pit_window_revision(self, driver_number: int, strat_finding: Finding) -> None:
+        version, assessment_id, v1 = self._next_revision(strat_finding.session_id, driver_number, "STRATEGY")
+        v1_id = v1.assessment_id if v1 else None
 
         r = strat_finding.result
         saving_raw = r.get("net_time_saving_sec")
@@ -472,7 +468,7 @@ class ConsequenceFusionEngine(BaseAgent):
 
         assessment = Assessment(
             assessment_id=assessment_id,
-            assessment_version=2,
+            assessment_version=version,
             session_id=strat_finding.session_id,
             run_id=strat_finding.run_id,
             as_of_event_time=strat_finding.as_of_event_time,
@@ -521,9 +517,7 @@ class ConsequenceFusionEngine(BaseAgent):
         await self._emit_assessment(assessment, f"{strat_finding.session_id}:{driver_number}")
 
     async def _publish_pace_consequence_assessment(self, driver_number: int, finding: Finding) -> None:
-        existing = self._scoped_assessments.get((finding.session_id, driver_number))
-        version = 1 if not existing else existing.assessment_version + 1
-        assessment_id = f"impact-{finding.session_id}-{driver_number}-v{version}"
+        version, assessment_id, existing = self._next_revision(finding.session_id, driver_number, "PACE")
 
         r = finding.result
         pace_delta = r.get("pace_delta_sec")

@@ -125,3 +125,17 @@ The Silverstone pit-window row shows audit finding #5 directly. Now that capture
 - During red-flag stoppages the simulator keeps scaling a very long "lap" instead of parking the car.
 - OpenF1 has no pit rows for 2023 Australia, so that capture has no PIT events.
 - OpenF1 also publishes real car telemetry (`car_data`: speed, throttle, brake, gear, rpm, DRS) for 2023+. I followed D1 and simulated these channels. Using the real ones would be possible later.
+
+## Phase 2: Core logic
+
+### P2-01: Per-chain versioning and immutable assessments (CH-02, CH-03, P-1, P-2)
+- **Files:** `pulse/contracts.py`, `pulse/agents/fusion.py`, `pulse/state/store.py`, `tests/test_assessment_revisions.py` (new), `tests/test_golden_full_race.py` (new), `tests/test_fusion.py`, `tests/test_multi_agent_pipeline.py`.
+- **Why:** Pace assessments and strategy assessments shared one version counter per driver. Once a driver had two pace assessments, the pit-window path (`if assessment_version < 2`) never fired again, and its ID was hard-coded to `-v2`. On the full Silverstone race this meant 8 pit-window findings and **0** pit-window assessments.
+- **Change:**
+  - Each (session, driver, chain) has its own head; chains are `PACE` (pace/vehicle findings) and `STRATEGY` (exposure and pit window). The next revision is always `head.version + 1` with ID `impact-{session}-{driver}-{chain}-v{n}`. No hard-coded `-v2`, and no synthetic v1 invented from a pit-window finding.
+  - Every pit-window finding now produces a revision. An exposure finding that arrives after a pit window produces a revision that adds its evidence (it used to mutate the current assessment in place).
+  - `Assessment` is `frozen`. Superseding replaces the old revision in history with a `SUPERSEDED` copy (`mark_superseded`); the original object never changes.
+- **Evidence:**
+  - **Before:** `test_assessment_revisions.py` 3/3 failed (assignment did not raise; 0 pit-window assessments after 3 pace findings; pit chain versions `[1, 3]`). `test_golden_full_race.py::test_vsc_yields_pit_window_assessment...` failed: no pit-window assessment for drivers 2, 10, 11, 16.
+  - **After:** all 5 pass. The golden test replays Silverstone 2023 to 5 min after the Safety Car comes in (about 80 s) and also checks every revision is exactly `superseded + 1` with unique IDs.
+- **Tests changed (intentional):** three assertions read `v1.status == SUPERSEDED` on an object held from before the revision. That requires mutation, which CH-03 removes. They now check the SUPERSEDED copy in `assessment_history` and also assert the original object is unchanged, which is stricter.

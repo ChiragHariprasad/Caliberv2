@@ -247,7 +247,9 @@ async def test_agent_5_asynchronous_fusion_and_revisions():
     v2 = fusion.latest_assessments[81]
     assert v2.assessment_version == 2
     assert v2.status == FindingStatus.CONFIRMED
-    assert v1.status == FindingStatus.SUPERSEDED
+    # Assessments are frozen (CH-03): the superseded revision is a new copy in history, the old object is unchanged.
+    assert next(a for a in fusion.assessment_history if a.assessment_id == v1.assessment_id).status == FindingStatus.SUPERSEDED
+    assert v1.status == FindingStatus.PROVISIONAL
     assert v2.supersedes_assessment_id == v1.assessment_id
     assert v1.assessment_id in v2.evidence_refs
 

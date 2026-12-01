@@ -167,6 +167,9 @@ class Impact(PulseModel):
 
 
 class Assessment(PulseModel):
+    """Immutable: a change is a new revision (version + 1) that supersedes the previous one."""
+    model_config = ConfigDict(frozen=True)
+
     assessment_id: str
     assessment_version: int = Field(default=1, ge=1)
     session_id: str
@@ -220,3 +223,13 @@ class PipelineHealth(PulseModel):
     duplicate_events: int = 0
     last_event_time_utc: datetime | None = None
     active_agents: list[str] = Field(default_factory=list)
+
+
+_FINAL_STATUSES = {FindingStatus.REJECTED, FindingStatus.WITHDRAWN, FindingStatus.SUPERSEDED}
+
+
+def mark_superseded(history: Any, assessment_id: str) -> None:
+    """Replace the superseded revision in a list/deque with a SUPERSEDED copy (assessments are frozen)."""
+    for i, prev in enumerate(history):
+        if prev.assessment_id == assessment_id and prev.status not in _FINAL_STATUSES:
+            history[i] = prev.model_copy(update={"status": FindingStatus.SUPERSEDED})

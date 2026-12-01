@@ -15,7 +15,7 @@ from pulse.contracts import (
     Assessment,
     EventEnvelope,
     Finding,
-    FindingStatus,
+    mark_superseded,
     utc_now,
 )
 from pulse.sessions.registry import get_session_by_id
@@ -367,12 +367,7 @@ class StateStore:
             return
         self._assessment_ids.add(assessment.assessment_id)
         if assessment.supersedes_assessment_id:
-            for prev in self.assessment_history:
-                if (
-                    prev.assessment_id == assessment.supersedes_assessment_id
-                    and prev.status not in {FindingStatus.REJECTED, FindingStatus.WITHDRAWN, FindingStatus.SUPERSEDED}
-                ):
-                    prev.status = FindingStatus.SUPERSEDED
+            mark_superseded(self.assessment_history, assessment.supersedes_assessment_id)
         dn = assessment.subject.driver_number
         if dn:
             self.latest_assessments[dn] = assessment
