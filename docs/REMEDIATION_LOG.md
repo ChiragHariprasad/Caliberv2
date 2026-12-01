@@ -139,3 +139,11 @@ The Silverstone pit-window row shows audit finding #5 directly. Now that capture
   - **Before:** `test_assessment_revisions.py` 3/3 failed (assignment did not raise; 0 pit-window assessments after 3 pace findings; pit chain versions `[1, 3]`). `test_golden_full_race.py::test_vsc_yields_pit_window_assessment...` failed: no pit-window assessment for drivers 2, 10, 11, 16.
   - **After:** all 5 pass. The golden test replays Silverstone 2023 to 5 min after the Safety Car comes in (about 80 s) and also checks every revision is exactly `superseded + 1` with unique IDs.
 - **Tests changed (intentional):** three assertions read `v1.status == SUPERSEDED` on an object held from before the revision. That requires mutation, which CH-03 removes. They now check the SUPERSEDED copy in `assessment_history` and also assert the original object is unchanged, which is stricter.
+
+### P2-02: Integrity findings carry the scope of their decision (CH-05, P-3)
+- **Files:** `pulse/integrity/agent.py`, `tests/test_integrity_scope.py` (new).
+- **Why:** One SIA tick re-evaluates every open decision, but each finding took `subject` from the event that triggered the tick. Fusion then applied driver A's integrity verdict to driver B.
+- **Change:** subject, session and lap come from the decision's scope (`driver_id`, `lap_number`, `session_id`). Session-scoped decisions have no driver, so fusion treats them as session-level alerts. The trigger event stays in `evidence_refs`.
+- **Evidence:**
+  - **Before:** the new two-driver test failed (`subject.driver_number == 2` for driver 1's decision). On the first 15,000 events of Silverstone 2023, **705 of 919** driver-scoped integrity findings named the wrong driver.
+  - **After:** the test passes; the same replay gives **919 of 919** matching, and the 4 session-scoped findings have no driver.
