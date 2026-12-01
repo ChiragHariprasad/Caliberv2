@@ -210,7 +210,7 @@ export interface AgentFinding {
   };
   trigger_event_id?: string;
   as_of_event_time: string;
-  interpretation: 'OBSERVED' | 'DERIVED' | 'INFERRED' | 'PREDICTED';
+  interpretation: 'OBSERVED' | 'DERIVED' | 'INFERRED' | 'PREDICTED' | 'SIMULATED';
   result: Record<string, any>;
   uncertainty: Record<string, any>;
   evidence_refs: string[];

@@ -43,6 +43,9 @@ DEFAULT_ORIGINS: dict[str, list[str]] = {
     "FASTF1_RESEARCH": ["F1_TIMING_ARCHIVE", "F1_FOM_TIMING"],
     "JOLPICA_OPEN": ["ERGAST_JOLPICA_ARCHIVE"],
     "SYNTHETIC_SIM": ["PULSE_SYNTHETIC_GENERATOR"],
+    # Phase 1 (CH-01): free public sources and the channel simulator, each with its true upstream.
+    "OPENF1": ["F1_FOM_TIMING"],
+    "CALIBRE_SIM": ["CALIBRE_CHANNEL_SIMULATOR"],
     "LAB_ARCHIVE": ["PULSE_LAB_COMPOSED_STREAM"],
     "PULSE_PIPELINE": [],
 }
@@ -70,7 +73,8 @@ _EVENT_ROLE_MAP: dict[str, list[str]] = {
     # Telemetry → vehicle speed
     "CAR_TELEMETRY": ["vehicle_speed"],
     "CAR_TELEMETRY_SAMPLE": ["vehicle_speed"],
-    "DRIVER_TELEMETRY": ["vehicle_speed", "position_report"],
+    # Simulated channels carry speed only; position evidence comes from observed timing.
+    "DRIVER_TELEMETRY": ["vehicle_speed"],
     # Position
     "POSITION_UPDATE": ["position_report"],
     "INTERVAL_UPDATE": ["position_report"],
@@ -131,7 +135,8 @@ def _interpretation_to_grade(interp: str | Interpretation) -> IntegrityState:
     s = str(interp).upper()
     if s in ("OBSERVED", "DERIVED"):
         return IntegrityState.HEALTHY
-    if s in ("INFERRED", "PREDICTED"):
+    # Simulated values are usable for the demo but are never healthy observations.
+    if s in ("INFERRED", "PREDICTED", "SIMULATED"):
         return IntegrityState.SUSPECT
     return IntegrityState.UNKNOWN
 
@@ -256,7 +261,8 @@ def _provider_to_origin(provider: str) -> str:
         "JOLPICA_OPEN": "JOLPICA_OPEN",
         "FASTF1": "FASTF1_RESEARCH",
         "FASTF1_RESEARCH": "FASTF1_RESEARCH",
-        "OPENF1": "TRACINGINSIGHTS",
+        "OPENF1": "OPENF1",
+        "CALIBRE_SIM": "CALIBRE_SIM",
         "F1_TIMING": "PITWALL",
         "FOM": "PITWALL",
         "LIVE_TIMING": "PITWALL",

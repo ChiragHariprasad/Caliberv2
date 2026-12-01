@@ -22,6 +22,8 @@ class Interpretation(StrEnum):
     DERIVED = "DERIVED"
     INFERRED = "INFERRED"
     PREDICTED = "PREDICTED"
+    # Produced by the CALIBRE channel simulator; never an observation of the real world.
+    SIMULATED = "SIMULATED"
 
 
 class Completeness(StrEnum):

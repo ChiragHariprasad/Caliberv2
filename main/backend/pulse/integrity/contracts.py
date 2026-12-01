@@ -42,6 +42,7 @@ def _lap_time_contract() -> dict[str, Any]:
                 "admissible_source_origins": [
                     "PITWALL",
                     "TRACINGINSIGHTS",
+                    "OPENF1",
                     "CAR_SENSOR",
                     "GPS",
                     "FIA_OFFICIAL",
@@ -102,6 +103,7 @@ def _pit_speed_contract() -> dict[str, Any]:
                 "admissible_source_origins": [
                     "PITWALL",
                     "TRACINGINSIGHTS",
+                    "OPENF1",
                     "FIA_OFFICIAL",
                     "FASTF1_RESEARCH",
                     "JOLPICA_OPEN",
@@ -117,7 +119,7 @@ def _pit_speed_contract() -> dict[str, Any]:
                 "kind": "evidence",
                 "scope_class": "SECTOR",
                 "time_class_required": "ABSOLUTE_UTC",
-                "admissible_source_origins": ["CAR_SENSOR", "SYNTHETIC_SIM"],
+                "admissible_source_origins": ["CAR_SENSOR", "SYNTHETIC_SIM", "CALIBRE_SIM"],
                 "agreement": {"metric": "abs_diff", "unit": "kph", "tolerance": 0.5},
                 "freshness": {"soft_age_s": 5, "hard_age_s": 15},
                 "slot": {"deadline_s": 10, "allowed_lateness_s": 30},
@@ -182,6 +184,7 @@ def _sector_time_contract() -> dict[str, Any]:
                 "admissible_source_origins": [
                     "PITWALL",
                     "TRACINGINSIGHTS",
+                    "OPENF1",
                     "CAR_SENSOR",
                     "FIA_OFFICIAL",
                     "FASTF1_RESEARCH",
@@ -221,6 +224,7 @@ def _driver_position_contract() -> dict[str, Any]:
                 "admissible_source_origins": [
                     "PITWALL",
                     "TRACINGINSIGHTS",
+                    "OPENF1",
                     "FIA_OFFICIAL",
                     "FASTF1_RESEARCH",
                     "JOLPICA_OPEN",
@@ -256,6 +260,7 @@ def _weather_contract() -> dict[str, Any]:
                 "time_class_required": "ABSOLUTE_UTC",
                 "admissible_source_origins": [
                     "WEATHER_SERVICE",
+                    "OPENF1",
                     "PITWALL",
                     "FIA_OFFICIAL",
                     "FASTF1_RESEARCH",

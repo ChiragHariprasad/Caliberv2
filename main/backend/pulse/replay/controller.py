@@ -12,11 +12,19 @@ from uuid import uuid4
 
 from pulse.contracts import EventEnvelope, RunMode
 from pulse.sessions.registry import get_session_by_id
+from pulse.replay.provenance import validate_capture_provenance
 from pulse.state.store import get_state_store
 from pulse.stream.bus import PulseEventBus, get_event_bus
 from pulse.topics import raw_topic_for_event, routing_key
 
 logger = logging.getLogger("pulse.replay.controller")
+
+
+
+def _capture_search_roots() -> list[Path]:
+    """Candidate captures/ directories (repo root, backend dir, test runners)."""
+    repo_root = Path(__file__).resolve().parents[4]
+    return [repo_root / "captures", Path("captures"), Path("../captures"), Path("../../captures")]
 
 
 class ReplayStatus(str, Enum):
@@ -132,50 +140,22 @@ class ReplayController:
         self.capture_id = meta.capture_id or session_id
         self.mode = "REPLAY" if meta.availability_status == "AVAILABLE_HISTORICAL" else "SIMULATED"
 
-        # Search multiple candidate locations for the captures directory to support
-        # running from repo root, backend subdirectory, WSL mounts, or test runners.
-        repo_root = Path(__file__).resolve().parents[4]
-        candidate_dirs = [
-            repo_root / "captures" / self.capture_id,
-            repo_root / "captures" / self.session_id,
-            Path("captures") / self.capture_id,
-            Path("captures") / self.session_id,
-            Path("../captures") / self.capture_id,
-            Path("../captures") / self.session_id,
-            Path("../../captures") / self.capture_id,
-            Path("../../captures") / self.session_id,
-        ]
-
         env_file: Path | None = None
-        for cdir in candidate_dirs:
-            candidate_file = cdir / "envelopes.jsonl"
-            if candidate_file.exists():
-                env_file = candidate_file
+        for root in _capture_search_roots():
+            for name in (self.capture_id, self.session_id):
+                candidate_file = root / name / "envelopes.jsonl"
+                if candidate_file.exists():
+                    env_file = candidate_file
+                    break
+            if env_file is not None:
                 break
 
-        if env_file is not None and env_file.exists():
-            is_sim = meta.data_regime == "SYNTHETIC" or meta.availability_status == "AVAILABLE_SIMULATION"
-            resolved_provider = "PULSE_SYNTHETIC_SIM" if is_sim else "LAB_COMPOSED_ARCHIVE"
-            resolved_licence = meta.licence_reference
+        if env_file is not None:
             with open(env_file, "r", encoding="utf-8") as f:
-                for line in f:
-                    if line.strip():
-                        raw = json.loads(line)
-                        src = raw.get("source")
-                        if isinstance(src, dict):
-                            raw_provider = str(src.get("provider", ""))
-                            raw_lic = str(src.get("licence_reference") or "")
-                            if raw_provider in {
-                                "FIA_OFFICIAL_TIMING",
-                                "FIA_OFFICIAL_TIMING_AND_TELEMETRY",
-                                "JOLPICA_F1_AND_FIA_OFFICIAL",
-                            } or raw_lic == "FIA-F1-DATA-ACQUISITION-V1":
-                                payload = raw.setdefault("payload", {})
-                                if isinstance(payload, dict) and "_legacy_source_claim" not in payload:
-                                    payload["_legacy_source_claim"] = raw_provider
-                                src["provider"] = resolved_provider
-                                src["licence_reference"] = resolved_licence
-                        self.envelopes.append(EventEnvelope.model_validate(raw))
+                raw_rows = [json.loads(line) for line in f if line.strip()]
+            # CH-01: refuse dishonest provenance instead of silently relabelling it.
+            validate_capture_provenance(raw_rows, data_regime=meta.data_regime)
+            self.envelopes.extend(EventEnvelope.model_validate(r) for r in raw_rows)
         elif meta.availability_status == "AVAILABLE_SIMULATION":
             from pulse.simulator.scenarios import build_vsc_scenario
             self.envelopes = build_vsc_scenario()
