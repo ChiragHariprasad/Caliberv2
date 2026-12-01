@@ -21,3 +21,107 @@ Test environment: Python 3.12.3, dependencies installed from `main/backend/requi
   - With the lockfile (FastAPI 0.136.3, Python 3.12, Kafka off): **455 passed, 19 skipped, 0 failed**.
   - With the 3-broker cluster up: **467 passed, 7 skipped, 0 failed**.
   - Remaining skips: 6 need Flink, and 1 needs a FastF1 cache at a path the test expects (`test_phase3_f1_scientific.py:210`).
+
+## Phase 1: Simulation-enriched replay of real races (CH-01 revised, D1)
+
+### P1-01: Honest provenance labels, enforced at load time
+- **Files:**
+  - `pulse/contracts.py` (`Interpretation.SIMULATED`)
+  - `pulse/replay/provenance.py` (new)
+  - `pulse/replay/controller.py`
+  - `pulse/simulator/scenarios.py`
+  - `main/frontend/src/types.ts`
+  - `tests/test_capture_provenance.py` (new)
+- **Why:** The audit's #1 finding: synthetic data carried `FIA_OFFICIAL_TIMING`/`OBSERVED`. The old loader relabelled the provider to `LAB_COMPOSED_ARCHIVE` but kept `OBSERVED`, which hid the problem instead of refusing it. The loader now rejects:
+  - official-feed claims;
+  - simulator output not labelled `SIMULATED`;
+  - `OBSERVED` envelopes inside a `SYNTHETIC` capture.
+- **Evidence:**
+  - **Before:** `test_capture_provenance.py` failed at collection, because the validator didn't exist. Running the old loader on a legacy envelope returned `True -> LAB_COMPOSED_ARCHIVE OBSERVED`: the capture was accepted and relabelled.
+  - **After:** 9/9 tests pass. `test_loader_refuses_legacy_capture` checks that the same legacy envelope now raises `CaptureProvenanceError`.
+
+### P1-02: SIA origin and grade for simulated and public evidence
+- **Files:** `pulse/integrity/bridge.py`, `pulse/integrity/contracts.py`.
+- **Why:**
+  - `SIMULATED` maps to quality grade `SUSPECT`, so simulated values can never be HEALTHY.
+  - New origins: `CALIBRE_SIM` → `CALIBRE_CHANNEL_SIMULATOR`, and `OPENF1` → `F1_FOM_TIMING`. Previously OpenF1 was aliased to `TRACINGINSIGHTS`.
+  - `DRIVER_TELEMETRY` now feeds only `vehicle_speed`. Simulated channels no longer count as position evidence.
+  - `OPENF1` is admissible wherever the other public timing origins are. `CALIBRE_SIM` is admissible only for `vehicle_speed`.
+- **Design choice:** Simulated evidence stays usable for the demo, because the pit-speed contract admits it, but it can only ever be SUSPECT. Shipped captures can't reach HEALTHY on simulated values alone.
+- **Evidence:** `test_simulated_evidence_is_never_graded_healthy` passes.
+
+### P1-03: Seeded channel simulator and one re-runnable capture builder
+- **Files:**
+  - `pulse/simulator/channels.py` (new)
+  - `main/scripts/build_captures.py` (new)
+  - `main/scripts/requirements-data.txt` (new, fastf1 only)
+  - `main/scripts/generate_full_race_telemetry.py` (now Monaco-only and SIMULATED)
+  - `tests/test_channel_simulator.py` (new)
+- **Why:** D1. Real timing comes from free sources, and the missing channels are simulated and labelled. The builder:
+  - fetches once with rate limits (OpenF1 1 req/s, Jolpica 2 req/s, generic User-Agent);
+  - caches under `data/cache/` and treats an OpenF1 404 as "no rows";
+  - aligns FastF1 session time to UTC using track-status changes paired with race-control messages;
+  - supports `--offline` for rebuilds from cache.
+- **Simulator:** `calibre-channel-sim-v1`, seed `20261201`.
+  - The speed profile is built from corner apex speeds; braking at 35 m/s², accelerating at 9 m/s², capped at 330 km/h.
+  - The profile is scaled so each simulated lap takes exactly the real lap time.
+  - The pit-lane limit applies inside the real pit window.
+  - DRS is **not** simulated (`None`), because the circuit data has no DRS-zone positions.
+- **Evidence:**
+  - 5/5 simulator tests pass.
+  - Time-averaged simulated speed matches the real lap time within 1%: Silverstone at 92 s gives 230.6 vs 230.5 km/h.
+  - Same seed gives the same channels; a different seed gives different channels.
+  - Rebuilding with `--offline` from cache reproduces all 9 captures.
+
+### P1-04: Captures rebuilt; envelopes out of git; registry reads manifests
+- **Files:**
+  - `captures/*/{capture_manifest,entry_list,session_info}.json`
+  - `captures/*/envelopes.jsonl` (untracked)
+  - Old Silverstone side files deleted
+  - `.gitignore`
+  - `pulse/sessions/registry.py`
+  - `tests/test_acquisition_provenance.py`
+- **Why:**
+  - The old Silverstone capture had integer 110–114 s laps, 31 laps for a 52-lap race, and season 2024.
+  - Suzuka "2026" had 2024 timestamps.
+  - Every car showed identical telemetry.
+  - Now: real race length, season, lap times (Silverstone median 93.3 s, 882 distinct values out of 970 laps), real retirements (Ocon lap 9, Magnussen lap 31, Gasly lap 46), and per-car simulated channels.
+  - `f1-2026-suzuka-race` is now the real 2026 Japanese GP (OpenF1 session 11253).
+- **Test changed (intentional, not weakened):** `test_silverstone_capture_manifest_declares_lab_regime` asserted the old `LAB` label, which is no longer true. I replaced it with `test_silverstone_capture_manifest_declares_honest_regime`. It asserts `PUBLIC` + `SIMULATION_ENRICHED_REPLAY`, a recorded simulation model and seed, only the providers `OPENF1`/`JOLPICA`/`CALIBRE_SIM`, SIMULATED > 0, and season 2023 with 52 laps. That is more checks than before.
+- **New test:** `test_built_captures_pass_provenance_validation` validates every built capture: provenance rules, non-negative times, integer starting positions.
+
+**Interpretation counts per capture (envelopes)**
+
+| Capture | Before: total | Before: interpretation | After: total | After: interpretation | Real neutralisations |
+|---|---|---|---|---|---|
+| f1-2021-abu-dhabi | 24,523 | OBSERVED 24,523 (all `FIA_OFFICIAL_TIMING`) | 49,282 | OBSERVED 1,256 · DERIVED 1,000 · SIMULATED 47,026 | VSC 1, SC 1 |
+| f1-2021-belgium | 24,528 | OBSERVED 24,528 | 6,571 | OBSERVED 79 · DERIVED 60 · SIMULATED 6,432 | red flag 1 (3 laps behind SC; real) |
+| f1-2021-saudi-arabia | 24,418 | OBSERVED 24,418 | 67,639 | OBSERVED 1,205 · DERIVED 845 · SIMULATED 65,589 | VSC 4, SC 1, red 2 |
+| f1-2023-australia | 24,527 | OBSERVED 24,527 | 95,284 | OBSERVED 21,814 · SIMULATED 73,470 | VSC 1, SC 3, red 4 |
+| f1-2023-austria | 24,731 | OBSERVED 24,731 | 76,764 | OBSERVED 27,166 · SIMULATED 49,598 | VSC 1, SC 1 |
+| f1-2023-las-vegas | 24,445 | OBSERVED 24,445 | 70,847 | OBSERVED 20,026 · SIMULATED 50,821 | VSC 1, SC 2 |
+| f1-2023-silverstone-race | 72,642 | OBSERVED 72,642 | 71,950 | OBSERVED 24,063 · SIMULATED 47,887 | VSC 1, SC 1 |
+| f1-2024-united-states | 24,498 | OBSERVED 24,498 | 77,051 | OBSERVED 22,381 · SIMULATED 54,670 | SC 1 |
+| f1-2026-suzuka-race | 72,617 | OBSERVED 72,617 | 85,458 | OBSERVED 29,648 · SIMULATED 55,810 | SC 1 |
+| f1-2026-monaco-sim (fictional) | 72,926 | OBSERVED 72,926 | 72,926 | SIMULATED 72,926 | VSC (fictional) |
+
+The old 2021–2024 captures were 600-second windows. The new ones are full races.
+
+**Full-race pipeline run** (MEMORY mode, seek to end, my scratch harness)
+
+| Capture | Events | ev/s | Assessments | SIA decisions | PIT_WINDOW findings |
+|---|---|---|---|---|---|
+| Silverstone | 71,950 | 816 | 235, all PACE_DEVIATION | 971 (954 DEGRADED, 17 HEALTHY) | 8, all for drivers 2/10/11/16 (the 4 lowest numbers), same 10.5/13.0 s |
+| Austria | 76,764 | 549 | 416 (1 PIT_WINDOW) | 1,352 | — |
+| Abu Dhabi | 49,282 | 574 | 237 | 999 | — |
+
+The Silverstone pit-window row shows audit finding #5 directly. Now that captures no longer pre-bake `affected_drivers`, the agent falls back to the lowest car numbers. Phase 2 fixes this (CH-08).
+
+**Suite after Phase 1:** `pytest` with the 3-broker Kafka up gives **480 passed, 7 skipped, 0 failed** (was 467/7/0). Frontend `tsc -b`: OK.
+
+**Open / UNVERIFIED**
+- Building on a fresh machine needs network access to OpenF1 and Jolpica. FastF1 fetches only for races missing from its cache. The F1 archive returned 401 from the cloud sandbox, so the 2021 races come from the cache in `data/fastf1_cache` (copied, never modified).
+- Exact licence terms for OpenF1/Jolpica data are UNVERIFIED. The data is not redistributed in git.
+- During red-flag stoppages the simulator keeps scaling a very long "lap" instead of parking the car.
+- OpenF1 has no pit rows for 2023 Australia, so that capture has no PIT events.
+- OpenF1 also publishes real car telemetry (`car_data`: speed, throttle, brake, gear, rpm, DRS) for 2023+. I followed D1 and simulated these channels. Using the real ones would be possible later.
