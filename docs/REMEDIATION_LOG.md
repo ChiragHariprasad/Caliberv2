@@ -215,3 +215,121 @@ Work moves to Claude Code on Jatin's PC. Everything above is committed; the suit
 | CH-30 / S-3 / S-4 / S-5 | **Not started**: position-decision cadence vs deadlines, `lap_time` time class, a capture that can reach HEALTHY |
 
 Known environment notes: with the Flink containers running, 5 Flink tests fail ("Flink SQL submission completed but failed to capture Job ID"); with Flink stopped they skip. That belongs to Phase 3 (Flink must do real work).
+
+## Phase 2 (rest): completed on Jatin's PC (2026-12-02)
+
+Environment: Windows 11, Python 3.12.11 venv (`uv venv --python 3.12`, then `uv pip install -r main/backend/requirements.lock -r main/scripts/requirements-data.txt`), Docker Desktop with the existing 3-broker `kafka-1..3` containers, Flink containers stopped. Branch `fix/audit-remediation` fetched from the two bundles at `56d45fc`, checked out in the worktree `.claude/worktrees/calibre-remediation-phases-f5aba9`.
+
+Captures rebuilt with `python main/scripts/build_captures.py` (network to OpenF1/Jolpica): every capture reproduced the envelope and interpretation counts in the P1-04 table exactly (e.g. Silverstone 71,950 = OBSERVED 24,063 + SIMULATED 47,887). The only diff was CRLF line endings in the tracked manifests, which P2-11 fixes.
+
+### P2-06: Signed pace deltas, no silent defaults, coverage from what arrived (CH-19, P-4, P-5, P-6)
+- **Files:** `pulse/agents/fusion.py`, `pulse/agents/event_control.py`, `pulse/analytics/pace_and_tyre.py`, `pulse/stream/projections.py`, `main/frontend/src/components/EvidenceDrawer.tsx`, `tests/test_honest_defaults.py` (new).
+- **Why and what:**
+  - P-4: the pace path built its forecast from `-abs(delta)`, so a lap 0.8 s *faster* than baseline was forecast as a 0.6–1.0 s *loss*. It now uses the signed value (`gain = -pace_delta`).
+  - P-5, each default replaced by `None` plus an explicit UNKNOWN:
+    - fusion pace uncertainty `0.5 s` → `uncertainty_sec: None`, `forecast_interval: UNKNOWN` and no gap range. The observation itself keeps its status: only the forecast is unknown.
+    - fusion pit-window uncertainty `3.0 s` and saving `0.0 s` → `None` plus the conflict `UNCERTAINTY_UNKNOWN`, which blocks CONFIRMED. Target compound `"H"` → `UNKNOWN`, mode `"VSC"` → `NEUTRALISATION`.
+    - retirement reason `"Mechanical failure"` → `"UNKNOWN"`.
+    - pit-window horizon `10 laps` when race length is unknown → horizon `None`, uncertainty `None`, optimistic/conservative scenarios `None`.
+    - projector weather: assumed `10 %` rain risk and `33.5 °C` track temperature. Real captures carry OpenF1 `rainfall` and no rain risk, so every sector read "Dry · 33.5 °C" with an invented 94 % confidence. Sectors now update only from fields that arrived; the invented confidence is gone.
+    - UI: team `"Ferrari"` → `"Team unknown"`; revision `2` → `"unknown"`.
+  - P-6: `data_coverage` is computed. Fusion records which domain each finding type evidences (event context, track state, strategy, vehicle response) per session and per driver. A domain is COMPLETE only if one of its findings arrived, otherwise MISSING. Provisional v1 used to claim `event_context` and `track_state` COMPLETE regardless.
+- **Two fixtures made explicit (assertions unchanged):** `pulse/analytics/baseline_comparison.py` (the SIA/fusion ablation harness) and `test_multi_agent_pipeline.py::test_agent_5_asynchronous_fusion_and_revisions` built pit-window findings without `uncertainty_sec` and silently relied on the 3.0 s default to reach CONFIRMED. Agent 04 always emits `uncertainty_sec`, so the fixtures now state `3.0` explicitly. Without that, both failed with the fix in place (precision 0.0; status PROVISIONAL), which is exactly the default being removed.
+- **Evidence:** `test_honest_defaults.py` on the old code (`56d45fc`, throwaway worktree): **7 failed, 1 passed**. The one that passed checks that a slower lap is still a loss, which was already correct. With the fix: **8 passed**.
+
+### P2-07: Typed result model per finding type (CH-20)
+- **Files:** `pulse/findings.py` (new), `pulse/agents/base.py`, `pulse/agents/fusion.py`, `tests/test_typed_findings.py` (new).
+- **Change:** one Pydantic model per finding type: PACE_DEVIATION/VEHICLE_ANOMALY, DEGRADATION_ANALYSIS, PIT_WINDOW_OPPORTUNITY, DRIVER_EVENT_EXPOSURE, INTEGRITY_ASSESSMENT (and its aliases), RACE_EVENT_LIFECYCLE/STEWARD_ACTION/INCIDENT_TRACK_HAZARD, DRIVER_RETIREMENT, WEATHER_*/TRACK_CONDITION_STATE.
+  - `Finding.result` stays a dict on the wire. Extra keys are kept.
+  - A known key with the wrong type is rejected in two places: `BaseAgent.emit_finding` refuses to publish it, and fusion drops it as FAILED instead of reading it.
+  - Fusion now reads typed attributes only (no `result.get(...)` left); the remaining `.get` calls are on its own internal dicts.
+- **Evidence:** before, the test module fails at import (`No module named 'pulse.findings'`). After: **5 passed**, including a check that every finding type an agent emits has a model.
+
+### P2-08: Bounded memory (P-10) and reported replay compression (P-12)
+- **Files:** `pulse/stream/normalizer.py`, `pulse/agents/fusion.py`, `pulse/replay/controller.py`, `tests/test_bounded_state.py` (new).
+- **P-10:**
+  - The normalizer's dedup set becomes a 50,000-ID window (set + FIFO). Duplicates are redeliveries that arrive close together; a full race is about 100k events.
+  - A fusion revision now cites its own evidence plus the revision it supersedes, capped at 64 refs. The rest of the lineage is reachable through `supersedes_assessment_id`. Before, each revision copied every predecessor's refs, so size grew linearly with the chain.
+- **P-12:** the 2.5 s gap cap is now `ReplayController.MAX_GAP_MS` (`None` means real gaps). Every compression is counted, and `/api/replay/status` reports `timeCompression: {maxGapMs, compressedGaps, eventTimeSkippedMs}`.
+- **Evidence:** before, import fails (`MAX_EVIDENCE_REFS` does not exist; the normalizer takes no window). After: **3 passed**. After 200 pace revisions, the last one has 2 refs (`[ev-199, v199-id]`); 1,000 events leave 100 IDs in a 100-ID window while a recent duplicate is still caught; a 10-minute red flag is reported as 597.5 s of skipped event time.
+
+### P2-09: SIA contracts fit the data (CH-30, S-3, S-4, S-5)
+- **Files:** `pulse/integrity/contracts.py`, `pulse/integrity/bridge.py`, `tests/test_contract_fit.py` (new), `main/scripts/sia_verdict_profile.py` (new, measurement tool).
+- **Root cause (measured, differs from the audit's reading):** `sia_verdict_profile.py` replays a full capture and tallies verdicts, primary witnesses and every witness code. On Silverstone 2023, the 954 DEGRADED lap-time decisions carried **only** `COMMON_CAUSE_EXPOSURE`, and so did the 16 HEALTHY ones. That witness is a WARNING, and `binding_witness()` shows it only because it is first in the precedence list. The real cause is the lap record's `freshness.hard_age_s = 30`: `_leaf_timeline` turns evidence older than 30 s DEGRADED, and it emits no witness for that. A completed lap time is a one-off record, so every lap decision went DEGRADED 30 s after the lap and was finalized that way. The 16 HEALTHY decisions were the last laps, still inside 30 s at the end of the replay.
+- **Change:**
+  - S-4: `lap_record` has no freshness limit (a record does not go stale). Weather, a real stream, keeps its limit.
+  - S-3: positions are judged once per driver-lap from the end-of-lap position in `LAP_COMPLETED`, with no freshness limit. The 1 Hz `POSITION_UPDATE`/`INTERVAL_UPDATE` stream no longer feeds SIA. In the new captures those samples carry no lap number, so they never formed a decision at all: the old captures' 1,999 finality quarantines had turned into **zero position coverage**.
+  - S-5 (verified, not a defect): lap atoms are typed SESSION_ELAPSED and the contract wants ABSOLUTE_UTC. `resolve_time` converts them legally through the `session_t0` reference fact, and no ILLEGAL_TIME_CLASS witness appears in the data. The impact is a declared dependency on `S:PULSE_PIPELINE` (who admits `session_t0`), which is one of the three single points of failure listed. A test now pins this.
+  - No second origin was added. With the freshness fix, observed single-source decisions reach HEALTHY under a contract that declares `resilience_requirement 0` and informational corroboration. The `COMMON_CAUSE_EXPOSURE` warning stays on every verdict, so the single-source limitation remains visible. A second origin (Jolpica lap times, which share the FOM upstream) is possible but not needed to reach HEALTHY honestly.
+  - Simulated evidence still never reaches HEALTHY (a `CALIBRE_SIM`/SIMULATED lap stays non-HEALTHY; test).
+- **Measured, full Silverstone 2023 (71,950 events):**
+
+| | Before | After |
+|---|---|---|
+| lap_time decisions | 954 DEGRADED, 16 HEALTHY | **970 HEALTHY** |
+| driver_position decisions | 0 | **970 HEALTHY** (one per driver-lap) |
+| pit-window assessments | 29 REJECTED, 5 PROVISIONAL, 2 SUPERSEDED | **0 REJECTED**, 1 CONFIRMED, 17 PROVISIONAL, 18 SUPERSEDED |
+
+- **Evidence:** `test_contract_fit.py` on old code: **3 failed, 2 passed**. The two that passed are the S-5 conversion and simulated-never-HEALTHY checks, both already true. After: **5 passed**.
+- **Open:** SIA core emits no witness when the freshness timeline degrades a decision, so the "primary witness" names an unrelated warning. That misled the audit. Fixing it means changing `sia_core_v3` (stdlib-only, deterministic; the change would be allowed), but it alters verdict hashes for every stored chain. I left it as an explicit decision for Jatin.
+
+### P2-10: FastF1 archive works locally; 2021 captures get real intervals
+- The F1 live-timing archive, which returned 401 from the cloud sandbox, **works from this PC**: `fastf1.get_session(2021, 'Abu Dhabi', 'R').load(...)` fetched timing and race-control data into a scratch cache.
+- FastF1's timing stream (`GapToLeader`, `IntervalToPositionAhead`, `Position`; 22,892 samples for Abu Dhabi 2021) is also in the shipped offline cache (`_extended_timing_data`). `build_captures.py` now uses it for the 2021 races. Position, gap and interval samples are OBSERVED (provider FASTF1), and each lap takes the last sample at or before its end. The DERIVED per-lap reconstruction is kept only as a fallback.
+- Shortcut, documented in code: FastF1 has no public stream accessor, so this uses `fastf1._api.timing_data`. Re-check it on FastF1 upgrades.
+- `test_phase3_f1_scientific.py` hard-coded `E:\Caliberv2\data\fastf1_cache`, so it ran only in the main checkout on this one PC. It now resolves the repo-relative `data/fastf1_cache` (assertions unchanged) and passes in any checkout.
+- Counts after the rebuild: see the table under "Suite after Phase 2".
+
+### P2-11: Builder writes LF on Windows
+- `build_captures.py` wrote CRLF manifests on Windows, so a rebuild showed every tracked manifest as modified. It now passes `newline="\n"`.
+
+**2021 captures after P2-10** (`build_captures.py --offline`, from the shipped cache)
+
+| Capture | Before: OBSERVED / DERIVED | After: OBSERVED / DERIVED | POSITION_UPDATE before → after |
+|---|---|---|---|
+| f1-2021-abu-dhabi | 1,256 / 1,000 | **24,129 / 0** | 1,000 → 22,873 |
+| f1-2021-saudi-arabia | 1,205 / 845 | **19,724 / 0** | 845 → 18,519 |
+| f1-2021-belgium | 79 / 60 | **1,628 / 0** | 60 → 1,549 |
+
+Formation-lap samples before the first lap start are dropped, the same rule the OpenF1 path uses. My first build kept them and `test_built_captures_pass_provenance_validation` caught the negative `session_elapsed_ms`.
+
+**Interval coverage re-measured** (`python main/scripts/measure_interval_coverage.py`): real intervals make clean air knowable on the 2021 races, so many more laps qualify.
+
+| Capture | Laps (P2-04 → now) | Coverage | Median width |
+|---|---|---|---|
+| Abu Dhabi 2021 | 43 → **402** | 94.3% | 1.83 s |
+| Saudi Arabia 2021 | 30 → **237** | **88.2%** | 5.26 s |
+| others | unchanged | unchanged | unchanged |
+| **Pooled** | 2,372 → **2,938** | **93.9%** (was 94.2%) | |
+
+Saudi Arabia 2021 (two red flags, four VSCs) is the weakest race. Coverage stays below the nominal 95%, and that statement stands.
+
+### Suite after Phase 2
+| When | Command | Result |
+|---|---|---|
+| Handoff baseline (cloud, 3-broker Kafka, Flink stopped) | `python -m pytest -q -p no:cacheprovider` | 496 passed, 7 skipped, 0 failed |
+| After P2-06..P2-09 (this PC, same setup) | same | **518 passed, 6 skipped, 0 failed** (4 min 46 s) |
+| After P2-10 capture rebuild, on the committed state (`e228edf`) | same | **518 passed, 6 skipped, 0 failed** (3 min 54 s) |
+
+The six skips are all Flink-offline. The former FastF1 skip now runs and passes. Frontend `npx tsc -b`: clean.
+
+### Phase 2 open issues / decisions
+- **Decision for Jatin (SIA core):** when the freshness timeline degrades a decision, SIA records no witness. The "primary witness" then names whichever warning comes first in precedence, as in P2-09. Fixing it is a small stdlib-only change in `sia_core_v3/evaluator.py`, but it changes verdict hashes. Not done.
+- Interval coverage is 93.9% pooled and 88.2% on Saudi Arabia 2021: below nominal, and not an out-of-sample result.
+- No second independent origin for lap times. HEALTHY is reached under the contract's declared single-source assumptions, and `COMMON_CAUSE_EXPOSURE` stays visible on every verdict.
+
+### Phase 2 status (final)
+| Item | Status |
+|---|---|
+| CH-02/03, P-1, P-2 | Done (P2-01) |
+| CH-05, P-3 | Done (P2-02) |
+| CH-10 | Done (P2-03) |
+| CH-17 | Done (P2-04, re-measured in P2-10): 93.9% pooled on 2,938 laps; below nominal 95% |
+| CH-08, CH-09 | Done (P2-05) |
+| CH-19, P-4, P-5, P-6 | Done (P2-06) |
+| CH-20 | Done (P2-07) |
+| P-10, P-12 | Done (P2-08) |
+| CH-30, S-3, S-4 | Done (P2-09); S-5 verified as a legal conversion, not a defect |
+| FastF1 archive | Works locally; 2021 captures now carry real intervals (P2-10) |
+
+Commits: `e39793a` (CH-19/CH-20), `50c06c9` (P-10/P-12), `4899415` (CH-30), `e228edf` (2021 data), plus this log.
