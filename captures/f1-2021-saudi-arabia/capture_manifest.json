@@ -43,14 +43,13 @@
     ],
     "telemetry_period_s": 2.0
   },
-  "total_canonical_records": 67639,
+  "total_canonical_records": 85313,
   "interpretation_counts": {
-    "OBSERVED": 1205,
-    "SIMULATED": 65589,
-    "DERIVED": 845
+    "OBSERVED": 19724,
+    "SIMULATED": 65589
   },
   "provider_counts": {
-    "FASTF1": 2050,
+    "FASTF1": 19724,
     "CALIBRE_SIM": 65589
   },
   "event_type_counts": {
@@ -58,9 +57,9 @@
     "SESSION_STARTED": 1,
     "DRIVER_TELEMETRY": 65589,
     "TRACK_STATUS_GREEN": 7,
+    "POSITION_UPDATE": 18519,
     "WEATHER_OBSERVATION": 127,
     "LAP_COMPLETED": 845,
-    "POSITION_UPDATE": 845,
     "RACE_CONTROL_NOTICE": 59,
     "TRACK_STATUS_UPDATE": 7,
     "SAFETY_CAR_DEPLOYED": 1,

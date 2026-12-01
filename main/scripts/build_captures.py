@@ -9,7 +9,8 @@ What is real and what is simulated ("simulation-enriched replay of a real race")
 - OBSERVED (provider OPENF1 / FASTF1 / JOLPICA): lap times, sector times, lap start/end,
   positions, gaps/intervals (OpenF1), pit entry/exit and lane time, tyre compound and
   stints, race-control messages (SC/VSC/flags/stewards), weather, finishing status.
-- DERIVED: positions/gaps reconstructed per lap for FastF1 races (no interval stream).
+- FastF1 races: positions/gaps/intervals from the F1 timing stream (OBSERVED); only if that stream
+  is unavailable are gaps reconstructed per lap from lap-end times (DERIVED).
 - SIMULATED (provider CALIBRE_SIM): progress, speed, throttle, brake, gear, rpm and tyre
   surface temperature from pulse.simulator.channels, seeded and recorded in the manifest.
 
@@ -260,6 +261,43 @@ def load_openf1(f: Fetcher, race: Race) -> RaceData:
     )
 
 
+def _parse_ff1_gap(v: Any) -> float | None:
+    """'+1.234' -> 1.234; 'LAP 23' / '1 L' / '' (leader or lapped) -> None."""
+    s = str(v).strip()
+    try:
+        return float(s.lstrip("+")) if s and s[0] in "+0123456789" and "L" not in s.upper() else None
+    except ValueError:
+        return None
+
+
+def _fastf1_timing_stream(s: Any, at: Any) -> list[dict[str, Any]]:
+    """Position, gap to leader and interval samples from FastF1's timing stream, or [] if unavailable.
+
+    shortcut: uses the private `fastf1._api.timing_data` (FastF1 has no public stream accessor);
+    re-check it on FastF1 upgrades. Reads the same cached `_extended_timing_data` the laps come from.
+    """
+    try:
+        import fastf1._api as ff1_api
+
+        _, stream = ff1_api.timing_data(s.api_path)
+    except Exception as exc:  # stream missing from cache and archive unreachable: caller derives gaps
+        print(f"  FastF1 timing stream unavailable ({type(exc).__name__}); gaps will be DERIVED")
+        return []
+    out = []
+    for _, r in stream.iterrows():
+        t = at(r["Time"])
+        pos = int(r["Position"]) if r["Position"] == r["Position"] else None
+        if t is None or pos is None:
+            continue
+        leader = pos == 1
+        out.append({"time": t, "driver": int(r["Driver"]), "position": pos,
+                    "gap": 0.0 if leader else _parse_ff1_gap(r["GapToLeader"]),
+                    "interval": 0.0 if leader else _parse_ff1_gap(r["IntervalToPositionAhead"]),
+                    "interpretation": "OBSERVED"})
+    out.sort(key=lambda p: p["time"])
+    return out
+
+
 def load_fastf1(race: Race) -> RaceData:
     import fastf1  # script-only dependency (pip install fastf1)
 
@@ -346,16 +384,30 @@ def load_fastf1(race: Race) -> RaceData:
                 pits.append({"driver": dn, "lap": a.lap, "in": a.pit_in, "out": b.pit_out,
                              "lane_s": round((b.pit_out - a.pit_in).total_seconds(), 3), "stop_s": None})
 
-    # FastF1 has no interval stream in this cache: reconstruct gaps per lap from lap-end times (DERIVED).
-    leader_end: dict[int, datetime] = {}
-    for lp in laps:
-        if lp.lap not in leader_end or lp.end < leader_end[lp.lap]:
-            leader_end[lp.lap] = lp.end
-    positions = []
-    for lp in laps:
-        lp.gap = round((lp.end - leader_end[lp.lap]).total_seconds(), 3)
-        positions.append({"time": lp.end, "driver": lp.driver, "position": lp.position, "gap": lp.gap,
-                          "interval": None, "interpretation": "DERIVED"})
+    race_start = min(lp.start for lp in laps if lp.lap == 1)
+    # Same rule as the OpenF1 path: samples before the start (formation lap) are not race evidence.
+    positions = [p for p in _fastf1_timing_stream(s, at) if p["time"] >= race_start]
+    if positions:
+        # Real gap/interval stream from the F1 timing archive (OBSERVED): each lap takes the last sample
+        # at or before its end.
+        by_drv: dict[int, list[dict[str, Any]]] = {}
+        for p in positions:
+            by_drv.setdefault(p["driver"], []).append(p)
+        for lp in laps:
+            seq = by_drv.get(lp.driver, [])
+            i = bisect.bisect_right([p["time"] for p in seq], lp.end) - 1
+            if i >= 0:
+                lp.gap, lp.interval = seq[i]["gap"], seq[i]["interval"]
+    else:
+        # No stream available: reconstruct gaps per lap from lap-end times (DERIVED).
+        leader_end: dict[int, datetime] = {}
+        for lp in laps:
+            if lp.lap not in leader_end or lp.end < leader_end[lp.lap]:
+                leader_end[lp.lap] = lp.end
+        for lp in laps:
+            lp.gap = round((lp.end - leader_end[lp.lap]).total_seconds(), 3)
+            positions.append({"time": lp.end, "driver": lp.driver, "position": lp.position, "gap": lp.gap,
+                              "interval": None, "interpretation": "DERIVED"})
 
     rc = []
     for _, m in s.race_control_messages.iterrows():
@@ -560,15 +612,16 @@ def write_capture(race: Race, envs: list[dict[str, Any]], manifest: dict[str, An
     out.mkdir(parents=True, exist_ok=True)
     for stale in ("laps.json", "pit_stops.json", "race_control_log.json", "telemetry_status.json", "weather.json"):
         (out / stale).unlink(missing_ok=True)  # legacy side files from the old synthetic capture
-    with open(out / "envelopes.jsonl", "w", encoding="utf-8") as fh:
+    # newline="\n": byte-identical output on Windows too (tracked manifests must not flip to CRLF).
+    with open(out / "envelopes.jsonl", "w", encoding="utf-8", newline="\n") as fh:
         for e in envs:
             fh.write(json.dumps(e, separators=(",", ":")) + "\n")
-    (out / "capture_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    (out / "capture_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
     entries = next(e["payload"]["entries"] for e in envs if e["event_type"] == "SESSION_ENTRY_LIST")
-    (out / "entry_list.json").write_text(json.dumps(entries, indent=2) + "\n", encoding="utf-8")
+    (out / "entry_list.json").write_text(json.dumps(entries, indent=2) + "\n", encoding="utf-8", newline="\n")
     info = {k: manifest[k] for k in ("session_id", "session_name", "circuit_id", "total_laps", "duration_seconds")}
     info.update({"meeting_id": race.capture_id, "total_drivers": len(entries), "source": "SIMULATION_ENRICHED_REPLAY"})
-    (out / "session_info.json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
+    (out / "session_info.json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def main() -> int:
