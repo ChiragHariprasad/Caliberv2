@@ -132,8 +132,8 @@ class FlinkClient:
         import tempfile
         import os
 
-        # 1. Write SQL to local temporary file
-        with tempfile.NamedTemporaryFile("w", suffix=".sql", delete=False) as f:
+        # 1. Write SQL to local temporary file (LF line endings on every OS)
+        with tempfile.NamedTemporaryFile("w", suffix=".sql", delete=False, encoding="utf-8", newline="\n") as f:
             f.write(sql_script_content)
             tmp_local_path = f.name
 
@@ -151,8 +151,13 @@ class FlinkClient:
                 "docker", "exec", self.container_name,
                 "/opt/flink/bin/sql-client.sh", "-f", container_path
             ]
-            res = subprocess.run(exec_cmd, check=True, capture_output=True, text=True)
+            res = subprocess.run(exec_cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
             output = res.stdout + res.stderr
+            # sql-client reports a failed statement as an "[ERROR]" line and may still exit 0;
+            # surface it instead of the misleading "failed to capture Job ID".
+            errors = [ln for ln in output.splitlines() if "[ERROR]" in ln]
+            if res.returncode != 0 or errors:
+                raise RuntimeError(f"Flink SQL submission failed (exit {res.returncode}): {errors[:5] or output[-2000:]}")
 
             # 5. Extract Job ID from output or by diffing active jobs
             job_id = None
@@ -161,14 +166,15 @@ class FlinkClient:
                     job_id = line.split("Job ID:")[1].strip()
                     break
 
-            if not job_id:
-                # Diff jobs list to find newly created job
-                time.sleep(1.0)
-                new_jobs = self.list_jobs()
-                for j in new_jobs:
-                    if j["jid"] not in existing_job_ids:
+            # The job can take a moment to appear in the REST overview after sql-client returns.
+            deadline = time.time() + 15.0
+            while not job_id and time.time() < deadline:
+                for j in self.list_jobs():
+                    if j["jid"] not in existing_job_ids and (not job_name or j.get("name") == job_name):
                         job_id = j["jid"]
                         break
+                if not job_id:
+                    time.sleep(0.5)
 
             if not job_id:
                 raise RuntimeError(f"Flink SQL submission completed but failed to capture Job ID. Output: {output}")

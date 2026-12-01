@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from fastapi.responses import StreamingResponse
+from fastapi.responses import PlainTextResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 from pulse.api.security import require_control_api_key
@@ -49,9 +49,17 @@ class LiveStartPayload(BaseModel):
 
 
 @api_router.get("/health")
-async def get_health() -> dict[str, Any]    :
+async def get_health() -> dict[str, Any]:
     store = get_state_store()
     return store.get_health()
+
+
+@api_router.get("/metrics", response_class=PlainTextResponse)
+async def get_prometheus_metrics() -> str:
+    """Prometheus text format: consumer lag, per-stage latency, DLQ, gaps, SIA decision states (CH-27)."""
+    from pulse.metrics import get_metrics
+
+    return get_metrics().render()
 
 
 @api_router.get("/session")

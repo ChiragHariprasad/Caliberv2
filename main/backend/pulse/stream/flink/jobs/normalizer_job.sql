@@ -1,352 +1,84 @@
+-- PULSE canonical normalizer (Flink SQL). TEMPLATE: rendered by pulse/stream/flink/manager.py.
+-- {{...}} placeholders come from pulse.routing, the same table the Python fallback normalizer uses,
+-- so routing and race-state semantics cannot drift between the two (P-11).
+--
+-- What it does (K5):
+--   1. reads every raw topic as one stream, with event-time watermarks on the record timestamp,
+--      which the producer sets to the run's event clock (ReplayController._run_clock_ms);
+--   2. keeps a versioned race-state table per (run, session): GREEN / VSC / SC / RED / ... from
+--      race-control events;
+--   3. event-time temporal join: stamps each event with the race state valid AT ITS EVENT TIME;
+--   4. routes it to its canonical topic, keyed `session:driver` exactly as the producer keyed it,
+--      with the stamp in the `race_state` Kafka header.
+-- Repeated records (e.g. replay of a checkpoint after a restart) keep their stream_seq and are
+-- dropped by the consumer's sequence tracker; there is no exactly-once machinery (D7).
+
 SET 'execution.runtime-mode' = 'streaming';
-SET 'pipeline.name' = 'pulse-canonical-normalizer-v3';
-SET 'execution.checkpointing.interval' = '5000';
-SET 'table.exec.state.ttl' = '300000 ms';
+SET 'pipeline.name' = '{{JOB_NAME}}';
+SET 'table.local-time-zone' = 'UTC';
+SET 'table.exec.source.idle-timeout' = '2 s';
+SET 'execution.checkpointing.interval' = '10 s';
 
--- ============================================================
--- 1. RACE CONTROL & SESSION STATUS -> pulse.norm.race_events.v1
--- ============================================================
-CREATE TABLE kafka_raw_race_control (
+CREATE TABLE raw_events (
     raw_payload STRING,
-    kafka_ts TIMESTAMP_LTZ(3) METADATA FROM 'timestamp' VIRTUAL,
-    proc_time AS PROCTIME(),
-    WATERMARK FOR kafka_ts AS kafka_ts - INTERVAL '2' SECOND
+    -- Event time. The producer sets each record's Kafka timestamp (CreateTime) to the event's run
+    -- clock (time.replay_clock_ms: event_time_utc + a per-run offset, 0 for live data), so this is
+    -- event time, not broker time. (A watermark over JSON_VALUE hits a Flink 1.18 codegen bug:
+    -- "Cannot determine simple type name org".)
+    event_ts TIMESTAMP_LTZ(3) METADATA FROM 'timestamp',
+    WATERMARK FOR event_ts AS event_ts - INTERVAL '1' SECOND
 ) WITH (
     'connector' = 'kafka',
-    'topic' = 'pulse.raw.race_control.v1',
-    'properties.bootstrap.servers' = 'kafka-1:29092,kafka-2:29092,kafka-3:29092',
-    'properties.group.id' = 'pulse-flink-race-control-v2',
-    'scan.startup.mode' = 'earliest-offset',
+    'topic' = '{{RAW_TOPICS}}',
+    'properties.bootstrap.servers' = '{{BOOTSTRAP}}',
+    'properties.group.id' = 'pulse-flink-normalizer-v4',
+    'scan.startup.mode' = 'group-offsets',
+    'properties.auto.offset.reset' = 'latest',
     'format' = 'raw'
 );
 
-CREATE TABLE kafka_norm_race_events (
-    event_id STRING,
-    raw_payload STRING,
-    PRIMARY KEY (event_id) NOT ENFORCED
-) WITH (
-    'connector' = 'upsert-kafka',
-    'topic' = 'pulse.norm.race_events.v1',
-    'properties.bootstrap.servers' = 'kafka-1:29092,kafka-2:29092,kafka-3:29092',
-    'key.format' = 'raw',
-    'value.format' = 'raw',
-    'value.fields-include' = 'EXCEPT_KEY'
-);
+CREATE VIEW events AS
+SELECT
+    raw_payload,
+    event_ts,
+    UPPER(JSON_VALUE(raw_payload, '$.event_type')) AS event_type,
+    JSON_VALUE(raw_payload, '$.run.run_id') || '|' || JSON_VALUE(raw_payload, '$.run.session_instance_id') AS run_key,
+    -- the producer's key (pulse.routing.event_key): session:driver, session:segment, or session
+    CASE
+        WHEN JSON_VALUE(raw_payload, '$.subject.driver_number') IS NOT NULL
+            THEN JSON_VALUE(raw_payload, '$.run.session_instance_id') || ':' || JSON_VALUE(raw_payload, '$.subject.driver_number')
+        WHEN JSON_VALUE(raw_payload, '$.subject.segment_id') IS NOT NULL
+            THEN JSON_VALUE(raw_payload, '$.run.session_instance_id') || ':' || JSON_VALUE(raw_payload, '$.subject.segment_id')
+        ELSE JSON_VALUE(raw_payload, '$.run.session_instance_id')
+    END AS k
+FROM raw_events
+WHERE JSON_VALUE(raw_payload, '$.event_id') IS NOT NULL AND JSON_VALUE(raw_payload, '$.event_type') IS NOT NULL;
 
--- ============================================================
--- 2. TRACK STATUS & WEATHER -> pulse.norm.track_segments.v1
--- ============================================================
-CREATE TABLE kafka_raw_track_status (
-    raw_payload STRING,
-    kafka_ts TIMESTAMP_LTZ(3) METADATA FROM 'timestamp' VIRTUAL,
-    proc_time AS PROCTIME(),
-    WATERMARK FOR kafka_ts AS kafka_ts - INTERVAL '2' SECOND
-) WITH (
-    'connector' = 'kafka',
-    'topic' = 'pulse.raw.track_status.v1',
-    'properties.bootstrap.servers' = 'kafka-1:29092,kafka-2:29092,kafka-3:29092',
-    'properties.group.id' = 'pulse-flink-track-status-v2',
-    'scan.startup.mode' = 'earliest-offset',
-    'format' = 'raw'
-);
+CREATE VIEW race_state_changes AS
+SELECT run_key, race_state, event_ts FROM (
+    SELECT run_key, event_ts, {{STATE_CASE}} AS race_state FROM events
+) WHERE race_state IS NOT NULL;
 
-CREATE TABLE kafka_raw_weather (
-    raw_payload STRING,
-    kafka_ts TIMESTAMP_LTZ(3) METADATA FROM 'timestamp' VIRTUAL,
-    proc_time AS PROCTIME(),
-    WATERMARK FOR kafka_ts AS kafka_ts - INTERVAL '2' SECOND
-) WITH (
-    'connector' = 'kafka',
-    'topic' = 'pulse.raw.weather.v1',
-    'properties.bootstrap.servers' = 'kafka-1:29092,kafka-2:29092,kafka-3:29092',
-    'properties.group.id' = 'pulse-flink-weather-v2',
-    'scan.startup.mode' = 'earliest-offset',
-    'format' = 'raw'
-);
+-- Versioned view: the latest state per (run, session), versioned by event time.
+CREATE VIEW race_state_versioned AS
+SELECT run_key, race_state, event_ts FROM (
+    SELECT *, ROW_NUMBER() OVER (PARTITION BY run_key ORDER BY event_ts DESC) AS rn
+    FROM race_state_changes
+) WHERE rn = 1;
 
-CREATE TABLE kafka_norm_track_segments (
-    event_id STRING,
-    raw_payload STRING,
-    PRIMARY KEY (event_id) NOT ENFORCED
-) WITH (
-    'connector' = 'upsert-kafka',
-    'topic' = 'pulse.norm.track_segments.v1',
-    'properties.bootstrap.servers' = 'kafka-1:29092,kafka-2:29092,kafka-3:29092',
-    'key.format' = 'raw',
-    'value.format' = 'raw',
-    'value.fields-include' = 'EXCEPT_KEY'
-);
+CREATE VIEW stamped AS
+SELECT
+    e.k,
+    e.raw_payload,
+    MAP['race_state', ENCODE(COALESCE(s.race_state, 'UNKNOWN'), 'UTF-8')] AS headers,
+    {{ROUTE_CASE}} AS target
+FROM events AS e
+LEFT JOIN race_state_versioned FOR SYSTEM_TIME AS OF e.event_ts AS s
+ON e.run_key = s.run_key;
 
--- ============================================================
--- 3. TIMING LAPS -> pulse.norm.driver_laps.v1
--- ============================================================
-CREATE TABLE kafka_raw_timing_laps (
-    raw_payload STRING,
-    kafka_ts TIMESTAMP_LTZ(3) METADATA FROM 'timestamp' VIRTUAL,
-    proc_time AS PROCTIME(),
-    WATERMARK FOR kafka_ts AS kafka_ts - INTERVAL '2' SECOND
-) WITH (
-    'connector' = 'kafka',
-    'topic' = 'pulse.raw.timing.laps.v1',
-    'properties.bootstrap.servers' = 'kafka-1:29092,kafka-2:29092,kafka-3:29092',
-    'properties.group.id' = 'pulse-flink-timing-laps-v2',
-    'scan.startup.mode' = 'earliest-offset',
-    'format' = 'raw'
-);
+{{SINK_TABLES}}
 
-CREATE TABLE kafka_norm_driver_laps (
-    event_id STRING,
-    raw_payload STRING,
-    PRIMARY KEY (event_id) NOT ENFORCED
-) WITH (
-    'connector' = 'upsert-kafka',
-    'topic' = 'pulse.norm.driver_laps.v1',
-    'properties.bootstrap.servers' = 'kafka-1:29092,kafka-2:29092,kafka-3:29092',
-    'key.format' = 'raw',
-    'value.format' = 'raw',
-    'value.fields-include' = 'EXCEPT_KEY'
-);
-
--- ============================================================
--- 4. POSITIONS & TELEMETRY -> pulse.norm.driver_state.v1
--- ============================================================
-CREATE TABLE kafka_raw_timing_positions (
-    raw_payload STRING,
-    kafka_ts TIMESTAMP_LTZ(3) METADATA FROM 'timestamp' VIRTUAL,
-    proc_time AS PROCTIME(),
-    WATERMARK FOR kafka_ts AS kafka_ts - INTERVAL '2' SECOND
-) WITH (
-    'connector' = 'kafka',
-    'topic' = 'pulse.raw.timing.positions.v1',
-    'properties.bootstrap.servers' = 'kafka-1:29092,kafka-2:29092,kafka-3:29092',
-    'properties.group.id' = 'pulse-flink-positions-v2',
-    'scan.startup.mode' = 'earliest-offset',
-    'format' = 'raw'
-);
-
-CREATE TABLE kafka_raw_telemetry_car (
-    raw_payload STRING,
-    kafka_ts TIMESTAMP_LTZ(3) METADATA FROM 'timestamp' VIRTUAL,
-    proc_time AS PROCTIME(),
-    WATERMARK FOR kafka_ts AS kafka_ts - INTERVAL '2' SECOND
-) WITH (
-    'connector' = 'kafka',
-    'topic' = 'pulse.raw.telemetry.car.v1',
-    'properties.bootstrap.servers' = 'kafka-1:29092,kafka-2:29092,kafka-3:29092',
-    'properties.group.id' = 'pulse-flink-telemetry-car-v3',
-    'scan.startup.mode' = 'earliest-offset',
-    'format' = 'raw'
-);
-
-CREATE TABLE kafka_raw_session_status (
-    raw_payload STRING,
-    kafka_ts TIMESTAMP_LTZ(3) METADATA FROM 'timestamp' VIRTUAL,
-    proc_time AS PROCTIME(),
-    WATERMARK FOR kafka_ts AS kafka_ts - INTERVAL '2' SECOND
-) WITH (
-    'connector' = 'kafka',
-    'topic' = 'pulse.raw.session_status.v1',
-    'properties.bootstrap.servers' = 'kafka-1:29092,kafka-2:29092,kafka-3:29092',
-    'properties.group.id' = 'pulse-flink-session-status-v3',
-    'scan.startup.mode' = 'earliest-offset',
-    'format' = 'raw'
-);
-
-CREATE TABLE kafka_norm_driver_state (
-    event_id STRING,
-    raw_payload STRING,
-    PRIMARY KEY (event_id) NOT ENFORCED
-) WITH (
-    'connector' = 'upsert-kafka',
-    'topic' = 'pulse.norm.driver_state.v1',
-    'properties.bootstrap.servers' = 'kafka-1:29092,kafka-2:29092,kafka-3:29092',
-    'key.format' = 'raw',
-    'value.format' = 'raw',
-    'value.fields-include' = 'EXCEPT_KEY'
-);
-
--- ============================================================
--- 5. TYRES & PIT EVENTS -> pulse.norm.tyre_stints.v1
--- ============================================================
-CREATE TABLE kafka_raw_tyres_stints (
-    raw_payload STRING,
-    kafka_ts TIMESTAMP_LTZ(3) METADATA FROM 'timestamp' VIRTUAL,
-    proc_time AS PROCTIME(),
-    WATERMARK FOR kafka_ts AS kafka_ts - INTERVAL '2' SECOND
-) WITH (
-    'connector' = 'kafka',
-    'topic' = 'pulse.raw.tyres.stints.v1',
-    'properties.bootstrap.servers' = 'kafka-1:29092,kafka-2:29092,kafka-3:29092',
-    'properties.group.id' = 'pulse-flink-tyres-v2',
-    'scan.startup.mode' = 'earliest-offset',
-    'format' = 'raw'
-);
-
-CREATE TABLE kafka_raw_pit_events (
-    raw_payload STRING,
-    kafka_ts TIMESTAMP_LTZ(3) METADATA FROM 'timestamp' VIRTUAL,
-    proc_time AS PROCTIME(),
-    WATERMARK FOR kafka_ts AS kafka_ts - INTERVAL '2' SECOND
-) WITH (
-    'connector' = 'kafka',
-    'topic' = 'pulse.raw.pit.events.v1',
-    'properties.bootstrap.servers' = 'kafka-1:29092,kafka-2:29092,kafka-3:29092',
-    'properties.group.id' = 'pulse-flink-pit-events-v2',
-    'scan.startup.mode' = 'earliest-offset',
-    'format' = 'raw'
-);
-
-CREATE TABLE kafka_norm_tyre_stints (
-    event_id STRING,
-    raw_payload STRING,
-    PRIMARY KEY (event_id) NOT ENFORCED
-) WITH (
-    'connector' = 'upsert-kafka',
-    'topic' = 'pulse.norm.tyre_stints.v1',
-    'properties.bootstrap.servers' = 'kafka-1:29092,kafka-2:29092,kafka-3:29092',
-    'key.format' = 'raw',
-    'value.format' = 'raw',
-    'value.fields-include' = 'EXCEPT_KEY'
-);
-
--- ============================================================
--- UNIFIED EXECUTION STATEMENT SET
--- First-row append-only deduplication by event_id
--- ============================================================
 EXECUTE STATEMENT SET
 BEGIN
-    INSERT INTO kafka_norm_race_events
-    SELECT event_id, raw_payload
-    FROM (
-        SELECT event_id, raw_payload,
-               ROW_NUMBER() OVER (PARTITION BY event_id ORDER BY proc_time ASC) AS row_num
-        FROM (
-            SELECT JSON_VALUE(raw_payload, '$.event_id') AS event_id,
-                   JSON_VALUE(raw_payload, '$.event_type') AS event_type,
-                   raw_payload,
-                   proc_time
-            FROM kafka_raw_race_control
-        )
-        WHERE event_id IS NOT NULL AND event_type IS NOT NULL
-    ) WHERE row_num = 1;
-
-    INSERT INTO kafka_norm_track_segments
-    SELECT event_id, raw_payload
-    FROM (
-        SELECT event_id, raw_payload,
-               ROW_NUMBER() OVER (PARTITION BY event_id ORDER BY proc_time ASC) AS row_num
-        FROM (
-            SELECT JSON_VALUE(raw_payload, '$.event_id') AS event_id,
-                   JSON_VALUE(raw_payload, '$.event_type') AS event_type,
-                   raw_payload,
-                   proc_time
-            FROM kafka_raw_track_status
-        )
-        WHERE event_id IS NOT NULL AND event_type IS NOT NULL
-    ) WHERE row_num = 1;
-
-    INSERT INTO kafka_norm_track_segments
-    SELECT event_id, raw_payload
-    FROM (
-        SELECT event_id, raw_payload,
-               ROW_NUMBER() OVER (PARTITION BY event_id ORDER BY proc_time ASC) AS row_num
-        FROM (
-            SELECT JSON_VALUE(raw_payload, '$.event_id') AS event_id,
-                   JSON_VALUE(raw_payload, '$.event_type') AS event_type,
-                   raw_payload,
-                   proc_time
-            FROM kafka_raw_weather
-        )
-        WHERE event_id IS NOT NULL AND event_type IS NOT NULL
-    ) WHERE row_num = 1;
-
-    INSERT INTO kafka_norm_driver_laps
-    SELECT event_id, raw_payload
-    FROM (
-        SELECT event_id, raw_payload,
-               ROW_NUMBER() OVER (PARTITION BY event_id ORDER BY proc_time ASC) AS row_num
-        FROM (
-            SELECT JSON_VALUE(raw_payload, '$.event_id') AS event_id,
-                   JSON_VALUE(raw_payload, '$.event_type') AS event_type,
-                   raw_payload,
-                   proc_time
-            FROM kafka_raw_timing_laps
-        )
-        WHERE event_id IS NOT NULL AND event_type IS NOT NULL
-    ) WHERE row_num = 1;
-
-    INSERT INTO kafka_norm_driver_state
-    SELECT event_id, raw_payload
-    FROM (
-        SELECT event_id, raw_payload,
-               ROW_NUMBER() OVER (PARTITION BY event_id ORDER BY proc_time ASC) AS row_num
-        FROM (
-            SELECT JSON_VALUE(raw_payload, '$.event_id') AS event_id,
-                   JSON_VALUE(raw_payload, '$.event_type') AS event_type,
-                   raw_payload,
-                   proc_time
-            FROM kafka_raw_timing_positions
-        )
-        WHERE event_id IS NOT NULL AND event_type IS NOT NULL
-    ) WHERE row_num = 1;
-
-    INSERT INTO kafka_norm_tyre_stints
-    SELECT event_id, raw_payload
-    FROM (
-        SELECT event_id, raw_payload,
-               ROW_NUMBER() OVER (PARTITION BY event_id ORDER BY proc_time ASC) AS row_num
-        FROM (
-            SELECT JSON_VALUE(raw_payload, '$.event_id') AS event_id,
-                   JSON_VALUE(raw_payload, '$.event_type') AS event_type,
-                   raw_payload,
-                   proc_time
-            FROM kafka_raw_tyres_stints
-        )
-        WHERE event_id IS NOT NULL AND event_type IS NOT NULL
-    ) WHERE row_num = 1;
-
-    INSERT INTO kafka_norm_tyre_stints
-    SELECT event_id, raw_payload
-    FROM (
-        SELECT event_id, raw_payload,
-               ROW_NUMBER() OVER (PARTITION BY event_id ORDER BY proc_time ASC) AS row_num
-        FROM (
-            SELECT JSON_VALUE(raw_payload, '$.event_id') AS event_id,
-                   JSON_VALUE(raw_payload, '$.event_type') AS event_type,
-                   raw_payload,
-                   proc_time
-            FROM kafka_raw_pit_events
-        )
-        WHERE event_id IS NOT NULL AND event_type IS NOT NULL
-    ) WHERE row_num = 1;
-
-    INSERT INTO kafka_norm_driver_state
-    SELECT event_id, raw_payload
-    FROM (
-        SELECT event_id, raw_payload,
-               ROW_NUMBER() OVER (PARTITION BY event_id ORDER BY proc_time ASC) AS row_num
-        FROM (
-            SELECT JSON_VALUE(raw_payload, '$.event_id') AS event_id,
-                   JSON_VALUE(raw_payload, '$.event_type') AS event_type,
-                   raw_payload,
-                   proc_time
-            FROM kafka_raw_telemetry_car
-        )
-        WHERE event_id IS NOT NULL AND event_type IS NOT NULL
-    ) WHERE row_num = 1;
-
-    INSERT INTO kafka_norm_race_events
-    SELECT event_id, raw_payload
-    FROM (
-        SELECT event_id, raw_payload,
-               ROW_NUMBER() OVER (PARTITION BY event_id ORDER BY proc_time ASC) AS row_num
-        FROM (
-            SELECT JSON_VALUE(raw_payload, '$.event_id') AS event_id,
-                   JSON_VALUE(raw_payload, '$.event_type') AS event_type,
-                   raw_payload,
-                   proc_time
-            FROM kafka_raw_session_status
-        )
-        WHERE event_id IS NOT NULL AND event_type IS NOT NULL
-    ) WHERE row_num = 1;
+{{INSERTS}}
 END;

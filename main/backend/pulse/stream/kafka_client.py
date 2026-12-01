@@ -1,4 +1,4 @@
-"""Unified async Kafka transport backed by calibre kafka_io (`RF=3`, `MIN_ISR=2`, `DriverSlots`)."""
+"""Async Kafka transport for the PULSE runtime (at-most-once with gap detection; see kafka_io)."""
 
 from __future__ import annotations
 
@@ -6,25 +6,23 @@ import asyncio
 import json
 import logging
 import threading
-import time
 from datetime import datetime
 from typing import Any
 
 from aiokafka import AIOKafkaConsumer
-from confluent_kafka import KafkaError
 from confluent_kafka.admin import AdminClient
 from pydantic import BaseModel
 
 from pulse.config import get_settings
 from pulse.stream.kafka_io import (
-    CalibreProducer,
-    DriverSlots,
+    AsyncProducer,
     build_topic_catalogue,
-    driver_partition,
-    ensure_topics as ensure_catalogue_topics,
-    get_driver_slots,
+    ensure_topics,
+    latest_record_timestamp_ms,
+    replication_for,
+    require_topics,
 )
-from pulse.topics import ALL_TOPICS
+from pulse.topics import DLQ_TOPIC, RAW_TOPIC
 
 logger = logging.getLogger("pulse.kafka")
 
@@ -37,213 +35,129 @@ def json_serializer(obj: Any) -> str:
     raise TypeError(f"Type {type(obj)} not serializable")
 
 
-def _infer_driver_id(key: str | bytes | None, value: Any) -> Any:
+def _encode(value: Any) -> bytes:
+    if isinstance(value, (bytes, bytearray)):
+        return bytes(value)
     if isinstance(value, BaseModel):
-        subj = getattr(value, "subject", None)
-        dn = getattr(subj, "driver_number", None) if subj is not None else None
-        if dn is not None:
-            return dn
-    elif isinstance(value, dict):
-        subj = value.get("subject")
-        if isinstance(subj, dict) and subj.get("driver_number") is not None:
-            return subj["driver_number"]
-        if value.get("driver_number") is not None:
-            return value["driver_number"]
-    if key is not None:
-        key_str = key.decode("utf-8", errors="ignore") if isinstance(key, (bytes, bytearray)) else str(key)
-        if ":" in key_str:
-            suffix = key_str.rsplit(":", 1)[-1]
-            if suffix.isdigit():
-                return int(suffix)
-        elif key_str.isdigit():
-            return int(key_str)
-    return None
+        return value.model_dump_json().encode("utf-8")
+    if isinstance(value, dict):
+        return json.dumps(value, default=json_serializer).encode("utf-8")
+    return json.dumps({"data": value}, default=json_serializer).encode("utf-8")
 
 
 class KafkaBroker:
-    """
-    Production Kafka broker transport consolidating async runtime callers onto kafka_io:
-    - Idempotent librdkafka producer (`acks=all`, `enable.idempotence=True`, `gzip`)
-    - Topic catalogue enforcement (`RF=3`, `min.insync.replicas=2`, `driver_partitions=11`)
-    - Hybrid key + deterministic DriverSlots partitioning on multi-partition streams
-    - Read-committed consumers with partition-assignment readiness synchronization
+    """Kafka transport: creates and requires the topic catalogue, produces without waiting for acks.
+
+    - Topics: every topic in `pulse.topics`, created on start; start fails if one is missing (CH-04).
+    - Producer: idempotent, asynchronous, bounded in-flight window (CH-12/K3); the key alone
+      (`session:driver`) decides the partition via murmur2, as in Flink's sink (CH-11/K4).
+    - Consumers: plain group consumers (no transactions); offsets are committed by the caller
+      before processing (at-most-once, D7).
     """
 
     def __init__(self, bootstrap_servers: str | None = None) -> None:
         settings = get_settings()
         self.bootstrap_servers = bootstrap_servers or settings.kafka_bootstrap_servers
         self.driver_partitions = settings.driver_partitions
-        self.slots: DriverSlots = get_driver_slots()
-        self._producer: CalibreProducer | None = None
+        self._producer: AsyncProducer | None = None
         self._admin: AdminClient | None = None
         self._is_connected = False
         self._consumers: list[AIOKafkaConsumer] = []
         self._poll_stop: threading.Event | None = None
         self._poll_thread: threading.Thread | None = None
+        self.n_brokers = 0
+        self.dlq_count = 0
+        self.clock_floor_ms = 0  # newest raw-record timestamp at start; new replay runs start after it
 
     @property
     def is_connected(self) -> bool:
         return self._is_connected
 
+    @property
+    def producer(self) -> AsyncProducer | None:
+        return self._producer
+
     def _start_poller(self) -> None:
-        if self._poll_thread is not None and self._poll_thread.is_alive():
-            return
         stop_ev = threading.Event()
         self._poll_stop = stop_ev
 
-        def _poll_loop() -> None:
+        def _poll_loop() -> None:  # serves delivery callbacks while the event loop is busy
             while not stop_ev.is_set():
                 prod = self._producer
-                if prod is not None:
-                    try:
-                        prod._p.poll(0.05)
-                    except Exception:
-                        pass
-                else:
-                    time.sleep(0.05)
+                if prod is None:
+                    stop_ev.wait(0.05)
+                    continue
+                try:
+                    prod.poll(0.05)
+                except Exception as e:  # a poll error must not kill the poller; it is logged
+                    logger.warning("Kafka producer poll failed: %s", e)
 
-        t = threading.Thread(target=_poll_loop, name="pulse-kafka-poller", daemon=True)
-        t.start()
-        self._poll_thread = t
+        self._poll_thread = threading.Thread(target=_poll_loop, name="pulse-kafka-poller", daemon=True)
+        self._poll_thread.start()
 
     def _stop_poller(self) -> None:
         if self._poll_stop is not None:
             self._poll_stop.set()
         if self._poll_thread is not None and self._poll_thread.is_alive():
             self._poll_thread.join(timeout=2.0)
-        self._poll_stop = None
-        self._poll_thread = None
+        self._poll_stop = self._poll_thread = None
 
     async def start(self) -> None:
-        try:
-            logger.info("Connecting to Kafka KRaft cluster at %s (kafka_io backbone)...", self.bootstrap_servers)
-            self._admin = AdminClient({"bootstrap.servers": self.bootstrap_servers})
-            md = await asyncio.to_thread(self._admin.list_topics, None, 10)
-            if not md.brokers:
-                raise RuntimeError(f"No Kafka brokers returned from {self.bootstrap_servers}")
-
-            await self.ensure_topics()
-            self._producer = CalibreProducer(
-                bootstrap_servers=self.bootstrap_servers,
-                linger_ms=5,
-                compression_type="gzip",
-            )
-            self._start_poller()
-            self._is_connected = True
-            logger.info(
-                "Kafka producer connected (%d brokers, RF=3/MIN_ISR=2, driver_partitions=%d).",
-                len(md.brokers),
-                self.driver_partitions,
-            )
-        except Exception as e:
-            logger.error("Failed to start Kafka transport: %s", e)
-            self._is_connected = False
-            raise
+        logger.info("Connecting to Kafka at %s ...", self.bootstrap_servers)
+        self._admin = AdminClient({"bootstrap.servers": self.bootstrap_servers})
+        md = await asyncio.to_thread(self._admin.list_topics, None, 10)
+        if not md.brokers:
+            raise RuntimeError(f"No Kafka brokers returned from {self.bootstrap_servers}")
+        self.n_brokers = len(md.brokers)
+        await self.ensure_topics()
+        self.clock_floor_ms = await asyncio.to_thread(
+            latest_record_timestamp_ms, self.bootstrap_servers, [RAW_TOPIC])
+        self._producer = AsyncProducer(self.bootstrap_servers)
+        self._start_poller()
+        self._is_connected = True
+        rf, isr = replication_for(self.n_brokers)
+        logger.info("Kafka connected: %d broker(s), RF=%d, min ISR=%d, driver partitions=%d.",
+                    self.n_brokers, rf, isr, self.driver_partitions)
 
     async def ensure_topics(self) -> None:
-        if not self._admin:
-            return
-        try:
-            catalogue = build_topic_catalogue(driver_partitions=self.driver_partitions)
-            present = {spec.name for spec in catalogue}
-            # Ensure any runtime topic in ALL_TOPICS not in catalogue gets registered safely too
-            from pulse.stream.kafka_io import DAY_MS, TopicSpec
-            for t in ALL_TOPICS:
-                if t not in present:
-                    catalogue.append(TopicSpec(t, 1, 7 * DAY_MS))
-            await asyncio.to_thread(ensure_catalogue_topics, self._admin, catalogue)
-        except Exception as e:
-            logger.warning("Error checking or creating Kafka topics: %s", e)
+        """Create the catalogue's missing topics, then fail if any is still missing (CH-04/K11)."""
+        if self._admin is None:  # `not admin` is always True: AdminClient defines __len__
+            raise RuntimeError("Kafka admin client not initialised; call start()")
+        catalogue = build_topic_catalogue(self.driver_partitions)
+        await asyncio.to_thread(ensure_topics, self._admin, catalogue)
+        await asyncio.to_thread(require_topics, self._admin, catalogue)
 
-    async def publish(
-        self,
-        topic: str,
-        key: str,
-        value: Any,
-        driver_id: Any = None,
-        headers: dict[str, Any] | None = None,
-    ) -> None:
+    async def publish(self, topic: str, key: str, value: Any, headers: dict[str, Any] | None = None) -> None:
+        """Enqueue one record; returns without waiting for the broker (delivery failures are counted)."""
         if not self._producer or not self._is_connected:
             raise RuntimeError("Kafka producer is not running")
-
-        if isinstance(value, (bytes, bytearray)):
-            payload = bytes(value)
-        elif isinstance(value, BaseModel):
-            payload = value.model_dump_json().encode("utf-8")
-        elif isinstance(value, dict):
-            payload = json.dumps(value, default=json_serializer).encode("utf-8")
-        else:
-            payload = json.dumps({"data": value}, default=json_serializer).encode("utf-8")
-
+        hdrs = [("content-type", b"application/json")]
+        for hk, hv in (headers or {}).items():
+            if hv is not None:
+                hdrs.append((hk, hv if isinstance(hv, bytes) else str(hv).encode("utf-8")))
         key_b = key.encode("utf-8") if isinstance(key, str) else key
-        resolved_driver = driver_id if driver_id is not None else _infer_driver_id(key, value)
-        pcount = await asyncio.to_thread(self._producer.partition_count, topic)
-        partition = driver_partition(self.slots, resolved_driver, pcount) if (resolved_driver is not None and pcount > 1) else -1
-
-        hdr_items: list[tuple[str, bytes | str | None]] = [
-            ("content-type", b"application/json"),
-            ("correlation_id", key_b or b""),
-        ]
-        if headers:
-            for hk, hv in headers.items():
-                if hv is not None:
-                    hdr_items.append((hk, hv if isinstance(hv, bytes) else str(hv).encode("utf-8")))
-
-        loop = asyncio.get_running_loop()
-        fut: asyncio.Future[None] = loop.create_future()
-
-        def _on_delivery(err: KafkaError | None, msg: Any) -> None:
-            self._producer._on_delivery(err, msg)  # type: ignore[union-attr]
-            if err is not None:
-                err_exc = RuntimeError(f"Kafka delivery failed for topic {topic}: {err}")
-                if not fut.done():
-                    loop.call_soon_threadsafe(fut.set_exception, err_exc)
-            else:
-                if not fut.done():
-                    loop.call_soon_threadsafe(fut.set_result, None)
-
-        for _ in range(100):
-            try:
-                self._producer._p.produce(
-                    topic,
-                    value=payload,
-                    key=key_b,
-                    partition=partition,
-                    headers=hdr_items,
-                    on_delivery=_on_delivery,
-                )
-                break
-            except BufferError:
-                self._producer._p.poll(0.1)
-                await asyncio.sleep(0.01)
-        else:
-            raise BufferError(f"Kafka local producer queue saturated for topic {topic}")
-
-        self._producer.stats.enqueued += 1
-        self._producer._p.poll(0)
-        await fut
+        # Record timestamp (CreateTime) = the event's run-clock time: Flink's event-time watermarks use it.
+        clock = getattr(getattr(value, "time", None), "replay_clock_ms", None)
+        self._producer.produce(topic, _encode(value), key=key_b, headers=hdrs, timestamp_ms=clock)
 
     def publish_dlq(self, topic: str, partition: int, offset: int, key: bytes | str | None, value: bytes, error: Exception) -> None:
+        """Send a record a handler could not process to the DLQ with its source coordinates."""
+        self.dlq_count += 1
         if not self._producer:
             return
-
-        class _RawMsg:
-            def topic(self): return topic
-            def partition(self): return partition
-            def offset(self): return offset
-            def key(self): return key.encode("utf-8") if isinstance(key, str) else key
-            def value(self): return value
-            def headers(self): return None
-
-        self._producer.publish_dlq(_RawMsg(), error)  # type: ignore[arg-type]
+        key_b = key.encode("utf-8") if isinstance(key, str) else key
+        self._producer.produce(DLQ_TOPIC, value, key=key_b, headers=[
+            ("dlq.source.topic", topic.encode()), ("dlq.source.partition", str(partition).encode()),
+            ("dlq.source.offset", str(offset).encode()),
+            ("dlq.error.type", type(error).__name__.encode()), ("dlq.error.message", str(error)[:1000].encode()),
+        ])
 
     async def create_consumer(
         self,
         topics: list[str],
         group_id: str,
-        auto_offset_reset: str = "latest",
-        isolation_level: str = "read_committed",
-        enable_auto_commit: bool = True,
+        auto_offset_reset: str = "earliest",
+        enable_auto_commit: bool = False,
         ready_timeout_s: float = 5.0,
     ) -> AIOKafkaConsumer:
         consumer = AIOKafkaConsumer(
@@ -251,37 +165,30 @@ class KafkaBroker:
             bootstrap_servers=self.bootstrap_servers,
             group_id=group_id,
             auto_offset_reset=auto_offset_reset,
-            isolation_level=isolation_level,
-            value_deserializer=lambda v: json.loads(v.decode("utf-8")) if v is not None else None,
             enable_auto_commit=enable_auto_commit,
         )
         await consumer.start()
-        deadline = time.monotonic() + max(ready_timeout_s, 0.0)
-        while not consumer.assignment() and time.monotonic() < deadline:
+        deadline = asyncio.get_running_loop().time() + max(ready_timeout_s, 0.0)
+        while not consumer.assignment() and asyncio.get_running_loop().time() < deadline:
             await asyncio.sleep(0.05)
         self._consumers.append(consumer)
         return consumer
 
     async def stop(self) -> None:
-        logger.info("Stopping Kafka broker transport...")
         for c in self._consumers:
             try:
                 await c.stop()
             except Exception as e:
-                logger.debug("Error stopping consumer: %s", e)
+                logger.warning("Error stopping Kafka consumer: %s", e)
         self._consumers.clear()
-
         if self._producer:
-            try:
-                await asyncio.to_thread(self._producer._p.flush, 10.0)
-            except Exception as e:
-                logger.debug("Error flushing producer on stop: %s", e)
+            left = await asyncio.to_thread(self._producer.flush, 10.0)
+            if left:
+                logger.error("Kafka producer stopped with %d undelivered records", left)
             self._producer = None
-
         self._stop_poller()
         self._admin = None
         self._is_connected = False
-        logger.info("Kafka broker transport stopped.")
 
 
 _broker: KafkaBroker | None = None

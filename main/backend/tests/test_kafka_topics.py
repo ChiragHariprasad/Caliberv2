@@ -1,0 +1,59 @@
+"""Phase 3 (CH-04, K11): topics come from one catalogue, are created on an empty cluster, and are required.
+
+Root cause of CH-04: `confluent_kafka.admin.AdminClient` defines `__len__` (its queue length,
+0), so `bool(admin)` is False and `if not self._admin: return` skipped topic creation every time.
+
+These tests delete every `pulse.*` topic on the target cluster first: point them only at a local
+development cluster (default `localhost:9092`, the 1-broker demo).
+"""
+from __future__ import annotations
+
+import asyncio
+import socket
+import time
+
+import pytest
+from confluent_kafka.admin import AdminClient
+
+from pulse.config import get_settings
+
+BOOTSTRAP = get_settings().kafka_bootstrap_servers
+
+
+def _reachable() -> bool:
+    for ep in BOOTSTRAP.split(","):
+        h, p = ep.strip().rsplit(":", 1)
+        try:
+            with socket.create_connection((h, int(p)), timeout=0.3):
+                return True
+        except OSError:
+            continue
+    return False
+
+
+pytestmark = pytest.mark.skipif(not _reachable(), reason=f"no Kafka broker at {BOOTSTRAP}")
+
+
+def _empty_cluster(admin: AdminClient) -> None:
+    names = [t for t in admin.list_topics(timeout=10).topics if t.startswith("pulse.")]
+    if names:
+        for f in admin.delete_topics(names, operation_timeout=30).values():
+            f.result()
+    deadline = time.time() + 30
+    while time.time() < deadline and any(t.startswith("pulse.") for t in admin.list_topics(timeout=10).topics):
+        time.sleep(0.5)
+
+
+def test_startup_creates_every_catalogue_topic_on_an_empty_cluster() -> None:
+    from pulse.stream.kafka_client import KafkaBroker
+    from pulse.topics import ALL_TOPICS
+
+    admin = AdminClient({"bootstrap.servers": BOOTSTRAP})
+    _empty_cluster(admin)
+    broker = KafkaBroker(BOOTSTRAP)
+    try:
+        asyncio.run(broker.start())
+    finally:
+        asyncio.run(broker.stop())
+    present = set(admin.list_topics(timeout=10).topics)
+    assert set(ALL_TOPICS) <= present, sorted(set(ALL_TOPICS) - present)

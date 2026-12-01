@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import time
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
@@ -62,6 +63,10 @@ class ReplayController:
         self.drop_count: int = 0
         self.elapsed_ms: int = 0
         self.max_gap_ms: int | None = self.MAX_GAP_MS
+        # Per-run event clock for Flink watermarks (see _run_clock_ms).
+        self._clock_run: str | None = None
+        self._clock_offset_ms = 0
+        self._clock_high_ms = 0
         self.compressed_gaps: int = 0
         self.event_time_skipped_ms: int = 0
         self.last_event_time_utc: datetime | None = None
@@ -89,6 +94,25 @@ class ReplayController:
         """Register a callback to be invoked whenever replay state is reset or seeked."""
         self._reset_hook = hook
 
+    def _run_clock_ms(self, envelope: EventEnvelope) -> int:
+        """The run's event time in epoch ms: event_time_utc shifted by a constant per-run offset.
+
+        Every replay re-sends the same historical timestamps, which would put a second run behind the
+        Flink watermark of the first. Shifting each run so it starts after the previous run's last
+        event keeps event time monotone across runs while gaps between events stay exactly the
+        event_time_utc gaps. Live data needs no shift (offset 0, set in main.publish_raw).
+        """
+        ev_ms = int(envelope.time.event_time_utc.timestamp() * 1000)
+        if self._clock_run != self.run_id:
+            from pulse.stream.kafka_client import get_kafka_broker
+
+            floor = get_kafka_broker().clock_floor_ms  # newest record already in Kafka (e.g. a previous process)
+            self._clock_run = self.run_id
+            self._clock_offset_ms = max(int(time.time() * 1000), self._clock_high_ms + 1000, floor + 1000) - ev_ms
+        clock = ev_ms + self._clock_offset_ms
+        self._clock_high_ms = max(self._clock_high_ms, clock)
+        return clock
+
     def _for_current_run(self, envelope: EventEnvelope) -> EventEnvelope:
         """Shallow-clone source envelope into the active replay-run namespace (avoids deepcopy overhead)."""
         new_run = envelope.run.model_copy(
@@ -102,6 +126,7 @@ class ReplayController:
             update={
                 "event_id": f"{envelope.event_id}-{self.run_id}",
                 "run": new_run,
+                "time": envelope.time.model_copy(update={"replay_clock_ms": self._run_clock_ms(envelope)}),
             }
         )
 

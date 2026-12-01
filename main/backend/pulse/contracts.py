@@ -128,6 +128,10 @@ class EventEnvelope(PulseModel):
     subject: Subject = Field(default_factory=Subject)
     payload: dict[str, Any] = Field(default_factory=dict)
     quality: Quality
+    # Set by the Kafka producer: per-(run, session, driver) sequence number for gap detection (D7).
+    stream_seq: int | None = Field(default=None, ge=1)
+    # Set by the normalizer (Flink or Python): race-wide state valid at this event's time (K5).
+    race_state: str | None = None
 
 
 class Finding(PulseModel):

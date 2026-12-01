@@ -284,6 +284,40 @@ def _weather_contract() -> dict[str, Any]:
     }
 
 
+def _stream_completeness_contract() -> dict[str, Any]:
+    """DRIVER_LAP: the consumer found events missing from a driver's stream (D7: at-most-once delivery).
+
+    Evidence comes only from the pipeline's own sequence-gap detector; any missing event violates
+    the bound, so the driver's data for that lap is DEGRADED instead of silently thinner.
+    """
+    return {
+        "contract_id": "stream_completeness",
+        "version": _VERSION,
+        "epoch": _EPOCH,
+        "decision_type": "stream_completeness_validation",
+        "decision_scope": {"scope_class": "DRIVER_LAP"},
+        "formula": "missing_events",
+        "simultaneity_window_s": _WINDOW_S,
+        "roles": {
+            "missing_events": {
+                "kind": "evidence",
+                "scope_class": "DRIVER_LAP",
+                "time_class_required": "ABSOLUTE_UTC",
+                "admissible_source_origins": ["PULSE_PIPELINE"],
+                "agreement": {"metric": "abs_diff", "unit": "count", "tolerance": 0.0},
+                "freshness": {},
+                "slot": {"deadline_s": 15, "allowed_lateness_s": 60},
+                "corroboration": {"mode": "INFORMATIONAL"},
+            },
+        },
+        "constraints": [
+            {"id": "no_missing_events", "kind": "bounds", "operands": ["missing_events"], "lo": 0.0, "hi": 0.0},
+        ],
+        "fault_model": {"diagnosis_budget": 0, "resilience_requirement": 0, "report_k": 1},
+        "limitations": ["AT_MOST_ONCE_DELIVERY: lost events are detected from per-driver sequence numbers, not recovered"],
+    }
+
+
 # ---------------------------------------------------------------------------
 # Registry
 # ---------------------------------------------------------------------------
@@ -293,12 +327,13 @@ _ALL_CONTRACTS: dict[str, Callable[[], dict[str, Any]]] = {
     "sector_time": _sector_time_contract,
     "driver_position": _driver_position_contract,
     "weather_observation": _weather_contract,
+    "stream_completeness": _stream_completeness_contract,
 }
 
 _SESSION_CONTRACTS: dict[str, list[str]] = {
-    "RACE": ["lap_time", "pit_speed", "sector_time", "driver_position", "weather_observation"],
+    "RACE": ["lap_time", "pit_speed", "sector_time", "driver_position", "weather_observation", "stream_completeness"],
     "QUALIFYING": ["lap_time", "sector_time", "driver_position", "weather_observation"],
-    "SPRINT": ["lap_time", "pit_speed", "sector_time", "driver_position", "weather_observation"],
+    "SPRINT": ["lap_time", "pit_speed", "sector_time", "driver_position", "weather_observation", "stream_completeness"],
     "PRACTICE": ["lap_time", "sector_time", "weather_observation"],
     "FP1": ["lap_time", "sector_time", "weather_observation"],
     "FP2": ["lap_time", "sector_time", "weather_observation"],

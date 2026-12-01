@@ -78,6 +78,8 @@ _EVENT_ROLE_MAP: dict[str, list[str]] = {
     "DRIVER_TELEMETRY": ["vehicle_speed"],
     # Weather
     "WEATHER_OBSERVATION": ["weather_reading"],
+    # Sequence gaps found by the Kafka consumer (D7)
+    "MISSING_DATA": ["missing_events"],
 }
 
 # Payload key → value extraction for each role
@@ -89,6 +91,7 @@ _VALUE_KEYS: dict[str, list[str]] = {
     "position_report": ["position", "driver_position", "value"],
     "weather_reading": ["air_temp_c", "air_temp", "air_temperature", "track_temp_c", "track_temp", "temperature", "value"],
     "configured_distance": ["distance_cm", "loop_distance_cm", "value"],
+    "missing_events": ["missing_events"],
 }
 
 # Role → unit mapping
@@ -100,6 +103,7 @@ _ROLE_UNITS: dict[str, str] = {
     "position_report": "enum",
     "weather_reading": "celsius",
     "configured_distance": "cm",
+    "missing_events": "count",
 }
 
 # Role → which contract(s) it belongs to
@@ -111,6 +115,7 @@ _ROLE_TO_CONTRACT: dict[str, str] = {
     "position_report": "driver_position",
     "weather_reading": "weather_observation",
     "configured_distance": "pit_speed",
+    "missing_events": "stream_completeness",
 }
 
 

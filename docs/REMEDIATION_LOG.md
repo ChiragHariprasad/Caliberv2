@@ -333,3 +333,14 @@ The six skips are all Flink-offline. The former FastF1 skip now runs and passes.
 | FastF1 archive | Works locally; 2021 captures now carry real intervals (P2-10) |
 
 Commits: `e39793a` (CH-19/CH-20), `50c06c9` (P-10/P-12), `4899415` (CH-30), `e228edf` (2021 data), plus this log.
+
+## Phase 3 (IN PROGRESS, stopped by usage limit, 2026-12-02): NOT verified as a whole
+
+Committed as work in progress. The full suite has **not** been run on this state, so expect breakage. Done and tested individually:
+- **CH-04:** root cause: `AdminClient` defines `__len__`, so `bool(admin)` is False and `ensure_topics` always returned early. Fixed; startup now creates and then *requires* every topic. `test_kafka_topics.py` on an empty 1-broker cluster: before, 0 topics created; after, passes.
+- **Topic diet:** a single catalogue in `pulse/topics.py` (21 → 17 topics): one raw topic `pulse.raw.events.v1`, 5 canonical, 5 agent, 1 intelligence, 1 DLQ. The `calibre.*`, feature, ops and unused intelligence topics are gone. Deleted `DriverSlots`, `TransactionalProcessor`, `CalibreConsumer`, `UnifiedKafkaBroker`, `IdempotentVerdictSink`, `calibre_core/kafka_io.py`, and three stale benchmark scripts.
+- Keys are `session:driver` with murmur2 (the same as Flink's sink), and 3 driver partitions. The producer is asynchronous and idempotent with a bounded in-flight window. The consumer is at-most-once (commits before processing; `test_amo...` fails with commit-after and passes with commit-before). Per-stream `stream_seq`, with gaps sent to MISSING_DATA atoms (new SIA contract `stream_completeness`) and to `gaps_total`, and duplicates dropped. Handler errors follow an explicit SKIP_AND_DLQ policy; the `bench-`/`diag-` filters are removed; pause uses partition pause/resume; startup rebuilds from offset 0; `/metrics` serves Prometheus text; `/api/health` reports consumer death.
+- Compose: a 1-broker default (`localhost:9092`) and a 3-broker `resilience` profile. T1, T2, T3, T7, the gap test and the AMO test passed against real brokers. The Flink JAR comes from `main/scripts/fetch_flink_jar.py` (SHA-256 pinned, matches the Maven SHA-1).
+- Flink: the job is now a template rendered from `pulse/routing.py` (the same table as the Python normalizer), with an event-time temporal join stamping `race_state` and the job name hashed from its SQL. The job-ID failure now surfaces sql-client `[ERROR]` lines.
+
+**Open, where I stopped:** `test_normalizer_parity.py`. All 17 events arrive with matching topic and key, but Flink stamps everything after the SC as `VSC`: the versioned view (`ROW_NUMBER ... ORDER BY event_ts DESC`) does not version per change. Next step: build the versioned table from an upsert-kafka changelog keyed by run, or use an append-only versioned stream. Also not yet done: the CH-13 kill-and-restart test, K9 JSON Schemas, benchmark numbers, docstring wording, the full suite, and Phases 4–6.
