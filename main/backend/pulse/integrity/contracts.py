@@ -52,7 +52,9 @@ def _lap_time_contract() -> dict[str, Any]:
                     "SYNTHETIC_SIM",
                 ],
                 "agreement": {"metric": "abs_diff", "unit": "s", "tolerance": 0.15},
-                "freshness": {"soft_age_s": 10, "hard_age_s": 30},
+                # CH-30/S-4: a completed lap time is a one-off record, not a stream sample; it does not
+                # go stale. A 30 s freshness limit made every finalized lap decision DEGRADED.
+                "freshness": {},
                 "slot": {"deadline_s": 15, "allowed_lateness_s": 60},
                 "corroboration": {"mode": "INFORMATIONAL", "min_source_depth": 0, "min_processing_depth": 0},
             },
@@ -232,7 +234,9 @@ def _driver_position_contract() -> dict[str, Any]:
                     "SYNTHETIC_SIM",
                 ],
                 "agreement": {"metric": "discrete_equality", "unit": "enum"},
-                "freshness": {"soft_age_s": 15, "hard_age_s": 45},
+                # CH-30/S-3: judged once per driver-lap from the end-of-lap position (a record, no ageing),
+                # not per 1 Hz POSITION_UPDATE sample.
+                "freshness": {},
                 "slot": {"deadline_s": 20, "allowed_lateness_s": 60},
                 "corroboration": {"mode": "INFORMATIONAL"},
             },

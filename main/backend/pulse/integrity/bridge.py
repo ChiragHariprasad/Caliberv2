@@ -62,7 +62,8 @@ def build_origin_registry(origins: dict[str, list[str]] | None = None) -> Origin
 
 _EVENT_ROLE_MAP: dict[str, list[str]] = {
     # Lap timing
-    "LAP_COMPLETED": ["lap_record"],
+    # End-of-lap position is judged per driver-lap (CH-30/S-3); the 1 Hz position stream is not.
+    "LAP_COMPLETED": ["lap_record", "position_report"],
     "DRIVER_LAP_DATA": ["lap_record"],
     # Sector timing
     "SECTOR_COMPLETED": ["sector_record"],
@@ -75,9 +76,6 @@ _EVENT_ROLE_MAP: dict[str, list[str]] = {
     "CAR_TELEMETRY_SAMPLE": ["vehicle_speed"],
     # Simulated channels carry speed only; position evidence comes from observed timing.
     "DRIVER_TELEMETRY": ["vehicle_speed"],
-    # Position
-    "POSITION_UPDATE": ["position_report"],
-    "INTERVAL_UPDATE": ["position_report"],
     # Weather
     "WEATHER_OBSERVATION": ["weather_reading"],
 }
