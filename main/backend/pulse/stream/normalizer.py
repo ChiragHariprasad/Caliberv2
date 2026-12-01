@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+from collections import deque
 from typing import Any
 
 from pulse.contracts import EventEnvelope
@@ -12,8 +13,14 @@ logger = logging.getLogger("pulse.normalizer")
 class StreamNormalizer:
     """Validates, deduplicates, and normalises raw F1 events into canonical streams."""
 
-    def __init__(self) -> None:
+    # P-10: duplicates are redeliveries that arrive close together, so remembering the most
+    # recent IDs is enough; the window keeps memory flat over a full race (~100k events).
+    DEDUP_WINDOW = 50_000
+
+    def __init__(self, dedup_window: int = DEDUP_WINDOW) -> None:
         self._seen_events: set[str] = set()
+        self._seen_order: deque[str] = deque()
+        self._dedup_window = dedup_window
         self.processed_count = 0
         self.duplicate_count = 0
         self.invalid_count = 0
@@ -21,6 +28,7 @@ class StreamNormalizer:
     def reset(self) -> None:
         """Clears seen events and resets processing counters for fresh playback/seek."""
         self._seen_events.clear()
+        self._seen_order.clear()
         self.processed_count = 0
         self.duplicate_count = 0
         self.invalid_count = 0
@@ -47,6 +55,9 @@ class StreamNormalizer:
             return None, "DUPLICATE_EVENT"
 
         self._seen_events.add(envelope.event_id)
+        self._seen_order.append(envelope.event_id)
+        if len(self._seen_order) > self._dedup_window:
+            self._seen_events.discard(self._seen_order.popleft())
         self.processed_count += 1
 
         # Determine target canonical topic

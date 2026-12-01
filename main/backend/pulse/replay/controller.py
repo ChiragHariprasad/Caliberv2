@@ -45,6 +45,9 @@ class ReplayController:
     ALLOWED_SPEEDS: list[float] = [0.25, 0.5, 1.0, 2.0, 5.0]
     CHECKPOINT_INTERVAL: int = 2000
     MAX_CHECKPOINTS_PER_SESSION: int = 35
+    # P-12: gaps between consecutive events longer than this are compressed in wall time
+    # (long SC periods and red flags). None replays real event-time gaps. Reported in status.
+    MAX_GAP_MS: int | None = 2500
 
     def __init__(self, bus: PulseEventBus | None = None) -> None:
         self.bus = bus or get_event_bus()
@@ -58,6 +61,9 @@ class ReplayController:
         self.published_count: int = 0
         self.drop_count: int = 0
         self.elapsed_ms: int = 0
+        self.max_gap_ms: int | None = self.MAX_GAP_MS
+        self.compressed_gaps: int = 0
+        self.event_time_skipped_ms: int = 0
         self.last_event_time_utc: datetime | None = None
         self.envelopes: list[EventEnvelope] = []
         self._task: asyncio.Task[None] | None = None
@@ -120,6 +126,8 @@ class ReplayController:
         self.published_count = 0
         self.drop_count = 0
         self.elapsed_ms = 0
+        self.compressed_gaps = 0
+        self.event_time_skipped_ms = 0
         self.last_event_time_utc = None
 
         if not meta or meta.availability_status == "NO_SESSION_DATA":
@@ -170,6 +178,15 @@ class ReplayController:
         )
         return len(self.envelopes) > 0
 
+    def _paced_delay_ms(self, t_cur: int, t_nxt: int) -> int:
+        """Event-time gap to wait before the next event; counts any compression it applies (P-12)."""
+        gap = max(0, t_nxt - t_cur)
+        if self.max_gap_ms is not None and gap > self.max_gap_ms:
+            self.compressed_gaps += 1
+            self.event_time_skipped_ms += gap - self.max_gap_ms
+            return self.max_gap_ms
+        return gap
+
     def get_status(self) -> dict[str, Any]:
         """Provides current playback state and progress metrics."""
         store = get_state_store()
@@ -198,6 +215,11 @@ class ReplayController:
             "totalEvents": total_events,
             "publishedCount": published_count,
             "dropCount": self.drop_count,
+            "timeCompression": {
+                "maxGapMs": self.max_gap_ms,
+                "compressedGaps": self.compressed_gaps,
+                "eventTimeSkippedMs": self.event_time_skipped_ms,
+            },
             "currentLap": cur_lap,
             "totalLaps": tot_laps,
             "elapsed": elapsed_str,
@@ -262,6 +284,8 @@ class ReplayController:
         self.elapsed_ms = 0
         self.last_event_time_utc = None
         self.drop_count = 0
+        self.compressed_gaps = 0
+        self.event_time_skipped_ms = 0
         old_run_id = self.run_id
         self.run_id = f"run-{uuid4().hex[:8]}"
 
@@ -531,7 +555,7 @@ class ReplayController:
                     next_env = self.envelopes[self.current_index]
                     t_cur = env.time.session_elapsed_ms or 0
                     t_nxt = next_env.time.session_elapsed_ms or t_cur
-                    delta_ms = min(2500, max(0, t_nxt - t_cur))
+                    delta_ms = self._paced_delay_ms(t_cur, t_nxt)
                     if delta_ms > 0:
                         wall_clock_sec = (delta_ms / 1000.0) / max(0.1, self.speed)
                         # Chunked responsive sleep to allow immediate pause/reset/seek reaction
