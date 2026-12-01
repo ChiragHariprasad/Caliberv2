@@ -147,3 +147,37 @@ The Silverstone pit-window row shows audit finding #5 directly. Now that capture
 - **Evidence:**
   - **Before:** the new two-driver test failed (`subject.driver_number == 2` for driver 1's decision). On the first 15,000 events of Silverstone 2023, **705 of 919** driver-scoped integrity findings named the wrong driver.
   - **After:** the test passes; the same replay gives **919 of 919** matching, and the 4 session-scoped findings have no driver.
+
+### P2-03: One shared pace/tyre model; corroboration by model lineage (CH-10)
+- **Files:** `pulse/analytics/pace_tyre_model.py` (new), `pulse/agents/vehicle_response.py`, `pulse/agents/tyre_strategy.py`, `pulse/agents/fusion.py`, `pulse/analytics/pace_and_tyre.py`, `pulse/main.py`, `pulse/testing/orchestrator.py`, `tests/test_shared_pace_tyre_model.py` (new).
+- **Why:** Agents 03 and 04 each ran their own copy of the same pace and degradation estimators on the same laps. Fusion then counted the two agents' agreement as independent corroboration.
+- **Change:**
+  - `PaceTyreModel` observes each (session, driver, lap) once and returns one `LapUpdate` (causal prediction, clean-air state, pit flags, degradation before/after). Both agents get the same instance from `main.py`. About 120 lines of duplicated parsing and estimator calls were removed from the two agents.
+  - Pace, degradation and pit-window findings carry `model_lineage = calibre-pace-tyre-model-v1`. Fusion counts independent corroboration by lineage (falling back to the agent ID when none is declared), so the pace finding no longer corroborates the pit-window finding built from the same model.
+  - A lap with no lap number is no longer treated as lap 2 (agent 03) or lap 1 (agent 04). Agent 03 still reports it with `lap_number: null` and nothing is learned from it; agent 04 records INSUFFICIENT_DATA (part of P-5).
+  - Pit-in and out-laps come from `PIT_ENTRY`/`PIT_EXIT` events. Before, agent 04 opened **two** new stints per stop (it handled both `PIT_EXIT` and `TYRE_FITTED` as a stint start), and the lap payloads never carry pit flags. A second report of the same stop now only fills in the compound.
+- **Evidence:**
+  - **Before:** all 4 new tests failed (agents took no shared model; same-lineage corroboration returned `(False, True)`).
+  - **After:** they pass.
+
+### P2-04: Runtime uses the evaluated interval method (CH-17)
+- **Files:** `pulse/analytics/pace_and_tyre.py` (`conformal_half_width`, `conformal_intervals` flag), `pulse/analytics/pace_tyre_model.py`, `main/scripts/measure_interval_coverage.py` (new), tests in `test_shared_pace_tyre_model.py`.
+- **Why:** The ~94% coverage claim came from interval code that only ran in the evaluation harness. The runtime used a fixed 2.6σ width.
+- **Change:** the harness's split-conformal rule (driver-stint errors, then session error pool, then Student-t) is now a function used by the runtime model. The harness's own "existing" baseline still uses the old width, so its comparison is unchanged.
+- **Measured** with `measure_interval_coverage.py` (clean-air green-flag laps with a calibrated baseline, interval predicted before the lap):
+
+| Capture | Laps | Before (2.6σ) | After (conformal) | Median width after |
+|---|---|---|---|---|
+| Abu Dhabi 2021 | 43 | 88.4% | 93.0% | 2.38 s |
+| Saudi Arabia 2021 | 30 | 73.3% | 80.0% | 2.11 s |
+| Australia 2023 | 313 | 92.3% | 93.9% | 1.63 s |
+| Austria 2023 | 638 | 91.5% | 94.5% | 1.96 s |
+| Las Vegas 2023 | 200 | 87.5% | 92.5% | 2.63 s |
+| Silverstone 2023 | 285 | 98.6% | 99.3% | 1.51 s |
+| United States 2024 | 533 | 89.9% | 92.5% | 1.83 s |
+| Suzuka 2026 | 330 | 93.3% | 94.6% | 1.77 s |
+| **Pooled** | **2,372** | **91.7%** | **94.2%** | |
+
+  Belgium 2021 has no qualifying laps (3 laps behind the Safety Car). The 2021 races have few qualifying laps because FastF1 gives no intervals there, so clean air is mostly UNKNOWN.
+- **Honest status:** coverage is **94.2%, slightly under the nominal 95%**, and it varies by race (80–99%). These races were not held out from the method's design, so this is not an out-of-sample result.
+- **Test:** `test_runtime_interval_coverage_on_real_races_is_near_nominal` asserts ≥93% on Austria + United States (0.936 now; it was 0.908 with the fixed width, so it fails on the old code).

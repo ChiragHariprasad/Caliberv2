@@ -13,6 +13,7 @@ from pulse.agents.fusion import ConsequenceFusionEngine
 from pulse.agents.track_state import TrackStateAgent
 from pulse.agents.tyre_strategy import TyreStrategyAgent
 from pulse.agents.vehicle_response import VehicleResponseAgent
+from pulse.analytics.pace_tyre_model import PaceTyreModel
 from pulse.integrity.agent import IntegrityAgent
 from pulse.api.router import api_router
 from pulse.integrity.router import integrity_router
@@ -99,8 +100,9 @@ async def lifespan(app: FastAPI):
     # 2. Instantiate all 6 agents and register for execution transparency
     agent_ec = EventControlAgent(bus=bus)
     agent_ts = TrackStateAgent(bus=bus)
-    agent_vr = VehicleResponseAgent(bus=bus)
-    agent_ty = TyreStrategyAgent(bus=bus)
+    pace_tyre_model = PaceTyreModel()  # one model for both agents (CH-10)
+    agent_vr = VehicleResponseAgent(bus=bus, model=pace_tyre_model)
+    agent_ty = TyreStrategyAgent(bus=bus, model=pace_tyre_model)
     agent_fu = ConsequenceFusionEngine(bus=bus)
     agent_ia = IntegrityAgent(bus=bus, wal_path=wal_path, session_id=replay_controller.session_id)
 

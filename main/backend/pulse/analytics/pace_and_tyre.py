@@ -144,6 +144,28 @@ def _quantile(sorted_vals: list[float], q: float) -> float:
     return sorted_vals[lo] * (1.0 - frac) + sorted_vals[hi] * frac
 
 
+# Student-t 97.5th percentile factors (two-sided 95%) by degrees of freedom.
+T_975_BY_DF: dict[int, float] = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365,
+                                 8: 2.306, 9: 2.262, 10: 2.228, 11: 2.201}
+
+
+def conformal_half_width(base_half_w: float, n_window: int, stint_errors: list[float], session_errors: list[float]) -> float:
+    """95% half-width from past absolute errors (split-conformal), as evaluated in baseline_comparison.
+
+    Driver-stint errors once there are 10, else a blend with the session error pool once it
+    has 20, else a Student-t width on the rolling MAD. Bounded to 8 s.
+    """
+    n_win = max(2, min(n_window, 12))
+    t_factor = min(T_975_BY_DF.get(n_win - 1, 2.145), 3.182)
+    base_sig = max(base_half_w / 1.96 * 0.75, 0.25)
+    if len(stint_errors) >= 10:
+        return min(max(_quantile(sorted(stint_errors), 0.95), t_factor * base_sig), 8.0)
+    if len(session_errors) >= 20:
+        q_pool = _quantile(sorted(session_errors), 0.95)
+        return min(max(t_factor * base_sig, 0.65 * q_pool + 0.35 * t_factor * base_sig), 8.0)
+    return min(max(t_factor * base_sig * math.sqrt(1.0 + 1.0 / n_win), 0.70), 8.0)
+
+
 @dataclass
 class BaselinePrediction:
     baseline_sec: float | None
@@ -198,7 +220,13 @@ class RollingCleanAirPaceEstimator:
         enable_track_evo: bool = True,
         enable_compound_effects: bool = True,
         fast_restart_recovery: bool = True,
+        conformal_intervals: bool = False,
     ) -> None:
+        # conformal_intervals=True uses the evaluated interval method (CH-17); False keeps the
+        # original 2.6-sigma width, which the evaluation harness uses as its "existing" baseline.
+        self.conformal_intervals = conformal_intervals
+        self._stint_errors: dict[tuple[str, int, int], deque[float]] = {}
+        self._session_errors: dict[str, deque[float]] = {}
         self.enable_fuel_comp = enable_fuel_comp
         self.enable_track_evo = enable_track_evo
         self.enable_compound_effects = enable_compound_effects
@@ -223,6 +251,8 @@ class RollingCleanAirPaceEstimator:
             self._cum_evo.clear()
             self._evo_last_lap.clear()
             self._clean_air_counts.clear()
+            self._stint_errors.clear()
+            self._session_errors.clear()
         else:
             self._sessions.pop(session_id, None)
             self._session_compound_laps.pop(session_id, None)
@@ -233,6 +263,9 @@ class RollingCleanAirPaceEstimator:
             self._evo_last_lap.pop(session_id, None)
             for k in [key for key in self._clean_air_counts if key[0] == session_id]:
                 self._clean_air_counts.pop(k, None)
+            for k in [key for key in self._stint_errors if key[0] == session_id]:
+                self._stint_errors.pop(k, None)
+            self._session_errors.pop(session_id, None)
 
     def get_clean_air_summary(self, session_id: str, driver_number: int) -> dict[str, int]:
         counts = self._clean_air_counts.get((session_id, driver_number))
@@ -324,6 +357,11 @@ class RollingCleanAirPaceEstimator:
                 half_w = max(q95, 2.2 * sigma)
             else:
                 half_w = 2.6 * sigma * math.sqrt(1.0 + 1.0 / n_w)
+            if self.conformal_intervals:
+                st_key = (session_id, driver_number, stint_id if stint_id is not None else (mem.last_stint_id or 1))
+                half_w = conformal_half_width(
+                    half_w, n_w, list(self._stint_errors.get(st_key, ())), list(self._session_errors.get(session_id, ()))
+                )
             return BaselinePrediction(
                 baseline_sec=round(pred, 3),
                 ci95_low_sec=round(pred - half_w, 3),
@@ -447,6 +485,8 @@ class RollingCleanAirPaceEstimator:
             ae = abs(lap_sec - prior_prediction.baseline_sec)
             if (not self.fast_restart_recovery) or ae <= 8.0:
                 mem.abs_errors.append(ae)
+                self._stint_errors.setdefault((session_id, driver_number, st_num), deque(maxlen=25)).append(ae)
+                self._session_errors.setdefault(session_id, deque(maxlen=60)).append(ae)
 
         # Guard clean baseline window from single-lap anomalies while adapting cleanly on restarts / weather shifts
         if is_confirmed_clean_air and resolved_flag is True:
@@ -540,6 +580,13 @@ class FuelCompensatedDegradationModel:
                 in_pit=False,
             )
         )
+
+    def set_active_compound(self, session_id: str, driver_number: int, compound: Any) -> None:
+        """Fill in the compound of the current stint when it was opened without one."""
+        stints = self._stints.get(session_id, {}).get(driver_number)
+        comp = normalize_compound(compound)
+        if stints and comp != "UNKNOWN" and stints[-1].compound == "UNKNOWN":
+            stints[-1].compound = comp
 
     def observe_lap(
         self,

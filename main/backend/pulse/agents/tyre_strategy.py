@@ -7,15 +7,9 @@ from typing import Any
 from uuid import uuid4
 
 from pulse.agents.base import BaseAgent
-from pulse.analytics.pace_and_tyre import (
-    FuelCompensatedDegradationModel,
-    PitWindowStrategySimulator,
-    RollingCleanAirPaceEstimator,
-    normalize_compound,
-    resolve_clean_air_status,
-)
+from pulse.analytics.pace_and_tyre import PitWindowStrategySimulator, normalize_compound
+from pulse.analytics.pace_tyre_model import LINEAGE, PaceTyreModel
 from pulse.contracts import (
-    CleanAirStatus,
     Completeness,
     EventEnvelope,
     Finding,
@@ -38,7 +32,7 @@ class TyreStrategyAgent(BaseAgent):
     - Field-gap re-entry rank projection & explicit calibration/uncertainty metadata.
     """
 
-    def __init__(self, bus: Any = None) -> None:
+    def __init__(self, bus: Any = None, model: PaceTyreModel | None = None) -> None:
         super().__init__(
             agent_id="agent-04-tyre-strategy",
             name="Tyre Strategy & Degradation",
@@ -46,49 +40,23 @@ class TyreStrategyAgent(BaseAgent):
             bus=bus,
             model_version="2.0.0",
         )
-        self.deg_model = FuelCompensatedDegradationModel()
+        # Shared with the vehicle-response agent (CH-10); each lap is observed once.
+        self.model = model or PaceTyreModel()
+        self.deg_model = self.model.deg
+        self.pace_tracker = self.model.pace
         self.pit_sim = PitWindowStrategySimulator()
-        self.pace_tracker = RollingCleanAirPaceEstimator()
         # Dynamically populated observed driver stint summary (never pre-seeded)
         self.driver_stints: dict[int, dict[str, Any]] = {}
-        self.session_total_laps: dict[str, int] = {}
         self.session_current_lap: dict[str, int] = {}
-        self.active_neutralisation: str | None = None
         self._last_deg_emit_count: dict[tuple[str, int], int] = {}
 
     def reset(self) -> None:
         super().reset()
-        self.deg_model.reset()
+        self.model.reset()
         self.pit_sim.reset()
-        self.pace_tracker.reset()
         self.driver_stints.clear()
-        self.session_total_laps.clear()
         self.session_current_lap.clear()
-        self.active_neutralisation = None
         self._last_deg_emit_count.clear()
-
-    def _parse_float(self, raw: Any) -> float | None:
-        if raw is None:
-            return None
-        if isinstance(raw, (int, float)):
-            return float(raw)
-        s = str(raw).strip().upper().replace("+", "").replace("S", "").strip()
-        if not s or "LAP" in s or s in {"NONE", "NAN", "NULL", "--"}:
-            return None
-        try:
-            return float(s)
-        except ValueError:
-            return None
-
-    def _parse_lap_seconds(self, payload: dict[str, Any]) -> float | None:
-        for key in ("last_lap_seconds", "lap_time_sec", "lap_sec", "lap_time_seconds"):
-            val = payload.get(key)
-            if isinstance(val, (int, float)) and val > 0:
-                return float(val)
-        ms = payload.get("lap_time_ms")
-        if isinstance(ms, (int, float)) and ms > 0:
-            return float(ms) / 1000.0
-        return None
 
     async def on_event(self, topic: str, key: str, event: EventEnvelope) -> None:
         t0 = time.perf_counter_ns()
@@ -126,40 +94,28 @@ class TyreStrategyAgent(BaseAgent):
                 return
 
             if et == "SESSION_STARTED":
-                tl = payload.get("total_laps")
-                if isinstance(tl, (int, float)) and int(tl) >= 15:
-                    self.session_total_laps[session_id] = int(tl)
+                self.model.set_total_laps(session_id, payload.get("total_laps"))
                 self.record_outcome("NO_FINDING", (time.perf_counter_ns() - t0) / 1_000_000.0)
                 return
 
             if et in {"VSC_ENDED", "SC_ENDED", "GREEN_FLAG", "GREEN_FLAG_RESUMED", "TRACK_STATUS_GREEN"}:
-                self.active_neutralisation = None
+                self.model.set_neutralisation(session_id, None)
                 self.record_outcome("NO_FINDING", (time.perf_counter_ns() - t0) / 1_000_000.0)
                 return
 
             if et == "PIT_ENTRY" and dn is not None:
-                lap_num = payload.get("lap") or payload.get("lap_number")
-                self.deg_model.record_pit_event(
-                    session_id,
-                    dn,
-                    is_exit=False,
-                    lap_number=int(lap_num) if isinstance(lap_num, (int, float)) else None,
-                )
+                self.model.record_pit_entry(session_id, dn, payload.get("lap") or payload.get("lap_number"))
                 self.record_outcome("NO_FINDING", (time.perf_counter_ns() - t0) / 1_000_000.0)
                 return
 
             if et in {"PIT_EXIT", "TYRE_FITTED"} and dn is not None:
                 comp = normalize_compound(payload.get("compound") or payload.get("tyre_compound"))
-                lap_num = payload.get("lap") or payload.get("lap_number")
-                self.deg_model.record_pit_event(
-                    session_id,
-                    dn,
-                    is_exit=True,
-                    compound=comp,
-                    lap_number=int(lap_num) if isinstance(lap_num, (int, float)) else None,
+                self.model.record_pit_exit(
+                    session_id, dn, payload.get("lap") or payload.get("lap_number"), comp, out_lap=(et == "PIT_EXIT"),
                 )
+                stint = self.model.deg.get_active_stint(session_id, dn)
                 self.driver_stints[dn] = {
-                    "compound": comp,
+                    "compound": stint["compound"],
                     "stint_age": 0,
                     "position": payload.get("position"),
                 }
@@ -167,103 +123,42 @@ class TyreStrategyAgent(BaseAgent):
                 return
 
             if et == "LAP_COMPLETED" and dn is not None:
-                lap_num_raw = payload.get("lap") or payload.get("lap_number")
-                lap_num = int(lap_num_raw) if isinstance(lap_num_raw, (int, float)) and int(lap_num_raw) > 0 else 1
-                self.session_current_lap[session_id] = max(self.session_current_lap.get(session_id, 0), lap_num)
-
-                tl = payload.get("total_laps")
-                if isinstance(tl, (int, float)) and int(tl) >= 15:
-                    self.session_total_laps[session_id] = int(tl)
-                total_laps = self.session_total_laps.get(session_id)
-
-                lap_sec = self._parse_lap_seconds(payload)
-                comp = normalize_compound(payload.get("compound") or payload.get("tyre_compound"))
-                tyre_age_raw = payload.get("tyre_age")
-                tyre_age = int(tyre_age_raw) if isinstance(tyre_age_raw, (int, float)) else None
-                stint_raw = payload.get("stint") or payload.get("stint_id")
-                stint_id = int(stint_raw) if isinstance(stint_raw, (int, float)) else None
-                pos_raw = payload.get("position")
-                pos = int(pos_raw) if isinstance(pos_raw, (int, float)) and int(pos_raw) > 0 else None
-                gap_leader = self._parse_float(payload.get("gap_to_leader") or payload.get("gap_sec"))
-                interval_val = self._parse_float(payload.get("interval") or payload.get("interval_sec"))
-
+                lap = self.model.observe_lap(session_id, dn, payload)
+                if lap is None or lap.lap_number is None:
+                    self.record_outcome("INSUFFICIENT_DATA", (time.perf_counter_ns() - t0) / 1_000_000.0)
+                    return
+                self.session_current_lap[session_id] = max(self.session_current_lap.get(session_id, 0), lap.lap_number)
                 self.pit_sim.update_driver_state(
                     session_id,
                     dn,
-                    position=pos,
-                    gap_to_leader_sec=gap_leader,
-                    interval_sec=interval_val,
+                    position=lap.position,
+                    gap_to_leader_sec=lap.gap_to_leader_sec,
+                    interval_sec=lap.interval_sec,
                 )
-
-                is_pit_in = bool(payload.get("pit_in_time") or payload.get("pit_entry") or payload.get("in_pit_in"))
-                is_pit_out = bool(payload.get("pit_out_time") or payload.get("pit_exit") or payload.get("in_pit_out"))
-                is_pit = is_pit_in or is_pit_out or bool(payload.get("in_pit"))
-                neut = self.active_neutralisation is not None
-
-                pred = self.pace_tracker.predict_baseline(
-                    session_id,
-                    dn,
-                    target_lap=lap_num,
-                    compound=comp,
-                    stint_id=stint_id,
-                )
-                if is_pit_in or is_pit_out:
+                if lap.is_pit_in or lap.is_pit_out:
                     self.pit_sim.record_pit_lap_observation(
                         session_id,
                         dn,
-                        lap_num,
-                        lap_sec,
-                        pred.baseline_sec,
-                        is_pit_in=is_pit_in,
-                        is_pit_out=is_pit_out,
-                        neutralised=neut,
+                        lap.lap_number,
+                        lap.lap_sec,
+                        lap.prediction.baseline_sec,
+                        is_pit_in=lap.is_pit_in,
+                        is_pit_out=lap.is_pit_out,
+                        neutralised=lap.neutralised,
                     )
 
-                clean_air_status, clean_air_flag = resolve_clean_air_status(
-                    position=pos,
-                    interval_sec=interval_val,
-                    is_pit=is_pit,
-                )
-                self.pace_tracker.observe_lap(
-                    session_id,
-                    dn,
-                    lap_num,
-                    lap_sec,
-                    stint_id=stint_id,
-                    compound=comp,
-                    clean_air=(clean_air_status == CleanAirStatus.CLEAN_AIR_CONFIRMED) and (not is_pit),
-                    clean_air_status=clean_air_status,
-                    position=pos,
-                    interval_sec=interval_val,
-                    neutralised=neut,
-                    total_laps=total_laps,
-                    prior_prediction=pred,
-                )
-                self.deg_model.observe_lap(
-                    session_id,
-                    dn,
-                    lap_num,
-                    lap_sec,
-                    compound=comp,
-                    tyre_age=tyre_age,
-                    stint_id=stint_id,
-                    neutralised=neut,
-                    pit_lap=is_pit,
-                    total_laps=total_laps,
-                )
-
-                active_stint = self.deg_model.get_active_stint(session_id, dn)
+                active_stint = lap.active_stint_after
                 self.driver_stints[dn] = {
                     **active_stint,
-                    "position": pos,
-                    "gap_to_leader_sec": gap_leader,
-                    "interval_sec": interval_val,
+                    "position": lap.position,
+                    "gap_to_leader_sec": lap.gap_to_leader_sec,
+                    "interval_sec": lap.interval_sec,
                 }
 
                 n_obs = active_stint["sample_laps"]
                 last_emitted_n = self._last_deg_emit_count.get((session_id, dn), 0)
                 if n_obs >= 5 and (n_obs - last_emitted_n >= 5 or last_emitted_n == 0):
-                    deg_est = self.deg_model.estimate_degradation(session_id, dn)
+                    deg_est = lap.degradation_after
                     if deg_est.calibration_status == "DRIVER_STINT_CALIBRATED":
                         self._last_deg_emit_count[(session_id, dn)] = n_obs
                         finding = Finding(
@@ -296,6 +191,7 @@ class TyreStrategyAgent(BaseAgent):
                                 "r_squared": deg_est.r_squared,
                                 "calibration_status": deg_est.calibration_status,
                                 "source_provenance": event.source.provider,
+                                "model_lineage": LINEAGE,
                             },
                             reason_codes=["FUEL_COMPENSATED_STINT_REGRESSION"],
                             evidence_refs=[event.event_id],
@@ -309,7 +205,7 @@ class TyreStrategyAgent(BaseAgent):
 
             if et in {"VSC_DEPLOYED", "SC_DEPLOYED", "SAFETY_CAR_DEPLOYED"}:
                 mode = "VSC" if "VSC" in et else "SC"
-                self.active_neutralisation = mode
+                self.model.set_neutralisation(session_id, mode)
                 affected = [
                     int(d)
                     for d in (payload.get("affected_drivers") or [])
@@ -325,7 +221,7 @@ class TyreStrategyAgent(BaseAgent):
                 else:
                     target_drivers = [None]
 
-                total_laps = self.session_total_laps.get(session_id)
+                total_laps = self.model.total_laps(session_id)
                 cur_lap = self.session_current_lap.get(session_id)
                 remaining_laps = (total_laps - cur_lap) if (total_laps is not None and cur_lap is not None and total_laps >= cur_lap) else None
 
@@ -383,6 +279,7 @@ class TyreStrategyAgent(BaseAgent):
                         result={
                             "driver_number": target_dn,
                             "neutralisation_mode": mode,
+                            "model_lineage": LINEAGE,
                             **strat,
                             "degradation_estimate": {
                                 "compound": deg_est.compound,

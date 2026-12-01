@@ -202,6 +202,10 @@ class ConsequenceFusionEngine(BaseAgent):
 
         return list(dict.fromkeys(conflicts))
 
+    @staticmethod
+    def _lineage(finding: Finding) -> str:
+        return str((finding.result or {}).get("model_lineage") or finding.agent_id)
+
     def _has_positive_corroboration(self, session_id: str, driver_number: int, current_finding: Finding) -> tuple[bool, bool]:
         """Returns (sia_healthy_finalized, independent_corroboration). Missing SIA is never positive evidence."""
         drv_alert = self._integrity_alerts.get((session_id, driver_number))
@@ -216,7 +220,10 @@ class ConsequenceFusionEngine(BaseAgent):
         if res.get("independently_corroborated") is True:
             return sia_healthy_finalized, True
 
-        recent = list(self._buf(session_id, driver_number))
+        # Independence is counted by model lineage, not by agent (CH-10): two agents reading the
+        # same model are one source. Findings without a declared lineage fall back to their agent.
+        own = self._lineage(current_finding)
+        recent = [f for f in self._buf(session_id, driver_number) if self._lineage(f) != own]
         has_calibrated_pace = any(
             f.finding_type == "PACE_DEVIATION"
             and not self._finding_missing_telemetry(f)
@@ -226,12 +233,12 @@ class ConsequenceFusionEngine(BaseAgent):
             for f in recent
         )
         distinct_calibrated_agents = len({
-            f.agent_id
+            self._lineage(f)
             for f in recent
             if f.assessment_status in {FindingStatus.CONFIRMED, FindingStatus.OBSERVED}
             and not self._finding_missing_telemetry(f)
         })
-        return sia_healthy_finalized, (has_calibrated_pace or distinct_calibrated_agents >= 2)
+        return sia_healthy_finalized, (has_calibrated_pace or distinct_calibrated_agents >= 1)
 
     def _classify_v2_status(
         self,
