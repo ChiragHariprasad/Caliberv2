@@ -551,6 +551,9 @@ class FuelCompensatedDegradationModel:
             self._stints.pop(session_id, None)
             self._session_total_laps.pop(session_id, None)
 
+    def compounds_used(self, session_id: str, driver_number: int) -> list[str]:
+        return [st.compound for st in self._stints.get(session_id, {}).get(driver_number, []) if st.compound != "UNKNOWN"]
+
     def get_active_stint(self, session_id: str, driver_number: int) -> dict[str, Any]:
         stints = self._stints.get(session_id, {}).get(driver_number, [])
         if not stints:
@@ -784,9 +787,21 @@ class PitWindowStrategySimulator:
         self._neutralised_pit_losses: dict[str, list[float]] = {}
         self._pending_pit_in: dict[str, dict[int, tuple[int, float, bool]]] = {}  # drv -> (in_lap, in_sec, neutralised)
         self._field_state: dict[str, dict[int, dict[str, Any]]] = {}
+        self._circuit_priors: dict[str, Any] = {}  # session -> PitLossPrior | None
+
+    def set_circuit_prior(self, session_id: str, prior: Any) -> None:
+        """Per-circuit green pit loss from other seasons (pulse.circuits.pit_loss), or None."""
+        self._circuit_priors[session_id] = prior
+
+    def record_stop_loss(self, session_id: str, loss_sec: float, *, neutralised: bool) -> None:
+        """One in-race stop measured against the field on the same laps (in-race calibration)."""
+        if 5.0 <= loss_sec <= 45.0:
+            target = self._neutralised_pit_losses if neutralised else self._green_pit_losses
+            target.setdefault(session_id, []).append(round(loss_sec, 3))
 
     def reset(self, session_id: str | None = None) -> None:
         if session_id is None:
+            self._circuit_priors.clear()
             self._green_pit_losses.clear()
             self._neutralised_pit_losses.clear()
             self._pending_pit_in.clear()
@@ -796,6 +811,7 @@ class PitWindowStrategySimulator:
             self._neutralised_pit_losses.pop(session_id, None)
             self._pending_pit_in.pop(session_id, None)
             self._field_state.pop(session_id, None)
+            self._circuit_priors.pop(session_id, None)
 
     def update_driver_state(
         self,
@@ -843,24 +859,27 @@ class PitWindowStrategySimulator:
     def get_pit_loss_calibration(self, session_id: str, neutralisation_mode: str) -> tuple[float, float, float, str]:
         """Returns (green_loss, active_loss, uncertainty_sec, calibration_status)."""
         green_obs = self._green_pit_losses.get(session_id, [])
-        neut_obs = self._neutralised_pit_losses.get(session_id, [])
 
+        prior = self._circuit_priors.get(session_id)
         if green_obs:
             green_loss = statistics.median(green_obs)
             green_unc = max(1.4826 * statistics.median([abs(x - green_loss) for x in green_obs]), 0.8) if len(green_obs) >= 2 else 1.8
             cal_status = "EMPIRICAL_PIT_CALIBRATED"
+        elif prior is not None:
+            green_loss, green_unc, cal_status = prior.green_sec, prior.green_unc_sec, "CIRCUIT_HISTORY_PRIOR"
         else:
             green_loss = PRIOR_PIT_LOSS_GREEN_SEC
             green_unc = PRIOR_PIT_LOSS_UNCERTAINTY_SEC
             cal_status = "PRIOR_UNMEASURED"
 
         mode = neutralisation_mode.upper()
-        if neut_obs:
-            active_loss = statistics.median(neut_obs)
-        elif "SC" in mode and "VSC" not in mode:
-            active_loss = round(green_loss * (PRIOR_PIT_LOSS_SC_SEC / PRIOR_PIT_LOSS_GREEN_SEC), 2) if green_obs else PRIOR_PIT_LOSS_SC_SEC
+        # Stops measured under VSC/SC are recorded (_neutralised_pit_losses) but not used: on real races they
+        # mostly straddle a regime change and come out above the green loss (Silverstone 2023: median 24 s
+        # vs 20 s green). The neutralised loss is the green loss scaled by the prior ratio instead.
+        if "SC" in mode and "VSC" not in mode:
+            active_loss = round(green_loss * (PRIOR_PIT_LOSS_SC_SEC / PRIOR_PIT_LOSS_GREEN_SEC), 2) if (green_obs or prior) else PRIOR_PIT_LOSS_SC_SEC
         elif "VSC" in mode:
-            active_loss = round(green_loss * (PRIOR_PIT_LOSS_VSC_SEC / PRIOR_PIT_LOSS_GREEN_SEC), 2) if green_obs else PRIOR_PIT_LOSS_VSC_SEC
+            active_loss = round(green_loss * (PRIOR_PIT_LOSS_VSC_SEC / PRIOR_PIT_LOSS_GREEN_SEC), 2) if (green_obs or prior) else PRIOR_PIT_LOSS_VSC_SEC
         else:
             active_loss = green_loss
 
@@ -902,6 +921,7 @@ class PitWindowStrategySimulator:
         stint_age: int | None = None,
         deg_estimate: DegradationEstimate | None = None,
         remaining_laps: int | None = None,
+        compounds_used: list[str] | None = None,
     ) -> dict[str, Any]:
         green_loss, active_loss, pit_unc, pit_cal = self.get_pit_loss_calibration(session_id, neutralisation_mode)
 
@@ -930,8 +950,17 @@ class PitWindowStrategySimulator:
         total_unc = round(math.sqrt(pit_unc * pit_unc + (slope_se * horizon * 0.5) ** 2), 2)
 
         reentry_str, reentry_pos = self.project_reentry(session_id, driver_number, active_loss)
-        drv_info = self._field_state.get(session_id, {}).get(driver_number, {})
+        field = self._field_state.get(session_id, {})
+        drv_info = field.get(driver_number, {})
         gap_to_p2 = drv_info.get("interval_sec")
+        cur_pos = drv_info.get("position")
+        behind = next((i for i in field.values() if cur_pos is not None and i.get("position") == cur_pos + 1), None)
+        gap_behind = behind.get("interval_sec") if behind else None
+        used = sorted(set(compounds_used or []))
+        dry_used = [c for c in used if c in {"S", "M", "H"}]
+        # Dry-race rule: two different dry compounds unless wet tyres were used.
+        mandatory_stop_pending = (len(dry_used) < 2 and not ({"I", "W"} & set(used))) if used else None
+        positions_lost = (reentry_pos - cur_pos) if (reentry_pos is not None and cur_pos is not None) else None
 
         model_limitations: list[str] = [
             "Advisory heuristic over uniform 100 kg fuel approximation; not a globally optimal mixed-integer strategy solver",
@@ -990,6 +1019,23 @@ class PitWindowStrategySimulator:
             "reentry_window": reentry_str,
             "projected_reentry_pos": reentry_pos,
             "gap_to_p2_sec": gap_to_p2,
+            "gap_ahead_sec": gap_to_p2,
+            "gap_behind_sec": gap_behind,
+            "current_position": cur_pos,
+            "positions_lost_if_pit": positions_lost,
+            "stint_plan": {
+                "laps_remaining": remaining_laps,
+                "compounds_used": used,
+                "mandatory_stop_pending": mandatory_stop_pending,
+            },
+            "pit_loss_source": pit_cal.split("+")[0] if pit_cal else None,
+            # UNVERIFIED: the VSC/SC loss is the green loss times a generic ratio (11.0/21.5, 8.5/21.5).
+            "neutralised_loss_basis": "GENERIC_RATIO_OF_GREEN_UNVERIFIED" if active_loss != green_loss else None,
+            "explanation": (
+                f"pit loss {green_loss:.1f}s green vs {active_loss:.1f}s now ({pit_cal}); "
+                f"tyre {current_compound} age {stint_age if stint_age is not None else 'unknown'} adds {age_advantage:.1f}s; "
+                f"rejoin {reentry_str}"
+            ),
             "scenarios": scenarios,
             "strategy_scope": "ADVISORY_LOCAL_PIT_WINDOW_ONLY",
             "is_globally_optimal": False,

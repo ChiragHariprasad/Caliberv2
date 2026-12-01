@@ -10,6 +10,7 @@ free sources do not carry usable pit flags.
 """
 from __future__ import annotations
 
+import statistics
 from dataclasses import dataclass
 from typing import Any
 
@@ -155,6 +156,15 @@ class PaceTyreModel:
         interval = parse_seconds(payload.get("interval") if payload.get("interval") is not None else payload.get("interval_sec"))
         if interval is not None:
             self._intervals[(session_id, driver_number)] = interval
+
+    def lap(self, session_id: str, driver_number: int, lap_number: int) -> LapUpdate | None:
+        return self._laps.get((session_id, driver_number, lap_number))
+
+    def field_reference(self, session_id: str, lap_number: int) -> float | None:
+        """Median time on this lap of cars that neither pitted nor ran an out-lap (>= 5 cars)."""
+        vals = [u.lap_sec for (s, _, ln), u in self._laps.items()
+                if s == session_id and ln == lap_number and u.lap_sec and not u.is_pit]
+        return statistics.median(vals) if len(vals) >= 5 else None
 
     # --- laps ---
     def observe_lap(self, session_id: str, driver_number: int, payload: dict[str, Any]) -> LapUpdate | None:

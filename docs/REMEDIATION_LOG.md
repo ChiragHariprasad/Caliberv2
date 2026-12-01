@@ -181,3 +181,37 @@ The Silverstone pit-window row shows audit finding #5 directly. Now that capture
   Belgium 2021 has no qualifying laps (3 laps behind the Safety Car). The 2021 races have few qualifying laps because FastF1 gives no intervals there, so clean air is mostly UNKNOWN.
 - **Honest status:** coverage is **94.2%, slightly under the nominal 95%**, and it varies by race (80–99%). These races were not held out from the method's design, so this is not an out-of-sample result.
 - **Test:** `test_runtime_interval_coverage_on_real_races_is_near_nominal` asserts ≥93% on Austria + United States (0.936 now; it was 0.908 with the fixed width, so it fails on the old code).
+
+### P2-05: Exposure for every running driver; per-circuit pit loss; in-race calibration fires (CH-08, CH-09)
+- **Files:** `pulse/agents/tyre_strategy.py`, `pulse/agents/event_control.py`, `pulse/analytics/pace_and_tyre.py`, `pulse/analytics/pace_tyre_model.py`, `pulse/main.py`, `pulse/circuits/pit_loss.py` (new), `pulse/circuits/data/pit_loss.json` (new, derived stats only), `main/scripts/build_pit_loss_tables.py` (new), `tests/test_pit_exposure.py` (new), `tests/test_golden_full_race.py`.
+- **Root cause found on the way:** `main.py` never routed `LAP_COMPLETED` to the tyre-strategy agent (the driver-laps handler only called agents 03 and 06). Agent 04 therefore never saw a lap: no degradation data, no field gaps, and `driver_stints` only held drivers who had pitted. That is why the Phase 1 run showed pit windows for "the 4 lowest numbers". Fixed by routing laps to agent 04.
+- **CH-08:** at each VSC/SC, agent 04 evaluates every running driver (has completed a lap, not retired). Race control's `affected_drivers` is kept only as the label `listed_by_race_control`. Each finding adds `gap_ahead_sec`, `gap_behind_sec`, `current_position`, `positions_lost_if_pit`, `stint_plan` (laps remaining, compounds used, mandatory stop pending under the two-dry-compounds rule), `pit_loss_source` and a one-line `explanation`. Agent 01 no longer invents exposure levels (it ranked the first-listed car `CRITICAL_OPPORTUNITY`); its exposure findings now say `LISTED_BY_RACE_CONTROL` / `UNASSESSED`.
+- **CH-09:**
+  - `build_pit_loss_tables.py` measures every stop in OpenF1 2023–2025 races at the 11 circuits: `loss = in_lap + out_lap − (field median of non-pitting cars on the same two laps)`. 33 races, 1,011 green stops. Only per-stop losses are committed; raw responses stay in `data/cache`.
+  - Runtime prior = median of the **other** seasons at that circuit (a replayed race never calibrates itself). Examples: Red Bull Ring 20.9 s (n=74), Spa 18.9 s (n=77), Monaco 17.6 s (n=42), Silverstone 24.7 s (n=13, wide ±7.6 s).
+  - In-race calibration now fires: pit-in/out laps come from `PIT_ENTRY`/`PIT_EXIT`, and each finished stop is measured against the field on the same laps. Silverstone 2023: 10 green stops measured in-race (median 20.1 s), so the VSC findings are `EMPIRICAL_PIT_CALIBRATED`.
+  - **Not used, honestly labelled:** stops under VSC/SC (historical and in-race) mostly straddle a regime change and come out *above* the green loss (Silverstone 2023 in-race median 24 s vs 20 s green). The VSC/SC loss is therefore still the green loss × a generic ratio, flagged `neutralised_loss_basis: GENERIC_RATIO_OF_GREEN_UNVERIFIED`. Jolpica has no pit-lane timing and FastF1 2021 was not used for the tables (OpenF1 covers 2023+).
+- **Evidence:**
+  - **Before:** `test_pit_exposure.py::test_vsc_evaluates_every_running_driver...` failed (`{3} == {1..7}`: only the race-control-listed car was evaluated). The extended golden test failed: no pit-window assessment for running drivers 1, 4, 14, 44, 77, and laps remaining `None`.
+  - **After:** both pass. Silverstone 2023 VSC (lap 33): 18 running drivers evaluated. Net saving 9.8 s for all (it is a circuit-wide pit-loss delta), but rejoin, positions lost, gaps and stint plan differ by driver: P1 → rejoins P2, P4 → P10, P5 (already used two compounds) has no mandatory stop.
+- **Still open (CH-30):** 29 of 36 pit-window assessments at Silverstone are `REJECTED` by fusion because the SIA verdicts are DEGRADED (single-origin common cause, S-4).
+
+**Suite after P2-05** (3-broker Kafka up, Flink containers stopped): **496 passed, 7 skipped, 0 failed**.
+
+## Phase 2 status at handoff (2026-12-01)
+Work moves to Claude Code on Jatin's PC. Everything above is committed; the suite is green (496 passed, 7 skipped, 0 failed with Kafka up and Flink stopped).
+
+| Item | Status |
+|---|---|
+| CH-02/03, P-1, P-2 | Done (P2-01) |
+| CH-05, P-3 | Done (P2-02) |
+| CH-10 | Done (P2-03) |
+| CH-17 | Done (P2-04): runtime coverage 94.2% pooled, slightly under nominal 95% |
+| CH-08, CH-09 | Done (P2-05) |
+| P-5 (lap defaults) | Partly done: no default lap numbers in agents 03/04 |
+| CH-19 / P-4 / P-5 / P-6 | **Not started**: signed pace delta (`fusion.py`, `-abs(delta)`), remaining silent defaults (uncertainty 0.5/3.0 s, retirement reason, projector `rain_risk` 10.0, UI team "Ferrari"), hard-coded `data_coverage` in `_build_provisional_v1` and the pit-window revision |
+| CH-20 | **Not started**: typed Pydantic model per finding type |
+| P-10 / P-12 | **Not started**: bound `StreamNormalizer._seen_events` and assessment `evidence_refs`; report replay time compression (`controller.py`, 2.5 s gap cap) |
+| CH-30 / S-3 / S-4 / S-5 | **Not started**: position-decision cadence vs deadlines, `lap_time` time class, a capture that can reach HEALTHY |
+
+Known environment notes: with the Flink containers running, 5 Flink tests fail ("Flink SQL submission completed but failed to capture Job ID"); with Flink stopped they skip. That belongs to Phase 3 (Flink must do real work).

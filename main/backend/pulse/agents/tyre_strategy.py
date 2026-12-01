@@ -9,6 +9,7 @@ from uuid import uuid4
 from pulse.agents.base import BaseAgent
 from pulse.analytics.pace_and_tyre import PitWindowStrategySimulator, normalize_compound
 from pulse.analytics.pace_tyre_model import LINEAGE, PaceTyreModel
+from pulse.circuits.pit_loss import pit_loss_prior
 from pulse.contracts import (
     Completeness,
     EventEnvelope,
@@ -17,6 +18,7 @@ from pulse.contracts import (
     Interpretation,
     Subject,
 )
+from pulse.sessions.registry import get_session_by_id
 from pulse.topics import AGENT_TOPICS
 
 logger = logging.getLogger("pulse.agents.tyre_strategy")
@@ -49,6 +51,8 @@ class TyreStrategyAgent(BaseAgent):
         self.driver_stints: dict[int, dict[str, Any]] = {}
         self.session_current_lap: dict[str, int] = {}
         self._last_deg_emit_count: dict[tuple[str, int], int] = {}
+        self._retired: set[tuple[str, int]] = set()
+        self._pending_stops: dict[tuple[str, int], int] = {}  # (session, driver) -> in-lap awaiting field reference
 
     def reset(self) -> None:
         super().reset()
@@ -57,6 +61,31 @@ class TyreStrategyAgent(BaseAgent):
         self.driver_stints.clear()
         self.session_current_lap.clear()
         self._last_deg_emit_count.clear()
+        self._retired.clear()
+        self._pending_stops.clear()
+
+    def _ensure_circuit_prior(self, session_id: str) -> None:
+        if session_id in self.pit_sim._circuit_priors:
+            return
+        try:
+            meta = get_session_by_id(session_id)
+        except Exception:
+            meta = None
+        self.pit_sim.set_circuit_prior(session_id, pit_loss_prior(meta.circuit_id, meta.season) if meta else None)
+
+    def _resolve_pending_stops(self, session_id: str, current_lap: int) -> None:
+        """Measure each finished stop against the field on the same two laps (in-race calibration)."""
+        for key, in_lap in list(self._pending_stops.items()):
+            if key[0] != session_id:
+                continue
+            a, b = self.model.lap(session_id, key[1], in_lap), self.model.lap(session_id, key[1], in_lap + 1)
+            ra, rb = self.model.field_reference(session_id, in_lap), self.model.field_reference(session_id, in_lap + 1)
+            if a and b and a.lap_sec and b.lap_sec and ra and rb:
+                loss = (a.lap_sec + b.lap_sec) - (ra + rb)
+                self.pit_sim.record_stop_loss(session_id, loss, neutralised=a.neutralised or b.neutralised)
+                del self._pending_stops[key]
+            elif current_lap > in_lap + 3:
+                del self._pending_stops[key]  # never got a usable reference
 
     async def on_event(self, topic: str, key: str, event: EventEnvelope) -> None:
         t0 = time.perf_counter_ns()
@@ -82,6 +111,7 @@ class TyreStrategyAgent(BaseAgent):
             "PIT_STOP",
             "PIT_STOP_RECORDED",
             "TYRE_FITTED",
+            "DRIVER_RETIRED",
         }
         self.record_input(event.event_id, eligible=relevant, filtered=not relevant, run_id=run_id)
         if not relevant:
@@ -100,6 +130,11 @@ class TyreStrategyAgent(BaseAgent):
 
             if et in {"VSC_ENDED", "SC_ENDED", "GREEN_FLAG", "GREEN_FLAG_RESUMED", "TRACK_STATUS_GREEN"}:
                 self.model.set_neutralisation(session_id, None)
+                self.record_outcome("NO_FINDING", (time.perf_counter_ns() - t0) / 1_000_000.0)
+                return
+
+            if et == "DRIVER_RETIRED" and dn is not None:
+                self._retired.add((session_id, dn))
                 self.record_outcome("NO_FINDING", (time.perf_counter_ns() - t0) / 1_000_000.0)
                 return
 
@@ -135,17 +170,9 @@ class TyreStrategyAgent(BaseAgent):
                     gap_to_leader_sec=lap.gap_to_leader_sec,
                     interval_sec=lap.interval_sec,
                 )
-                if lap.is_pit_in or lap.is_pit_out:
-                    self.pit_sim.record_pit_lap_observation(
-                        session_id,
-                        dn,
-                        lap.lap_number,
-                        lap.lap_sec,
-                        lap.prediction.baseline_sec,
-                        is_pit_in=lap.is_pit_in,
-                        is_pit_out=lap.is_pit_out,
-                        neutralised=lap.neutralised,
-                    )
+                if lap.is_pit_out and lap.lap_number >= 3:  # lap-1 stops mix in the standing start
+                    self._pending_stops[(session_id, dn)] = lap.lap_number - 1
+                self._resolve_pending_stops(session_id, lap.lap_number)
 
                 active_stint = lap.active_stint_after
                 self.driver_stints[dn] = {
@@ -206,18 +233,20 @@ class TyreStrategyAgent(BaseAgent):
             if et in {"VSC_DEPLOYED", "SC_DEPLOYED", "SAFETY_CAR_DEPLOYED"}:
                 mode = "VSC" if "VSC" in et else "SC"
                 self.model.set_neutralisation(session_id, mode)
-                affected = [
+                self._ensure_circuit_prior(session_id)
+                # Race control's list is only a label to compare against (CH-08); exposure is
+                # computed for every running driver.
+                listed = {
                     int(d)
                     for d in (payload.get("affected_drivers") or [])
                     if isinstance(d, (int, float)) and 1 <= int(d) <= 99
-                ]
+                }
+                running = sorted(d for d in self.driver_stints if (session_id, d) not in self._retired)
                 target_drivers: Sequence[int | None]
-                if dn is not None:
+                if running:
+                    target_drivers = running
+                elif dn is not None:
                     target_drivers = [dn]
-                elif affected:
-                    target_drivers = affected[:6]
-                elif self.driver_stints:
-                    target_drivers = sorted(self.driver_stints.keys())[:4]
                 else:
                     target_drivers = [None]
 
@@ -239,6 +268,7 @@ class TyreStrategyAgent(BaseAgent):
                             stint_age=stint_age,
                             deg_estimate=deg_est,
                             remaining_laps=remaining_laps,
+                            compounds_used=self.deg_model.compounds_used(session_id, target_dn),
                         )
                     else:
                         deg_est = self.deg_model.estimate_degradation(session_id, -1)
@@ -280,6 +310,7 @@ class TyreStrategyAgent(BaseAgent):
                             "driver_number": target_dn,
                             "neutralisation_mode": mode,
                             "model_lineage": LINEAGE,
+                            "listed_by_race_control": (target_dn in listed) if listed else None,
                             **strat,
                             "degradation_estimate": {
                                 "compound": deg_est.compound,

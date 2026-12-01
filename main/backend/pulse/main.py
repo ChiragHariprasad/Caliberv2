@@ -140,6 +140,7 @@ async def lifespan(app: FastAPI):
             env = value if isinstance(value, EventEnvelope) else EventEnvelope.model_validate(value)
             store.record_canonical_event(env)
             await agent_vr.on_event(topic, key, env)
+            await agent_ty.on_event(topic, key, env)  # laps were never routed to the tyre agent
             await agent_ia.on_event(topic, key, env)
         except Exception as e:
             logger.error("Error in normalized driver laps pipeline: %s", e)
