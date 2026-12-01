@@ -1,0 +1,1 @@
+fastf1>=3.4,<4  # only for main/scripts/build_captures.py (2021 races from the FastF1 cache)
