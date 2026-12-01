@@ -281,7 +281,7 @@ class EventControlAgent(BaseAgent):
                     result={
                         "driver_number": dn,
                         "status": "RETIRED",
-                        "reason": event.payload.get("detail", event.payload.get("reason", "Mechanical failure")),
+                        "reason": event.payload.get("detail") or event.payload.get("reason") or "UNKNOWN",
                         "source_provenance": provenance,
                     },
                     evidence_refs=[event.event_id],

@@ -10,7 +10,7 @@ interface EvidenceDrawerProps {
 export function EvidenceDrawer({ assessment, driver, onClose }: EvidenceDrawerProps) {
   if (!assessment) return null;
 
-  const team = driver?.team ?? 'Ferrari';
+  const team = driver?.team ?? 'Team unknown';
   const driverName = driver?.name ?? `Driver #${assessment.driverNumber}`;
 
   return (
@@ -25,7 +25,7 @@ export function EvidenceDrawer({ assessment, driver, onClose }: EvidenceDrawerPr
               <span className="dot-sep">•</span>
               <span>{team}</span>
               <span className="dot-sep">•</span>
-              <span className="drawer-version-tag">Revision {assessment.version ?? 2}</span>
+              <span className="drawer-version-tag">Revision {assessment.version ?? 'unknown'}</span>
             </div>
           </div>
           <button type="button" className="drawer-close-btn" onClick={onClose} aria-label="Close drawer">

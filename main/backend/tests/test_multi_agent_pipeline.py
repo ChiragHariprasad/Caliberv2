@@ -237,6 +237,7 @@ async def test_agent_5_asynchronous_fusion_and_revisions():
             "target_compound": "H",
             "stint_age_current": 18,
             "net_time_saving_sec": 10.5,
+            "uncertainty_sec": 3.0,  # explicit: fusion no longer assumes 3.0 s when it is missing (P-5)
             "calibration_status": "EMPIRICAL_PIT_CALIBRATED+DRIVER_STINT_CALIBRATED",
             "sample_count": 8,
         },

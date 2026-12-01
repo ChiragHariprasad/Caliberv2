@@ -673,18 +673,17 @@ class RaceStateProjector:
                         self.drivers[dn]["history"].pop(0)
 
         elif event_type == "WEATHER_OBSERVATION":
+            # P-5: no assumed 10 % rain risk or 33.5 C track; real captures carry `rainfall` (OpenF1).
             raw_trk = p.get("track_temp_c")
-            trk = float(raw_trk) if raw_trk is not None else 33.5
-            rain = float(p.get("rain_risk_percent", 10.0) or 0.0)
-            conf = round(max(65.0, min(98.0, 96.0 - rain * 0.2)), 1)
+            rain_risk = p.get("rain_risk_percent")
+            rainfall = p.get("rainfall")
+            if rain_risk is None and rainfall is None:
+                return
+            wet = (rain_risk is not None and float(rain_risk) > 50) or bool(rainfall)
+            temp = f" · {float(raw_trk):.1f}°C" if raw_trk is not None else ""
             for sector in self.sectors:
-                if rain > 50:
-                    sector["condition"] = "Damp · Rain incoming"
-                    sector["tone"] = "wet"
-                else:
-                    sector["condition"] = f"Dry · {trk:.1f}°C"
-                    sector["tone"] = "dry"
-                sector["confidence"] = conf
+                sector["condition"] = ("Wet · rain observed" if rainfall else "Damp · Rain incoming") if wet else f"Dry{temp}"
+                sector["tone"] = "wet" if wet else "dry"
 
         elif event_type == "TRACK_STATUS_UPDATE":
             raw_idx = p.get("sector_index")

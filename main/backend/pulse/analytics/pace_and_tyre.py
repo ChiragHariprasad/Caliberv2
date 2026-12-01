@@ -938,7 +938,8 @@ class PitWindowStrategySimulator:
         # Expected compound delta gain over remaining horizon (zero when stint_age unmeasured)
         slope = deg_estimate.slope_sec_per_lap if deg_estimate is not None else PRIOR_DEG_SLOPE_SEC_PER_LAP.get(current_compound, 0.03)
         slope_se = deg_estimate.slope_se_sec_per_lap if deg_estimate is not None else PRIOR_DEG_SLOPE_SE
-        horizon = min(max(remaining_laps or 10, 1), 20)
+        # P-5: no invented horizon; without race length the degradation term (and so the interval) is unknown.
+        horizon = min(max(remaining_laps, 1), 20) if remaining_laps is not None else None
         if stint_age is not None and stint_age > 0 and slope > 0:
             # Conservative marginal gain: avoiding further wear on old tyre over short horizon
             age_advantage = round(min(4.0, max(0.0, slope * min(stint_age, 12) * 0.25)), 2)
@@ -947,7 +948,7 @@ class PitWindowStrategySimulator:
 
         pit_delta_saving = round(green_loss - active_loss, 2)
         net_saving = round(pit_delta_saving + age_advantage, 2)
-        total_unc = round(math.sqrt(pit_unc * pit_unc + (slope_se * horizon * 0.5) ** 2), 2)
+        total_unc = round(math.sqrt(pit_unc * pit_unc + (slope_se * horizon * 0.5) ** 2), 2) if horizon is not None else None
 
         reentry_str, reentry_pos = self.project_reentry(session_id, driver_number, active_loss)
         field = self._field_state.get(session_id, {})
@@ -969,7 +970,7 @@ class PitWindowStrategySimulator:
         ]
         pit_window_viable = True
         if remaining_laps is None:
-            model_limitations.append("Remaining race distance unknown; degradation horizon defaulted to 10 laps")
+            model_limitations.append("Remaining race distance unknown; degradation horizon and uncertainty interval UNKNOWN")
         elif remaining_laps <= 2:
             pit_window_viable = False
             model_limitations.append("END_OF_RACE_HORIZON_TOO_SHORT: remaining distance <= 2 laps")
@@ -987,7 +988,7 @@ class PitWindowStrategySimulator:
         scenarios = [
             {
                 "label": "OPTIMISTIC (-1.5 sigma)",
-                "pit_now_delta_sec": round(net_saving + 1.5 * total_unc, 2),
+                "pit_now_delta_sec": round(net_saving + 1.5 * total_unc, 2) if total_unc is not None else None,
                 "projected_reentry": reentry_str,
                 "horizon_laps": horizon,
             },
@@ -999,7 +1000,7 @@ class PitWindowStrategySimulator:
             },
             {
                 "label": "CONSERVATIVE (+1.5 sigma)",
-                "pit_now_delta_sec": round(net_saving - 1.5 * total_unc, 2),
+                "pit_now_delta_sec": round(net_saving - 1.5 * total_unc, 2) if total_unc is not None else None,
                 "projected_reentry": reentry_str,
                 "horizon_laps": horizon,
             },
