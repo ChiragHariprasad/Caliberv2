@@ -1,16 +1,72 @@
 {
   "capture_id": "f1-2021-belgium",
-  "data_regime": "LAB",
-  "regime": "LAB",
-  "provenance_status": "LAB_SYNTHETIC_WINDOWED_REPLAY",
-  "provider": "PULSE_LAB_REPLAY_CAPTURE",
   "session_id": "f1-2021-belgium",
   "session_name": "Belgian Grand Prix 2021",
+  "season": 2021,
   "circuit_id": "spa",
-  "total_laps": 44,
-  "duration_seconds": 600,
-  "dataset_classification": "LAB_SYNTHETIC_CAPTURE",
-  "is_synthetic": true,
-  "licence_reference": "PULSE-LAB-REPLAY-INTERNAL",
-  "raw_archive_note": "Legacy raw envelopes preserved verbatim; runtime loader normalizes synthetic/lab provenance honestly."
+  "total_laps": 3,
+  "duration_seconds": 691,
+  "race_start_utc": "2021-08-29T16:17:00.176000+00:00",
+  "data_regime": "PUBLIC",
+  "dataset_classification": "SIMULATION_ENRICHED_REPLAY",
+  "is_synthetic": false,
+  "description": "Simulation-enriched replay of a real race: real timing from free sources, simulated car channels.",
+  "sources": {
+    "FASTF1": {
+      "library_version": "3.10.0",
+      "cache": "data/cache/fastf1",
+      "event": "2021 Belgium R"
+    }
+  },
+  "simulation": {
+    "simulation_model": "calibre-channel-sim-v1",
+    "seed": 20261201,
+    "params": {
+      "v_max_kph": 330.0,
+      "a_brake_ms2": 35.0,
+      "a_accel_ms2": 9.0,
+      "default_apex_kph": 150.0,
+      "profile_points": 600,
+      "speed_noise_kph": 1.5,
+      "rpm_noise": 80.0,
+      "tyre_temp_noise_c": 1.5
+    },
+    "pit_limit_kph": 80.0,
+    "channels": [
+      "progress",
+      "speed",
+      "throttle",
+      "brake",
+      "gear",
+      "rpm",
+      "tyre_surface_temp_c"
+    ],
+    "telemetry_period_s": 2.0
+  },
+  "total_canonical_records": 6571,
+  "interpretation_counts": {
+    "OBSERVED": 79,
+    "SIMULATED": 6432,
+    "DERIVED": 60
+  },
+  "provider_counts": {
+    "FASTF1": 139,
+    "CALIBRE_SIM": 6432
+  },
+  "event_type_counts": {
+    "SESSION_ENTRY_LIST": 1,
+    "SESSION_STARTED": 1,
+    "DRIVER_TELEMETRY": 6432,
+    "WEATHER_OBSERVATION": 12,
+    "LAP_COMPLETED": 60,
+    "POSITION_UPDATE": 60,
+    "RED_FLAG": 1,
+    "RACE_CONTROL_NOTICE": 3,
+    "TRACK_STATUS_GREEN": 1
+  },
+  "neutralisations": {
+    "RED_FLAG": 1
+  },
+  "licence_reference": "Free public sources (OpenF1 historical API, Jolpica, FastF1); data is not redistributed in git",
+  "builder": "main/scripts/build_captures.py"
 }

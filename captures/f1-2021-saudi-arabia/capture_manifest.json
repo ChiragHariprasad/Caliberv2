@@ -1,16 +1,83 @@
 {
   "capture_id": "f1-2021-saudi-arabia",
-  "data_regime": "LAB",
-  "regime": "LAB",
-  "provenance_status": "LAB_SYNTHETIC_WINDOWED_REPLAY",
-  "provider": "PULSE_LAB_REPLAY_CAPTURE",
   "session_id": "f1-2021-saudi-arabia",
   "session_name": "Saudi Arabian Grand Prix 2021",
+  "season": 2021,
   "circuit_id": "jeddah",
   "total_laps": 50,
-  "duration_seconds": 600,
-  "dataset_classification": "LAB_SYNTHETIC_CAPTURE",
-  "is_synthetic": true,
-  "licence_reference": "PULSE-LAB-REPLAY-INTERNAL",
-  "raw_archive_note": "Legacy raw envelopes preserved verbatim; runtime loader normalizes synthetic/lab provenance honestly."
+  "duration_seconds": 7658,
+  "race_start_utc": "2021-12-05T17:33:44.706000+00:00",
+  "data_regime": "PUBLIC",
+  "dataset_classification": "SIMULATION_ENRICHED_REPLAY",
+  "is_synthetic": false,
+  "description": "Simulation-enriched replay of a real race: real timing from free sources, simulated car channels.",
+  "sources": {
+    "FASTF1": {
+      "library_version": "3.10.0",
+      "cache": "data/cache/fastf1",
+      "event": "2021 Saudi Arabia R"
+    }
+  },
+  "simulation": {
+    "simulation_model": "calibre-channel-sim-v1",
+    "seed": 20261201,
+    "params": {
+      "v_max_kph": 330.0,
+      "a_brake_ms2": 35.0,
+      "a_accel_ms2": 9.0,
+      "default_apex_kph": 150.0,
+      "profile_points": 600,
+      "speed_noise_kph": 1.5,
+      "rpm_noise": 80.0,
+      "tyre_temp_noise_c": 1.5
+    },
+    "pit_limit_kph": 80.0,
+    "channels": [
+      "progress",
+      "speed",
+      "throttle",
+      "brake",
+      "gear",
+      "rpm",
+      "tyre_surface_temp_c"
+    ],
+    "telemetry_period_s": 2.0
+  },
+  "total_canonical_records": 67639,
+  "interpretation_counts": {
+    "OBSERVED": 1205,
+    "SIMULATED": 65589,
+    "DERIVED": 845
+  },
+  "provider_counts": {
+    "FASTF1": 2050,
+    "CALIBRE_SIM": 65589
+  },
+  "event_type_counts": {
+    "SESSION_ENTRY_LIST": 1,
+    "SESSION_STARTED": 1,
+    "DRIVER_TELEMETRY": 65589,
+    "TRACK_STATUS_GREEN": 7,
+    "WEATHER_OBSERVATION": 127,
+    "LAP_COMPLETED": 845,
+    "POSITION_UPDATE": 845,
+    "RACE_CONTROL_NOTICE": 59,
+    "TRACK_STATUS_UPDATE": 7,
+    "SAFETY_CAR_DEPLOYED": 1,
+    "PIT_ENTRY": 47,
+    "PIT_EXIT": 47,
+    "TYRE_FITTED": 47,
+    "DRIVER_RETIRED": 5,
+    "RED_FLAG": 2,
+    "VSC_DEPLOYED": 4,
+    "VSC_ENDING": 4,
+    "SESSION_CHEQUERED": 1
+  },
+  "neutralisations": {
+    "SAFETY_CAR_DEPLOYED": 1,
+    "RED_FLAG": 2,
+    "VSC_DEPLOYED": 4
+  },
+  "licence_reference": "Free public sources (OpenF1 historical API, Jolpica, FastF1); data is not redistributed in git",
+  "builder": "main/scripts/build_captures.py"
 }

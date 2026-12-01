@@ -48,3 +48,7 @@ yarn-error.log*
 .DS_Store
 Thumbs.db
 
+
+# Build outputs and fetched third-party data (rebuild with main/scripts/build_captures.py)
+data/cache/
+captures/*/envelopes.jsonl

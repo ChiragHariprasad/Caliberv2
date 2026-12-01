@@ -1,17 +1,95 @@
 {
   "capture_id": "f1-2023-silverstone-race",
-  "data_regime": "LAB",
-  "regime": "LAB",
-  "provenance_status": "LAB_HISTORICAL_CAPTURE",
-  "provider": "JOLPICA_OPEN_AND_SYNTHETIC_TELEMETRY",
   "session_id": "f1-2023-silverstone-race",
-  "session_name": "Formula 1 British Grand Prix",
-  "total_canonical_records": 72642,
+  "session_name": "British Grand Prix 2023",
+  "season": 2023,
   "circuit_id": "silverstone",
   "total_laps": 52,
-  "duration_seconds": 3600,
-  "dataset_classification": "LAB_HYBRID_CAPTURE",
-  "is_synthetic": true,
-  "licence_reference": "CC-BY-NC-4.0 / PULSE-LAB",
-  "raw_archive_note": "Legacy raw envelopes preserved verbatim; runtime loader normalizes synthetic/lab provenance honestly."
+  "duration_seconds": 5150,
+  "race_start_utc": "2023-07-09T14:03:09.766000+00:00",
+  "data_regime": "PUBLIC",
+  "dataset_classification": "SIMULATION_ENRICHED_REPLAY",
+  "is_synthetic": false,
+  "description": "Simulation-enriched replay of a real race: real timing from free sources, simulated car channels.",
+  "sources": {
+    "OPENF1": {
+      "base_url": "https://api.openf1.org/v1",
+      "session_key": 9126,
+      "endpoints": [
+        "drivers",
+        "intervals",
+        "laps",
+        "pit",
+        "position",
+        "race_control",
+        "stints",
+        "weather"
+      ],
+      "empty_endpoints": []
+    },
+    "JOLPICA": {
+      "results_url": "https://api.jolpi.ca/ergast/f1/2023/circuits/silverstone/results.json?limit=40"
+    }
+  },
+  "simulation": {
+    "simulation_model": "calibre-channel-sim-v1",
+    "seed": 20261201,
+    "params": {
+      "v_max_kph": 330.0,
+      "a_brake_ms2": 35.0,
+      "a_accel_ms2": 9.0,
+      "default_apex_kph": 150.0,
+      "profile_points": 600,
+      "speed_noise_kph": 1.5,
+      "rpm_noise": 80.0,
+      "tyre_temp_noise_c": 1.5
+    },
+    "pit_limit_kph": 80.0,
+    "channels": [
+      "progress",
+      "speed",
+      "throttle",
+      "brake",
+      "gear",
+      "rpm",
+      "tyre_surface_temp_c"
+    ],
+    "telemetry_period_s": 2.0
+  },
+  "total_canonical_records": 71950,
+  "interpretation_counts": {
+    "OBSERVED": 24063,
+    "SIMULATED": 47887
+  },
+  "provider_counts": {
+    "OPENF1": 24060,
+    "CALIBRE_SIM": 47887,
+    "JOLPICA": 3
+  },
+  "event_type_counts": {
+    "SESSION_ENTRY_LIST": 1,
+    "RACE_CONTROL_NOTICE": 29,
+    "SESSION_STARTED": 1,
+    "DRIVER_TELEMETRY": 47887,
+    "TRACK_STATUS_GREEN": 2,
+    "WEATHER_OBSERVATION": 86,
+    "POSITION_UPDATE": 22889,
+    "LAP_COMPLETED": 970,
+    "PIT_ENTRY": 24,
+    "PIT_EXIT": 24,
+    "TYRE_FITTED": 24,
+    "DRIVER_RETIRED": 3,
+    "TRACK_STATUS_UPDATE": 3,
+    "VSC_DEPLOYED": 1,
+    "SAFETY_CAR_DEPLOYED": 1,
+    "SAFETY_CAR_ENDING": 1,
+    "STEWARD_DECISION": 3,
+    "SESSION_CHEQUERED": 1
+  },
+  "neutralisations": {
+    "VSC_DEPLOYED": 1,
+    "SAFETY_CAR_DEPLOYED": 1
+  },
+  "licence_reference": "Free public sources (OpenF1 historical API, Jolpica, FastF1); data is not redistributed in git",
+  "builder": "main/scripts/build_captures.py"
 }
