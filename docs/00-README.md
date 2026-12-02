@@ -49,6 +49,7 @@ All files in numeric order, then the Obsidian vault for file-level navigation.
 | [16-viva-faq.md](16-viva-faq.md) | 37 examiner questions with evidence-based answers |
 | [17-limitations-gaps-and-open-questions.md](17-limitations-gaps-and-open-questions.md) | Limitations, Phase K defect status, old-doc discrepancies, unknowns, owner questions |
 | [18-module-reference.md](18-module-reference.md) | Condensed file-by-file digest |
+| [19-groq-router.md](19-groq-router.md) | Groq account pool: round-robin, failover, rate limits, metrics |
 | [DOCUMENTATION_INDEX.md](DOCUMENTATION_INDEX.md) | Redirect kept for older links |
 | [screenshots/](screenshots/) | 22 UI screenshots from earlier validation runs |
 | [obsidian-codebase-map/](obsidian-codebase-map/00%20Start%20Here.md) | Navigable vault (open the folder in Obsidian): module-level notes, wikilinks, canvases |

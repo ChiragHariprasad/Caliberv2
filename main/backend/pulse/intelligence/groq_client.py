@@ -5,32 +5,27 @@ import logging
 from typing import Any
 
 from pulse.config import get_settings
+from pulse.groq_router import GroqError, get_groq_router
 
 logger = logging.getLogger("pulse.groq")
 
+# Same overall time budget the SDK client used (timeout=4.0, max_retries=0); the router may fail
+# over between accounts inside it.
+_DEADLINE_S = 4.0
+
 
 class GroqRaceAnalyst:
-    """Interacts with Groq API for strategic race intelligence synthesis."""
+    """Interacts with Groq API for strategic race intelligence synthesis (through the shared GroqRouter)."""
 
     def __init__(self) -> None:
         self.settings = get_settings()
-        self._client: Any = None
-        self._auth_failed: bool = False
-        if self.settings.groq_enabled and self.settings.groq_api_key:
-            try:
-                from groq import AsyncGroq
-                self._client = AsyncGroq(
-                    api_key=self.settings.groq_api_key,
-                    max_retries=0,
-                    timeout=4.0,
-                )
-                logger.info("Groq Async client initialized with model %s", self.settings.groq_model)
-            except Exception as e:
-                logger.warning("Could not initialize Groq client: %s", e)
+        self._router = get_groq_router() if self.settings.groq_enabled else None
+        if self._router is not None:
+            logger.info("Groq race analyst using the account pool with model %s", self.settings.groq_model)
 
     @property
     def is_available(self) -> bool:
-        return self._client is not None and not self._auth_failed
+        return self._router is not None and any(a.disabled_reason is None for a in self._router.accounts)
 
     async def generate_tactical_briefing(
         self,
@@ -87,20 +82,20 @@ Respond ONLY with a valid JSON object matching this schema:
 }}
 """
         try:
-            chat_completion = await self._client.chat.completions.create(
-                messages=[
+            chat_completion = await self._router.chat_completion({
+                "messages": [
                     {
                         "role": "system",
                         "content": "You are a world-class Formula 1 strategist providing instant, authoritative race commentary. Output JSON only.",
                     },
                     {"role": "user", "content": prompt},
                 ],
-                model=self.settings.groq_model,
-                temperature=0.2,
-                response_format={"type": "json_object"},
-                max_tokens=1024,
-            )
-            raw_text = chat_completion.choices[0].message.content
+                "model": self.settings.groq_model,
+                "temperature": 0.2,
+                "response_format": {"type": "json_object"},
+                "max_tokens": 1024,
+            }, deadline_s=_DEADLINE_S)
+            raw_text = chat_completion["choices"][0]["message"]["content"]
             parsed = json.loads(raw_text)
             return {
                 "headline": parsed.get("headline", fallback["headline"]),
@@ -111,12 +106,11 @@ Respond ONLY with a valid JSON object matching this schema:
                 "confidence": int(parsed.get("confidence", fallback["confidence"])),
                 "tactical_recommendation": parsed.get("tactical_recommendation", fallback["tactical_recommendation"]),
             }
-        except Exception as e:
-            if "401" in str(e) or "invalid_api_key" in str(e) or "AuthenticationError" in type(e).__name__:
-                self._auth_failed = True
-                logger.warning("Groq API authentication rejected (401 invalid key). Falling back to deterministic tactical synthesis.")
-            else:
-                logger.error("Groq inference error: %s, using deterministic fallback", e)
+        except GroqError as e:  # every account unavailable / request rejected; credentials are handled per account by the router
+            logger.warning("Groq unavailable (%s); using deterministic fallback", e)
+            return fallback
+        except (KeyError, ValueError, TypeError) as e:  # malformed model output
+            logger.error("Groq returned an unusable response (%s); using deterministic fallback", type(e).__name__)
             return fallback
 
 

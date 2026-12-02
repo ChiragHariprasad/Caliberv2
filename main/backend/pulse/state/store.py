@@ -668,7 +668,11 @@ class StateStore:
         broker = get_kafka_broker()
         mode = settings.transport_mode.upper()
         active_transport = "KAFKA" if (mode == "KAFKA" and broker.is_connected) else mode
+        from pulse.groq_router import get_groq_router
+
+        groq = get_groq_router()
         return {
+            "groq_accounts": groq.snapshot() if groq is not None else None,  # per-account pool metrics, no keys
             "status": "HEALTHY",
             "transport_mode": mode,
             "kafka_connected": broker.is_connected,

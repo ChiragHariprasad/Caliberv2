@@ -89,7 +89,16 @@ class Settings(BaseSettings):
         default="",
         validation_alias=AliasChoices("PULSE_GROQ_API_KEY", "GROQ_API_KEY")
     )
+    # Extra Groq accounts (separate billing accounts) pooled by pulse.groq_router.
+    groq_api_key_2: str = Field(default="", validation_alias=AliasChoices("PULSE_GROQ_API_KEY_2", "GROQ_API_KEY_2"))
+    groq_api_key_3: str = Field(default="", validation_alias=AliasChoices("PULSE_GROQ_API_KEY_3", "GROQ_API_KEY_3"))
     groq_model: str = "openai/gpt-oss-120b"
+    groq_base_url: str = "https://api.groq.com/openai/v1"
+    groq_connect_timeout_s: float = Field(default=5.0, gt=0)
+    groq_read_timeout_s: float = Field(default=60.0, gt=0)
+    groq_request_deadline_s: float = Field(default=120.0, gt=0)
+    groq_max_attempts: int = Field(default=4, ge=1, le=10)
+    groq_max_queue_wait_s: float = Field(default=10.0, ge=0)
 
     @property
     def cors_origin_list(self) -> list[str]:
