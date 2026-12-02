@@ -52,3 +52,9 @@ Thumbs.db
 # Build outputs and fetched third-party data (rebuild with main/scripts/build_captures.py)
 data/cache/
 captures/*/envelopes.jsonl
+
+# Phase 3/4 local artefacts (never committed)
+main/docker/flink/lib/*.jar
+data/llm_records/
+data/agent_approvals.jsonl
+reports/eval/*.log

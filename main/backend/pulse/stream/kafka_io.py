@@ -126,7 +126,14 @@ def latest_record_timestamp_ms(bootstrap_servers: str, topics: list[str], timeou
         for t in topics:
             meta = md.topics.get(t)
             for pid in (meta.partitions if meta is not None and meta.error is None else {}):
-                lo, hi = c.get_watermark_offsets(TopicPartition(t, pid), timeout=timeout_s)
+                for attempt in range(5):
+                    try:
+                        lo, hi = c.get_watermark_offsets(TopicPartition(t, pid), timeout=timeout_s)
+                        break
+                    except KafkaException:  # e.g. NOT_LEADER right after the topic was created
+                        time.sleep(0.5)
+                else:
+                    continue  # still no leader: a just-created partition, which holds no records
                 if hi > lo:
                     tps.append(TopicPartition(t, pid, hi - 1))
         if tps:
@@ -205,13 +212,15 @@ class AsyncProducer:
             self.stats.latency_ms.append((time.perf_counter() - t0) * 1000.0)
 
     def produce(self, topic: str, value: bytes, key: bytes | None = None,
-                headers: list[tuple[str, bytes]] | None = None, timestamp_ms: int | None = None) -> None:
+                headers: list[tuple[str, bytes]] | None = None, timestamp_ms: int | None = None,
+                partition: int = -1) -> None:
         while self._in_flight >= self.max_in_flight:
             self._p.poll(0.05)
         t0 = time.perf_counter()
         while True:
             try:
                 self._p.produce(topic, value=value, key=key, headers=headers, timestamp=timestamp_ms or 0,
+                                partition=partition,
                                 on_delivery=lambda err, msg, t0=t0: self._on_delivery(err, msg, t0))
                 break
             except BufferError:
@@ -259,40 +268,55 @@ class SequenceStamper:
 @dataclass
 class SeqVerdict:
     duplicate: bool = False
+    late: bool = False   # arrived after it had been declared lost: processed, not dropped
     lost: list[int] = field(default_factory=list)  # sequence numbers now declared lost
 
 
 class SequenceTracker:
-    """Detects lost and repeated records per stream from their sequence numbers.
+    """Detects lost, late and repeated records per stream from their sequence numbers.
 
-    Records of one stream may arrive slightly out of order (they travel on several canonical
-    topics), so a missing number is declared lost only once a number more than `reorder_window` past it has
-    arrived. A number at or below the contiguous head, or already seen, is a duplicate.
+    A stream is (run, key, canonical topic): the producer numbers each one separately, and Kafka
+    keeps a partition's order, so records of a stream arrive in order except for events sharing
+    a timestamp (re-ordered among themselves by Flink's event-time stage). A missing number is
+    therefore declared lost only once a number more than `reorder_window` past it has arrived.
+    A number seen before is a duplicate and dropped; a number that arrives after it was declared
+    lost is LATE: it is processed (counting it lost was the mistake) and counted.
     """
+
+    LOST_MEMORY = 1024  # declared-lost numbers remembered per stream, to recognise late arrivals
 
     def __init__(self, reorder_window: int = 64) -> None:
         self.reorder_window = reorder_window
         self._head: dict[str, int] = {}          # every seq <= head has arrived or been declared lost
         self._ahead: dict[str, set[int]] = {}    # arrived, above head
+        self._lost: dict[str, deque[int]] = {}   # recently declared lost
         self.gaps_total = 0
         self.lost_total = 0
+        self.late_total = 0
         self.duplicates_total = 0
 
     def observe(self, stream: str, seq: int) -> SeqVerdict:
         head = self._head.get(stream, 0)
         ahead = self._ahead.setdefault(stream, set())
-        if seq <= head or seq in ahead:
+        if seq <= head:
+            lost = self._lost.get(stream)
+            if lost is not None and seq in lost:
+                lost.remove(seq)
+                self.late_total += 1
+                self.lost_total -= 1
+                return SeqVerdict(late=True)
+            self.duplicates_total += 1
+            return SeqVerdict(duplicate=True)
+        if seq in ahead:
             self.duplicates_total += 1
             return SeqVerdict(duplicate=True)
         ahead.add(seq)
         lost: list[int] = []
-        # advance over contiguous arrivals
-        while head + 1 in ahead:
+        while head + 1 in ahead:  # advance over contiguous arrivals
             head += 1
             ahead.discard(head)
-        # anything more than reorder_window behind the newest arrival is lost
         newest = max(ahead) if ahead else head
-        while ahead and head + 1 < newest - self.reorder_window:
+        while ahead and head + 1 < newest - self.reorder_window:  # too far behind the newest: lost
             head += 1
             if head in ahead:
                 ahead.discard(head)
@@ -305,6 +329,7 @@ class SequenceTracker:
         if lost:
             self.gaps_total += 1
             self.lost_total += len(lost)
+            self._lost.setdefault(stream, deque(maxlen=self.LOST_MEMORY)).extend(lost)
         return SeqVerdict(lost=lost)
 
     def flush(self, stream: str) -> list[int]:
@@ -324,3 +349,4 @@ class SequenceTracker:
     def reset(self) -> None:
         self._head.clear()
         self._ahead.clear()
+        self._lost.clear()

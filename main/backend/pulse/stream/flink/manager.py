@@ -26,7 +26,7 @@ _SINK = """CREATE TABLE norm_{name} (
 );"""
 
 
-def render_normalizer_sql(bootstrap: str) -> str:
+def render_normalizer_sql(bootstrap: str, start_ms: int | None = None) -> str:
     """Fill the SQL template from pulse.routing / pulse.topics: one routing table for Flink and Python."""
     sinks = [_SINK.format(name=n, topic=t, bootstrap=bootstrap) for n, t in NORMALISED_TOPICS.items()]
     inserts = [
@@ -38,14 +38,15 @@ def render_normalizer_sql(bootstrap: str) -> str:
         "{{RAW_TOPICS}}": RAW_TOPIC,
         "{{BOOTSTRAP}}": bootstrap,
         "{{STATE_CASE}}": flink_state_case("event_type"),
-        "{{ROUTE_CASE}}": flink_route_case("e.event_type"),
+        "{{ROUTE_CASE}}": flink_route_case("event_type"),
         "{{SINK_TABLES}}": "\n\n".join(sinks),
         "{{INSERTS}}": "\n".join(inserts),
     }.items():
         sql = sql.replace(placeholder, value)
     # The job name carries a hash of the rendered SQL, so any change to routing, topics or the job
     # itself redeploys instead of silently reusing a stale running job.
-    digest = hashlib.sha256(sql.encode("utf-8")).hexdigest()[:10]
+    digest = hashlib.sha256(sql.encode("utf-8")).hexdigest()[:10]  # before START_MS: same logic, same name
+    sql = sql.replace("{{START_MS}}", str(start_ms if start_ms is not None else int(time.time() * 1000) - 5_000))
     return sql.replace("{{JOB_NAME}}", f"{JOB_PREFIX}-{digest}")
 
 

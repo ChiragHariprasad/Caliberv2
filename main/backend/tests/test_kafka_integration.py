@@ -78,7 +78,7 @@ def _consume_all(topic: str, group: str, timeout_s: float = 8.0) -> list:
 # ------------------------------------------------------------------ T1
 @needs_kafka
 def test_t1_key_affinity_and_per_key_order(admin):
-    topic = RAW_TOPICS["timing_laps"]
+    topic = NORMALISED_TOPICS["driver_laps"]  # a driver-keyed topic with 3 partitions (the raw topic has 1, on purpose)
     tag = uuid4().hex[:8]
     prod = AsyncProducer(BOOTSTRAP)
     drivers = [1, 4, 10, 11, 14, 16, 18, 22, 23, 24, 27, 31, 44, 55, 63, 77, 81, 2, 20, 3]
@@ -139,6 +139,7 @@ async def _run_consumer(run: str, topic: str, route, stop_after_s: float = 6.0, 
         broker, [topic], route, group_id=group or f"it-{run}",
         current_session=lambda: f"sess-{run}", is_run_retired=lambda r: False, is_paused=lambda: False,
         on_gap=on_gap, on_new_run=lambda *a: None, local_only=_FakeBus().local_only, reorder_window=2,
+        rebuild_on_start=False,  # these tests check live delivery; the startup rebuild is tested in test_restart_rebuild
     )
     task = asyncio.create_task(cons.run())
     await asyncio.sleep(stop_after_s)
@@ -156,6 +157,7 @@ def test_t7_handler_error_goes_to_dlq_with_coordinates_and_consumption_continues
     run = uuid4().hex[:8]
     topic = NORMALISED_TOPICS["driver_laps"]
     p = Producer({"bootstrap.servers": BOOTSTRAP})
+    p.produce(topic, b"MALFORMED, NOT JSON", key=f"sess-{run}:44")  # must not kill the consumer
     for seq in (1, 2, 3):
         p.produce(topic, _envelope(run, seq), key=f"sess-{run}:44")
     p.flush(10)
@@ -169,8 +171,9 @@ def test_t7_handler_error_goes_to_dlq_with_coordinates_and_consumption_continues
     cons, _ = asyncio.run(_run_consumer(run, topic, route))
     assert handled == [1, 3]
     dlq = [m for m in _consume_all(DLQ_TOPIC, f"dlq-{run}") if m.key() == f"sess-{run}:44".encode()]
-    assert len(dlq) == 1
-    hdrs = {k: v.decode() for k, v in dlq[0].headers()}
+    assert len(dlq) == 2
+    assert dlq[0].value() == b"MALFORMED, NOT JSON"
+    hdrs = {k: v.decode() for k, v in dlq[1].headers()}
     assert hdrs["dlq.source.topic"] == topic and hdrs["dlq.error.type"] == "ValueError"
     assert int(hdrs["dlq.source.offset"]) >= 0
 

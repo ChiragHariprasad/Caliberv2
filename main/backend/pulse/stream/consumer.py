@@ -5,8 +5,8 @@ Semantics (decision D7, CH-13, CH-14):
 - Sequence numbers: per stream (`run|session:driver`), a repeated number is dropped and a missing
   one is reported through `on_gap` (MISSING_DATA evidence for SIA) and the `gaps_total` metric.
 - Startup rebuild: on start the consumer reads the canonical topics from offset 0 up to their
-  current end, rebuilding agent state for the current session with publishing suppressed, then
-  continues live. A fresh consumer group starts at `earliest`.
+  current end and rebuilds agent state for the newest run in the log (by broker timestamp), with
+  publishing suppressed, then continues live. A fresh consumer group starts at `earliest`.
 - Handler errors follow one explicit policy, SKIP_AND_DLQ: counted per topic, logged with the
   record's coordinates, the raw record sent to the DLQ topic, and consumption continues.
 - Pause: while replay is paused the consumer pauses its partitions (records stay in Kafka).
@@ -48,6 +48,7 @@ class NormalisedStreamConsumer:
         on_new_run: OnNewRun,
         local_only: Callable[[], Any],
         reorder_window: int = 64,
+        rebuild_on_start: bool = True,
     ) -> None:
         self.broker = broker
         self.topics = topics
@@ -60,6 +61,7 @@ class NormalisedStreamConsumer:
         self.on_new_run = on_new_run
         self.local_only = local_only
         self.tracker = SequenceTracker(reorder_window=reorder_window)
+        self.rebuild_on_start = rebuild_on_start
         self.metrics = get_metrics()
         self.ready = asyncio.Event()
         self.alive = False
@@ -102,7 +104,9 @@ class NormalisedStreamConsumer:
             sid, rid = env.run.session_instance_id, env.run.run_id
             if self.is_run_retired(rid):
                 return
-            cur = self.current_session()
+            # The rebuild restores the newest run in the log, whatever session it belongs to (the process
+            # that produced it may have been replaying another session than this one's default).
+            cur = None if rebuilding else self.current_session()
             if cur and sid != cur:
                 return
             if rebuilding and rid != self._run_seen:
@@ -115,7 +119,7 @@ class NormalisedStreamConsumer:
                 self.on_new_run(sid, rid, prev)  # resets state (and retires `prev`), as replay reset does
                 self.tracker.reset()
             key = msg.key.decode("utf-8") if isinstance(msg.key, (bytes, bytearray)) else str(msg.key or "")
-            stream = f"{rid}|{key}"
+            stream = f"{rid}|{key}|{topic}"
             lap = env.payload.get("lap") if isinstance(env.payload, dict) else None
             if isinstance(lap, int):
                 self._last_lap[stream] = lap
@@ -124,6 +128,8 @@ class NormalisedStreamConsumer:
                 if verdict.duplicate:
                     self.metrics.inc("pulse_duplicates_dropped_total")
                     return
+                if verdict.late:
+                    self.metrics.inc("pulse_late_after_gap_total")
                 if verdict.lost:
                     self.metrics.inc("pulse_gaps_total")
                     self.metrics.inc("pulse_lost_events_total", len(verdict.lost))
@@ -160,7 +166,7 @@ class NormalisedStreamConsumer:
             # ---- rebuild: from offset 0 up to the end offsets seen now, publishing suppressed (CH-13)
             t0 = time.perf_counter()
             parts = list(consumer.assignment())
-            if parts:
+            if parts and self.rebuild_on_start:
                 await consumer.seek_to_beginning(*parts)
                 end = await consumer.end_offsets(parts)
                 remaining = {tp for tp in parts if end.get(tp, 0) > 0}

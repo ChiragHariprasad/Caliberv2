@@ -7,11 +7,13 @@ Keys are `session:driver` for driver events and `session` for session-wide ones;
 (murmur2) partitioner places them, identically from Python and from Flink (CH-11/K4).
 """
 
-# Raw events as they arrive from replay / live ingestion: ONE topic, keyed `session:driver`.
-# Nothing ever consumed the old per-type raw topics separately (both normalizers read all of
-# them), and sparse ones (weather, race control) held back Flink's event-time watermark: in
-# Flink 1.18 an idle split inside a reader is not excluded from the watermark. With one topic every
-# partition carries race traffic, so the watermark advances.
+# Raw events as they arrive from replay / live ingestion: ONE topic with ONE partition.
+# Nothing ever consumed the old per-type raw topics separately (both normalizers read all of them).
+# One partition because Flink's event-time stage needs the raw stream in event-time order: across
+# several partitions, records of a partition Flink read later were dropped as late (359 of ~2,800
+# in a 40 s run at 5x, measured with 3 partitions). Kafka orders a single partition, the producer
+# writes in event-time order, and the measured load (max 31 events/s at 1x) is a tiny fraction of
+# one partition's capacity.
 RAW_TOPIC = "pulse.raw.events.v1"
 # The former per-type names, kept so existing callers still resolve; they all mean RAW_TOPIC.
 RAW_TOPICS = dict.fromkeys(
@@ -48,7 +50,6 @@ DLQ_TOPIC = "pulse.dlq.v1"
 
 # Topics carrying per-driver events: these get `driver_partitions` partitions; the rest get 1.
 DRIVER_KEYED_TOPICS = frozenset({
-    RAW_TOPIC,
     NORMALISED_TOPICS["driver_laps"], NORMALISED_TOPICS["driver_state"], NORMALISED_TOPICS["tyre_stints"],
     AGENT_TOPICS["vehicle_response"], AGENT_TOPICS["tyre_strategy"], AGENT_TOPICS["integrity"],
     INTELLIGENCE_TOPICS["driver_impact"],

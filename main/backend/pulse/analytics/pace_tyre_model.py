@@ -59,6 +59,9 @@ def _int_or_none(raw: Any, minimum: int = 1) -> int | None:
     return None
 
 
+NEUTRALISED_STATES = frozenset({"VSC", "VSC_ENDING", "SC", "SC_ENDING", "RED"})
+
+
 @dataclass(frozen=True)
 class LapUpdate:
     """Everything both agents need about one completed lap, computed once."""
@@ -167,7 +170,8 @@ class PaceTyreModel:
         return statistics.median(vals) if len(vals) >= 5 else None
 
     # --- laps ---
-    def observe_lap(self, session_id: str, driver_number: int, payload: dict[str, Any]) -> LapUpdate | None:
+    def observe_lap(self, session_id: str, driver_number: int, payload: dict[str, Any],
+                    race_state: str | None = None) -> LapUpdate | None:
         """Observe a LAP_COMPLETED payload once; repeated calls return the same update.
 
         Without a lap number no lap is invented: the update has `lap_number=None`, uses the
@@ -195,7 +199,14 @@ class PaceTyreModel:
         is_pit_in = key in self._pit_in or bool(payload.get("pit_in_time") or payload.get("pit_entry") or payload.get("in_pit_in"))
         is_pit_out = key in self._pit_out or bool(payload.get("pit_out_time") or payload.get("pit_exit") or payload.get("in_pit_out"))
         is_pit = is_pit_in or is_pit_out or bool(payload.get("in_pit"))
-        neutralised = self.neutralisation(session_id) is not None
+        # K5: the normaliser's stamp is the race state at the lap's event time; the agent-tracked state is
+        # only "as of arrival" (race control and laps travel on different topics), so it is the fallback.
+        if race_state in NEUTRALISED_STATES:
+            neutralised = True
+        elif race_state is not None and race_state != "UNKNOWN":
+            neutralised = False
+        else:
+            neutralised = self.neutralisation(session_id) is not None
         clean_status, clean_flag = resolve_clean_air_status(position=position, interval_sec=interval, is_pit=is_pit)
         comp_arg = compound if compound != "UNKNOWN" else None
 

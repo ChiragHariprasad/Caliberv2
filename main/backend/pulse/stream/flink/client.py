@@ -155,9 +155,11 @@ class FlinkClient:
             output = res.stdout + res.stderr
             # sql-client reports a failed statement as an "[ERROR]" line and may still exit 0;
             # surface it instead of the misleading "failed to capture Job ID".
-            errors = [ln for ln in output.splitlines() if "[ERROR]" in ln]
-            if res.returncode != 0 or errors:
-                raise RuntimeError(f"Flink SQL submission failed (exit {res.returncode}): {errors[:5] or output[-2000:]}")
+            lines = output.splitlines()
+            err_at = [i for i, ln in enumerate(lines) if "[ERROR]" in ln]
+            if res.returncode != 0 or err_at:
+                detail = " | ".join(ln.strip() for i in err_at[:2] for ln in lines[i:i + 4]) or output[-2000:]
+                raise RuntimeError(f"Flink SQL submission failed (exit {res.returncode}): {detail}")
 
             # 5. Extract Job ID from output or by diffing active jobs
             job_id = None

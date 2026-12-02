@@ -87,6 +87,26 @@ class TyreStrategyAgent(BaseAgent):
             elif current_lap > in_lap + 3:
                 del self._pending_stops[key]  # never got a usable reference
 
+    def remaining_laps(self, session_id: str) -> int | None:
+        total = self.model.total_laps(session_id)
+        cur = self.session_current_lap.get(session_id)
+        return (total - cur) if (total is not None and cur is not None and total >= cur) else None
+
+    def simulate_pit(self, session_id: str, driver: int, mode: str) -> dict[str, Any]:
+        """Deterministic pit-now evaluation for one driver under `mode` (GREEN/VSC/SC); a pure read.
+
+        The same evaluation the VSC/SC exposure findings use; exposed as a tool for the agents layer.
+        """
+        stint = self.deg_model.get_active_stint(session_id, driver)
+        return self.pit_sim.evaluate_pit_window(
+            session_id, driver, mode,
+            current_compound=stint["compound"],
+            stint_age=stint["stint_age"],
+            deg_estimate=self.deg_model.estimate_degradation(session_id, driver),
+            remaining_laps=self.remaining_laps(session_id),
+            compounds_used=self.deg_model.compounds_used(session_id, driver),
+        )
+
     async def on_event(self, topic: str, key: str, event: EventEnvelope) -> None:
         t0 = time.perf_counter_ns()
         et = event.event_type.upper()
@@ -158,7 +178,7 @@ class TyreStrategyAgent(BaseAgent):
                 return
 
             if et == "LAP_COMPLETED" and dn is not None:
-                lap = self.model.observe_lap(session_id, dn, payload)
+                lap = self.model.observe_lap(session_id, dn, payload, race_state=event.race_state)
                 if lap is None or lap.lap_number is None:
                     self.record_outcome("INSUFFICIENT_DATA", (time.perf_counter_ns() - t0) / 1_000_000.0)
                     return
@@ -256,20 +276,8 @@ class TyreStrategyAgent(BaseAgent):
 
                 for target_dn in target_drivers:
                     if target_dn is not None:
-                        stint_info = self.deg_model.get_active_stint(session_id, target_dn)
-                        current_compound = stint_info["compound"]
-                        stint_age = stint_info["stint_age"]
                         deg_est = self.deg_model.estimate_degradation(session_id, target_dn)
-                        strat = self.pit_sim.evaluate_pit_window(
-                            session_id,
-                            target_dn,
-                            mode,
-                            current_compound=current_compound,
-                            stint_age=stint_age,
-                            deg_estimate=deg_est,
-                            remaining_laps=remaining_laps,
-                            compounds_used=self.deg_model.compounds_used(session_id, target_dn),
-                        )
+                        strat = self.simulate_pit(session_id, target_dn, mode)
                     else:
                         deg_est = self.deg_model.estimate_degradation(session_id, -1)
                         strat = self.pit_sim.evaluate_pit_window(

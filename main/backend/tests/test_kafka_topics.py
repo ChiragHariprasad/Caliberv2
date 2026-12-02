@@ -50,10 +50,35 @@ def test_startup_creates_every_catalogue_topic_on_an_empty_cluster() -> None:
 
     admin = AdminClient({"bootstrap.servers": BOOTSTRAP})
     _empty_cluster(admin)
-    broker = KafkaBroker(BOOTSTRAP)
     try:
-        asyncio.run(broker.start())
+        broker = KafkaBroker(BOOTSTRAP)
+        try:
+            asyncio.run(broker.start())
+        finally:
+            asyncio.run(broker.stop())
+        present = set(admin.list_topics(timeout=10).topics)
+        assert set(ALL_TOPICS) <= present, sorted(set(ALL_TOPICS) - present)
     finally:
-        asyncio.run(broker.stop())
-    present = set(admin.list_topics(timeout=10).topics)
-    assert set(ALL_TOPICS) <= present, sorted(set(ALL_TOPICS) - present)
+        _cancel_flink_normalizer()  # its source topic was deleted: let the next user deploy a fresh job
+
+
+def _cancel_flink_normalizer() -> None:
+    from pulse.stream.flink.client import FlinkClient
+
+    client = FlinkClient()
+    if not client.is_cluster_online():
+        return
+    for j in client.list_jobs():
+        if j.get("name", "").startswith("pulse-canonical-normalizer") and j.get("state") not in ("CANCELED", "FAILED", "FINISHED"):
+            client.cancel_job(j["jid"])
+    # Leave the environment as later tests expect it: a running job that has checkpointed.
+    from pulse.stream.flink.manager import FlinkStreamManager
+
+    mgr = FlinkStreamManager(client)
+    mgr.ensure_normalizer_job_running()
+    deadline = time.time() + 60
+    while time.time() < deadline:
+        m = mgr.get_metrics()
+        if m is not None and m.checkpoints_completed > 0:
+            return
+        time.sleep(2)

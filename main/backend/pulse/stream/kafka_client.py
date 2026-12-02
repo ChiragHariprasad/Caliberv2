@@ -6,6 +6,7 @@ import asyncio
 import json
 import logging
 import threading
+import time
 from datetime import datetime
 from typing import Any
 
@@ -45,6 +46,17 @@ def _encode(value: Any) -> bytes:
     return json.dumps({"data": value}, default=json_serializer).encode("utf-8")
 
 
+def _safe_json(v: bytes | None) -> Any:
+    """JSON-decode a record value; a malformed one is returned as raw bytes so the handler's
+    error policy (DLQ) sees it, instead of the deserializer killing the consumer task."""
+    if v is None:
+        return None
+    try:
+        return json.loads(v.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError):
+        return v
+
+
 class KafkaBroker:
     """Kafka transport: creates and requires the topic catalogue, produces without waiting for acks.
 
@@ -68,6 +80,11 @@ class KafkaBroker:
         self.n_brokers = 0
         self.dlq_count = 0
         self.clock_floor_ms = 0  # newest raw-record timestamp at start; new replay runs start after it
+        self._raw_since_heartbeat = False
+        self._last_raw_wall = 0.0
+        self._min_next_ts = 0
+        self._heartbeat_task: asyncio.Task | None = None
+        self.heartbeats_sent = 0
 
     @property
     def is_connected(self) -> bool:
@@ -114,6 +131,7 @@ class KafkaBroker:
             latest_record_timestamp_ms, self.bootstrap_servers, [RAW_TOPIC])
         self._producer = AsyncProducer(self.bootstrap_servers)
         self._start_poller()
+        self._heartbeat_task = asyncio.create_task(self._heartbeat_loop())
         self._is_connected = True
         rf, isr = replication_for(self.n_brokers)
         logger.info("Kafka connected: %d broker(s), RF=%d, min ISR=%d, driver partitions=%d.",
@@ -124,8 +142,18 @@ class KafkaBroker:
         if self._admin is None:  # `not admin` is always True: AdminClient defines __len__
             raise RuntimeError("Kafka admin client not initialised; call start()")
         catalogue = build_topic_catalogue(self.driver_partitions)
-        await asyncio.to_thread(ensure_topics, self._admin, catalogue)
-        await asyncio.to_thread(require_topics, self._admin, catalogue)
+        # Creation takes a moment to show in metadata, and a just-deleted topic still "exists" until
+        # its deletion completes; retry for a bounded time, then fail startup if anything is missing.
+        deadline = asyncio.get_running_loop().time() + 30.0
+        while True:
+            await asyncio.to_thread(ensure_topics, self._admin, catalogue)
+            try:
+                await asyncio.to_thread(require_topics, self._admin, catalogue)
+                return
+            except RuntimeError:
+                if asyncio.get_running_loop().time() > deadline:
+                    raise
+                await asyncio.sleep(1.0)
 
     async def publish(self, topic: str, key: str, value: Any, headers: dict[str, Any] | None = None) -> None:
         """Enqueue one record; returns without waiting for the broker (delivery failures are counted)."""
@@ -137,8 +165,53 @@ class KafkaBroker:
                 hdrs.append((hk, hv if isinstance(hv, bytes) else str(hv).encode("utf-8")))
         key_b = key.encode("utf-8") if isinstance(key, str) else key
         # Record timestamp (CreateTime) = the event's run-clock time: Flink's event-time watermarks use it.
+        if topic != RAW_TOPIC:
+            # Only the raw topic feeds Flink's event-time stage; other records keep the producer's
+            # default timestamp and never move the event clock (they used to push it ahead of the
+            # next raw event, which made heartbeats overtake real events: 1,904 dropped as late).
+            self._producer.produce(topic, _encode(value), key=key_b, headers=hdrs)
+            return
         clock = getattr(getattr(value, "time", None), "replay_clock_ms", None)
+        if clock is None:
+            # No event clock (a caller outside the replay/live path): never stamp a raw record behind
+            # the newest one already sent, or Flink's event-time stage would drop it as late.
+            clock = max(int(time.time() * 1000), self.clock_floor_ms + 1)
+        # Never below a flush heartbeat already sent (only a tie straddling a pause moves, by 1 ms).
+        clock = max(clock, self._min_next_ts)
+        self.clock_floor_ms = max(self.clock_floor_ms, clock)
         self._producer.produce(topic, _encode(value), key=key_b, headers=hdrs, timestamp_ms=clock)
+        self._raw_since_heartbeat = True
+        self._last_raw_wall = time.monotonic()
+
+    def _send_heartbeats(self, *, flush: bool = True) -> None:
+        """Flush Flink's event clock when raw traffic pauses or stops.
+
+        Flink's watermark trails the newest raw timestamp by 1 ms, so the last events before a pause
+        would wait for the next event. A heartbeat 1 ms after the newest timestamp (no event_id; the
+        job drops it) releases them. Later raw records are never stamped below it (`_min_next_ts`),
+        so the heartbeat cannot make a real record late.
+        """
+        prod = self._producer
+        if prod is None:
+            return
+        hb_ts = self.clock_floor_ms + 1  # the watermark trails by 1 ms, so this releases the newest events
+        for p in range(prod.partition_count(RAW_TOPIC)):
+            prod.produce(RAW_TOPIC, b'{"heartbeat":true}', timestamp_ms=hb_ts, partition=p)
+            self.heartbeats_sent += 1
+        self._min_next_ts = hb_ts
+        self._raw_since_heartbeat = False
+
+    async def _heartbeat_loop(self, idle_s: float = 0.3) -> None:
+        while True:
+            await asyncio.sleep(0.25)
+            if self._producer is None or not self._raw_since_heartbeat:
+                continue
+            if time.monotonic() - self._last_raw_wall < idle_s:
+                continue
+            try:
+                await asyncio.to_thread(self._send_heartbeats)
+            except Exception as e:  # a missed heartbeat only delays output; it is logged
+                logger.warning("Kafka heartbeat failed: %s", e)
 
     def publish_dlq(self, topic: str, partition: int, offset: int, key: bytes | str | None, value: bytes, error: Exception) -> None:
         """Send a record a handler could not process to the DLQ with its source coordinates."""
@@ -166,15 +239,28 @@ class KafkaBroker:
             group_id=group_id,
             auto_offset_reset=auto_offset_reset,
             enable_auto_commit=enable_auto_commit,
+            value_deserializer=_safe_json,
         )
         await consumer.start()
         deadline = asyncio.get_running_loop().time() + max(ready_timeout_s, 0.0)
         while not consumer.assignment() and asyncio.get_running_loop().time() < deadline:
             await asyncio.sleep(0.05)
+        # "Ready" means positioned: resolve each partition's start offset now, so a record produced
+        # right after this returns is not skipped by a lazy "latest" reset.
+        for tp in consumer.assignment():
+            await consumer.position(tp)
         self._consumers.append(consumer)
         return consumer
 
     async def stop(self) -> None:
+        if self._heartbeat_task is not None:
+            self._heartbeat_task.cancel()
+            self._heartbeat_task = None
+        if self._raw_since_heartbeat:  # flush the event clock so the last events are emitted
+            try:
+                await asyncio.to_thread(self._send_heartbeats)
+            except Exception as e:
+                logger.warning("Final Kafka heartbeat failed: %s", e)
         for c in self._consumers:
             try:
                 await c.stop()

@@ -130,3 +130,16 @@ def test_normalizer_stamps_race_state_valid_at_event_time():
     # an event that arrives late is still stamped by its own event time
     late, _ = n.process(_env("late", "LAP_COMPLETED", 22.0, 16))
     assert late.race_state == "SC"
+
+
+def test_sequence_tracker_processes_a_record_that_arrives_after_being_declared_lost():
+    """A record declared lost (reordering beyond the window) that then arrives is LATE: processed, not
+    dropped as a duplicate. A second copy of it is a duplicate."""
+    t = SequenceTracker(reorder_window=3)
+    for n in (1, 2, 4, 5, 6, 7):
+        t.observe("s", n)
+    assert t.lost_total == 1
+    v = t.observe("s", 3)
+    assert v.late and not v.duplicate
+    assert t.late_total == 1 and t.lost_total == 0
+    assert t.observe("s", 3).duplicate

@@ -30,6 +30,7 @@ class Metrics:
         "pulse_gaps_total": "Sequence gaps detected (each may cover several lost events).",
         "pulse_lost_events_total": "Events declared lost from sequence gaps.",
         "pulse_duplicates_dropped_total": "Records dropped because their sequence number was already seen.",
+        "pulse_late_after_gap_total": "Records that arrived after being declared lost (processed, not dropped).",
         "pulse_handler_errors_total": "Handler exceptions on consumed records, by topic.",
         "pulse_producer_records_total": "Producer records by outcome (enqueued, delivered, failed).",
         "pulse_producer_in_flight": "Records produced but not yet acknowledged.",

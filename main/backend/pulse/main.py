@@ -22,6 +22,7 @@ from pulse.config import get_settings
 from pulse.contracts import Assessment, EventEnvelope, Finding, RunStatus
 from pulse.replay.controller import ReplayStatus
 from pulse.replay.processor import ReplayEventProcessor
+from pulse.routing import norm_topic_for_event
 from pulse.simulator.runner import get_scenario_runner
 from pulse.state.store import get_state_store
 from pulse.stream.bus import get_event_bus
@@ -230,7 +231,9 @@ async def lifespan(app: FastAPI):
     async def publish_raw(topic: str, key: str, envelope: EventEnvelope) -> None:
         # D7: every produced event carries a per-(run, stream key) sequence number for gap detection.
         if mode == "KAFKA" and envelope.stream_seq is None:
-            envelope = envelope.model_copy(update={"stream_seq": stamper.next(f"{envelope.run.run_id}|{key}")})
+            # numbered per (run, key, canonical topic): Kafka keeps that stream's order (see SequenceTracker)
+            stream = f"{envelope.run.run_id}|{key}|{norm_topic_for_event(envelope.event_type)}"
+            envelope = envelope.model_copy(update={"stream_seq": stamper.next(stream)})
         if mode == "KAFKA":
             # ingest_time_utc = when the event entered the pipeline (end-to-end latency is measured from it);
             # live data has no run offset, so its event clock is its own event time.
@@ -264,6 +267,10 @@ async def lifespan(app: FastAPI):
             return
         await processor.process(envelope, publish=True)
 
+    # Initial session state; in KAFKA mode the consumer's startup rebuild may then replace it with
+    # the newest run found in Kafka (so this must happen first, not after the rebuild).
+    store.switch_session(replay_controller.session_id, preserve_wal=bool(wal_path))
+
     # 7. In KAFKA mode, consume the canonical topics (at-most-once, gap detection, startup rebuild).
     from pulse.metrics import get_metrics
 
@@ -277,6 +284,9 @@ async def lifespan(app: FastAPI):
         def _on_new_run(session_id: str, run_id: str, previous: str | None) -> None:
             if previous:
                 store.retire_run(previous)
+            if replay_controller.session_id != session_id:  # restore the session the log was recording
+                replay_controller.session_id = session_id
+                replay_controller._load_session_envelopes(session_id)
             store.switch_session(session_id)
             store.begin_run(run_id)
             normalizer.reset()
@@ -351,7 +361,6 @@ async def lifespan(app: FastAPI):
     live_svc.set_emitter(emit_live_envelope)
     replay_controller.set_event_processor(process_replay_event)
     replay_controller.set_reset_hook(normalizer.reset)
-    store.switch_session(replay_controller.session_id, preserve_wal=bool(wal_path))
     logger.info("Backend ReplayController initialized in READY state (session: %s).", replay_controller.session_id)
 
     yield

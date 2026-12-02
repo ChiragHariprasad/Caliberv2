@@ -115,7 +115,7 @@ class VehicleResponseAgent(BaseAgent):
                 self.record_outcome("NO_FINDING", (time.perf_counter_ns() - t0) / 1_000_000.0)
                 return
 
-            lap = self.model.observe_lap(session_id, dn, payload)
+            lap = self.model.observe_lap(session_id, dn, payload, race_state=event.race_state)
             if lap is None or lap.lap_sec is None:
                 self.record_outcome("INSUFFICIENT_DATA", (time.perf_counter_ns() - t0) / 1_000_000.0)
                 return

@@ -334,7 +334,7 @@ The six skips are all Flink-offline. The former FastF1 skip now runs and passes.
 
 Commits: `e39793a` (CH-19/CH-20), `50c06c9` (P-10/P-12), `4899415` (CH-30), `e228edf` (2021 data), plus this log.
 
-## Phase 3 (IN PROGRESS, stopped by usage limit, 2026-12-02): NOT verified as a whole
+## Phase 3 (IN PROGRESS note, superseded by "Phase 3: Kafka and streaming (completed)" below)
 
 Committed as work in progress. The full suite has **not** been run on this state, so expect breakage. Done and tested individually:
 - **CH-04:** root cause: `AdminClient` defines `__len__`, so `bool(admin)` is False and `ensure_topics` always returned early. Fixed; startup now creates and then *requires* every topic. `test_kafka_topics.py` on an empty 1-broker cluster: before, 0 topics created; after, passes.
@@ -344,3 +344,180 @@ Committed as work in progress. The full suite has **not** been run on this state
 - Flink: the job is now a template rendered from `pulse/routing.py` (the same table as the Python normalizer), with an event-time temporal join stamping `race_state` and the job name hashed from its SQL. The job-ID failure now surfaces sql-client `[ERROR]` lines.
 
 **Open, where I stopped:** `test_normalizer_parity.py`. All 17 events arrive with matching topic and key, but Flink stamps everything after the SC as `VSC`: the versioned view (`ROW_NUMBER ... ORDER BY event_ts DESC`) does not version per change. Next step: build the versioned table from an upsert-kafka changelog keyed by run, or use an append-only versioned stream. Also not yet done: the CH-13 kill-and-restart test, K9 JSON Schemas, benchmark numbers, docstring wording, the full suite, and Phases 4–6.
+
+## Phase 3: Kafka and streaming (completed 2026-12-02)
+
+Replaces the "Phase 3 (IN PROGRESS)" note above (commit `02ca966`). Environment: the new 1-broker demo (`calibre-kafka`, `localhost:9092`) is the default, the 3-broker cluster runs alongside under the `resilience` profile, and Flink 1.18.1 runs with the connector JAR fetched by script.
+
+### P3-01: Topics from one catalogue, created and required at startup (CH-04, K11)
+- **Root cause:** `confluent_kafka.admin.AdminClient` defines `__len__` (its queue length, 0), so `bool(admin)` is False and `if not self._admin: return` skipped topic creation on every start. Errors were also swallowed as warnings.
+- **Change:**
+  - `pulse/topics.py` is the single source of truth.
+  - `kafka_io.build_topic_catalogue` derives every topic from it.
+  - `KafkaBroker.ensure_topics` creates the missing ones, waits a bounded time for metadata, then `require_topics` fails startup if any is still missing.
+  - Replication follows the cluster: RF = min(3, brokers), min ISR 2 at RF 3, else 1. The 1-broker demo and the 3-broker resilience cluster both work.
+- **Evidence:** `test_kafka_topics.py` deletes every `pulse.*` topic, then starts the broker.
+  - **Before** (old code, empty 1-broker cluster): 0 topics created, and startup reported success.
+  - **After:** passes, with every catalogue topic present.
+
+### P3-02: Topic diet and dead code
+- **70 → 13 topics.** Before: the catalogue's 69 entries plus the integrity topic, which was used but missing from the catalogue. After:
+  - 1 raw topic `pulse.raw.events.v1`
+  - 5 canonical topics
+  - 5 agent findings topics (including integrity)
+  - 1 intelligence topic (driver impact)
+  - 1 DLQ topic `pulse.dlq.v1` (renamed from `pulse.dlq`)
+- **Removed:**
+  - 40 `calibre.*` topics
+  - 3 `pulse.features.*` topics
+  - 2 `pulse.ops.*` topics
+  - 3 unused intelligence topics
+  - `pulse.agent.race_impact`
+  - 8 raw topics, merged into the single raw topic
+- **One raw topic with one partition, instead of nine.** No consumer ever read the per-type raw topics separately (both normalizers read all of them). Flink's event-time stage needs the raw stream in event-time order, and Kafka orders only within a partition: with 3 raw partitions, records of a partition Flink read later were dropped as late (359 in a 40 s run at 5×). One partition easily carries the measured load (P3-10). `RAW_TOPICS` stays as a compatibility map onto the single topic.
+- **Deleted:** `DriverSlots`, `driver_partition`, `TransactionalProcessor`, `CalibreConsumer`, `UnifiedKafkaBroker`, `IdempotentVerdictSink` (the offset dedup table), `calibre_core/kafka_io.py`, and three benchmark scripts that only exercised dead topics and EOS (`benchmark_kafka_production.py`, `benchmark_kafka_sustained.py`, `benchmark_phase_j_kafka_sustained.py`). `benchmark_pipeline_latency.py` was replaced by `benchmark_e2e.py`.
+- **Tests removed with the code they tested** (not to make anything pass):
+  - `test_kafka_unit.py`: 4 `DriverSlots`/`driver_partition` tests and the compact-topic config test.
+  - Old T1–T10 suite: T4 cooperative rebalance and T9 static membership (`CalibreConsumer` deleted), T5 EOS transactions (D7), T6 SQLite sink (deleted), T8 `calibre.guard.clock` (topic never used), T10 `DriverSlots` hash parity.
+  - `test_phase_h_verification.py`: the `IdempotentVerdictSink` test.
+- **Migrated** to the runtime topics and D7 semantics: T1 key affinity, T2/T3 broker failures (resilience profile), T7 DLQ. New: the AMO and gap tests.
+
+### P3-03: Keying, partitions, asynchronous producer (CH-11, K4, CH-12, K3)
+- Key = `session:driver` (`session:segment` or `session` for session-wide events), placed by murmur2 on the producer (`partitioner=murmur2_random`), the same partitioner as the Java client Flink's sink uses. `DriverSlots` is gone.
+- **Partition count 3** for the driver-keyed canonical, agent and intelligence topics, 1 for the raw topic and session-wide topics. The justification is measured, see P3-10:
+  - the busiest capture peaks far below what one partition carries;
+  - so the count is about parallelism, not throughput: up to 3 consumers, and one leader per broker in the resilience cluster;
+  - per-driver order holds because the key is per driver.
+- `AsyncProducer` is idempotent (`acks=all`) with a bounded in-flight window (10,000). `KafkaBroker.publish` enqueues and returns, so local dispatch never waits for a broker ack. Delivery failures are counted (`pulse_producer_records_total{outcome="failed"}`) and logged.
+- Test T1 (20 drivers, 3 partitions): every key stays on one partition and in order, and keys spread across partitions.
+
+### P3-04: At-most-once with gap detection (D7, K7, K8)
+- **Consumer** (`pulse/stream/consumer.py`) commits each batch's offsets *before* processing it.
+  - **Regression evidence:** `test_amo_commit_happens_before_processing` kills the handler mid-batch. With the order flipped to commit-after (the old behaviour) it **fails** (no partition committed); with commit-first it **passes**.
+- **Sequence numbers:** every produced event gets a `stream_seq` per (run, key, canonical topic) (new `EventEnvelope.stream_seq`). The first version numbered per (run, key) across all five canonical topics. Those topics are read at different speeds, so in-order records looked lost (218 false gaps in one benchmark) and were then dropped as "duplicates" when they arrived. Kafka keeps each (key, topic) stream in order, so only real losses show now. A record that does arrive after being declared lost is processed and counted as late (`pulse_late_after_gap_total`), never dropped. Unit test: `test_sequence_tracker_processes_a_record_that_arrives_after_being_declared_lost`.
+  - `SequenceTracker` drops a repeated number (`pulse_duplicates_dropped_total`). This replaces the offset dedup table, and also absorbs Flink's at-least-once repeats after a restart.
+  - A number missing beyond a 64-record reorder window is declared lost:
+    - `pulse_gaps_total` and `pulse_lost_events_total` go up;
+    - a `MISSING_DATA` envelope goes to SIA. A new contract, `stream_completeness`, has bounds 0..0 on `missing_events`, so that driver-lap becomes DEGRADED instead of silently thinner.
+  - Test `test_gap_is_reported_and_duplicate_dropped`: sequence `1,2,2,4..8` gives handled `[1,2,4..8]`, gaps `[[3]]`, and 1 duplicate dropped.
+- The idempotent producer is kept. No transactions anywhere. The misleading "exactly-once" module docstring was rewritten.
+
+### P3-05: Startup rebuild, earliest offsets, kill-and-restart (CH-13)
+- A fresh consumer group starts at `earliest`.
+- On startup the consumer reads the canonical topics from offset 0 up to their current end and rebuilds agent state for the **newest run in the log** (chosen by broker timestamp, since runs interleave across partitions), with publishing suppressed. It then points the replay controller at that session and continues live.
+- Fixed on the way: `main.py` called `store.switch_session` *after* the consumer started, which would have wiped a rebuild.
+- **Evidence:** `test_restart_rebuild.py` runs the real backend (uvicorn, KAFKA mode, SIA WAL off), replays Silverstone at 5×, hard-kills it after 25 s, and restarts.
+  - Before the kill the process had seen 905 canonical events; Kafka held 921 for that run (16 still in flight); the restarted process rebuilt **exactly 921**, in the same session.
+  - **Cost:** the rebuild scans the whole retained log (2.16M records on this development cluster, 68 s). It grows with retention; see the open issues.
+
+### P3-06: Handler errors, filters, pause (CH-14, P-7, P-8, P-9)
+- **One explicit policy, `SKIP_AND_DLQ`:** a handler exception is counted per topic (`pulse_handler_errors_total`), logged with coordinates, and the raw record goes to `pulse.dlq.v1` with `dlq.source.topic/partition/offset` and `dlq.error.type/message` headers. Consumption continues.
+- A non-JSON record no longer kills the consumer task: the deserializer returns raw bytes and the policy applies. Test T7 now sends a malformed record and a poison one and expects 2 DLQ entries.
+- The `bench-`/`diag-` and `e2e-session-`/`sess-ph-` run filters were removed from production code.
+- Pausing replay pauses the consumer's partitions; the droppable 5,000-record deque is gone.
+
+### P3-07: Flink does real work: event-time race-state stamping (K5, P-11)
+- **The job is a template rendered from `pulse/routing.py`**, the same routing and race-state tables the Python fallback normalizer uses, so they cannot drift. The job name carries a hash of the rendered SQL, so a change redeploys and a stale job is never reused.
+- **The job:**
+  1. reads the raw topic with event-time watermarks;
+  2. stamps every event with the race state (GREEN / VSC / VSC_ENDING / SC / SC_ENDING / RED / CHEQUERED, UNKNOWN before the first change) valid **at its event time**, using an event-time OVER window per (run, session): LAST_VALUE of state changes, ties going to the race-control event;
+  3. deduplicates by `event_id`;
+  4. routes to the canonical topics keyed exactly like the producer, carrying the stamp in a `race_state` header.
+- The Python normalizer stamps the same way, with a per-run timeline and a bisect lookup.
+- **The agents use the stamp:** `PaceTyreModel.observe_lap(race_state=...)` decides "neutralised" from it, instead of the agent's arrival-order state. Race control and laps travel on different topics, so arrival order can be wrong. Test: `test_race_state_stamp_use.py`.
+- **Event time:**
+  - Replays re-send the same historical timestamps, so each run's clock is `event_time_utc` + a constant per-run offset (`time.replay_clock_ms`; offset 0 for live data). Event-time gaps are preserved exactly, and a later run never lands behind an earlier run's watermark.
+  - The producer writes that clock as the Kafka record timestamp (CreateTime), and Flink watermarks that column.
+  - At startup the broker reads the newest raw timestamp, so new runs start after anything already in Kafka.
+- **What it took (all found by tests against the running cluster):**
+  - A watermark over `JSON_VALUE` failed Flink 1.18 code generation ("Cannot determine simple type name org"), hence the record-timestamp watermark.
+  - An event-time temporal join against a `ROW_NUMBER`-deduplicated versioned view stamped every later event with the first version only. Replaced by the OVER window.
+  - A rowtime keep-first dedup emits retractions the OVER window cannot consume. Dedup now runs after stamping, on processing time, which is insert-only (copies share an event time, hence the same stamp).
+  - `table.exec.source.idle-timeout` made a resuming partition's records "late": **8,745 of 71,950** were dropped (`numLateRecordsDropped`). Idleness was removed, and the raw topic became a single partition (above).
+  - Many events share a timestamp (every car's channels at one instant). With a watermark equal to the newest timestamp, every later record at that instant was dropped as late (541 in one run). The watermark now trails by 1 ms.
+  - Non-raw records (findings, assessments) had advanced the producer's event clock and pushed it ahead of the next raw event. Only raw records drive the clock now.
+  - A new job's source started at "latest" only once its reader started (about 10 s after deployment), losing a run's first events. A new deployment now reads from its submission time (`scan.startup.mode = timestamp`); restarts restore offsets from checkpoints.
+  - When raw traffic pauses or the producer stops, a HEARTBEAT record (no `event_id`; the job drops it) 1 ms after the newest event releases the last events. Raw records are never stamped below it, so at most a tie straddling a pause moves by 1 ms.
+  - Checkpoints of the buffering OVER state exceeded the 5 MB JobManager memory limit (26 failures in a row). They now go to filesystem storage on a volume shared by the job and task manager.
+  - Each job version has its own consumer group, so a changed job starts at the latest offset instead of replaying an older version's backlog.
+- **The "failed to capture Job ID" failure:**
+  - sql-client printed `[ERROR] ...` and exited 0, and the client only looked for "Job ID". It now raises with the error text and the next lines.
+  - The SQL file is written with LF endings.
+  - The job's REST appearance is awaited for up to 15 s and matched by name.
+- **Evidence:** `test_normalizer_parity.py` produces 17 events (incl. a VSC/event tie, SC, SC ending, green, a segment-keyed event and a retirement) through Flink and through the Python normalizer. **Before:** the first temporal-join version disagreed on 7 of 17 stamps. **After:** topic, key and stamp are identical for all 17, and the stamps are the expected ones.
+  - With Flink running, `test_phase4_reliability::test_01` normalises a full race (71,950 events) through Flink with **0 missing**; it was 71,950 missing at the start of this phase.
+  - `test_07` asserts the new job shape (one source, OverAggregate, Deduplicate, five sinks) instead of the old ≥ 18 vertices.
+  - The fault-injection duplicate test gets exactly 1 record.
+- **Known, documented difference:** the Python fallback stamps on arrival, while Flink waits for the watermark. They agree whenever a race-control event is not delivered after driver events with later event times, which holds for replay (captures are sorted).
+
+### P3-08: JSON Schemas (K9)
+- `main/schemas/{event_envelope,finding,assessment}.v1.json` are generated from the Pydantic models by `main/scripts/export_schemas.py` (`--check` for CI).
+- `test_schemas.py` fails if they drift, validates one envelope of every event type in the Silverstone capture, and rejects a finding with driver 120.
+- `jsonschema` was added as a dev dependency; the lockfile change was additions only.
+
+### P3-09: Metrics and health (CH-27)
+- `GET /api/metrics` (Prometheus text, no client library) exposes:
+  - `pulse_consumer_lag{topic,partition}`
+  - `pulse_consumer_up`
+  - `pulse_stage_latency_seconds{stage=...}`: summary with p50/p95/p99, for `ingest_to_handled` and per-topic handler time
+  - `pulse_producer_ack_latency_ms`
+  - `pulse_producer_records_total{outcome}`
+  - `pulse_producer_in_flight`
+  - `pulse_dlq_total`
+  - `pulse_gaps_total`
+  - `pulse_lost_events_total`
+  - `pulse_duplicates_dropped_total`
+  - `pulse_late_after_gap_total`
+  - `pulse_handler_errors_total`
+  - `pulse_sia_decisions{state}`
+- `/api/health` reports `kafka_consumer: {alive, error, rebuilt_records, rebuild_seconds, delivery, gaps_total, lost_events_total}` and turns `status` to DEGRADED if the consumer task died or Kafka disconnected.
+
+### P3-10: Compose, JAR, benchmark
+- `docker-compose.kafka.yml`:
+  - default: 1 broker + Flink;
+  - `resilience` profile: the 3-broker cluster;
+  - `ui` profile: kafka-ui;
+  - fixed project name `caliberv2`.
+- `main/scripts/fetch_flink_jar.py` downloads the connector from Maven Central and checks a pinned SHA-256. The local JAR's SHA-1 matched Maven's published value. The download path itself was not exercised here: the JAR was already on this PC.
+- Benchmark numbers: see "Measurements" below.
+
+### Measurements (this PC: Windows 11, Docker Desktop, 1-broker demo, Flink 1.18.1 parallelism 1)
+`python main/scripts/benchmark_e2e.py --speed 5 --seconds 60`. Each figure is the second run, so the Flink job was already running. "Live-phase gaps" counts gaps reported after the startup rebuild; the rebuild itself re-reads earlier benchmark runs whose first events were lost while a new job version was deploying.
+
+| | Flink normaliser | Python fallback |
+|---|---|---|
+| End to end (raw publish → normaliser → Kafka → agents done), p50 / p95 / p99 | **314 / 460 / 671 ms** | **58 / 71 / 76 ms** |
+| Producer ack (callers do not wait for it), p50 / p95 | 55 / 61 ms | 52 / 62 ms |
+| Events published / s | 60.9 | 60.8 |
+| Real-time factor (requested 5×) | **4.06** | **4.06** |
+| Flink late records dropped | **0** | n/a |
+| Live-phase sequence gaps | **0** | **0** |
+| Repeats dropped by sequence | 12 | 28 |
+
+- The Flink path is slower because the event-time stage holds each event until the watermark passes it, i.e. until the next event arrives. That is the cost of event-time correctness; the Python path stamps on arrival.
+- RTF was 3.12–3.28 before P3-11 on both paths, so the shortfall from 5× was not Kafka or Flink. A same-timestamp `asyncio.sleep(0.002)` took about 15 ms on Windows' timer, with about 20 events per instant. It is now a plain yield. The rest of the shortfall is the same timer granularity on the paced waits.
+
+**Partition sizing.** Silverstone 2023 at 1× has a mean of 14.0 events/s, p99 28/s and max 31/s (71,950 events over 5,151 s). At the 5× maximum replay speed that is at most 155 events/s, a tiny fraction of one partition's capacity. Hence 1 raw partition (ordering), and 3 for the driver-keyed downstream topics (consumer parallelism; one leader per broker in the resilience cluster).
+
+**Failover and restart.**
+- T2: one of 3 brokers stopped during ingest, **0 failed deliveries** (100/100).
+- T3: two of 3 stopped, **0 of 3 writes acknowledged**. Correct: they cannot reach min ISR 2.
+- CH-13 kill-and-restart: **921/921** canonical records of the killed run rebuilt.
+
+### P3-11: Replay pacing
+- `pulse/replay/controller.py`: events that share a timestamp no longer sleep 2 ms each, they yield. RTF at 5×: 3.28 → 4.06.
+
+### Suite after Phase 3
+`python -m pytest -q -p no:cacheprovider` (1-broker Kafka default, 3-broker resilience cluster and Flink all running, so nothing is skipped):
+- Before this phase: 518 passed, 6 skipped (Flink tests skipped while Flink was stopped).
+- Full run on the final Phase 3 tree: **530 passed, 1 failed, 0 skipped**.
+  - The failure was order-dependent: `test_kafka_topics` empties the cluster and cancels the Flink job, so `test_13a` met a job seconds old with no checkpoint yet.
+  - Fixed in that test's teardown: it redeploys the job and waits for its first checkpoint. Those two files then gave **19 passed**.
+  - The next full run is recorded at the Phase 4 boundary.
+- Frontend `tsc -b`: see Phase 6.
+
+### Phase 3 open issues / decisions
+- **Startup rebuild scans the whole retained log** (2.16M records, 68 s on this development cluster). It grows with retention (7 days). Options: a run index (first offset of each run), or a compacted "run start" topic. Not done.
+- The Flink path's end-to-end p95 is about 0.46 s at 5× replay. That is inherent to waiting for the watermark (≈ the gap to the next event).
+- Gaps found during the startup rebuild are reported to SIA too. They are real (those records are not in Kafka), but they belong to a past run.
+- `fetch_flink_jar.py`'s download path was not exercised (the JAR was already present; checksum verified).

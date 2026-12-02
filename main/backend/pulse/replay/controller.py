@@ -591,9 +591,10 @@ class ReplayController:
                             rem = end_sleep - asyncio.get_running_loop().time()
                             await asyncio.sleep(min(0.025, max(0.001, rem)))
                     else:
-                        # Prevent microsecond bursts if two events share the same millisecond timestamp
-                        min_paced = max(0.002, 0.010 / max(0.1, self.speed))
-                        await asyncio.sleep(min_paced)
+                        # Same timestamp as the previous event: no wait, just yield to the event loop.
+                        # (A 2 ms sleep here took ~15 ms on Windows' timer and, with ~20 events per
+                        # instant, capped a requested 5x replay at a real-time factor of ~3.2.)
+                        await asyncio.sleep(0)
 
             self.status = ReplayStatus.COMPLETED
             store.notify_replay_status(self.get_status())

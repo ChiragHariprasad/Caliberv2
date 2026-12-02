@@ -76,8 +76,11 @@ services:
         FLINK_PROPERTIES=
         jobmanager.rpc.address: flink-jobmanager
         parallelism.default: 1
+        state.backend.type: hashmap
+        state.checkpoints.dir: file:///tmp/flink-checkpoints
     volumes:
       - ./main/docker/flink/lib/flink-sql-connector-kafka-3.1.0-1.18.jar:/opt/flink/lib/flink-sql-connector-kafka-3.1.0-1.18.jar:ro
+      - flink-tmp:/tmp  # shared, world-writable (mode copied from the image) for checkpoints
 
   flink-taskmanager:
     image: flink:1.18.1-scala_2.12-java11
@@ -89,8 +92,11 @@ services:
         jobmanager.rpc.address: flink-jobmanager
         taskmanager.numberOfTaskSlots: 4
         parallelism.default: 1
+        state.backend.type: hashmap
+        state.checkpoints.dir: file:///tmp/flink-checkpoints
     volumes:
       - ./main/docker/flink/lib/flink-sql-connector-kafka-3.1.0-1.18.jar:/opt/flink/lib/flink-sql-connector-kafka-3.1.0-1.18.jar:ro
+      - flink-tmp:/tmp  # shared, world-writable (mode copied from the image) for checkpoints
     depends_on:
       - flink-jobmanager
 
@@ -147,6 +153,7 @@ services:
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: "kafka:29092"
 
 volumes:
+  flink-tmp:  # shared by job and task manager: checkpoints exceed the 5 MB in-memory limit
   kafka-data:
   kafka-1-data:
   kafka-2-data:

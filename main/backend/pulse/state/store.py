@@ -580,6 +580,10 @@ class StateStore:
                 "evidence": a.evidence_refs,
                 "supersedesId": a.supersedes_assessment_id,
                 "changedAt": a.as_of_event_time.isoformat() if a.as_of_event_time else "recent",
+                # computed from findings that actually arrived (P-6); the UI shows these, not assumptions
+                "dataCoverage": {k: str(v) for k, v in (a.data_coverage or {}).items()},
+                "supportingFindingRefs": list(a.supporting_finding_refs),
+                "conflicts": list(a.uncertainty.get("conflicts") or []),
             })
 
         formatted.sort(key=lambda x: (self.projector.drivers.get(x["driverNumber"], {}).get("position", 99), x["driverNumber"]))

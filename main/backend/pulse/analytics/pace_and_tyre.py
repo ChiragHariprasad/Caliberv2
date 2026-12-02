@@ -856,6 +856,10 @@ class PitWindowStrategySimulator:
                     target = self._neutralised_pit_losses if (neutralised or was_neut) else self._green_pit_losses
                     target.setdefault(session_id, []).append(round(loss, 3))
 
+    def field_state(self, session_id: str) -> dict[int, dict[str, Any]]:
+        """Latest position / gap / interval per driver (read-only copy)."""
+        return {d: dict(v) for d, v in self._field_state.get(session_id, {}).items()}
+
     def get_pit_loss_calibration(self, session_id: str, neutralisation_mode: str) -> tuple[float, float, float, str]:
         """Returns (green_loss, active_loss, uncertainty_sec, calibration_status)."""
         green_obs = self._green_pit_losses.get(session_id, [])
