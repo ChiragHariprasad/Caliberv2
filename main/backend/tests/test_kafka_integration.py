@@ -34,6 +34,9 @@ from pulse.stream.kafka_io import AsyncProducer, build_topic_catalogue, ensure_t
 from pulse.topics import DLQ_TOPIC, NORMALISED_TOPICS, RAW_TOPICS
 
 BOOTSTRAP = get_settings().kafka_bootstrap_servers
+# Match Compose even when an isolated project coexists with stopped development containers.
+BROKER_2 = f"{get_settings().container_prefix}kafka-2"
+BROKER_3 = f"{get_settings().container_prefix}kafka-3"
 RESILIENCE_BOOTSTRAP = os.environ.get("RESILIENCE_BOOTSTRAP", "localhost:19092,localhost:19093,localhost:19094")
 
 
@@ -243,13 +246,13 @@ def test_t2_single_broker_failure_no_failed_deliveries():
         for i in range(50):
             prod.produce(topic, json.dumps({"i": i}).encode(), key=f"t2:{i % 10}".encode())
         prod.flush(10)
-        subprocess.run(["docker", "stop", "kafka-2"], check=True, timeout=30)
+        subprocess.run(["docker", "stop", BROKER_2], check=True, timeout=30)
         time.sleep(2.0)
         for i in range(50, 100):
             prod.produce(topic, json.dumps({"i": i}).encode(), key=f"t2:{i % 10}".encode())
         prod.flush(20)
     finally:
-        subprocess.run(["docker", "start", "kafka-2"], check=True, timeout=30)
+        subprocess.run(["docker", "start", BROKER_2], check=True, timeout=30)
         time.sleep(5.0)
     assert prod.stats.failed == 0 and prod.stats.delivered == 100
 
@@ -261,14 +264,14 @@ def test_t3_two_broker_failure_refuses_unreplicated_writes():
     topic = RAW_TOPICS["timing_positions"]
     prod = AsyncProducer(RESILIENCE_BOOTSTRAP, extra={"message.timeout.ms": 4000, "request.timeout.ms": 2000})
     try:
-        subprocess.run(["docker", "stop", "kafka-2", "kafka-3"], check=True, timeout=30)
+        subprocess.run(["docker", "stop", BROKER_2, BROKER_3], check=True, timeout=30)
         time.sleep(2.0)
         for i in range(3):
             prod.produce(topic, json.dumps({"t3": i}).encode(), key=f"t3:{i}".encode())
         prod.flush(8)
         assert prod.stats.delivered == 0 and prod.stats.failed == 3
     finally:
-        subprocess.run(["docker", "start", "kafka-2", "kafka-3"], check=True, timeout=30)
+        subprocess.run(["docker", "start", BROKER_2, BROKER_3], check=True, timeout=30)
         deadline = time.time() + 45
         while time.time() < deadline and len(a.list_topics(timeout=3).brokers) < 3:
             time.sleep(1.0)

@@ -30,7 +30,7 @@ test('offline demo recovers to backend evidence and a complete operator decision
   };
   const key = crypto.randomUUID();
   let submitted: unknown;
-  await page.route('**/api/**', async route => {
+  await page.route(url => url.pathname.startsWith('/api/'), async route => {
     const req = route.request();
     const url = new URL(req.url());
     if (offline) return route.fulfill({ status: 503 });

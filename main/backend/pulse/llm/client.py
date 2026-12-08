@@ -11,20 +11,20 @@ from __future__ import annotations
 
 import asyncio
 import json
-import logging
 import os
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, TypeVar
+from weakref import WeakValueDictionary
 
 import httpx
 from pydantic import BaseModel, ValidationError
 
 from pulse.llm.budget import CircuitBreaker, RateBudget
+from pulse.llm.router import GroqRouter, RouterUnavailable
 from pulse.llm.store import RecordStore, canonical, request_key, sha256
 
-logger = logging.getLogger("pulse.llm")
 T = TypeVar("T", bound=BaseModel)
 
 DEFAULT_BASE_URL = "https://api.groq.com/openai/v1"
@@ -40,8 +40,8 @@ class LLMUnavailable(Exception):
 
 
 @dataclass
-class LLMResult:
-    output: BaseModel
+class LLMResult[T: BaseModel]:
+    output: T
     key: str
     model: str
     prompt_hash: str
@@ -102,6 +102,7 @@ class LLMClient:
         mode: str,
         api_key: str | None,
         store: RecordStore,
+        extra_keys: list[str] | None = None,
         base_url: str = DEFAULT_BASE_URL,
         budget: RateBudget | None = None,
         breaker: CircuitBreaker | None = None,
@@ -111,35 +112,46 @@ class LLMClient:
         max_budget_wait_s: float = 65.0,
     ) -> None:
         self.mode = mode
-        self._api_key = api_key
         self.store = store
         self.base_url = base_url.rstrip("/")
+        keys = [k for k in (api_key, *(extra_keys or [])) if k]
+        self.router = GroqRouter(keys, self.base_url, transport, timeout_s, max_budget_wait_s, max_retries + 1)
         self.budget = budget or RateBudget()
         self.breaker = breaker or CircuitBreaker()
-        self._transport = transport
-        self.timeout_s = timeout_s
-        self.max_retries = max_retries
-        self.max_budget_wait_s = max_budget_wait_s
+        if self.router.accounts:
+            self.router.accounts[0].budget = self.budget
+        self._request_locks: WeakValueDictionary[str, asyncio.Lock] = WeakValueDictionary()
         self.stats = LLMStats()
         self.last_unavailable: tuple[str, float] | None = None
 
+    @property
+    def breaker(self) -> CircuitBreaker:
+        return self._breaker
+
+    @breaker.setter
+    def breaker(self, value: CircuitBreaker) -> None:
+        self._breaker = value
+        if self.router.accounts:
+            self.router.accounts[0].breaker = value
+
     # ------------------------------------------------------------------ status
     def status(self) -> dict[str, Any]:
-        ok, why = self.budget.allow(0)
+        accounts = self.router.snapshot()
         reason = None
         if self.mode == "off":
             reason = "LLM_MODE_OFF"
-        elif self.mode == "live" and not self._api_key:
+        elif self.mode == "live" and not accounts:
             reason = "NO_API_KEY"
-        elif self.breaker.state == "OPEN":
-            reason = "CIRCUIT_OPEN"
-        elif not ok:
-            reason = why
+        elif accounts and not any(a["available"] for a in accounts):
+            reason = "ALL_ACCOUNTS_UNAVAILABLE"
+            if len(accounts) == 1 and not accounts[0]["disabled"]:
+                reason = "CIRCUIT_OPEN" if not self.breaker.allow() else self.budget.allow(1)[1]
         elif self.last_unavailable and time.time() - self.last_unavailable[1] < 60:
             reason = self.last_unavailable[0]
         lat = sorted(self.stats.latency_ms)
         return {
             "mode": self.mode,
+            "accounts": accounts,
             "degraded": reason is not None,
             "degraded_reason": reason,
             "breaker": self.breaker.state,
@@ -169,7 +181,8 @@ class LLMClient:
         temperature: float = 0.0,
         max_tokens: int = 2048,
         reasoning_effort: str | None = "low",
-    ) -> LLMResult:
+    ) -> LLMResult[T]:
+        deadline = asyncio.get_running_loop().time() + self.router.timeout
         if self.mode == "off":
             raise self._unavailable("LLM_MODE_OFF")
         messages = [{"role": "system", "content": system}, {"role": "user", "content": canonical(user_payload)}]
@@ -180,77 +193,63 @@ class LLMClient:
         key = request_key(model, messages, params, schema)
         prompt_hash, input_hash = sha256(system), sha256(user_payload)
 
-        rec = self.store.get(key)
-        if rec is not None:
-            self.stats.cache_hits += 1
-            return LLMResult(output.model_validate(rec["parsed"]), key, model, prompt_hash, input_hash,
-                             "record_store", rec.get("usage") or {}, 0.0)
-        if self.mode != "live":
-            raise self._unavailable("REPLAY_MISS")
-        if not self._api_key:
-            raise self._unavailable("NO_API_KEY")
-        if not self.breaker.allow():
-            raise self._unavailable("CIRCUIT_OPEN")
-        est = len(canonical(messages)) // 3 + max_tokens
-        ok, why = self.budget.allow(est)
-        if not ok and why == "MINUTE_TOKENS_EXHAUSTED":
-            # off the hot path: a per-minute budget that resets soon is worth waiting for
-            wait = self.budget.tokens_reset_at - time.time()
-            if 0 < wait <= self.max_budget_wait_s:
-                await asyncio.sleep(wait + 0.5)
-                ok, why = self.budget.allow(est)
-        if not ok:
-            raise self._unavailable(why)
+        # One lock per active request hash. Waiting duplicates share the recorded result.
+        lock = self._request_locks.setdefault(key, asyncio.Lock())
+        try:
+            async with asyncio.timeout_at(deadline):
+                await lock.acquire()
+        except TimeoutError:
+            raise self._unavailable("TIMEOUT") from None
+        try:
+            rec = self.store.get(key)
+            if rec is not None:
+                self.stats.cache_hits += 1
+                return LLMResult(output.model_validate(rec["parsed"]), key, model, prompt_hash, input_hash,
+                                 "record_store", rec.get("usage") or {}, 0.0)
+            if self.mode != "live":
+                raise self._unavailable("REPLAY_MISS")
+            if not self.router.accounts:
+                raise self._unavailable("NO_API_KEY")
 
-        body = {
-            "model": model, "messages": messages, **params,
-            "response_format": {"type": "json_schema",
-                                "json_schema": {"name": output.__name__, "strict": True, "schema": schema}},
-        }
-        last_err = "PROVIDER_ERROR"
-        for attempt in range(self.max_retries + 1):
+            body = {"model": model, "messages": messages, **params,
+                    "response_format": {"type": "json_schema", "json_schema":
+                        {"name": output.__name__, "strict": True, "schema": schema}}}
             t0 = time.perf_counter()
+            parsed: T
+            data: dict[str, Any]
+            text: str
+            usage: dict[str, int]
+
+            def validate(response: httpx.Response) -> None:
+                nonlocal parsed, data, text, usage
+                try:
+                    data = response.json()
+                    text = data["choices"][0]["message"]["content"]
+                    parsed = output.model_validate_json(text)
+                    usage = {k: int(v) for k, v in (data.get("usage") or {}).items()
+                             if isinstance(v, (int, float))}
+                except (ValidationError, ValueError, KeyError, IndexError, TypeError, AttributeError, OverflowError):
+                    raise RouterUnavailable("INVALID_OUTPUT") from None
+
             try:
-                async with httpx.AsyncClient(timeout=self.timeout_s, transport=self._transport) as http:
-                    resp = await http.post(f"{self.base_url}/chat/completions", json=body,
-                                           headers={"Authorization": f"Bearer {self._api_key}"})
-            except (httpx.TimeoutException, httpx.TransportError) as e:
-                last_err = "TIMEOUT" if isinstance(e, httpx.TimeoutException) else "TRANSPORT_ERROR"
-                await asyncio.sleep(0.5 * (2 ** attempt))
-                continue
-            latency = (time.perf_counter() - t0) * 1000.0
-            self.budget.update(dict(resp.headers), resp.status_code)
-            if resp.status_code == 429:
-                raise self._unavailable("RATE_LIMITED")
-            if resp.status_code >= 500:
-                last_err = f"HTTP_{resp.status_code}"
-                await asyncio.sleep(0.5 * (2 ** attempt))
-                continue
-            if resp.status_code != 200:
-                self.breaker.failure()
-                logger.warning("LLM call rejected: HTTP %s %s", resp.status_code, resp.text[:300])
-                raise self._unavailable(f"HTTP_{resp.status_code}")
-            data = resp.json()
-            text = data["choices"][0]["message"].get("content") or ""
-            try:
-                parsed = output.model_validate_json(text)
-            except ValidationError:
-                self.breaker.failure()
-                raise self._unavailable("INVALID_OUTPUT") from None
-            usage = {k: int(v) for k, v in (data.get("usage") or {}).items() if isinstance(v, (int, float))}
+                await self.router.post(body, len(canonical(messages)) // 3 + max_tokens,
+                                       deadline=deadline, validate=validate)
+            except RouterUnavailable as exc:
+                raise self._unavailable(str(exc)) from None
+            latency = (time.perf_counter() - t0) * 1000
+            self.last_unavailable = None
             self.stats.network_calls += 1
             self.stats.tokens_in += usage.get("prompt_tokens", 0)
             self.stats.tokens_out += usage.get("completion_tokens", 0)
             self.stats.latency_ms.append(latency)
-            self.breaker.success()
             self.store.put(key, {
                 "key": key, "model": model, "params": params, "messages": messages, "schema": schema,
                 "response_text": text, "parsed": json.loads(parsed.model_dump_json()), "usage": usage,
                 "latency_ms": round(latency, 1), "recorded_at": time.time(), "provider_model": data.get("model"),
             })
             return LLMResult(parsed, key, model, prompt_hash, input_hash, "network", usage, latency)
-        self.breaker.failure()
-        raise self._unavailable(last_err)
+        finally:
+            lock.release()
 
 
 _client: LLMClient | None = None
@@ -267,20 +266,23 @@ def get_llm_client() -> LLMClient:
         from dotenv import dotenv_values, find_dotenv, load_dotenv
 
         path = find_dotenv(usecwd=True)
-        load_dotenv(path, override=False)
+        if path:
+            load_dotenv(path, override=False)
         mode = os.environ.get("PULSE_LLM_MODE", "live").lower()
-        store = RecordStore(os.environ.get("PULSE_LLM_RECORDS", str(_repo_root() / "data" / "llm_records")))
+        store = RecordStore(os.environ.get("PULSE_LLM_RECORDS") or _repo_root() / "data" / "llm_records")
         # The project's .env is the declared home of the key; it wins over a (possibly stale) OS-level
         # variable of the same name, which is only the fallback. The value is never logged.
-        key = (dotenv_values(path).get("GROQ_API_KEY") if path else None) or os.environ.get("GROQ_API_KEY") or None
-        _client = LLMClient(mode=mode, api_key=key, store=store,
-                            base_url=os.environ.get("LLM_BASE_URL", DEFAULT_BASE_URL))
+        env_values = dotenv_values(path) if path else {}
+        keys = [env_values.get(name) or os.environ.get(name, "")
+                for name in ("GROQ_API_KEY", "GROQ_API_KEY_2", "GROQ_API_KEY_3")]
+        _client = LLMClient(mode=mode, api_key=keys[0], store=store, extra_keys=keys[1:],
+                            base_url=os.environ.get("LLM_BASE_URL") or DEFAULT_BASE_URL)
     return _client
 
 
 def model_large() -> str:
-    return os.environ.get("LLM_MODEL", DEFAULT_LARGE)
+    return os.environ.get("LLM_MODEL") or DEFAULT_LARGE
 
 
 def model_small() -> str:
-    return os.environ.get("LLM_MODEL_SMALL", DEFAULT_SMALL)
+    return os.environ.get("LLM_MODEL_SMALL") or DEFAULT_SMALL

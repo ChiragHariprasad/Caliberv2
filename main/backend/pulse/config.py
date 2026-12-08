@@ -58,6 +58,10 @@ class Settings(BaseSettings):
         default="http://127.0.0.1:8081",
         validation_alias=AliasChoices("PULSE_FLINK_REST_URL", "FLINK_REST_URL"),
     )
+    container_prefix: str = Field(
+        default="", validation_alias="CALIBRE_CONTAINER_PREFIX", pattern=r"^(?:[a-zA-Z0-9][a-zA-Z0-9_.-]*)?$"
+    )
+    flink_enabled: bool = True
     flink_required: bool = Field(
         default=False,
         description="Whether a running Flink cluster is strictly required in KAFKA mode",

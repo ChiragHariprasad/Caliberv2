@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { fetchWhy, type WhyFinding, type WhyRun } from '../api';
+import { fetchWhy, submitDecisions, type WhyFinding, type WhyRun } from '../api';
 import type { Assessment, Driver } from '../types';
 import { CloseIcon } from './icons';
 
@@ -28,14 +28,69 @@ const DOMAINS: [string, string][] = [
   ['strategy', 'Tyre strategy'],
 ];
 
+function RunDecisions({ run }: { run: WhyRun }) {
+  const [decisions, setDecisions] = useState(run.decisions);
+  const [votes, setVotes] = useState<Record<number, 'Approve' | 'Reject'>>({});
+  const [feedback, setFeedback] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(false);
+  const pending = decisions.filter(d => run.status === 'AWAITING_APPROVAL' && d.status === 'PROPOSED_AWAITING_APPROVAL');
+  const complete = pending.length > 0 && pending.every(d => votes[d.driver_number]);
+
+  const submit = async () => {
+    if (!complete || saving) return;
+    setSaving(true);
+    const selected = (vote: 'Approve' | 'Reject') =>
+      pending.filter(d => votes[d.driver_number] === vote).map(d => d.driver_number);
+    const result = await submitDecisions(run.traceId, selected('Approve'), selected('Reject'), feedback);
+    setSaving(false);
+    setError(!result?.decisions);
+    if (result?.decisions) setDecisions(result.decisions);
+  };
+
+  return (
+    <div className="run-decisions">
+      {decisions.map(d => (
+        <div key={d.driver_number}>
+          <strong>#{d.driver_number} · {d.option}</strong> · {d.status}
+          {d.hold_reasons?.length ? ` (${d.hold_reasons.join(', ')})` : ''}
+          {pending.includes(d) && (
+            <div className="decision-votes">
+              {(['Approve', 'Reject'] as const).map(vote => (
+                <label key={vote}>
+                  <input type="radio" name={`${run.traceId}-${d.driver_number}`} disabled={saving}
+                    checked={votes[d.driver_number] === vote}
+                    onChange={() => setVotes(prev => ({ ...prev, [d.driver_number]: vote }))} />
+                  {vote} #{d.driver_number}
+                </label>
+              ))}
+            </div>
+          )}
+        </div>
+      ))}
+      {pending.length > 0 && (
+        <>
+          <label>Feedback<input value={feedback} disabled={saving} onChange={e => setFeedback(e.target.value)} /></label>
+          <button type="button" className="why-button" disabled={!complete || saving} onClick={submit}>
+            {saving ? 'Submitting…' : 'Submit decisions'}
+          </button>
+          {error && <p role="alert">Could not confirm decisions. Check the control key and reload the run.</p>}
+        </>
+      )}
+    </div>
+  );
+}
+
 export function EvidenceDrawer({ assessment, driver, onClose }: EvidenceDrawerProps) {
   const [why, setWhy] = useState<{ findings: WhyFinding[]; runs: WhyRun[] } | null>(null);
   const [whyOpen, setWhyOpen] = useState(false);
 
   useEffect(() => {
-    setWhy(null);
-    setWhyOpen(false);
-  }, [assessment?.id]);
+    if (!assessment) return;
+    const close = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [assessment, onClose]);
 
   if (!assessment) return null;
 
@@ -49,7 +104,7 @@ export function EvidenceDrawer({ assessment, driver, onClose }: EvidenceDrawerPr
   };
 
   return (
-    <div className="evidence-drawer-overlay" onClick={onClose} role="dialog" aria-modal="true">
+    <div className="evidence-drawer-overlay" onClick={onClose} role="dialog" aria-label={assessment.title} aria-modal="true">
       <div className="evidence-drawer" onClick={(e) => e.stopPropagation()}>
         <div className="drawer-header">
           <div>
@@ -154,7 +209,12 @@ export function EvidenceDrawer({ assessment, driver, onClose }: EvidenceDrawerPr
                       <li key={f.id}>
                         <ProvenanceBadge kind={f.interpretation} /> {f.type} by {f.agent} ({f.status}){' '}
                         <a href={`/api/findings/${encodeURIComponent(f.id)}`} target="_blank" rel="noreferrer"><code>{f.id}</code></a>
-                        {f.triggerEventId && <> · trigger event <code>{f.triggerEventId}</code></>}
+                        {f.triggerEventId && (
+                          <details>
+                            <summary>Trigger event {f.triggerEventId}</summary>
+                            <time>{f.asOf ?? 'Time unavailable'}</time>
+                          </details>
+                        )}
                         {f.siaDecisionId && (
                           <>
                             {' '}· SIA {f.siaState}{' '}
@@ -167,12 +227,19 @@ export function EvidenceDrawer({ assessment, driver, onClose }: EvidenceDrawerPr
                       <li key={r.traceId}>
                         <ProvenanceBadge kind={r.proposalSource.startsWith('LLM') ? 'INFERRED-LLM' : 'DERIVED'} /> agents run{' '}
                         <a href={`/api/agents/v2/runs/${encodeURIComponent(r.traceId)}`} target="_blank" rel="noreferrer"><code>{r.traceId}</code></a>
-                        {r.decision && <> · {r.decision.option} → {r.decision.status}{r.decision.hold_reasons.length ? ` (${r.decision.hold_reasons.join(', ')})` : ''}</>}
+                        {r.verdicts.map(v => (
+                          <div key={v.id}>
+                            <a href={`/api/integrity/verdicts/${encodeURIComponent(v.id)}/explain`} target="_blank" rel="noreferrer">
+                              SIA · {v.state}
+                            </a>
+                          </div>
+                        ))}
+                        <RunDecisions run={r} />
                         <ul>
                           {r.llmCalls.filter((c) => c.record_key).map((c) => (
                             <li key={`${c.node}-${c.record_key}`}>
                               LLM {c.node}: {c.accepted ? 'accepted' : `rejected (${c.rejection})`}{' '}
-                              <a href={`/api/llm/records/${c.record_key}`} target="_blank" rel="noreferrer">record</a>
+                              <a href={`/api/llm/records/${c.record_key}`} target="_blank" rel="noreferrer">Call record</a>
                             </li>
                           ))}
                         </ul>

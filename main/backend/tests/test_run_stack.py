@@ -28,3 +28,16 @@ def test_stack_uses_only_its_own_brokers(mode, monkeypatch):
         assert env["CALIBRE_KAFKA_BOOTSTRAP"] == "localhost:19092,localhost:19093,localhost:19094"
         assert env["PULSE_FLINK_KAFKA_BOOTSTRAP"] == "kafka-1:29092,kafka-2:29092,kafka-3:29092"
         assert env["PULSE_FLINK_REQUIRED"] == "true"
+
+
+def test_isolated_stack_uses_prefixed_jobmanager(monkeypatch):
+    from pulse.config import Settings
+    from pulse.stream.flink import client
+
+    monkeypatch.setenv("CALIBRE_CONTAINER_PREFIX", "isolated-")
+    monkeypatch.setenv("PULSE_FLINK_ENABLED", "false")
+    settings = Settings()
+    monkeypatch.setattr(client, "get_settings", lambda: settings)
+    assert settings.flink_enabled is False
+    assert client.FlinkClient().container_name == "isolated-calibre-flink-jobmanager"
+    assert client.FlinkClient(container_name="explicit").container_name == "explicit"

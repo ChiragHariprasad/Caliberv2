@@ -34,6 +34,12 @@ async function fetchJson<T>(path: string, timeoutMs = 15000): Promise<T | null> 
  * Control routes require `X-PULSE-API-Key` when the backend enforces auth. The key comes from the
  * build env (VITE_PULSE_API_KEY) or, at runtime, localStorage['pulse_api_key']; never hard-coded.
  */
+let sessionControlKey = '';
+
+export function setControlKey(value: string) {
+  sessionControlKey = value.trim();
+}
+
 export function controlHeaders(): Record<string, string> {
   const fromEnv = (import.meta as any).env?.VITE_PULSE_API_KEY as string | undefined;
   let fromStorage: string | null = null;
@@ -42,7 +48,7 @@ export function controlHeaders(): Record<string, string> {
   } catch {
     fromStorage = null;
   }
-  const key = fromStorage || fromEnv;
+  const key = sessionControlKey || fromStorage || fromEnv;
   return key ? { 'X-PULSE-API-Key': key } : {};
 }
 
@@ -448,16 +454,41 @@ export interface WhyFinding {
   interpretation: string;
   status: string;
   triggerEventId: string | null;
+  asOf: string | null;
   siaDecisionId: string | null;
   siaState: string | null;
 }
+
+interface RunDecision {
+  driver_number: number;
+  assessment_id: string | null;
+  option: string;
+  status: string;
+  hold_reasons?: string[];
+}
+
+interface VerdictRef { id: string; state: string }
 
 export interface WhyRun {
   traceId: string;
   status: string;
   proposalSource: string;
-  decision: { option: string; status: string; hold_reasons: string[] } | null;
+  decisions: RunDecision[];
+  verdicts: VerdictRef[];
   llmCalls: { node: string; record_key: string | null; accepted: boolean; rejection: string | null }[];
+}
+
+interface RunRecord {
+  trace_id: string;
+  status: string;
+  proposal_source?: string;
+  decisions?: RunDecision[];
+  rows?: { driver_number: number; tools?: { get_integrity_verdict?: { by_contract?: Record<string, VerdictRef> } } }[];
+  llm_calls?: WhyRun['llmCalls'];
+}
+
+export async function submitDecisions(traceId: string, approve: number[], reject: number[], feedback: string) {
+  return postJson<RunRecord>(`/agents/v2/runs/${encodeURIComponent(traceId)}/decision`, { approve, reject, feedback });
 }
 
 export async function fetchWhy(assessmentId: string, findingIds: string[]): Promise<{ findings: WhyFinding[]; runs: WhyRun[] }> {
@@ -469,20 +500,26 @@ export async function fetchWhy(assessmentId: string, findingIds: string[]): Prom
     interpretation: f.interpretation,
     status: f.assessment_status,
     triggerEventId: f.trigger_event_id ?? null,
+    asOf: f.as_of_event_time ?? null,
     siaDecisionId: f.result?.decision_instance_id ?? null,
     siaState: f.result?.integrity_state ?? null,
   }));
-  const runList = (await fetchJson<any[]>('/agents/v2/runs')) ?? [];
+  const runList = (await fetchJson<{ trace_id: string }[]>(
+    `/agents/v2/runs?assessment_id=${encodeURIComponent(assessmentId)}`
+  )) ?? [];
   const runs: WhyRun[] = [];
   for (const r of runList.slice(0, 30)) {
-    const full = await fetchJson<any>(`/agents/v2/runs/${encodeURIComponent(r.trace_id)}`);
-    const d = (full?.decisions ?? []).find((x: any) => x.assessment_id === assessmentId);
+    const full = await fetchJson<RunRecord>(`/agents/v2/runs/${encodeURIComponent(r.trace_id)}`);
+    if (!full?.decisions) continue;
+    const d = full.decisions.find(x => x.assessment_id === assessmentId);
     if (!d) continue;
+    const row = full.rows?.find(x => x.driver_number === d.driver_number);
     runs.push({
       traceId: r.trace_id,
       status: full.status,
-      proposalSource: full.proposal_source,
-      decision: { option: d.option, status: d.status, hold_reasons: d.hold_reasons ?? [] },
+      proposalSource: full.proposal_source ?? 'UNKNOWN',
+      decisions: full.decisions,
+      verdicts: Object.values(row?.tools?.get_integrity_verdict?.by_contract ?? {}).filter(v => v.id),
       llmCalls: full.llm_calls ?? [],
     });
   }

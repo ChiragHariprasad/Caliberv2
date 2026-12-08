@@ -569,3 +569,87 @@ Replaces the "Phase 3 (IN PROGRESS)" note above (commit `02ca966`). Environment:
 - **Command:** `.venv/Scripts/python.exe -c "import asyncio,sys; sys.path.insert(0,'main'); from scripts.eval_consequences import evaluate; print(asyncio.run(evaluate(0,11)))"` with `PULSE_LLM_MODE=replay`, `PULSE_TRANSPORT_MODE=MEMORY`; executed using an equivalent command that printed summary fields only, without overwriting existing reports.
 - **Result:** 27 windows (9 VSC, 11 SC, 7 red), 17 with predictions, 250 scored decisions, 122 observed pitting drivers. System precision 0.264, recall 1.000, Brier 0.736; always-pit matched these figures. Tyre-age baseline precision 0.415, recall 0.591, Brier 0.328. Affected-driver recall 0.541. Reported interval coverage 0.197 on 66 stops, median width 3.7 s.
 - **Limits:** observed pit choices are not ground truth for optimal strategy; pit-feed availability is coarse; comparability between net recommendation bounds and measured pit-loss savings is UNVERIFIED. No LLM ablation was performed. This is preliminary, not a claim of model quality.
+
+### P4-C02: Restrict proposal grounding to driver evidence
+- **Files:** `main/backend/pulse/agents_v2/graph.py`; existing regression `main/backend/tests/test_agents_v2.py::test_grounding_is_driver_specific_and_exact`.
+- **Why:** field-wide evidence IDs allowed one driver to cite another, numeric matching accepted a different tool value in place of an interval bound, and uncited explanations could be accepted.
+- **Before:** the regression failed with a non-deterministic proposal.
+- **After:** the named offline regression passed. Broader agent verification remains in progress.
+
+### P4-C03: Stable pit-window finding IDs across replay runs
+- **File:** `main/backend/pulse/agents/tyre_strategy.py`.
+- **Why:** random finding IDs changed across identical replays, breaking evidence continuity. IDs now derive from session, source identity, event type and time, and driver.
+- **Before:** `test_stable_finding_ids_across_replay_runs` failed.
+- **After:** the named regression plus `test_pit_exposure.py` passed (3 passed, offline). Existing finding IDs change for newly emitted pit-window findings; downstream migration and broader verification remain necessary.
+
+### P4-C04: Advisory race-control notices respect replay mode
+- **File:** `main/backend/pulse/agents_v2/runner.py`.
+- **Why:** driverless unclassified notices were discarded; replay notices must never use live inference. The new interpretation is advisory, cites its source finding and creates no decisions.
+- **Before:** `test_replay_notices_are_offline_and_unclassified_text_is_advisory` failed with no recorded run.
+- **After:** the named offline test passed. Live provider behavior and classification quality remain unverified.
+
+### P4-C05: Degrade malformed provider responses safely
+- **Files:** `main/backend/pulse/llm/client.py`, `main/backend/tests/test_agents_v2.py`.
+- **Why:** a provider response with no choices raised `IndexError` rather than the documented `LLMUnavailable(INVALID_OUTPUT)` fallback.
+- **Before:** `test_llm_empty_choices_degrades_cleanly` failed with `IndexError`.
+- **After:** the named regression passed; multi-account tests remain failing and the router is not yet implemented.
+
+### P4-C06 — Account routing and provider failure handling, 2026-12-08
+
+The [client](../main/backend/pulse/llm/client.py) retains cache-first replay and a single live [router](../main/backend/pulse/llm/router.py) for one to three configured accounts. The 30-second default covers duplicate-request queueing, provider waits, backoff and failover. A timeout may be billed twice if retried. Authentication failures disable one account until restart. A 429 uses provider timing or the local breaker when no usable timing exists. The first account remains the source of the legacy top-level quota fields. Inspect the accounts array for individual health. Concurrency controls and counters are process-local.
+
+The expanded mocked suite first reproduced 12 failures, including untrimmed secondary-only credentials, missing failure counts and a hung request outliving its deadline. All 27 router checks subsequently passed. The original 23 agent-v2 cases and 27 router cases cover 50 tests, up from the earlier 27 combined. No live Groq calls were required.
+
+### P4-C07 — Startup and deployment
+
+The checkpoint included a launcher test but no implementation in Git history or the retained stashes. The [launcher](../main/scripts/run_stack.py) verifies the pinned connector for full mode, starts the selected brokers, checks Flink readiness and launches the backend. Demo mode disables Flink discovery. The backend image includes SIA and takes runtime credentials. See [operations](13-setup-configuration-operations.md) for the root build context, key precedence and isolated infrastructure.
+
+### P4-C08 — Evidence and operator decisions
+
+The browser test initially intercepted a Vite source module under /src/api/ as a backend request. Only root /api/ requests are now mocked. All browser assertions were retained. The dashboard labels demo data, accepts a recovered empty driver grid, and shows evidence for the selected assessment. The run list accepts an optional assessment_id and preserves unfiltered behavior. The drawer submits all pending driver choices and renders the server's response.
+
+### Validation commands
+
+From the repository root use Python 3.12, PULSE_LLM_MODE=replay, PULSE_TRANSPORT_MODE=MEMORY and a disposable PULSE_SIA_WAL_PATH. The integration tests access separate local Kafka and Flink services. Use a fresh Compose project and prefix as described in operations. Run in a disposable checkout because the FastF1 cache and full-race reports are tracked.
+
+```powershell
+$py = ".venv/Scripts/python.exe"
+$test = @("-m", "pytest", "-q", "-p", "no:cacheprovider")
+& $py @test main/backend/tests/test_llm_router.py
+& $py @test main/backend/tests/test_agents_v2.py::test_duplicate_inputs_share_one_request_and_rotate_keys main/backend/tests/test_agents_v2.py::test_rate_limited_slot_cools_down_and_invalid_responses_degrade
+& $py @test main/backend/tests/test_llm_router.py -k secondary-only
+& $py @test main/backend/tests/test_agents_v2.py -k "client or replay_mode or 429 or budget or timeouts or invalid_output or empty_choices"
+& $py @test main/backend/tests/test_agents_v2.py main/backend/tests/test_llm_router.py main/backend/tests/test_agents.py main/backend/tests/test_multi_agent_pipeline.py main/calibre_core/tests/test_agents_and_contracts.py
+& $py @test --collect-only
+& $py @test -ra --tb=short --durations=10
+& $py @test -ra --tb=short main/backend/tests/test_agents_v2.py main/backend/tests/test_llm_router.py main/backend/tests/test_agents.py main/backend/tests/test_multi_agent_pipeline.py main/calibre_core/tests/test_agents_and_contracts.py main/backend/tests/test_run_stack.py main/backend/tests/test_api.py main/backend/tests/test_phase6_replay_and_api_isolation.py main/backend/tests/test_phase_j_security.py
+.venv/Scripts/ruff.exe check --no-cache main/backend/pulse/llm main/backend/tests/test_llm_router.py main/scripts/run_stack.py
+Push-Location main/backend
+mypy --config-file pyproject.toml --python-executable ../../.venv/Scripts/python.exe --cache-dir=$env:TEMP/calibre-remediation-mypy --follow-imports=silent pulse/llm/router.py pulse/llm/client.py pulse/llm/budget.py ../scripts/run_stack.py pulse/agents_v2/runner.py pulse/agents_v2/graph.py pulse/agents/tyre_strategy.py pulse/main.py pulse/config.py pulse/api/router.py pulse/stream/flink/client.py
+Pop-Location
+docker build -f main/backend/Dockerfile -t calibre-remediation-check:local .
+Push-Location main/frontend
+npm run test
+npm run typecheck
+npm run build
+$env:PLAYWRIGHT_CHANNEL = "msedge"
+npm run test:e2e
+Pop-Location
+graphify update .
+graphify affected GroqRouter --graph graphify-out/graph.json
+```
+
+The first five pytest commands returned 0 with 27, 2, 1, 7 and 68 passes, respectively. These selections overlap. An earlier offline run passed 572 tests with 17 infrastructure skips. The isolated Docker run exercised broker failures, checkpoint recovery and a full 71,950-event historical replay. All 12 replay stages reconciled with zero drops.
+
+Frontend unit tests (5), typecheck, production build and Playwright (1) passed. The backend image started in production security mode with networking disabled, a synthetic secondary-only key and MEMORY transport. The health endpoint returned HTTP 200 without disclosing that key. Mypy passed all 11 selected files. Targeted Ruff passed. Comparing the complete touched Python files against the checkpoint yielded the same 41 existing Ruff diagnostics, with no new ones.
+
+
+### Final verification, graph sync and publication prep
+
+After the API filter and evidence UI were completed, the full repository suite ran against the isolated Kafka and Flink stack: **594 passed, 0 failed, 0 skipped** in 11m54s. This includes the restart-and-rebuild test, both broker fault-injection tests, topic recreation, real Flink normalization and the full historical replay. The separate final focused command returned **90 passed** in 3m04s. Earlier focused subsets had 27 router tests, both reported multi-account regressions, the secondary-only configuration test, and seven LLM-client tests pass.
+
+The final Graphify incremental update ran on this worktree. The 5,282-node, 13,675-edge graph places GroqRouter with LLMClient and its RateBudget and CircuitBreaker dependencies. It links to the router regression tests. The client’s traced callers include the agent graph, runner, API and application startup. Graphify includes the assessment filter and evidence drawer and identifies the local stack launcher’s caller/test links. Graphify skips the Playwright TypeScript source and warns that its optional SQL tree-sitter parser is not installed. Those limits do not affect the Python dependency checks. The graph is local and ignored by Git.
+
+The recovered reports under reports/full_race and the FastF1 HTTP cache were clean before verification. This run rewrote them. They are restored to their tracked versions before staging. The pre-existing SIA shared-memory SQLite file remains excluded and preserved. The three stash recovery commits remain intact, and main still points to 220f98e. No Claude settings, licenses or secrets are part of the staged change. The unique Groq branch remains at 10cc8f5. The empty adoring-kalam worktree directory was removed after its lock cleared.
+
+The first Playwright invocation failed because its broad route mock intercepted Vite’s /src/api/integrity.ts module and returned 503. The mock now matches only /api/ endpoints. The unchanged end-to-end assertions pass, including demo recovery and a successful authenticated decision.

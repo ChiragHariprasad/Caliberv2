@@ -81,9 +81,12 @@ async def get_agents_v2_status() -> dict[str, Any]:
 
 
 @api_router.get("/agents/v2/runs")
-async def list_agents_v2_runs() -> list[dict[str, Any]]:
+async def list_agents_v2_runs(assessment_id: str | None = None) -> list[dict[str, Any]]:
     return [{k: r.get(k) for k in ("trace_id", "status", "condition", "proposal_source", "degraded", "output_hash")}
-            | {"drivers": (r.get("trigger") or {}).get("drivers")} for r in reversed(_runner().runs.values())]
+            | {"drivers": (r.get("trigger") or {}).get("drivers")} for r in reversed(_runner().runs.values())
+            if assessment_id is None or any(
+                d.get("assessment_id") == assessment_id for d in r.get("decisions", [])
+            )]
 
 
 @api_router.get("/agents/v2/runs/{trace_id}")
@@ -358,25 +361,28 @@ async def get_pipeline_status() -> dict[str, Any]:
         "read_records": 0,
         "write_records": 0,
     }
-    try:
-        from pulse.stream.flink.manager import get_flink_manager
-        mgr = get_flink_manager()
-        metrics = mgr.get_metrics()
-        if metrics:
-            flink_info = {
-                "status": metrics.state,
-                "job_id": metrics.job_id,
-                "job_name": metrics.name,
-                "checkpoints_completed": metrics.checkpoints_completed,
-                "read_records": metrics.read_records,
-                "write_records": metrics.write_records,
-            }
-    except Exception as e:
-        logger.debug("Could not query Flink metrics: %s", e)
-
     from pulse.config import get_settings
     from pulse.stream.kafka_io import build_topic_catalogue
     cfg = get_settings()
+    if not cfg.flink_enabled:
+        flink_info["status"] = "DISABLED"
+    else:
+        try:
+            from pulse.stream.flink.manager import get_flink_manager
+            mgr = get_flink_manager()
+            metrics = mgr.get_metrics()
+            if metrics:
+                flink_info = {
+                    "status": metrics.state,
+                    "job_id": metrics.job_id,
+                    "job_name": metrics.name,
+                    "checkpoints_completed": metrics.checkpoints_completed,
+                    "read_records": metrics.read_records,
+                    "write_records": metrics.write_records,
+                }
+        except Exception as e:
+            logger.debug("Could not query Flink metrics: %s", e)
+
     topic_count = len(build_topic_catalogue())
 
     return {

@@ -27,6 +27,7 @@ from pulse.agents_v2.state import (
     DriverRow,
     Explanation,
     GraphState,
+    Option,
     Recommendation,
     Review,
     SkepticOutput,
@@ -80,6 +81,7 @@ EXPLAIN_PROMPT = (
 def deterministic_recommendation(row: DriverRow) -> Recommendation:
     sim = row.tools.get("simulate_pit", {})
     lo, hi, net = sim.get("net_saving_low_sec"), sim.get("net_saving_high_sec"), sim.get("net_saving_sec")
+    option: Option
     if net is None:
         option, why = "STAY_OUT", "pit saving is unmeasured"
     elif lo is not None and lo > 0:
@@ -128,14 +130,14 @@ def compact_driver(r: DriverRow) -> dict[str, Any]:
 
 
 def _call_record(node: str, res: Any, accepted: bool, rejection: str | None) -> dict[str, Any]:
-    return {"node": node, "record_key": res.key, "model": res.model, "source": res.source,
+    return {"interpretation": "INFERRED", "provider": "LLM_GENERATED", "node": node, "record_key": res.key, "model": res.model, "source": res.source,
             "prompt_hash": res.prompt_hash, "input_hash": res.input_hash,
             "tokens_in": res.usage.get("prompt_tokens", 0), "tokens_out": res.usage.get("completion_tokens", 0),
             "latency_ms": round(res.latency_ms, 1), "accepted": accepted, "rejection": rejection}
 
 
 def _unavailable_record(node: str, e: LLMUnavailable) -> dict[str, Any]:
-    return {"node": node, "record_key": None, "accepted": False, "rejection": f"LLM_UNAVAILABLE:{e.reason}"}
+    return {"interpretation": "INFERRED", "provider": "LLM_GENERATED", "node": node, "record_key": None, "accepted": False, "rejection": f"LLM_UNAVAILABLE:{e.reason}"}
 
 
 def output_hash(state: GraphState | dict[str, Any]) -> str:
@@ -150,7 +152,8 @@ def build_graph(tools: RaceTools, llm: LLMClient | None, *, checkpointer: Any = 
 
     async def collect(state: GraphState) -> dict[str, Any]:
         drivers = state.trigger.get("drivers") or []
-        rows, known = [], set()
+        rows = []
+        known: set[str] = set()
         for dn in drivers:
             t = {
                 "get_gaps": tools.get_gaps(dn),
@@ -180,20 +183,28 @@ def build_graph(tools: RaceTools, llm: LLMClient | None, *, checkpointer: Any = 
                 res = await llm.structured(model=model_large(), system=CONSEQUENCE_PROMPT, user_payload=payload,
                                            output=ConsequenceOutput, max_tokens=4096)
                 rows = {r.driver_number: r for r in state.rows}
-                accepted = 0
+                accepted_drivers: set[int] = set()
                 rejected = []
                 for rec in res.output.recommendations:
                     row = rows.get(rec.driver_number)
                     if row is None:
                         rejected.append(f"driver {rec.driver_number}: not in the exposure table")
                         continue
-                    rep = validate_grounding(rec, known_ids=set(state.known_ids),
+                    own_ids = {x for x in (row.pit_finding_id, row.assessment_id) if x}
+                    if not row.pit_finding_id and state.trigger.get("finding_id"):
+                        own_ids.add(state.trigger["finding_id"])
+                    own_ids.update(v["id"] for v in row.tools.get("get_integrity_verdict", {}).get("by_contract", {}).values() if v.get("id"))
+                    rep = validate_grounding(rec, known_ids=own_ids,
                                              tool_results=[row.tools, state.trigger.get("lap")])
-                    if rep.ok:
+                    sim = row.tools.get("simulate_pit", {})
+                    exact = (rec.net_delta_low_sec, rec.net_delta_high_sec) == (sim.get("net_saving_low_sec"), sim.get("net_saving_high_sec"))
+                    cited = bool(rec.cited_ids) and (not row.pit_finding_id or row.pit_finding_id in rec.cited_ids)
+                    if rep.ok and exact and cited:
                         chosen[rec.driver_number] = rec
-                        accepted += 1
+                        accepted_drivers.add(rec.driver_number)
                     else:
-                        rejected.append(f"driver {rec.driver_number}: {rep.reason}")
+                        rejected.append(f"driver {rec.driver_number}: {rep.reason if not rep.ok else 'missing citation or incorrect interval'}")
+                accepted = len(accepted_drivers)
                 source = "LLM" if accepted == len(rows) else ("LLM_PARTIAL" if accepted else "DETERMINISTIC_FALLBACK")
                 calls.append(_call_record("consequence", res, accepted > 0, "; ".join(rejected) or None))
                 if rejected:
@@ -278,9 +289,10 @@ def build_graph(tools: RaceTools, llm: LLMClient | None, *, checkpointer: Any = 
                                            output=Explanation)
                 tool_nums = [payload, [r.tools for r in state.rows]]
                 rep = validate_grounding(res.output, known_ids=set(state.known_ids), tool_results=tool_nums)
-                if rep.ok:
+                accepted = rep.ok and bool(res.output.cited_ids)
+                if accepted:
                     text, cited, source = res.output.narrative, res.output.cited_ids, "LLM"
-                calls.append(_call_record("explain", res, rep.ok, None if rep.ok else rep.reason))
+                calls.append(_call_record("explain", res, accepted, None if accepted else (rep.reason if not rep.ok else "missing citation")))
             except LLMUnavailable as e:
                 calls.append(_unavailable_record("explain", e))
                 source = f"TEMPLATE:{e.reason}"

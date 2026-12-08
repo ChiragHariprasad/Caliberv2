@@ -7089,3 +7089,14 @@ section {
 .why-chain a { color: #4dabf7; }
 .data-mode-banner { padding: 8px 14px; font-weight: 600; text-align: center; background: #5c3d00; color: #ffe066; }
 .data-mode-banner.offline { background: #5c0011; color: #ffc9c9; }
+
+.control-key, .run-decisions { display: grid; gap: 6px; font-size: 13px; }
+.control-key input, .run-decisions input:not([type="radio"]) {
+  display: block; padding: 7px 10px; border-radius: 5px; border: 1px solid var(--border-focus);
+  background: var(--bg-main); color: var(--text-main);
+}
+.run-decisions { margin: 12px 0; gap: 12px; overflow-wrap: anywhere; }
+.decision-votes { display: flex; gap: 16px; margin-top: 6px; }
+.decision-votes label { display: flex; gap: 5px; align-items: center; cursor: pointer; }
+.run-decisions button:disabled { opacity: .5; cursor: not-allowed; }
+.why-chain summary { cursor: pointer; color: #4dabf7; }

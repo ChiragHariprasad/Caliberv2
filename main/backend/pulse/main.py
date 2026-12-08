@@ -69,6 +69,8 @@ async def lifespan(app: FastAPI):
     mode = settings.transport_mode.upper()
     flink_online = False
     if mode == "KAFKA":
+        if settings.flink_required and not settings.flink_enabled:
+            raise ValueError("PULSE_FLINK_REQUIRED conflicts with disabled Flink")
         try:
             await broker.start()
             logger.info("Kafka cluster online at %s", broker.bootstrap_servers)
@@ -76,25 +78,26 @@ async def lifespan(app: FastAPI):
             logger.error("FATAL: KAFKA transport mode required but connection failed at %s: %s", broker.bootstrap_servers, e)
             raise RuntimeError(f"KAFKA transport mode required but connection failed at {broker.bootstrap_servers}: {e}") from e
 
-        from pulse.stream.flink.manager import get_flink_manager
-        flink_mgr = get_flink_manager()
-        flink_online = flink_mgr.client.is_cluster_online()
-        if not flink_online:
-            if settings.flink_required:
-                logger.error("FATAL: KAFKA transport mode requires Flink stream normalizer, but Flink cluster is offline at %s", flink_mgr.client.rest_url)
-                raise RuntimeError(f"KAFKA transport mode requires Flink stream normalizer, but Flink cluster is offline at {flink_mgr.client.rest_url}")
-            else:
-                logger.warning("Flink cluster is offline at %s. Operating in KAFKA mode with Python in-process stream normalizer fallback.", flink_mgr.client.rest_url)
-        else:
-            try:
-                job_id = flink_mgr.ensure_normalizer_job_running()
-                logger.info("Flink cluster online at %s. Flink streaming normalizer active (job: %s).", flink_mgr.client.rest_url, job_id)
-            except Exception as e:
+        if settings.flink_enabled:
+            from pulse.stream.flink.manager import get_flink_manager
+            flink_mgr = get_flink_manager()
+            flink_online = flink_mgr.client.is_cluster_online()
+            if not flink_online:
                 if settings.flink_required:
-                    logger.error("FATAL: Failed to ensure Flink normalizer job running: %s", e)
-                    raise RuntimeError(f"Failed to ensure Flink normalizer job running: {e}") from e
-                flink_online = False
-                logger.warning("Flink normalizer deployment unavailable (%s). Using Python stream normalizer fallback.", e)
+                    logger.error("FATAL: KAFKA transport mode requires Flink stream normalizer, but Flink cluster is offline at %s", flink_mgr.client.rest_url)
+                    raise RuntimeError(f"KAFKA transport mode requires Flink stream normalizer, but Flink cluster is offline at {flink_mgr.client.rest_url}")
+                else:
+                    logger.warning("Flink cluster is offline at %s. Operating in KAFKA mode with Python in-process stream normalizer fallback.", flink_mgr.client.rest_url)
+            else:
+                try:
+                    job_id = flink_mgr.ensure_normalizer_job_running()
+                    logger.info("Flink cluster online at %s. Flink streaming normalizer active (job: %s).", flink_mgr.client.rest_url, job_id)
+                except Exception as e:
+                    if settings.flink_required:
+                        logger.error("FATAL: Failed to ensure Flink normalizer job running: %s", e)
+                        raise RuntimeError(f"Failed to ensure Flink normalizer job running: {e}") from e
+                    flink_online = False
+                    logger.warning("Flink normalizer deployment unavailable (%s). Using Python stream normalizer fallback.", e)
     elif mode == "MEMORY":
         logger.info("Operating in MEMORY transport mode (unit tests). In-memory event bus active.")
     elif mode == "SIMULATOR":

@@ -24,9 +24,10 @@ from typing import Any
 from langgraph.types import Command
 
 from pulse.agents_v2.graph import build_graph, output_hash
-from pulse.agents_v2.state import GraphState
+from pulse.agents_v2.state import GraphState, RaceControlParse
 from pulse.agents_v2.tools import RaceTools
 from pulse.contracts import Finding
+from pulse.llm.client import LLMUnavailable, model_small
 
 logger = logging.getLogger("pulse.agents_v2.runner")
 
@@ -71,10 +72,16 @@ class AgentsV2Runner:
 
     # ------------------------------------------------------------------ triggers
     async def on_finding(self, finding: Finding) -> None:
-        if not self.enabled or finding.subject.driver_number is None:
+        if not self.enabled:
             return
         from pulse.stream.bus import _transport_suppressed
 
+        if finding.finding_type == "RACE_EVENT_LIFECYCLE" and "RCM_NOTICE" in finding.reason_codes:
+            offline = _transport_suppressed.get() or getattr(getattr(self.store, "projector", None), "data_mode", None) == "REPLAY"
+            self._spawn(self._interpret_notice(finding, offline))
+            return
+        if finding.subject.driver_number is None:
+            return
         offline = _transport_suppressed.get()
         sid, dn = finding.session_id, finding.subject.driver_number
         # A finding from a later event closes every open batch: agent 04 emits the whole field's
@@ -100,6 +107,25 @@ class AgentsV2Runner:
             self._pace_runs[sid] = self._pace_runs.get(sid, 0) + 1
             trigger = self._trigger("PACE_ANOMALY", finding, sid, {dn: finding}, lap)
             self._spawn(self.run(trigger, "GREEN", offline=offline))
+
+    async def _interpret_notice(self, finding: Finding, offline: bool) -> None:
+        trace_id = f"notice-{finding.session_id}-{finding.finding_id}"
+        llm = _replay_only(self.llm) if offline else self.llm
+        record: dict[str, Any] = {"trace_id": trace_id, "llm_mode": getattr(llm, "mode", "off"),
+                  "status": "DONE", "decisions": [], "interpretation_proposal": None}
+        self._remember(trace_id, record)
+        if llm is None:
+            return
+        try:
+            result = await llm.structured(model=model_small(),
+                system="Classify the race-control notice as an advisory only; cite the supplied finding ID.",
+                user_payload={"notice": finding.result.get("title", ""), "finding_id": finding.finding_id},
+                output=RaceControlParse)
+            parsed = result.output
+            if parsed.cited_ids and set(parsed.cited_ids) == {finding.finding_id}:
+                record["interpretation_proposal"] = parsed.model_dump(mode="json")
+        except LLMUnavailable as exc:
+            record["unavailable_reason"] = exc.reason
 
     def _spawn(self, coro: Any) -> None:
         task = asyncio.create_task(coro)

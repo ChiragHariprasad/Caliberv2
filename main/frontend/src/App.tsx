@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import {
   connectEventStream,
+  demoSnapshot,
+  setControlKey,
   fetchAllVerdicts,
   fetchCircuit,
   fetchContracts,
@@ -36,7 +38,6 @@ import { SiaLogicLabView } from './components/logic_lab/SiaLogicLabView';
 import { AgentsPipelineView } from './components/agents/AgentsPipelineView';
 import { ReplayAuditView } from './components/replay/ReplayAuditView';
 import { LiveTimingView } from './components/live/LiveTimingView';
-import { fallbackSnapshot } from './data';
 import { applyAssessment } from './snapshot';
 import type {
   Assessment,
@@ -52,7 +53,7 @@ import type {
 } from './types/calibre';
 
 export default function App() {
-  const [snapshot, setSnapshot] = useState<PulseSnapshot>(fallbackSnapshot);
+  const [snapshot, setSnapshot] = useState<PulseSnapshot>(demoSnapshot);
   const [connected, setConnected] = useState<boolean>(false);
   const [activeView, setActiveView] = useState<PulseView>('TRACKSIDE');
   const [circuitId, setCircuitId] = useState<string>('monaco');
@@ -259,12 +260,11 @@ export default function App() {
           loadSnapshot(),
         ]);
         if (rStatus) setReplayStatusData(rStatus);
-        if (snapRes && snapRes.connected && snapRes.snapshot.drivers?.length > 0) {
-          setSnapshot((prev) => ({
-            ...prev,
-            ...snapRes.snapshot,
-            lastUpdated: 'live',
-          }));
+        if (snapRes.connected) {
+          setSnapshot(snapRes.snapshot);
+          setConnected(true);
+          if (snapRes.snapshot.sessionId) setSessionId(snapRes.snapshot.sessionId);
+          if (snapRes.snapshot.circuitId) setCircuitId(snapRes.snapshot.circuitId);
         }
       } catch {
         // ignore network error
@@ -385,6 +385,9 @@ export default function App() {
         }
       />
 
+      {snapshot.dataMode === 'DEMO' && (
+        <div className="data-mode-banner offline" role="status">Backend offline · Demo data</div>
+      )}
       <main className="dashboard-content">
         {/* Backend Replay and Speed Controls Bar */}
         <ReplayControls
@@ -473,7 +476,13 @@ export default function App() {
                       <p className="eyebrow">Fused Multi-Agent Intelligence</p>
                       <h2 id="assessments-title">Live Tactical Consequence Feed</h2>
                     </div>
-                    <span className="subtle-chip">Agent 5 Fusion</span>
+                    {snapshot.dataMode !== 'DEMO' && (
+                      <label className="control-key">
+                        Control API key
+                        <input type="password" autoComplete="off" placeholder="If required"
+                          onChange={event => setControlKey(event.target.value)} />
+                      </label>
+                    )}
                   </div>
 
                   <div className="impact-cards-stack">
@@ -598,6 +607,7 @@ export default function App() {
 
       {/* Legacy Slide-over Evidence Drawer ("Why this?") */}
       <EvidenceDrawer
+        key={activeEvidenceAssessment?.id}
         assessment={activeEvidenceAssessment}
         driver={snapshot.drivers.find((d) => d.number === activeEvidenceAssessment?.driverNumber)}
         onClose={() => setActiveEvidenceAssessment(null)}

@@ -1,10 +1,11 @@
 from __future__ import annotations
 
+import json
 import logging
 import time
 from collections.abc import Sequence
 from typing import Any
-from uuid import uuid4
+from uuid import NAMESPACE_URL, uuid4, uuid5
 
 from pulse.agents.base import BaseAgent
 from pulse.analytics.pace_and_tyre import PitWindowStrategySimulator, normalize_compound
@@ -295,7 +296,14 @@ class TyreStrategyAgent(BaseAgent):
                         and "EMPIRICAL_PIT_CALIBRATED" in strat["calibration_status"]
                     )
                     finding = Finding(
-                        finding_id=f"f-strat-{uuid4().hex[:8]}",
+                        finding_id="f-strat-" + uuid5(
+                            NAMESPACE_URL,
+                            json.dumps([
+                                session_id, event.source.provider, event.source.capture_id,
+                                event.source.source_record_id, et,
+                                event.time.event_time_utc.isoformat(), target_dn,
+                            ], separators=(",", ":")),
+                        ).hex,
                         agent_id=self.agent_id,
                         finding_type="PIT_WINDOW_OPPORTUNITY",
                         session_id=session_id,

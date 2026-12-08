@@ -440,3 +440,26 @@ def test_grounding_hyphenated_driver_list_keeps_negative_values():
     tools = {"drivers": [1, 4, 14], "delta": -2}
     assert validate_grounding({"text": "Drivers 1-4-14 have a -2 second delta"}, known_ids=set(), tool_results=tools).ok
     assert not validate_grounding({"text": "Delta is -4 seconds"}, known_ids=set(), tool_results=tools).ok
+
+@pytest.mark.asyncio
+async def test_llm_empty_choices_degrades_cleanly(tmp_path):
+    client = _client(tmp_path, lambda request: httpx.Response(200, json={"choices": []}))
+    with pytest.raises(LLMUnavailable, match="INVALID_OUTPUT"):
+        await client.structured(model="m", system="s", user_payload={}, output=ConsequenceOutput)
+
+
+@pytest.mark.asyncio
+async def test_runs_filter_by_assessment_without_unrelated_notices(monkeypatch):
+    from types import SimpleNamespace
+
+    from pulse.api import router
+
+    runs = {
+        "first": {"trace_id": "first", "decisions": [{"assessment_id": "a"}]},
+        "notice": {"trace_id": "notice"},
+        "last": {"trace_id": "last", "decisions": [{"assessment_id": "b"}, {"assessment_id": "a"}]},
+    }
+    monkeypatch.setattr(router, "_runner", lambda: SimpleNamespace(runs=runs))
+    assert [r["trace_id"] for r in await router.list_agents_v2_runs()] == ["last", "notice", "first"]
+    assert [r["trace_id"] for r in await router.list_agents_v2_runs("a")] == ["last", "first"]
+    assert await router.list_agents_v2_runs("missing") == []
