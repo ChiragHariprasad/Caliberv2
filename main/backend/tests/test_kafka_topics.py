@@ -56,7 +56,15 @@ def test_startup_creates_every_catalogue_topic_on_an_empty_cluster() -> None:
             asyncio.run(broker.start())
         finally:
             asyncio.run(broker.stop())
-        present = set(admin.list_topics(timeout=10).topics)
+        # Topic creation can be visible to the startup AdminClient before this long-lived
+        # verification client refreshes its metadata after the cluster was emptied.
+        deadline = time.time() + 30
+        present: set[str] = set()
+        while time.time() < deadline:
+            present = set(admin.list_topics(timeout=10).topics)
+            if set(ALL_TOPICS) <= present:
+                break
+            time.sleep(0.5)
         assert set(ALL_TOPICS) <= present, sorted(set(ALL_TOPICS) - present)
     finally:
         _cancel_flink_normalizer()  # its source topic was deleted: let the next user deploy a fresh job
