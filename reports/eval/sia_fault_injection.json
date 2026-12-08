@@ -1,0 +1,107 @@
+{
+  "drivers": 20,
+  "laps": 12,
+  "fault_rate": 0.1,
+  "seed": 7,
+  "results": [
+    {
+      "fault": "NONE",
+      "events": 278,
+      "faulty_units": 0,
+      "clean_units": 220,
+      "false_holds": 0,
+      "false_hold_rate": 0.0,
+      "event_latency_ms": {
+        "p50": 42.389,
+        "p95": 77.871
+      },
+      "peak_memory_mb": 9.77
+    },
+    {
+      "fault": "STALE_FEED",
+      "events": 271,
+      "faulty_units": 0,
+      "clean_units": 220,
+      "false_holds": 0,
+      "false_hold_rate": 0.0,
+      "event_latency_ms": {
+        "p50": 12.937,
+        "p95": 20.794
+      },
+      "peak_memory_mb": 9.76,
+      "detected": false,
+      "units": "session",
+      "recall": 0.0,
+      "detection_delay_event_s": null,
+      "recovered": true
+    },
+    {
+      "fault": "DUPLICATED_ORIGIN",
+      "events": 300,
+      "faulty_units": 22,
+      "clean_units": 198,
+      "false_holds": 0,
+      "false_hold_rate": 0.0,
+      "event_latency_ms": {
+        "p50": 12.819,
+        "p95": 20.507
+      },
+      "peak_memory_mb": 10.21,
+      "detected_units": 22,
+      "true_positives": 22,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    {
+      "fault": "UNIT_ERROR",
+      "events": 278,
+      "faulty_units": 22,
+      "clean_units": 198,
+      "false_holds": 0,
+      "false_hold_rate": 0.0,
+      "event_latency_ms": {
+        "p50": 12.874,
+        "p95": 20.348
+      },
+      "peak_memory_mb": 9.81,
+      "detected_units": 22,
+      "true_positives": 22,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    {
+      "fault": "LATE_AFTER_FINAL",
+      "events": 300,
+      "faulty_units": 22,
+      "clean_units": 198,
+      "false_holds": 0,
+      "false_hold_rate": 0.0,
+      "event_latency_ms": {
+        "p50": 11.969,
+        "p95": 20.191
+      },
+      "peak_memory_mb": 10.27,
+      "detected_units": 22,
+      "true_positives": 22,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    {
+      "fault": "DROPPED_EVENTS",
+      "events": 300,
+      "faulty_units": 22,
+      "clean_units": 198,
+      "false_holds": 0,
+      "false_hold_rate": 0.0,
+      "event_latency_ms": {
+        "p50": 12.308,
+        "p95": 20.364
+      },
+      "peak_memory_mb": 10.07,
+      "detected_units": 22,
+      "true_positives": 22,
+      "precision": 1.0,
+      "recall": 1.0
+    }
+  ]
+}

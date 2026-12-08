@@ -30,6 +30,22 @@ async function fetchJson<T>(path: string, timeoutMs = 15000): Promise<T | null> 
   }
 }
 
+/**
+ * Control routes require `X-PULSE-API-Key` when the backend enforces auth. The key comes from the
+ * build env (VITE_PULSE_API_KEY) or, at runtime, localStorage['pulse_api_key']; never hard-coded.
+ */
+export function controlHeaders(): Record<string, string> {
+  const fromEnv = (import.meta as any).env?.VITE_PULSE_API_KEY as string | undefined;
+  let fromStorage: string | null = null;
+  try {
+    fromStorage = globalThis.localStorage?.getItem('pulse_api_key') ?? null;
+  } catch {
+    fromStorage = null;
+  }
+  const key = fromStorage || fromEnv;
+  return key ? { 'X-PULSE-API-Key': key } : {};
+}
+
 async function postJson<T>(path: string, body?: any, timeoutMs = 15000): Promise<T | null> {
   try {
     const controller = new AbortController();
@@ -39,6 +55,7 @@ async function postJson<T>(path: string, body?: any, timeoutMs = 15000): Promise
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
+        ...controlHeaders(),
       },
       body: body ? JSON.stringify(body) : undefined,
       signal: controller.signal,
@@ -51,46 +68,22 @@ async function postJson<T>(path: string, body?: any, timeoutMs = 15000): Promise
   }
 }
 
-/**
- * Loads the current snapshot from /api/snapshot (or individual slices if offline).
- */
+/** The backend and the built-in demo are mutually exclusive sources. An empty grid is valid. */
 export async function loadSnapshot(): Promise<{ snapshot: PulseSnapshot; connected: boolean }> {
-  const directSnapshot = await fetchJson<PulseSnapshot>('/snapshot');
-  if (directSnapshot && directSnapshot.drivers && directSnapshot.drivers.length > 0) {
-    return {
-      connected: true,
-      snapshot: directSnapshot,
-    };
-  }
+  const snapshot = await fetchJson<PulseSnapshot>('/snapshot');
+  return snapshot && isSnapshot(snapshot)
+    ? { connected: true, snapshot }
+    : { connected: false, snapshot: demoSnapshot() };
+}
 
-  // Fallback to loading individual slices
-  const [session, drivers, timeline, assessments, strategy, track, notices] = await Promise.all([
-    fetchJson<Partial<PulseSnapshot>>('/session'),
-    fetchJson<PulseSnapshot['drivers']>('/drivers'),
-    fetchJson<PulseSnapshot['timeline']>('/timeline'),
-    fetchJson<PulseSnapshot['assessments']>('/assessments'),
-    fetchJson<PulseSnapshot['strategies']>('/strategy'),
-    fetchJson<PulseSnapshot['sectors']>('/track'),
-    fetchJson<OfficialNotice[]>('/race-control'),
-  ]);
+function isSnapshot(snapshot: PulseSnapshot) {
+  return typeof snapshot?.activeEvent === 'string' &&
+    [snapshot.drivers, snapshot.timeline, snapshot.assessments, snapshot.strategies, snapshot.sectors].every(Array.isArray);
+}
 
-  const connected = Boolean(session || (drivers && drivers.length));
-  if (!connected) return { snapshot: fallbackSnapshot, connected: false };
-
-  return {
-    connected: true,
-    snapshot: {
-      ...fallbackSnapshot,
-      ...session,
-      drivers: drivers ?? fallbackSnapshot.drivers,
-      timeline: timeline ?? fallbackSnapshot.timeline,
-      assessments: assessments ?? fallbackSnapshot.assessments,
-      strategies: strategy ?? fallbackSnapshot.strategies,
-      sectors: track ?? fallbackSnapshot.sectors,
-      officialNotices: notices ?? fallbackSnapshot.officialNotices,
-      lastUpdated: 'live',
-    },
-  };
+/** The built-in demo snapshot, used only when the backend is unreachable, and labelled DEMO. */
+export function demoSnapshot(): PulseSnapshot {
+  return { ...fallbackSnapshot, dataMode: 'DEMO', dataRegime: 'DEMO', pipelineStatus: 'FAILED' };
 }
 
 /**
@@ -316,7 +309,7 @@ export function connectEventStream(
         try {
           if (e.lastEventId) lastEventId = e.lastEventId;
           const snap = JSON.parse(e.data) as PulseSnapshot;
-          cbs.onSnapshot?.(snap);
+          if (isSnapshot(snap)) cbs.onSnapshot?.(snap);
         } catch {
           // ignore parsing error
         }
@@ -443,3 +436,55 @@ export function connectEventStream(
 // Re-export CALIBRE & SIA Core v3 Integrity API client
 export * from './api/integrity';
 
+
+/**
+ * "Why?" chain for one assessment: supporting findings (with their trigger events and any SIA
+ * decision they carry) and the agents-v2 runs that cited it (with their LLM call records).
+ */
+export interface WhyFinding {
+  id: string;
+  type: string;
+  agent: string;
+  interpretation: string;
+  status: string;
+  triggerEventId: string | null;
+  siaDecisionId: string | null;
+  siaState: string | null;
+}
+
+export interface WhyRun {
+  traceId: string;
+  status: string;
+  proposalSource: string;
+  decision: { option: string; status: string; hold_reasons: string[] } | null;
+  llmCalls: { node: string; record_key: string | null; accepted: boolean; rejection: string | null }[];
+}
+
+export async function fetchWhy(assessmentId: string, findingIds: string[]): Promise<{ findings: WhyFinding[]; runs: WhyRun[] }> {
+  const raw = await Promise.all(findingIds.slice(0, 25).map((id) => fetchJson<any>(`/findings/${encodeURIComponent(id)}`)));
+  const findings: WhyFinding[] = raw.filter(Boolean).map((f: any) => ({
+    id: f.finding_id,
+    type: f.finding_type,
+    agent: f.agent_id,
+    interpretation: f.interpretation,
+    status: f.assessment_status,
+    triggerEventId: f.trigger_event_id ?? null,
+    siaDecisionId: f.result?.decision_instance_id ?? null,
+    siaState: f.result?.integrity_state ?? null,
+  }));
+  const runList = (await fetchJson<any[]>('/agents/v2/runs')) ?? [];
+  const runs: WhyRun[] = [];
+  for (const r of runList.slice(0, 30)) {
+    const full = await fetchJson<any>(`/agents/v2/runs/${encodeURIComponent(r.trace_id)}`);
+    const d = (full?.decisions ?? []).find((x: any) => x.assessment_id === assessmentId);
+    if (!d) continue;
+    runs.push({
+      traceId: r.trace_id,
+      status: full.status,
+      proposalSource: full.proposal_source,
+      decision: { option: d.option, status: d.status, hold_reasons: d.hold_reasons ?? [] },
+      llmCalls: full.llm_calls ?? [],
+    });
+  }
+  return { findings, runs };
+}

@@ -122,6 +122,19 @@ async def lifespan(app: FastAPI):
     store.register_agent(agent_fu)
     store.register_agent(agent_ia)
 
+    # Agents v2 (Phase 4): LLM-backed proposals and explanations over deterministic tools, off the hot path.
+    from pathlib import Path as _Path
+
+    from pulse.agents_v2.runner import AgentsV2Runner
+    from pulse.llm.client import get_llm_client
+
+    agents_v2 = AgentsV2Runner(
+        store=store, tyre_agent=agent_ty, integrity_agent=agent_ia, fusion=agent_fu,
+        llm=get_llm_client(),
+        approvals_path=_Path(__file__).resolve().parents[3] / "data" / "agent_approvals.jsonl",
+    )
+    store.agents_v2 = agents_v2
+
     # 3. Normalizer subscriber: routes raw telemetry/events to canonical streams
     async def raw_event_handler(topic: str, key: str, value: Any) -> None:
         canonical_env, target_topic = normalizer.process(value)
@@ -208,6 +221,7 @@ async def lifespan(app: FastAPI):
             finding = value if isinstance(value, Finding) else Finding.model_validate(value)
             store.record_finding(finding)
             await agent_fu.on_finding(topic, key, finding)
+            await agents_v2.on_finding(finding)  # schedules a run; never waits for an LLM
         except Exception as e:
             logger.error("Error processing agent finding: %s", e)
 
@@ -360,7 +374,11 @@ async def lifespan(app: FastAPI):
 
     live_svc.set_emitter(emit_live_envelope)
     replay_controller.set_event_processor(process_replay_event)
-    replay_controller.set_reset_hook(normalizer.reset)
+    def _reset_all() -> None:
+        normalizer.reset()
+        agents_v2.reset()
+
+    replay_controller.set_reset_hook(_reset_all)
     logger.info("Backend ReplayController initialized in READY state (session: %s).", replay_controller.session_id)
 
     yield
@@ -383,6 +401,7 @@ async def lifespan(app: FastAPI):
         replay_controller.pause()
     if runner.status == RunStatus.RUNNING:
         runner.pause()
+    agents_v2.reset()
     agent_ia.close()
     await broker.stop()
     logger.info("Shutdown complete.")

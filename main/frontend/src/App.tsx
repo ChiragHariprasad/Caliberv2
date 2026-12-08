@@ -37,6 +37,7 @@ import { AgentsPipelineView } from './components/agents/AgentsPipelineView';
 import { ReplayAuditView } from './components/replay/ReplayAuditView';
 import { LiveTimingView } from './components/live/LiveTimingView';
 import { fallbackSnapshot } from './data';
+import { applyAssessment } from './snapshot';
 import type {
   Assessment,
   CircuitGeometry,
@@ -239,61 +240,7 @@ export default function App() {
         }
       },
       onImpactAssessmentUpdate: (assessment) => {
-        setSnapshot((prev) => {
-          const dn = assessment.subject?.driver_number;
-          const existing = prev.assessments.filter((a) => a.id !== assessment.assessment_id);
-          const summaryLower = String(assessment.impact?.summary || '').toLowerCase();
-          const hasConflicts = Array.isArray(assessment.uncertainty?.conflicts) && assessment.uncertainty.conflicts.length > 0;
-          const rng = assessment.impact?.forecast?.position_delta_range;
-          const rngLo = Array.isArray(rng) && rng.length >= 2 ? Number(rng[0]) : 0;
-          const rngHi = Array.isArray(rng) && rng.length >= 2 ? Number(rng[1]) : 0;
-          const computedImpact: 'positive' | 'negative' | 'neutral' =
-            summaryLower.includes('congestion') ||
-            summaryLower.includes('loss') ||
-            summaryLower.includes('risk') ||
-            summaryLower.includes('penalt') ||
-            rngLo < 0 ||
-            hasConflicts
-              ? 'negative'
-              : rngHi > 0 ||
-                  summaryLower.includes('gain') ||
-                  summaryLower.includes('opportunity') ||
-                  summaryLower.includes('clear')
-                ? 'positive'
-                : 'neutral';
-          const formatted = {
-            id: assessment.assessment_id,
-            version: assessment.assessment_version,
-            driverNumber: dn || 0,
-            title: assessment.impact?.summary || 'Tactical Assessment',
-            narrative: assessment.impact?.inferred_effects?.[0] || assessment.impact?.summary || '',
-            driverRadio: null,
-            impact: computedImpact,
-            status: assessment.status || 'PROVISIONAL',
-            confidence: assessment.uncertainty?.confidence_score,
-            calibrationStatus: assessment.uncertainty?.calibration_status || 'UNCALIBRATED',
-            forecast: (() => {
-              const rng = assessment.impact?.forecast?.position_delta_range;
-              if (!Array.isArray(rng) || rng.length < 2) return 'Awaiting gap convergence';
-              const lo = Number(rng[0]);
-              const hi = Number(rng[1]);
-              if (lo === 0 && hi === 0) return 'Hold track position (0 net delta)';
-              const fmtSigned = (n: number) => `${n >= 0 ? '+' : ''}${n}`;
-              return lo === hi
-                ? `Projected net delta: ${fmtSigned(lo)} pos`
-                : `Projected net delta: ${fmtSigned(lo)} to ${fmtSigned(hi)} pos`;
-            })(),
-            alternative: assessment.impact?.alternatives?.[0] || 'Stay out and risk track position',
-            evidence: assessment.evidence_refs || [],
-            supersedesId: assessment.supersedes_assessment_id,
-            changedAt: 'just now',
-          };
-          return {
-            ...prev,
-            assessments: [formatted, ...existing],
-            lastUpdated: 'live',
-          };
-        });
+        setSnapshot((prev) => applyAssessment(prev, assessment));
       },
       onConnectionChange: (state) => {
         setConnectionStatus(state);

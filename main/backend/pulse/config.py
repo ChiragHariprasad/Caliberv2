@@ -81,12 +81,6 @@ class Settings(BaseSettings):
     )
     max_sse_listeners: int = Field(default=64, ge=1, le=500)
     default_replay_speed: float = Field(default=1.0, gt=0, le=32)
-    groq_enabled: bool = True
-    groq_api_key: str = Field(
-        default="",
-        validation_alias=AliasChoices("PULSE_GROQ_API_KEY", "GROQ_API_KEY")
-    )
-    groq_model: str = "openai/gpt-oss-120b"
 
     @property
     def cors_origin_list(self) -> list[str]:

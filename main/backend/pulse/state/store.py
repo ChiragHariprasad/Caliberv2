@@ -36,6 +36,7 @@ class StateStore:
         self.current_session_id: str = "f1-2026-monaco-sim"
         self.current_run_id: str = f"run-init-{uuid4().hex[:8]}"
         self.kafka_consumer: Any = None  # set by main in KAFKA mode; its liveness is reported in get_health
+        self.agents_v2: Any = None  # set by main (Phase 4); its LLM status is reported in get_health
         self.latest_assessments: dict[int, Assessment] = {}
         self.assessment_history: list[Assessment] = []
         self.findings: list[Finding] = []
@@ -684,9 +685,12 @@ class StateStore:
             }
             if not alive or not broker.is_connected:
                 status = "DEGRADED"  # CH-27: a dead consumer task is not "healthy"
+        llm = self.agents_v2.status()["llm"] if self.agents_v2 is not None else None
         return {
             "status": status,
             "kafka_consumer": consumer_state,
+            # LLM layer: deterministic-only when degraded (no key, quota, 429, breaker); never fatal
+            "llm": llm,
             "transport_mode": mode,
             "kafka_connected": broker.is_connected,
             "transport": active_transport,

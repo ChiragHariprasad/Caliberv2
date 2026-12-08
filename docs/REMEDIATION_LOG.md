@@ -521,3 +521,51 @@ Replaces the "Phase 3 (IN PROGRESS)" note above (commit `02ca966`). Environment:
 - The Flink path's end-to-end p95 is about 0.46 s at 5× replay. That is inherent to waiting for the watermark (≈ the gap to the next event).
 - Gaps found during the startup rebuild are reported to SIA too. They are real (those records are not in Kafka), but they belong to a past run.
 - `fetch_flink_jar.py`'s download path was not exercised (the JAR was already present; checksum verified).
+
+## Phase 4 continuation (2026-12-08)
+
+### P4-C01: Scope agent integrity verdicts to the session and requested lap
+- **Files:** `main/backend/pulse/agents_v2/tools.py`; existing regression `main/backend/tests/test_agents_v2.py`.
+- **Why:** verdicts from another session could be selected, and an earlier lap was not considered when the requested lap had no verdict.
+- **Before:** `test_driver_verdict_ignores_other_sessions_and_future_laps` failed: returned HEALTHY instead of SUSPECT.
+- **After:** that test passed; earlier verdicts are eligible and future laps and other sessions are excluded.
+- **Grounding check:** `test_grounding_hyphenated_driver_list_keeps_negative_values` passed before any production change and again after; the reported hyphen-list defect was not reproduced by this example. No grounding implementation change was made.
+- **Validation:** both named tests passed together (`python -m pytest main/backend/tests/test_agents_v2.py::test_driver_verdict_ignores_other_sessions_and_future_laps main/backend/tests/test_agents_v2.py::test_grounding_hyphenated_driver_list_keeps_negative_values -q -p no:cacheprovider`). Full suite is blocked at collection by the missing `scripts.run_stack` module; other Phase 4 failures remain.
+
+## Phase 5 continuation (2026-12-08)
+
+### P5-C01: Avoid duplicated and unsupported pit labels
+- **Files:** `main/scripts/eval_consequences.py`; existing regression tests in `main/backend/tests/test_phase5_evaluation.py`.
+- **Why:** closed intervals counted boundary pit entries in adjacent windows; a capture without any pit entries was incorrectly treated as negative evidence. Windows now use an exclusive end and unavailable labels are excluded from scoring.
+- **Before:** `test_mode_transition_never_counts_one_stop_twice` and `test_empty_pit_feed_does_not_create_negative_labels` failed.
+- **After:** those two tests and `test_stop_saving_uses_field_controls_and_excludes_other_pitters` passed (3 passed; offline pytest, no cache provider).
+- **Limit:** a pit entry anywhere in a capture is only a coarse availability signal, not proof of complete feed coverage. Six other Phase 5 tests remain failing; the evaluation has not been run on captures or validated end-to-end.
+
+### P5-C02: Correct fault-injection ground truth and recovery reporting
+- **File:** `main/scripts/sia_fault_injection.py`.
+- **Why:** zero fault rate still injected a fault; session-level stale-feed faults were counted as zero; recovery could be reported without a detected outage. Stale detection is now limited to the outage window and recovery requires a later healthy observation.
+- **Before:** `test_stale_session_cannot_claim_recovery_without_a_detection` and `test_zero_rate_does_not_inject_a_fault` failed.
+- **After:** both tests pass (`python -m pytest main/backend/tests/test_phase5_evaluation.py::<test name> -q -p no:cacheprovider`); prior generated reports were not regenerated.
+
+### P5-C03: Honest interval, probability and ablation scoring
+- **File:** `main/scripts/eval_consequences.py`.
+- **Why:** interval coverage used the wrong bounds, bootstrap samples with no probabilities were scored as zero error, and LLM replay misses could enter the ablation summary. Measured intervals now use recommendation net bounds; unscored probabilities return no Brier score; unverified LLM variants are excluded. The tyre-age baseline receives its own Brier score.
+- **Before:** `test_coverage_uses_net_bounds_and_excludes_unobserved_stops`, `test_unscored_probabilities_cannot_make_brier_look_perfect`, and `test_cache_miss_is_excluded_from_llm_comparison` failed (missing functions).
+- **After:** the offline Phase 5 test file reported 8 passed and 1 failed; the remaining failure is sequence-gap evidence. Capture evaluation and comparability of measured stop savings to net bounds remain UNVERIFIED.
+
+### P5-C04: Generate gap evidence from omitted sequence numbers
+- **File:** `main/scripts/sia_fault_injection.py`.
+- **Why:** injected MISSING_DATA evidence claimed three missing records without identifying or simulating them. The harness now omits three numbers from a synthetic stream and feeds later arrivals through the runtime SequenceTracker; the detected numbers populate the evidence.
+- **Before:** `test_gap_evidence_reports_sequence_numbers_actually_omitted` failed with missing `lost_seq`.
+- **After:** `python -m pytest main/backend/tests/test_phase5_evaluation.py -q -p no:cacheprovider` passed (9 passed). This tests the tracker and SIA evidence in-process, not end-to-end Kafka delivery.
+
+### P5-C05: Ignore driverless findings in driver evaluation
+- **Files:** `main/scripts/eval_consequences.py`, `main/backend/tests/test_phase5_evaluation.py`.
+- **Why:** deterministic capture evaluation stopped with a `DriverRow.driver_number` validation error after encountering a driverless pit-window finding.
+- **Before:** `test_pit_findings_exclude_driverless_and_unrelated_triggers` failed because the filtering helper did not exist; the capture run failed on the driverless value.
+- **After:** offline Phase 5 regression suite: 10 passed. Capture-wide validation remains pending.
+
+### P5-C06: Deterministic capture evaluation (preliminary)
+- **Command:** `.venv/Scripts/python.exe -c "import asyncio,sys; sys.path.insert(0,'main'); from scripts.eval_consequences import evaluate; print(asyncio.run(evaluate(0,11)))"` with `PULSE_LLM_MODE=replay`, `PULSE_TRANSPORT_MODE=MEMORY`; executed using an equivalent command that printed summary fields only, without overwriting existing reports.
+- **Result:** 27 windows (9 VSC, 11 SC, 7 red), 17 with predictions, 250 scored decisions, 122 observed pitting drivers. System precision 0.264, recall 1.000, Brier 0.736; always-pit matched these figures. Tyre-age baseline precision 0.415, recall 0.591, Brier 0.328. Affected-driver recall 0.541. Reported interval coverage 0.197 on 66 stops, median width 3.7 s.
+- **Limits:** observed pit choices are not ground truth for optimal strategy; pit-feed availability is coarse; comparability between net recommendation bounds and measured pit-loss savings is UNVERIFIED. No LLM ablation was performed. This is preliminary, not a claim of model quality.

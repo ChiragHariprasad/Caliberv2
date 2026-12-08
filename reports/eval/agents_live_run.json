@@ -1,0 +1,1061 @@
+{
+  "session": "f1-2023-silverstone-race",
+  "windows": [
+    {
+      "mode": "VSC",
+      "lap": 32,
+      "drivers": 18,
+      "proposal_source": "LLM",
+      "review_source": "DETERMINISTIC+LLM",
+      "explanation_source": "LLM",
+      "explanation": "Drivers 1, 4, 14, 23, 44 and 77 are proposed to pit now (assessment IDs impact-f1-2023-silverstone-race-1-strategy-v1, impact-f1-2023-silverstone-race-4-strategy-v1, impact-f1-2023-silverstone-race-14-strategy-v1, impact-f1-2023-silverstone-race-23-strategy-v1, impact-f1-2023-silverstone-race-44-strategy-v1, impact-f1-2023-silverstone-race-77-strategy-v1). All other listed drivers are held with a delay recommendation (assessment IDs impact-f1-2023-silverstone-race-2-strategy-v1, impact-f1-2023-silverstone-race-10-strategy-v1, impact-f1-2023-silverstone-race-11-strategy-v1, impact-f1-2023-silverstone-race-16-strategy-v1, impact-f1-2023-silverstone-race-18-strategy-v1, impact-f1-2023-silverstone-race-21-strategy-v1, impact-f1-2023-silverstone-race-22-strategy-v1, impact-f1-2023-silverstone-race-24-strategy-v1, impact-f1-2023-silverstone-race-27-strategy-v1, impact-f1-2023-silverstone-race-55-strategy-v1, impact-f1-2023-silverstone-race-63-strategy-v1, impact-f1-2023-silverstone-race-81-strategy-v1). Proposals await human approval.",
+      "decisions": [
+        {
+          "driver_number": 1,
+          "option": "PIT_NOW",
+          "net_delta_low_sec": 8.76,
+          "net_delta_high_sec": 10.9,
+          "status": "PROPOSED_AWAITING_APPROVAL",
+          "hold_reasons": []
+        },
+        {
+          "driver_number": 2,
+          "option": "DELAY",
+          "net_delta_low_sec": 8.69,
+          "net_delta_high_sec": 10.83,
+          "status": "PROPOSED_AWAITING_APPROVAL",
+          "hold_reasons": []
+        },
+        {
+          "driver_number": 4,
+          "option": "PIT_NOW",
+          "net_delta_low_sec": 8.76,
+          "net_delta_high_sec": 10.9,
+          "status": "PROPOSED_AWAITING_APPROVAL",
+          "hold_reasons": []
+        },
+        {
+          "driver_number": 10,
+          "option": "DELAY",
+          "net_delta_low_sec": 8.68,
+          "net_delta_high_sec": 10.82,
+          "status": "PROPOSED_AWAITING_APPROVAL",
+          "hold_reasons": []
+        },
+        {
+          "driver_number": 11,
+          "option": "DELAY",
+          "net_delta_low_sec": 8.69,
+          "net_delta_high_sec": 10.83,
+          "status": "PROPOSED_AWAITING_APPROVAL",
+          "hold_reasons": []
+        },
+        {
+          "driver_number": 14,
+          "option": "PIT_NOW",
+          "net_delta_low_sec": 8.76,
+          "net_delta_high_sec": 10.9,
+          "status": "PROPOSED_AWAITING_APPROVAL",
+          "hold_reasons": []
+        },
+        {
+          "driver_number": 16,
+          "option": "DELAY",
+          "net_delta_low_sec": 8.82,
+          "net_delta_high_sec": 10.96,
+          "status": "PROPOSED_AWAITING_APPROVAL",
+          "hold_reasons": []
+        },
+        {
+          "driver_number": 18,
+          "option": "DELAY",
+          "net_delta_low_sec": 8.68,
+          "net_delta_high_sec": 10.82,
+          "status": "PROPOSED_AWAITING_APPROVAL",
+          "hold_reasons": []
+        },
+        {
+          "driver_number": 21,
+          "option": "DELAY",
+          "net_delta_low_sec": 8.7,
+          "net_delta_high_sec": 10.84,
+          "status": "PROPOSED_AWAITING_APPROVAL",
+          "hold_reasons": []
+        },
+        {
+          "driver_number": 22,
+          "option": "DELAY",
+          "net_delta_low_sec": 8.82,
+          "net_delta_high_sec": 10.96,
+          "status": "PROPOSED_AWAITING_APPROVAL",
+          "hold_reasons": []
+        },
+        {
+          "driver_number": 23,
+          "option": "PIT_NOW",
+          "net_delta_low_sec": 8.76,
+          "net_delta_high_sec": 10.9,
+          "status": "PROPOSED_AWAITING_APPROVAL",
+          "hold_reasons": []
+        },
+        {
+          "driver_number": 24,
+          "option": "DELAY",
+          "net_delta_low_sec": 8.75,
+          "net_delta_high_sec": 10.89,
+          "status": "PROPOSED_AWAITING_APPROVAL",
+          "hold_reasons": []
+        },
+        {
+          "driver_number": 27,
+          "option": "DELAY",
+          "net_delta_low_sec": 8.76,
+          "net_delta_high_sec": 10.9,
+          "status": "PROPOSED_AWAITING_APPROVAL",
+          "hold_reasons": []
+        },
+        {
+          "driver_number": 44,
+          "option": "PIT_NOW",
+          "net_delta_low_sec": 8.76,
+          "net_delta_high_sec": 10.9,
+          "status": "PROPOSED_AWAITING_APPROVAL",
+          "hold_reasons": []
+        },
+        {
+          "driver_number": 55,
+          "option": "DELAY",
+          "net_delta_low_sec": 8.73,
+          "net_delta_high_sec": 10.87,
+          "status": "PROPOSED_AWAITING_APPROVAL",
+          "hold_reasons": []
+        },
+        {
+          "driver_number": 63,
+          "option": "DELAY",
+          "net_delta_low_sec": 8.69,
+          "net_delta_high_sec": 10.83,
+          "status": "PROPOSED_AWAITING_APPROVAL",
+          "hold_reasons": []
+        },
+        {
+          "driver_number": 77,
+          "option": "PIT_NOW",
+          "net_delta_low_sec": 8.82,
+          "net_delta_high_sec": 10.96,
+          "status": "PROPOSED_AWAITING_APPROVAL",
+          "hold_reasons": []
+        },
+        {
+          "driver_number": 81,
+          "option": "DELAY",
+          "net_delta_low_sec": 8.69,
+          "net_delta_high_sec": 10.83,
+          "status": "PROPOSED_AWAITING_APPROVAL",
+          "hold_reasons": []
+        }
+      ],
+      "reviews": [
+        {
+          "driver_number": 1,
+          "verdict": "ACCEPT",
+          "reasons": [],
+          "note": ""
+        },
+        {
+          "driver_number": 2,
+          "verdict": "ACCEPT",
+          "reasons": [],
+          "note": ""
+        },
+        {
+          "driver_number": 4,
+          "verdict": "ACCEPT",
+          "reasons": [],
+          "note": ""
+        },
+        {
+          "driver_number": 10,
+          "verdict": "ACCEPT",
+          "reasons": [],
+          "note": ""
+        },
+        {
+          "driver_number": 11,
+          "verdict": "ACCEPT",
+          "reasons": [],
+          "note": ""
+        },
+        {
+          "driver_number": 14,
+          "verdict": "ACCEPT",
+          "reasons": [],
+          "note": ""
+        },
+        {
+          "driver_number": 16,
+          "verdict": "ACCEPT",
+          "reasons": [],
+          "note": ""
+        },
+        {
+          "driver_number": 18,
+          "verdict": "ACCEPT",
+          "reasons": [],
+          "note": ""
+        },
+        {
+          "driver_number": 21,
+          "verdict": "ACCEPT",
+          "reasons": [],
+          "note": ""
+        },
+        {
+          "driver_number": 22,
+          "verdict": "ACCEPT",
+          "reasons": [],
+          "note": ""
+        },
+        {
+          "driver_number": 23,
+          "verdict": "ACCEPT",
+          "reasons": [],
+          "note": ""
+        },
+        {
+          "driver_number": 24,
+          "verdict": "ACCEPT",
+          "reasons": [],
+          "note": ""
+        },
+        {
+          "driver_number": 27,
+          "verdict": "ACCEPT",
+          "reasons": [],
+          "note": ""
+        },
+        {
+          "driver_number": 44,
+          "verdict": "ACCEPT",
+          "reasons": [],
+          "note": ""
+        },
+        {
+          "driver_number": 55,
+          "verdict": "ACCEPT",
+          "reasons": [],
+          "note": ""
+        },
+        {
+          "driver_number": 63,
+          "verdict": "ACCEPT",
+          "reasons": [],
+          "note": ""
+        },
+        {
+          "driver_number": 77,
+          "verdict": "ACCEPT",
+          "reasons": [],
+          "note": ""
+        },
+        {
+          "driver_number": 81,
+          "verdict": "ACCEPT",
+          "reasons": [],
+          "note": ""
+        }
+      ],
+      "proposals": [
+        {
+          "driver_number": 1,
+          "option": "PIT_NOW",
+          "net_delta_low_sec": 8.76,
+          "net_delta_high_sec": 10.9,
+          "cited_ids": [
+            "f-strat-9c3db0ca",
+            "impact-f1-2023-silverstone-race-1-strategy-v1"
+          ],
+          "rationale": "must_stop true, lo 8.76, hi 10.9"
+        },
+        {
+          "driver_number": 2,
+          "option": "DELAY",
+          "net_delta_low_sec": 8.69,
+          "net_delta_high_sec": 10.83,
+          "cited_ids": [
+            "f-strat-6830650c",
+            "impact-f1-2023-silverstone-race-2-strategy-v1"
+          ],
+          "rationale": "must_stop false, lo 8.69, hi 10.83"
+        },
+        {
+          "driver_number": 4,
+          "option": "PIT_NOW",
+          "net_delta_low_sec": 8.76,
+          "net_delta_high_sec": 10.9,
+          "cited_ids": [
+            "f-strat-938239bb",
+            "impact-f1-2023-silverstone-race-4-strategy-v1"
+          ],
+          "rationale": "must_stop true, lo 8.76, hi 10.9"
+        },
+        {
+          "driver_number": 10,
+          "option": "DELAY",
+          "net_delta_low_sec": 8.68,
+          "net_delta_high_sec": 10.82,
+          "cited_ids": [
+            "f-strat-83182349",
+            "impact-f1-2023-silverstone-race-10-strategy-v1"
+          ],
+          "rationale": "must_stop false, lo 8.68, hi 10.82"
+        },
+        {
+          "driver_number": 11,
+          "option": "DELAY",
+          "net_delta_low_sec": 8.69,
+          "net_delta_high_sec": 10.83,
+          "cited_ids": [
+            "f-strat-8dfbe8ef",
+            "impact-f1-2023-silverstone-race-11-strategy-v1"
+          ],
+          "rationale": "must_stop false, lo 8.69, hi 10.83"
+        },
+        {
+          "driver_number": 14,
+          "option": "PIT_NOW",
+          "net_delta_low_sec": 8.76,
+          "net_delta_high_sec": 10.9,
+          "cited_ids": [
+            "f-strat-d79d29a0",
+            "impact-f1-2023-silverstone-race-14-strategy-v1"
+          ],
+          "rationale": "must_stop true, lo 8.76, hi 10.9"
+        },
+        {
+          "driver_number": 16,
+          "option": "DELAY",
+          "net_delta_low_sec": 8.82,
+          "net_delta_high_sec": 10.96,
+          "cited_ids": [
+            "f-strat-22dee46d",
+            "impact-f1-2023-silverstone-race-16-strategy-v1"
+          ],
+          "rationale": "must_stop false, lo 8.82, hi 10.96"
+        },
+        {
+          "driver_number": 18,
+          "option": "DELAY",
+          "net_delta_low_sec": 8.68,
+          "net_delta_high_sec": 10.82,
+          "cited_ids": [
+            "f-strat-2e47ad3e",
+            "impact-f1-2023-silverstone-race-18-strategy-v1"
+          ],
+          "rationale": "must_stop false, lo 8.68, hi 10.82"
+        },
+        {
+          "driver_number": 21,
+          "option": "DELAY",
+          "net_delta_low_sec": 8.7,
+          "net_delta_high_sec": 10.84,
+          "cited_ids": [
+            "f-strat-6a20939a",
+            "impact-f1-2023-silverstone-race-21-strategy-v1"
+          ],
+          "rationale": "must_stop false, lo 8.7, hi 10.84"
+        },
+        {
+          "driver_number": 22,
+          "option": "DELAY",
+          "net_delta_low_sec": 8.82,
+          "net_delta_high_sec": 10.96,
+          "cited_ids": [
+            "f-strat-7645e32f",
+            "impact-f1-2023-silverstone-race-22-strategy-v1"
+          ],
+          "rationale": "must_stop false, lo 8.82, hi 10.96"
+        },
+        {
+          "driver_number": 23,
+          "option": "PIT_NOW",
+          "net_delta_low_sec": 8.76,
+          "net_delta_high_sec": 10.9,
+          "cited_ids": [
+            "f-strat-95cfc430",
+            "impact-f1-2023-silverstone-race-23-strategy-v1"
+          ],
+          "rationale": "must_stop true, lo 8.76, hi 10.9"
+        },
+        {
+          "driver_number": 24,
+          "option": "DELAY",
+          "net_delta_low_sec": 8.75,
+          "net_delta_high_sec": 10.89,
+          "cited_ids": [
+            "f-strat-5d3544e9",
+            "impact-f1-2023-silverstone-race-24-strategy-v1"
+          ],
+          "rationale": "must_stop false, lo 8.75, hi 10.89"
+        },
+        {
+          "driver_number": 27,
+          "option": "DELAY",
+          "net_delta_low_sec": 8.76,
+          "net_delta_high_sec": 10.9,
+          "cited_ids": [
+            "f-strat-0d1d451b",
+            "impact-f1-2023-silverstone-race-27-strategy-v1"
+          ],
+          "rationale": "must_stop false, lo 8.76, hi 10.9"
+        },
+        {
+          "driver_number": 44,
+          "option": "PIT_NOW",
+          "net_delta_low_sec": 8.76,
+          "net_delta_high_sec": 10.9,
+          "cited_ids": [
+            "f-strat-376693b1",
+            "impact-f1-2023-silverstone-race-44-strategy-v1"
+          ],
+          "rationale": "must_stop true, lo 8.76, hi 10.9"
+        },
+        {
+          "driver_number": 55,
+          "option": "DELAY",
+          "net_delta_low_sec": 8.73,
+          "net_delta_high_sec": 10.87,
+          "cited_ids": [
+            "f-strat-c1f2b138",
+            "impact-f1-2023-silverstone-race-55-strategy-v1"
+          ],
+          "rationale": "must_stop false, lo 8.73, hi 10.87"
+        },
+        {
+          "driver_number": 63,
+          "option": "DELAY",
+          "net_delta_low_sec": 8.69,
+          "net_delta_high_sec": 10.83,
+          "cited_ids": [
+            "f-strat-452fbbc1",
+            "impact-f1-2023-silverstone-race-63-strategy-v1"
+          ],
+          "rationale": "must_stop false, lo 8.69, hi 10.83"
+        },
+        {
+          "driver_number": 77,
+          "option": "PIT_NOW",
+          "net_delta_low_sec": 8.82,
+          "net_delta_high_sec": 10.96,
+          "cited_ids": [
+            "f-strat-101b7042",
+            "impact-f1-2023-silverstone-race-77-strategy-v1"
+          ],
+          "rationale": "must_stop true, lo 8.82, hi 10.96"
+        },
+        {
+          "driver_number": 81,
+          "option": "DELAY",
+          "net_delta_low_sec": 8.69,
+          "net_delta_high_sec": 10.83,
+          "cited_ids": [
+            "f-strat-585c7077",
+            "impact-f1-2023-silverstone-race-81-strategy-v1"
+          ],
+          "rationale": "must_stop false, lo 8.69, hi 10.83"
+        }
+      ],
+      "llm_calls": [
+        {
+          "node": "consequence",
+          "record_key": "2913f3a8e30b17880ef748473249bd434a4d8f8657981b67a3cc716bb6c6ec95",
+          "model": "openai/gpt-oss-120b",
+          "source": "network",
+          "prompt_hash": "2977e54937376c3628ba4e4c7d5d3ab42e66526c4e907f943894eac06c163f8d",
+          "input_hash": "5e87ef72ce0b9f551991b5a554da2a32af2addc1768887bd05c1d3bbd2e63285",
+          "tokens_in": 2525,
+          "tokens_out": 1953,
+          "latency_ms": 5350.9,
+          "accepted": true,
+          "rejection": null
+        },
+        {
+          "node": "skeptic",
+          "record_key": "007ac34ad5f427d749e3b2c17fe50f4c1e80711c63e6715735bfd3dd5d47f1bd",
+          "model": "openai/gpt-oss-20b",
+          "source": "network",
+          "prompt_hash": "611c92ab22026207223abf642744a7dc02ca720c607bda52d62a13036f880552",
+          "input_hash": "d2c8259aaca6dd49e8c9dbe6c4593b107c8b2d5ea556e96873b1fb9dc3e2e531",
+          "tokens_in": 3418,
+          "tokens_out": 1882,
+          "latency_ms": 3559.1,
+          "accepted": true,
+          "rejection": null,
+          "refuted_claims": []
+        },
+        {
+          "node": "explain",
+          "record_key": "0cb419db9c09ffb23a52c0f5aa468c8622cb5bb23f831dcf4b03724199709e27",
+          "model": "openai/gpt-oss-120b",
+          "source": "network",
+          "prompt_hash": "ef86197a7da0b83c5d6dc3cfd188b79ddf3aaa3b8cefa659db2a833efd3a266a",
+          "input_hash": "a24aa6ba7bbcc90935a8179617fb74055e3e445e7eafebef35300c752779af99",
+          "tokens_in": 1266,
+          "tokens_out": 787,
+          "latency_ms": 2997.8,
+          "accepted": true,
+          "rejection": null
+        }
+      ],
+      "network_calls_this_window": 3,
+      "wall_s": 90.89,
+      "output_hash_live": "5bba9cd0b7e2dc26aa29fc033ed5e4160e786c56aa9a460c9813a667b6ff2460",
+      "output_hash_replay": "5bba9cd0b7e2dc26aa29fc033ed5e4160e786c56aa9a460c9813a667b6ff2460",
+      "replay_identical": true,
+      "replay_sources": [
+        "record_store",
+        "record_store",
+        "record_store"
+      ]
+    },
+    {
+      "mode": "SC",
+      "lap": 32,
+      "drivers": 18,
+      "proposal_source": "LLM",
+      "review_source": "DETERMINISTIC+LLM",
+      "explanation_source": "LLM",
+      "explanation": "Drivers 1, 4, 14, 44 and 77 are proposed to pit now, while drivers 2 and 11 are held to stay out due to re\u2011join position conflicts (see assessments impact-f1-2023-silverstone-race-2-strategy-v2 and impact-f1-2023-silverstone-race-11-strategy-v2). All other drivers are proposed to stay out. These proposals await human approval.",
+      "decisions": [
+        {
+          "driver_number": 1,
+          "option": "PIT_NOW",
+          "net_delta_low_sec": 11.07,
+          "net_delta_high_sec": 13.21,
+          "status": "PROPOSED_AWAITING_APPROVAL",
+          "hold_reasons": []
+        },
+        {
+          "driver_number": 2,
+          "option": "STAY_OUT",
+          "net_delta_low_sec": 11.0,
+          "net_delta_high_sec": 13.14,
+          "status": "HELD",
+          "hold_reasons": [
+            "SKEPTIC:CONTRADICTS_OTHER_DRIVER (Rejoin position 18 conflicts with drivers 8 and 9.)"
+          ]
+        },
+        {
+          "driver_number": 4,
+          "option": "PIT_NOW",
+          "net_delta_low_sec": 11.07,
+          "net_delta_high_sec": 13.21,
+          "status": "PROPOSED_AWAITING_APPROVAL",
+          "hold_reasons": []
+        },
+        {
+          "driver_number": 10,
+          "option": "STAY_OUT",
+          "net_delta_low_sec": 11.01,
+          "net_delta_high_sec": 13.15,
+          "status": "PROPOSED_AWAITING_APPROVAL",
+          "hold_reasons": []
+        },
+        {
+          "driver_number": 11,
+          "option": "STAY_OUT",
+          "net_delta_low_sec": 11.01,
+          "net_delta_high_sec": 13.15,
+          "status": "HELD",
+          "hold_reasons": [
+            "SKEPTIC:CONTRADICTS_OTHER_DRIVER (Rejoin position 20 conflicts with driver 12.)"
+          ]
+        },
+        {
+          "driver_number": 14,
+          "option": "PIT_NOW",
+          "net_delta_low_sec": 11.07,
+          "net_delta_high_sec": 13.21,
+          "status": "PROPOSED_AWAITING_APPROVAL",
+          "hold_reasons": []
+        },
+        {
+          "driver_number": 16,
+          "option": "STAY_OUT",
+          "net_delta_low_sec": 10.99,
+          "net_delta_high_sec": 13.13,
+          "status": "PROPOSED_AWAITING_APPROVAL",
+          "hold_reasons": []
+        },
+        {
+          "driver_number": 18,
+          "option": "STAY_OUT",
+          "net_delta_low_sec": 11.01,
+          "net_delta_high_sec": 13.15,
+          "status": "PROPOSED_AWAITING_APPROVAL",
+          "hold_reasons": []
+        },
+        {
+          "driver_number": 21,
+          "option": "STAY_OUT",
+          "net_delta_low_sec": 11.02,
+          "net_delta_high_sec": 13.16,
+          "status": "PROPOSED_AWAITING_APPROVAL",
+          "hold_reasons": []
+        },
+        {
+          "driver_number": 22,
+          "option": "STAY_OUT",
+          "net_delta_low_sec": 11.13,
+          "net_delta_high_sec": 13.27,
+          "status": "PROPOSED_AWAITING_APPROVAL",
+          "hold_reasons": []
+        },
+        {
+          "driver_number": 23,
+          "option": "STAY_OUT",
+          "net_delta_low_sec": 10.99,
+          "net_delta_high_sec": 13.13,
+          "status": "PROPOSED_AWAITING_APPROVAL",
+          "hold_reasons": []
+        },
+        {
+          "driver_number": 24,
+          "option": "STAY_OUT",
+          "net_delta_low_sec": 11.07,
+          "net_delta_high_sec": 13.21,
+          "status": "PROPOSED_AWAITING_APPROVAL",
+          "hold_reasons": []
+        },
+        {
+          "driver_number": 27,
+          "option": "STAY_OUT",
+          "net_delta_low_sec": 11.07,
+          "net_delta_high_sec": 13.21,
+          "status": "PROPOSED_AWAITING_APPROVAL",
+          "hold_reasons": []
+        },
+        {
+          "driver_number": 44,
+          "option": "PIT_NOW",
+          "net_delta_low_sec": 11.07,
+          "net_delta_high_sec": 13.21,
+          "status": "PROPOSED_AWAITING_APPROVAL",
+          "hold_reasons": []
+        },
+        {
+          "driver_number": 55,
+          "option": "STAY_OUT",
+          "net_delta_low_sec": 11.05,
+          "net_delta_high_sec": 13.19,
+          "status": "PROPOSED_AWAITING_APPROVAL",
+          "hold_reasons": []
+        },
+        {
+          "driver_number": 63,
+          "option": "STAY_OUT",
+          "net_delta_low_sec": 11.01,
+          "net_delta_high_sec": 13.15,
+          "status": "PROPOSED_AWAITING_APPROVAL",
+          "hold_reasons": []
+        },
+        {
+          "driver_number": 77,
+          "option": "PIT_NOW",
+          "net_delta_low_sec": 11.13,
+          "net_delta_high_sec": 13.27,
+          "status": "PROPOSED_AWAITING_APPROVAL",
+          "hold_reasons": []
+        },
+        {
+          "driver_number": 81,
+          "option": "STAY_OUT",
+          "net_delta_low_sec": 11.01,
+          "net_delta_high_sec": 13.15,
+          "status": "PROPOSED_AWAITING_APPROVAL",
+          "hold_reasons": []
+        }
+      ],
+      "reviews": [
+        {
+          "driver_number": 1,
+          "verdict": "ACCEPT",
+          "reasons": [],
+          "note": ""
+        },
+        {
+          "driver_number": 2,
+          "verdict": "HOLD",
+          "reasons": [
+            "SKEPTIC:CONTRADICTS_OTHER_DRIVER (Rejoin position 18 conflicts with drivers 8 and 9.)"
+          ],
+          "note": ""
+        },
+        {
+          "driver_number": 4,
+          "verdict": "ACCEPT",
+          "reasons": [],
+          "note": ""
+        },
+        {
+          "driver_number": 10,
+          "verdict": "ACCEPT",
+          "reasons": [],
+          "note": ""
+        },
+        {
+          "driver_number": 11,
+          "verdict": "HOLD",
+          "reasons": [
+            "SKEPTIC:CONTRADICTS_OTHER_DRIVER (Rejoin position 20 conflicts with driver 12.)"
+          ],
+          "note": ""
+        },
+        {
+          "driver_number": 14,
+          "verdict": "ACCEPT",
+          "reasons": [],
+          "note": ""
+        },
+        {
+          "driver_number": 16,
+          "verdict": "ACCEPT",
+          "reasons": [],
+          "note": ""
+        },
+        {
+          "driver_number": 18,
+          "verdict": "ACCEPT",
+          "reasons": [],
+          "note": ""
+        },
+        {
+          "driver_number": 21,
+          "verdict": "ACCEPT",
+          "reasons": [],
+          "note": ""
+        },
+        {
+          "driver_number": 22,
+          "verdict": "ACCEPT",
+          "reasons": [],
+          "note": ""
+        },
+        {
+          "driver_number": 23,
+          "verdict": "ACCEPT",
+          "reasons": [],
+          "note": ""
+        },
+        {
+          "driver_number": 24,
+          "verdict": "ACCEPT",
+          "reasons": [],
+          "note": ""
+        },
+        {
+          "driver_number": 27,
+          "verdict": "ACCEPT",
+          "reasons": [],
+          "note": ""
+        },
+        {
+          "driver_number": 44,
+          "verdict": "ACCEPT",
+          "reasons": [],
+          "note": ""
+        },
+        {
+          "driver_number": 55,
+          "verdict": "ACCEPT",
+          "reasons": [],
+          "note": ""
+        },
+        {
+          "driver_number": 63,
+          "verdict": "ACCEPT",
+          "reasons": [],
+          "note": ""
+        },
+        {
+          "driver_number": 77,
+          "verdict": "ACCEPT",
+          "reasons": [],
+          "note": ""
+        },
+        {
+          "driver_number": 81,
+          "verdict": "ACCEPT",
+          "reasons": [],
+          "note": ""
+        }
+      ],
+      "proposals": [
+        {
+          "driver_number": 1,
+          "option": "PIT_NOW",
+          "net_delta_low_sec": 11.07,
+          "net_delta_high_sec": 13.21,
+          "cited_ids": [
+            "f-strat-f75d7854",
+            "impact-f1-2023-silverstone-race-1-strategy-v2"
+          ],
+          "rationale": "must_stop true, save 12.14, lo 11.07, hi 13.21"
+        },
+        {
+          "driver_number": 2,
+          "option": "STAY_OUT",
+          "net_delta_low_sec": 11.0,
+          "net_delta_high_sec": 13.14,
+          "cited_ids": [
+            "f-strat-d25978a3",
+            "impact-f1-2023-silverstone-race-2-strategy-v2"
+          ],
+          "rationale": "must_stop false, save 12.07, lo 11.0, hi 13.14"
+        },
+        {
+          "driver_number": 4,
+          "option": "PIT_NOW",
+          "net_delta_low_sec": 11.07,
+          "net_delta_high_sec": 13.21,
+          "cited_ids": [
+            "f-strat-c6dcc2f8",
+            "impact-f1-2023-silverstone-race-4-strategy-v2"
+          ],
+          "rationale": "must_stop true, save 12.14, lo 11.07, hi 13.21"
+        },
+        {
+          "driver_number": 10,
+          "option": "STAY_OUT",
+          "net_delta_low_sec": 11.01,
+          "net_delta_high_sec": 13.15,
+          "cited_ids": [
+            "f-strat-447721cd",
+            "impact-f1-2023-silverstone-race-10-strategy-v2"
+          ],
+          "rationale": "must_stop false, save 12.08, lo 11.01, hi 13.15"
+        },
+        {
+          "driver_number": 11,
+          "option": "STAY_OUT",
+          "net_delta_low_sec": 11.01,
+          "net_delta_high_sec": 13.15,
+          "cited_ids": [
+            "f-strat-80e9ddb0",
+            "impact-f1-2023-silverstone-race-11-strategy-v2"
+          ],
+          "rationale": "must_stop false, save 12.08, lo 11.01, hi 13.15"
+        },
+        {
+          "driver_number": 14,
+          "option": "PIT_NOW",
+          "net_delta_low_sec": 11.07,
+          "net_delta_high_sec": 13.21,
+          "cited_ids": [
+            "f-strat-ef39f227",
+            "impact-f1-2023-silverstone-race-14-strategy-v2"
+          ],
+          "rationale": "must_stop true, save 12.14, lo 11.07, hi 13.21"
+        },
+        {
+          "driver_number": 16,
+          "option": "STAY_OUT",
+          "net_delta_low_sec": 10.99,
+          "net_delta_high_sec": 13.13,
+          "cited_ids": [
+            "f-strat-8e1880d8",
+            "impact-f1-2023-silverstone-race-16-strategy-v2"
+          ],
+          "rationale": "must_stop false, save 12.06, lo 10.99, hi 13.13"
+        },
+        {
+          "driver_number": 18,
+          "option": "STAY_OUT",
+          "net_delta_low_sec": 11.01,
+          "net_delta_high_sec": 13.15,
+          "cited_ids": [
+            "f-strat-8c0e76e0",
+            "impact-f1-2023-silverstone-race-18-strategy-v2"
+          ],
+          "rationale": "must_stop false, save 12.08, lo 11.01, hi 13.15"
+        },
+        {
+          "driver_number": 21,
+          "option": "STAY_OUT",
+          "net_delta_low_sec": 11.02,
+          "net_delta_high_sec": 13.16,
+          "cited_ids": [
+            "f-strat-dfc275ae",
+            "impact-f1-2023-silverstone-race-21-strategy-v2"
+          ],
+          "rationale": "must_stop false, save 12.09, lo 11.02, hi 13.16"
+        },
+        {
+          "driver_number": 22,
+          "option": "STAY_OUT",
+          "net_delta_low_sec": 11.13,
+          "net_delta_high_sec": 13.27,
+          "cited_ids": [
+            "f-strat-44cae02b",
+            "impact-f1-2023-silverstone-race-22-strategy-v2"
+          ],
+          "rationale": "must_stop false, save 12.2, lo 11.13, hi 13.27"
+        },
+        {
+          "driver_number": 23,
+          "option": "STAY_OUT",
+          "net_delta_low_sec": 10.99,
+          "net_delta_high_sec": 13.13,
+          "cited_ids": [
+            "f-strat-4a40dbc3",
+            "impact-f1-2023-silverstone-race-23-strategy-v2"
+          ],
+          "rationale": "must_stop false, save 12.06, lo 10.99, hi 13.13"
+        },
+        {
+          "driver_number": 24,
+          "option": "STAY_OUT",
+          "net_delta_low_sec": 11.07,
+          "net_delta_high_sec": 13.21,
+          "cited_ids": [
+            "f-strat-38b2e2b5",
+            "impact-f1-2023-silverstone-race-24-strategy-v2"
+          ],
+          "rationale": "must_stop false, save 12.14, lo 11.07, hi 13.21"
+        },
+        {
+          "driver_number": 27,
+          "option": "STAY_OUT",
+          "net_delta_low_sec": 11.07,
+          "net_delta_high_sec": 13.21,
+          "cited_ids": [
+            "f-strat-9d089ac7",
+            "impact-f1-2023-silverstone-race-27-strategy-v2"
+          ],
+          "rationale": "must_stop false, save 12.14, lo 11.07, hi 13.21"
+        },
+        {
+          "driver_number": 44,
+          "option": "PIT_NOW",
+          "net_delta_low_sec": 11.07,
+          "net_delta_high_sec": 13.21,
+          "cited_ids": [
+            "f-strat-36507980",
+            "impact-f1-2023-silverstone-race-44-strategy-v2"
+          ],
+          "rationale": "must_stop true, save 12.14, lo 11.07, hi 13.21"
+        },
+        {
+          "driver_number": 55,
+          "option": "STAY_OUT",
+          "net_delta_low_sec": 11.05,
+          "net_delta_high_sec": 13.19,
+          "cited_ids": [
+            "f-strat-02e75a0f",
+            "impact-f1-2023-silverstone-race-55-strategy-v2"
+          ],
+          "rationale": "must_stop false, save 12.12, lo 11.05, hi 13.19"
+        },
+        {
+          "driver_number": 63,
+          "option": "STAY_OUT",
+          "net_delta_low_sec": 11.01,
+          "net_delta_high_sec": 13.15,
+          "cited_ids": [
+            "f-strat-29eb2232",
+            "impact-f1-2023-silverstone-race-63-strategy-v2"
+          ],
+          "rationale": "must_stop false, save 12.08, lo 11.01, hi 13.15"
+        },
+        {
+          "driver_number": 77,
+          "option": "PIT_NOW",
+          "net_delta_low_sec": 11.13,
+          "net_delta_high_sec": 13.27,
+          "cited_ids": [
+            "f-strat-bb1a2c7f",
+            "impact-f1-2023-silverstone-race-77-strategy-v2"
+          ],
+          "rationale": "must_stop true, save 12.2, lo 11.13, hi 13.27"
+        },
+        {
+          "driver_number": 81,
+          "option": "STAY_OUT",
+          "net_delta_low_sec": 11.01,
+          "net_delta_high_sec": 13.15,
+          "cited_ids": [
+            "f-strat-f9545b33",
+            "impact-f1-2023-silverstone-race-81-strategy-v2"
+          ],
+          "rationale": "must_stop false, save 12.08, lo 11.01, hi 13.15"
+        }
+      ],
+      "llm_calls": [
+        {
+          "node": "consequence",
+          "record_key": "fa5eb944ddc4140835260efa6da38e8dc64bb490ca2438199944bb08ec08580d",
+          "model": "openai/gpt-oss-120b",
+          "source": "network",
+          "prompt_hash": "2977e54937376c3628ba4e4c7d5d3ab42e66526c4e907f943894eac06c163f8d",
+          "input_hash": "fbe19ea381f1003e80fc4b76cf70797958f699b8f315f488e62a0cd3912fbbd5",
+          "tokens_in": 2528,
+          "tokens_out": 2038,
+          "latency_ms": 5453.9,
+          "accepted": true,
+          "rejection": null
+        },
+        {
+          "node": "skeptic",
+          "record_key": "1f424a88c1fffe9a49fba77e74db9fe24a9533d071debe098dcd46ae2b32b29a",
+          "model": "openai/gpt-oss-20b",
+          "source": "network",
+          "prompt_hash": "611c92ab22026207223abf642744a7dc02ca720c607bda52d62a13036f880552",
+          "input_hash": "feaf320cc30552dd622b0a6ab182a9c1184e738a448a8df7b365cfd6158de046",
+          "tokens_in": 3438,
+          "tokens_out": 706,
+          "latency_ms": 2076.3,
+          "accepted": true,
+          "rejection": null,
+          "refuted_claims": []
+        },
+        {
+          "node": "explain",
+          "record_key": "0157e9c193c1c74d23514464baf5d7bcdcf2b5fdb134230aa2ae08d12f7f6fe5",
+          "model": "openai/gpt-oss-120b",
+          "source": "network",
+          "prompt_hash": "ef86197a7da0b83c5d6dc3cfd188b79ddf3aaa3b8cefa659db2a833efd3a266a",
+          "input_hash": "07fc7cb7558d4aab6a6d85f1875585b89fbba02dd8edb5a778bfdf96a07a788f",
+          "tokens_in": 1318,
+          "tokens_out": 310,
+          "latency_ms": 2465.1,
+          "accepted": true,
+          "rejection": null
+        }
+      ],
+      "network_calls_this_window": 3,
+      "wall_s": 76.81,
+      "output_hash_live": "bc7bc2faaaac717ba641da57a0701006d46bccb0997a86fe040fa8d3e87b5ae5",
+      "output_hash_replay": "bc7bc2faaaac717ba641da57a0701006d46bccb0997a86fe040fa8d3e87b5ae5",
+      "replay_identical": true,
+      "replay_sources": [
+        "record_store",
+        "record_store",
+        "record_store"
+      ]
+    }
+  ],
+  "llm_status": {
+    "mode": "live",
+    "degraded": false,
+    "degraded_reason": null,
+    "breaker": "CLOSED",
+    "remaining_requests": 994,
+    "remaining_tokens": 5895,
+    "network_calls": 6,
+    "cache_hits": 6,
+    "tokens_in": 14493,
+    "tokens_out": 7676,
+    "latency_p50_ms": 3559.105299995281,
+    "failures": {}
+  }
+}

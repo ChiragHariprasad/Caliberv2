@@ -14,3 +14,7 @@ if not os.environ.get("GROQ_API_KEY"):
 # Set default transport mode to MEMORY for fast isolated unit tests
 if not os.environ.get("PULSE_TRANSPORT_MODE"):
     os.environ["PULSE_TRANSPORT_MODE"] = "MEMORY"
+
+# Phase 4: tests never call an LLM provider. The LLM client reads only from its record store in
+# "replay" mode, and unit tests inject fake transports; zero network, zero quota.
+os.environ.setdefault("PULSE_LLM_MODE", "replay")

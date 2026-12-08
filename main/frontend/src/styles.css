@@ -7075,3 +7075,17 @@ section {
   overflow: auto;
   font-size: 0.72rem;
 }
+
+/* Phase 6: provenance badges and the "Why?" panel */
+.provenance-badge { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .04em; padding: 1px 6px; border-radius: 4px; border: 1px solid currentColor; margin-right: 4px; }
+.prov-observed { color: #2f9e44; }
+.prov-derived { color: #1c7ed6; }
+.prov-simulated { color: #e8590c; }
+.prov-inferred { color: #9c36b5; }
+.coverage-cell.cell-missing { opacity: .65; border-style: dashed; }
+.why-button { padding: 6px 14px; border-radius: 6px; border: 1px solid #555; background: transparent; color: inherit; cursor: pointer; font-weight: 600; }
+.why-panel { margin-top: 10px; font-size: 13px; }
+.why-chain { padding-left: 18px; display: grid; gap: 6px; }
+.why-chain a { color: #4dabf7; }
+.data-mode-banner { padding: 8px 14px; font-weight: 600; text-align: center; background: #5c3d00; color: #ffe066; }
+.data-mode-banner.offline { background: #5c0011; color: #ffc9c9; }
