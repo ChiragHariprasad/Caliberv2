@@ -1,0 +1,320 @@
+{
+  "$defs": {
+    "Completeness": {
+      "enum": [
+        "COMPLETE",
+        "PARTIAL",
+        "MISSING",
+        "UNKNOWN",
+        "UNAVAILABLE"
+      ],
+      "title": "Completeness",
+      "type": "string"
+    },
+    "EventTime": {
+      "properties": {
+        "event_time_utc": {
+          "format": "date-time",
+          "title": "Event Time Utc",
+          "type": "string"
+        },
+        "ingest_time_utc": {
+          "format": "date-time",
+          "title": "Ingest Time Utc",
+          "type": "string"
+        },
+        "replay_clock_ms": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Replay Clock Ms"
+        },
+        "session_elapsed_ms": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Session Elapsed Ms"
+        },
+        "time_domain": {
+          "default": "EVENT_TIME",
+          "title": "Time Domain",
+          "type": "string"
+        }
+      },
+      "required": [
+        "event_time_utc"
+      ],
+      "title": "EventTime",
+      "type": "object"
+    },
+    "Interpretation": {
+      "enum": [
+        "OBSERVED",
+        "DERIVED",
+        "INFERRED",
+        "PREDICTED",
+        "SIMULATED"
+      ],
+      "title": "Interpretation",
+      "type": "string"
+    },
+    "Quality": {
+      "properties": {
+        "completeness": {
+          "$ref": "#/$defs/Completeness",
+          "default": "COMPLETE"
+        },
+        "interpretation": {
+          "$ref": "#/$defs/Interpretation"
+        },
+        "missing_fields": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Fields",
+          "type": "array"
+        },
+        "unit_validation": {
+          "$ref": "#/$defs/UnitValidation",
+          "default": "PASSED"
+        }
+      },
+      "required": [
+        "interpretation"
+      ],
+      "title": "Quality",
+      "type": "object"
+    },
+    "RunContext": {
+      "properties": {
+        "mode": {
+          "$ref": "#/$defs/RunMode"
+        },
+        "run_id": {
+          "title": "Run Id",
+          "type": "string"
+        },
+        "session_instance_id": {
+          "title": "Session Instance Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "run_id",
+        "session_instance_id",
+        "mode"
+      ],
+      "title": "RunContext",
+      "type": "object"
+    },
+    "RunMode": {
+      "enum": [
+        "SIMULATED",
+        "REPLAY",
+        "LIVE"
+      ],
+      "title": "RunMode",
+      "type": "string"
+    },
+    "SessionRef": {
+      "properties": {
+        "meeting_id": {
+          "title": "Meeting Id",
+          "type": "string"
+        },
+        "season": {
+          "title": "Season",
+          "type": "integer"
+        },
+        "session_id": {
+          "title": "Session Id",
+          "type": "string"
+        },
+        "session_type": {
+          "default": "RACE",
+          "title": "Session Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "season",
+        "meeting_id",
+        "session_id"
+      ],
+      "title": "SessionRef",
+      "type": "object"
+    },
+    "SourceRef": {
+      "properties": {
+        "adapter": {
+          "title": "Adapter",
+          "type": "string"
+        },
+        "capture_id": {
+          "title": "Capture Id",
+          "type": "string"
+        },
+        "licence_reference": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Licence Reference"
+        },
+        "provider": {
+          "title": "Provider",
+          "type": "string"
+        },
+        "source_record_id": {
+          "title": "Source Record Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider",
+        "adapter",
+        "source_record_id",
+        "capture_id"
+      ],
+      "title": "SourceRef",
+      "type": "object"
+    },
+    "Subject": {
+      "properties": {
+        "driver_number": {
+          "anyOf": [
+            {
+              "maximum": 99,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Driver Number"
+        },
+        "segment_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Segment Id"
+        }
+      },
+      "title": "Subject",
+      "type": "object"
+    },
+    "UnitValidation": {
+      "enum": [
+        "PASSED",
+        "FAILED",
+        "NOT_APPLICABLE"
+      ],
+      "title": "UnitValidation",
+      "type": "string"
+    }
+  },
+  "$id": "https://calibre.local/schemas/event_envelope.v1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "event_id": {
+      "title": "Event Id",
+      "type": "string"
+    },
+    "event_type": {
+      "title": "Event Type",
+      "type": "string"
+    },
+    "payload": {
+      "additionalProperties": true,
+      "title": "Payload",
+      "type": "object"
+    },
+    "quality": {
+      "$ref": "#/$defs/Quality"
+    },
+    "race_state": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Race State"
+    },
+    "run": {
+      "$ref": "#/$defs/RunContext"
+    },
+    "schema_version": {
+      "default": 1,
+      "minimum": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "session": {
+      "$ref": "#/$defs/SessionRef"
+    },
+    "source": {
+      "$ref": "#/$defs/SourceRef"
+    },
+    "stream_seq": {
+      "anyOf": [
+        {
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Stream Seq"
+    },
+    "subject": {
+      "$ref": "#/$defs/Subject"
+    },
+    "time": {
+      "$ref": "#/$defs/EventTime"
+    }
+  },
+  "required": [
+    "event_id",
+    "event_type",
+    "source",
+    "run",
+    "session",
+    "time",
+    "quality"
+  ],
+  "title": "EventEnvelope",
+  "type": "object"
+}

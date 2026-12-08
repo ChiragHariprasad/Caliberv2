@@ -65,7 +65,9 @@ async def test_fusion_engine_provisional_v1_and_superseding_v2():
     # Strictly prohibit promoting uncalibrated PRIOR_UNMEASURED findings to CONFIRMED without positive calibration & corroboration
     assert v2.status == FindingStatus.PROVISIONAL
     assert "UNCALIBRATED_PRIOR_BASELINE" in v2.uncertainty["conflicts"]
-    assert v1.status == FindingStatus.SUPERSEDED
+    # Assessments are frozen (CH-03): the superseded revision is a new copy in history, the old object is unchanged.
+    assert next(a for a in fusion.assessment_history if a.assessment_id == v1.assessment_id).status == FindingStatus.SUPERSEDED
+    assert v1.status == FindingStatus.PROVISIONAL
     assert v2.supersedes_assessment_id == v1.assessment_id
     assert len(fusion.assessment_history) == 2
 
@@ -356,7 +358,9 @@ async def test_fusion_historical_revision_marks_superseded():
     strat = _make_strat_finding("s6", 81)
     await fusion.on_finding("pulse.agent.tyre_strategy.findings.v1", "s6:81", strat)
     v2 = fusion._scoped_assessments[("s6", 81)]
-    assert v1.status == FindingStatus.SUPERSEDED
+    # Assessments are frozen (CH-03): the superseded revision is a new copy in history, the old object is unchanged.
+    assert next(a for a in fusion.assessment_history if a.assessment_id == v1.assessment_id).status == FindingStatus.SUPERSEDED
+    assert v1.status == FindingStatus.PROVISIONAL
     assert v2.status == FindingStatus.CONFIRMED
     assert v2.supersedes_assessment_id == v1.assessment_id
 

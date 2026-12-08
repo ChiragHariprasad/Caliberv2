@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 from pydantic import BaseModel, Field
 
 
@@ -320,6 +323,14 @@ SESSION_REGISTRY: dict[str, SessionMetadata] = {
 }
 
 
+def _capture_manifest(capture_id: str) -> dict | None:
+    path = Path(__file__).resolve().parents[4] / "captures" / capture_id / "capture_manifest.json"
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
 def _apply_honest_session_provenance() -> None:
     """Enforce accurate regime, classification, licence, and baseline timing metadata per session."""
     for sid, meta in SESSION_REGISTRY.items():
@@ -331,37 +342,39 @@ def _apply_honest_session_provenance() -> None:
             meta.licence_reference = "F1-LIVETIMING-PUBLIC-SIGNALR"
             meta.timing_baseline = "Live F1 SignalR Public Streams (livetiming.formula1.com)"
             continue
-        if sid in {"f1-2026-monaco-sim", "f1-2026-suzuka-race"}:
-            meta.source_provenance = "PULSE_SYNTHETIC_SIMULATOR"
+        if sid == "f1-2026-monaco-sim":
+            meta.source_provenance = "CALIBRE_SIM"
             meta.availability_status = "AVAILABLE_SIMULATION"
             meta.dataset_classification = "SYNTHETIC_SIMULATOR"
             meta.data_regime = "SYNTHETIC"
             meta.is_synthetic = True
             meta.licence_reference = "PULSE-SYNTHETIC-SIM-INTERNAL"
             meta.timing_baseline = "Deterministic Synthetic Simulator (No Live Timing Loop)"
-        elif sid == "f1-2023-silverstone-race":
-            meta.source_provenance = "JOLPICA_OPEN_AND_SYNTHETIC_TELEMETRY"
-            meta.availability_status = "AVAILABLE_HISTORICAL"
-            meta.dataset_classification = "LAB_HYBRID_CAPTURE"
-            meta.data_regime = "LAB"
-            meta.is_synthetic = True
-            meta.licence_reference = "CC-BY-NC-4.0 / PULSE-LAB"
-            meta.timing_baseline = "Composed Jolpica Archive + Synthetic Telemetry Stream"
-        elif meta.availability_status == "NO_SESSION_DATA":
+            continue
+        if meta.availability_status == "NO_SESSION_DATA":
             meta.source_provenance = "PREVIEW_GEOMETRY_CATALOGUE"
             meta.dataset_classification = "GEOMETRY_PREVIEW"
             meta.data_regime = "PREVIEW"
             meta.is_synthetic = False
             meta.licence_reference = "PULSE-GEOMETRY-CATALOGUE"
             meta.timing_baseline = "Homologated Circuit Geometry Preview (No Live Timing)"
-        else:
-            meta.source_provenance = "PULSE_LAB_REPLAY_CAPTURE"
-            meta.availability_status = "AVAILABLE_HISTORICAL"
-            meta.dataset_classification = "LAB_SYNTHETIC_CAPTURE"
-            meta.data_regime = "LAB"
-            meta.is_synthetic = True
-            meta.licence_reference = "PULSE-LAB-REPLAY-INTERNAL"
-            meta.timing_baseline = "Lab Windowed Replay Stream (Derived from FastF1/Ergast Metadata)"
+            continue
+        # Simulation-enriched replay of a real race, built by main/scripts/build_captures.py.
+        m = _capture_manifest(meta.capture_id or sid) or {}
+        providers = sorted((m.get("provider_counts") or {}).keys())
+        meta.source_provenance = "+".join(providers) or "UNBUILT_CAPTURE"
+        meta.availability_status = "AVAILABLE_HISTORICAL"
+        meta.dataset_classification = m.get("dataset_classification", "SIMULATION_ENRICHED_REPLAY")
+        meta.data_regime = m.get("data_regime", "PUBLIC")
+        meta.is_synthetic = False
+        meta.licence_reference = m.get("licence_reference", "Free public sources; see capture manifest")
+        meta.timing_baseline = "Real race timing from free sources + simulated car channels (CALIBRE_SIM)"
+        if m:
+            meta.season = int(m.get("season", meta.season))
+            meta.total_laps = int(m.get("total_laps", meta.total_laps))
+            meta.session_duration_ms = int(m.get("duration_seconds", 0)) * 1000 or meta.session_duration_ms
+            meta.grand_prix_name = m.get("session_name", meta.grand_prix_name)
+            meta.description = m.get("description", meta.description)
 
 
 _apply_honest_session_provenance()

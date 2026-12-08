@@ -5,7 +5,8 @@ Covers critical fixes verified during Phase H audit:
 2. Out-of-order cross-partition session_t0 supersession invariance in IntegrityAgent.
 3. SIAWALStore.sync_engine() + set_wal_paused(False) + crash-restart restore_from_wal().
 4. FastAPI lifespan WAL preservation on restart vs explicit reset cleanup.
-5. IdempotentVerdictSink pre-check + duplicate/poison protection cleanly coupled to WAL.
+(5. The IdempotentVerdictSink test was removed with the sink: Phase 3 / D7 delivers at most once and
+    drops repeated records by sequence number instead; see tests/test_kafka_integration.py.)
 """
 from __future__ import annotations
 
@@ -37,7 +38,6 @@ from pulse.replay.controller import get_replay_controller
 from pulse.state.store import get_state_store
 from pulse.stream.flink.manager import get_flink_manager
 from pulse.stream.kafka_client import KafkaBroker
-from pulse.stream.kafka_io import IdempotentVerdictSink
 from pulse.topics import NORMALISED_TOPICS, RAW_TOPICS
 
 
@@ -198,18 +198,6 @@ async def test_sia_wal_pause_sync_engine_and_crash_restart_recovery(tmp_path: Pa
     assert ia2._session_t0_admitted is True
     assert ia2._wal is not None
     ia2._wal.close()
-
-
-@pytest.mark.asyncio
-async def test_idempotent_verdict_sink_precheck_and_atomicity(tmp_path: Path) -> None:
-    """Verify has_verdict + insert_verdict prevents crash-window loss and duplicate commits."""
-    sink = IdempotentVerdictSink(tmp_path / "verdicts_phase_h.sqlite")
-    topic, part, offset = NORMALISED_TOPICS["race_events"], 0, 77
-    assert sink.has_verdict(topic, part, offset) is False
-    assert sink.insert_verdict(topic, part, offset, "sess:16", "evt-77") is True
-    assert sink.has_verdict(topic, part, offset) is True
-    assert sink.insert_verdict(topic, part, offset, "sess:16", "evt-77") is False
-    assert sink.count() == 1
 
 
 def test_lifespan_wal_preserved_on_restart_and_cleared_on_reset(tmp_path: Path, monkeypatch) -> None:

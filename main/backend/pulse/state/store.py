@@ -15,7 +15,7 @@ from pulse.contracts import (
     Assessment,
     EventEnvelope,
     Finding,
-    FindingStatus,
+    mark_superseded,
     utc_now,
 )
 from pulse.sessions.registry import get_session_by_id
@@ -35,6 +35,8 @@ class StateStore:
         self.projector = projector or RaceStateProjector()
         self.current_session_id: str = "f1-2026-monaco-sim"
         self.current_run_id: str = f"run-init-{uuid4().hex[:8]}"
+        self.kafka_consumer: Any = None  # set by main in KAFKA mode; its liveness is reported in get_health
+        self.agents_v2: Any = None  # set by main (Phase 4); its LLM status is reported in get_health
         self.latest_assessments: dict[int, Assessment] = {}
         self.assessment_history: list[Assessment] = []
         self.findings: list[Finding] = []
@@ -367,12 +369,7 @@ class StateStore:
             return
         self._assessment_ids.add(assessment.assessment_id)
         if assessment.supersedes_assessment_id:
-            for prev in self.assessment_history:
-                if (
-                    prev.assessment_id == assessment.supersedes_assessment_id
-                    and prev.status not in {FindingStatus.REJECTED, FindingStatus.WITHDRAWN, FindingStatus.SUPERSEDED}
-                ):
-                    prev.status = FindingStatus.SUPERSEDED
+            mark_superseded(self.assessment_history, assessment.supersedes_assessment_id)
         dn = assessment.subject.driver_number
         if dn:
             self.latest_assessments[dn] = assessment
@@ -584,6 +581,10 @@ class StateStore:
                 "evidence": a.evidence_refs,
                 "supersedesId": a.supersedes_assessment_id,
                 "changedAt": a.as_of_event_time.isoformat() if a.as_of_event_time else "recent",
+                # computed from findings that actually arrived (P-6); the UI shows these, not assumptions
+                "dataCoverage": {k: str(v) for k, v in (a.data_coverage or {}).items()},
+                "supportingFindingRefs": list(a.supporting_finding_refs),
+                "conflicts": list(a.uncertainty.get("conflicts") or []),
             })
 
         formatted.sort(key=lambda x: (self.projector.drivers.get(x["driverNumber"], {}).get("position", 99), x["driverNumber"]))
@@ -668,8 +669,28 @@ class StateStore:
         broker = get_kafka_broker()
         mode = settings.transport_mode.upper()
         active_transport = "KAFKA" if (mode == "KAFKA" and broker.is_connected) else mode
+        consumer = self.kafka_consumer
+        consumer_state = None
+        status = "HEALTHY"
+        if mode == "KAFKA":
+            alive = bool(consumer is not None and consumer.alive)
+            consumer_state = {
+                "alive": alive,
+                "error": getattr(consumer, "error", None),
+                "rebuilt_records": getattr(consumer, "rebuilt_records", 0),
+                "rebuild_seconds": getattr(consumer, "rebuild_seconds", None),
+                "delivery": "AT_MOST_ONCE_WITH_GAP_DETECTION",
+                "gaps_total": consumer.tracker.gaps_total if consumer is not None else 0,
+                "lost_events_total": consumer.tracker.lost_total if consumer is not None else 0,
+            }
+            if not alive or not broker.is_connected:
+                status = "DEGRADED"  # CH-27: a dead consumer task is not "healthy"
+        llm = self.agents_v2.status()["llm"] if self.agents_v2 is not None else None
         return {
-            "status": "HEALTHY",
+            "status": status,
+            "kafka_consumer": consumer_state,
+            # LLM layer: deterministic-only when degraded (no key, quota, 429, breaker); never fatal
+            "llm": llm,
             "transport_mode": mode,
             "kafka_connected": broker.is_connected,
             "transport": active_transport,

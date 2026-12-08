@@ -1,0 +1,7 @@
+**
+!main/backend/pyproject.toml
+!main/backend/pulse/**
+!main/sia_core_v3/sia_core/**
+**/__pycache__/
+**/*.pyc
+**/.env*

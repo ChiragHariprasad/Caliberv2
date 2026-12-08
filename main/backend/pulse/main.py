@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime
 from typing import Any
 
 from fastapi import FastAPI
@@ -13,6 +14,7 @@ from pulse.agents.fusion import ConsequenceFusionEngine
 from pulse.agents.track_state import TrackStateAgent
 from pulse.agents.tyre_strategy import TyreStrategyAgent
 from pulse.agents.vehicle_response import VehicleResponseAgent
+from pulse.analytics.pace_tyre_model import PaceTyreModel
 from pulse.integrity.agent import IntegrityAgent
 from pulse.api.router import api_router
 from pulse.integrity.router import integrity_router
@@ -20,6 +22,7 @@ from pulse.config import get_settings
 from pulse.contracts import Assessment, EventEnvelope, Finding, RunStatus
 from pulse.replay.controller import ReplayStatus
 from pulse.replay.processor import ReplayEventProcessor
+from pulse.routing import norm_topic_for_event
 from pulse.simulator.runner import get_scenario_runner
 from pulse.state.store import get_state_store
 from pulse.stream.bus import get_event_bus
@@ -29,7 +32,7 @@ from pulse.topics import (
     AGENT_TOPICS,
     INTELLIGENCE_TOPICS,
     NORMALISED_TOPICS,
-    RAW_TOPICS,
+    RAW_TOPIC,
     raw_topic_for_event,
     routing_key,
 )
@@ -40,6 +43,13 @@ logging.basicConfig(
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
 logger = logging.getLogger("pulse.main")
+
+
+def _quantiles(vals: list[float]) -> tuple[float, float]:
+    if not vals:
+        return float("nan"), float("nan")
+    vals = sorted(vals)
+    return vals[len(vals) // 2], vals[min(len(vals) - 1, int(0.95 * (len(vals) - 1)))]
 
 
 @asynccontextmanager
@@ -59,6 +69,8 @@ async def lifespan(app: FastAPI):
     mode = settings.transport_mode.upper()
     flink_online = False
     if mode == "KAFKA":
+        if settings.flink_required and not settings.flink_enabled:
+            raise ValueError("PULSE_FLINK_REQUIRED conflicts with disabled Flink")
         try:
             await broker.start()
             logger.info("Kafka cluster online at %s", broker.bootstrap_servers)
@@ -66,25 +78,26 @@ async def lifespan(app: FastAPI):
             logger.error("FATAL: KAFKA transport mode required but connection failed at %s: %s", broker.bootstrap_servers, e)
             raise RuntimeError(f"KAFKA transport mode required but connection failed at {broker.bootstrap_servers}: {e}") from e
 
-        from pulse.stream.flink.manager import get_flink_manager
-        flink_mgr = get_flink_manager()
-        flink_online = flink_mgr.client.is_cluster_online()
-        if not flink_online:
-            if settings.flink_required:
-                logger.error("FATAL: KAFKA transport mode requires Flink stream normalizer, but Flink cluster is offline at %s", flink_mgr.client.rest_url)
-                raise RuntimeError(f"KAFKA transport mode requires Flink stream normalizer, but Flink cluster is offline at {flink_mgr.client.rest_url}")
-            else:
-                logger.warning("Flink cluster is offline at %s. Operating in KAFKA mode with Python in-process stream normalizer fallback.", flink_mgr.client.rest_url)
-        else:
-            try:
-                job_id = flink_mgr.ensure_normalizer_job_running()
-                logger.info("Flink cluster online at %s. Flink streaming normalizer active (job: %s).", flink_mgr.client.rest_url, job_id)
-            except Exception as e:
+        if settings.flink_enabled:
+            from pulse.stream.flink.manager import get_flink_manager
+            flink_mgr = get_flink_manager()
+            flink_online = flink_mgr.client.is_cluster_online()
+            if not flink_online:
                 if settings.flink_required:
-                    logger.error("FATAL: Failed to ensure Flink normalizer job running: %s", e)
-                    raise RuntimeError(f"Failed to ensure Flink normalizer job running: {e}") from e
-                flink_online = False
-                logger.warning("Flink normalizer deployment unavailable (%s). Using Python stream normalizer fallback.", e)
+                    logger.error("FATAL: KAFKA transport mode requires Flink stream normalizer, but Flink cluster is offline at %s", flink_mgr.client.rest_url)
+                    raise RuntimeError(f"KAFKA transport mode requires Flink stream normalizer, but Flink cluster is offline at {flink_mgr.client.rest_url}")
+                else:
+                    logger.warning("Flink cluster is offline at %s. Operating in KAFKA mode with Python in-process stream normalizer fallback.", flink_mgr.client.rest_url)
+            else:
+                try:
+                    job_id = flink_mgr.ensure_normalizer_job_running()
+                    logger.info("Flink cluster online at %s. Flink streaming normalizer active (job: %s).", flink_mgr.client.rest_url, job_id)
+                except Exception as e:
+                    if settings.flink_required:
+                        logger.error("FATAL: Failed to ensure Flink normalizer job running: %s", e)
+                        raise RuntimeError(f"Failed to ensure Flink normalizer job running: {e}") from e
+                    flink_online = False
+                    logger.warning("Flink normalizer deployment unavailable (%s). Using Python stream normalizer fallback.", e)
     elif mode == "MEMORY":
         logger.info("Operating in MEMORY transport mode (unit tests). In-memory event bus active.")
     elif mode == "SIMULATOR":
@@ -99,8 +112,9 @@ async def lifespan(app: FastAPI):
     # 2. Instantiate all 6 agents and register for execution transparency
     agent_ec = EventControlAgent(bus=bus)
     agent_ts = TrackStateAgent(bus=bus)
-    agent_vr = VehicleResponseAgent(bus=bus)
-    agent_ty = TyreStrategyAgent(bus=bus)
+    pace_tyre_model = PaceTyreModel()  # one model for both agents (CH-10)
+    agent_vr = VehicleResponseAgent(bus=bus, model=pace_tyre_model)
+    agent_ty = TyreStrategyAgent(bus=bus, model=pace_tyre_model)
     agent_fu = ConsequenceFusionEngine(bus=bus)
     agent_ia = IntegrityAgent(bus=bus, wal_path=wal_path, session_id=replay_controller.session_id)
 
@@ -111,6 +125,19 @@ async def lifespan(app: FastAPI):
     store.register_agent(agent_fu)
     store.register_agent(agent_ia)
 
+    # Agents v2 (Phase 4): LLM-backed proposals and explanations over deterministic tools, off the hot path.
+    from pathlib import Path as _Path
+
+    from pulse.agents_v2.runner import AgentsV2Runner
+    from pulse.llm.client import get_llm_client
+
+    agents_v2 = AgentsV2Runner(
+        store=store, tyre_agent=agent_ty, integrity_agent=agent_ia, fusion=agent_fu,
+        llm=get_llm_client(),
+        approvals_path=_Path(__file__).resolve().parents[3] / "data" / "agent_approvals.jsonl",
+    )
+    store.agents_v2 = agents_v2
+
     # 3. Normalizer subscriber: routes raw telemetry/events to canonical streams
     async def raw_event_handler(topic: str, key: str, value: Any) -> None:
         canonical_env, target_topic = normalizer.process(value)
@@ -118,8 +145,7 @@ async def lifespan(app: FastAPI):
             await bus.publish(target_topic, key, canonical_env)
 
     if mode != "KAFKA" or not flink_online:
-        for raw_topic in RAW_TOPICS.values():
-            bus.subscribe(raw_topic, raw_event_handler)
+        bus.subscribe(RAW_TOPIC, raw_event_handler)
 
     # 4. Normalized topic subscribers: route canonical events to agents and StateStore
     async def normalized_race_events_handler(topic: str, key: str, value: Any) -> None:
@@ -138,6 +164,7 @@ async def lifespan(app: FastAPI):
             env = value if isinstance(value, EventEnvelope) else EventEnvelope.model_validate(value)
             store.record_canonical_event(env)
             await agent_vr.on_event(topic, key, env)
+            await agent_ty.on_event(topic, key, env)  # laps were never routed to the tyre agent
             await agent_ia.on_event(topic, key, env)
         except Exception as e:
             logger.error("Error in normalized driver laps pipeline: %s", e)
@@ -197,6 +224,7 @@ async def lifespan(app: FastAPI):
             finding = value if isinstance(value, Finding) else Finding.model_validate(value)
             store.record_finding(finding)
             await agent_fu.on_finding(topic, key, finding)
+            await agents_v2.on_finding(finding)  # schedules a run; never waits for an LLM
         except Exception as e:
             logger.error("Error processing agent finding: %s", e)
 
@@ -213,14 +241,31 @@ async def lifespan(app: FastAPI):
 
     bus.subscribe(INTELLIGENCE_TOPICS["driver_impact"], intelligence_handler)
 
+    from pulse.stream.kafka_io import SequenceStamper
+
+    stamper = SequenceStamper()
+
     async def publish_raw(topic: str, key: str, envelope: EventEnvelope) -> None:
+        # D7: every produced event carries a per-(run, stream key) sequence number for gap detection.
+        if mode == "KAFKA" and envelope.stream_seq is None:
+            # numbered per (run, key, canonical topic): Kafka keeps that stream's order (see SequenceTracker)
+            stream = f"{envelope.run.run_id}|{key}|{norm_topic_for_event(envelope.event_type)}"
+            envelope = envelope.model_copy(update={"stream_seq": stamper.next(stream)})
+        if mode == "KAFKA":
+            # ingest_time_utc = when the event entered the pipeline (end-to-end latency is measured from it);
+            # live data has no run offset, so its event clock is its own event time.
+            clock = envelope.time.replay_clock_ms
+            envelope = envelope.model_copy(update={"time": envelope.time.model_copy(update={
+                "ingest_time_utc": datetime.now(UTC),
+                "replay_clock_ms": clock if clock is not None else int(envelope.time.event_time_utc.timestamp() * 1000),
+            })})
         await bus.publish(topic, key, envelope)
 
     processor = ReplayEventProcessor(normalizer, dispatch_normalized, publish_raw if mode == "KAFKA" else None)
 
     async def process_replay_event(envelope: EventEnvelope, *, publish: bool) -> None:
-        # KAFKA playback is normalized by its dedicated external Flink job.
-        # A seek rebuild is local-only so agent/fusion state is reconstructed
+        # KAFKA playback goes raw -> Kafka -> normaliser (Flink, or the Python fallback) -> canonical
+        # topics -> consumer. A seek rebuild is local-only so agent/fusion state is reconstructed
         # without producing duplicate raw or finding records.
         if mode == "KAFKA" and publish:
             await publish_raw(
@@ -239,118 +284,89 @@ async def lifespan(app: FastAPI):
             return
         await processor.process(envelope, publish=True)
 
-    # 7. In KAFKA transport mode, consume all normalized streams from Kafka with idempotent WAL sink
+    # Initial session state; in KAFKA mode the consumer's startup rebuild may then replace it with
+    # the newest run found in Kafka (so this must happen first, not after the rebuild).
+    store.switch_session(replay_controller.session_id, preserve_wal=bool(wal_path))
+
+    # 7. In KAFKA mode, consume the canonical topics (at-most-once, gap detection, startup rebuild).
+    from pulse.metrics import get_metrics
+
+    metrics = get_metrics()
+    kafka_consumer = None
     kafka_consumer_task: asyncio.Task | None = None
-    verdict_sink: Any = None
     if mode == "KAFKA":
-        from collections import deque
-        from pathlib import Path
-        from pulse.replay.controller import get_replay_controller
-        from pulse.stream.kafka_io import IdempotentVerdictSink
+        from pulse.contracts import Interpretation, Quality, SourceRef
+        from pulse.stream.consumer import NormalisedStreamConsumer
 
-        from aiokafka import TopicPartition
-        verdict_db_path = Path("data/pulse_verdicts.sqlite")
-        verdict_db_path.parent.mkdir(parents=True, exist_ok=True)
-        verdict_sink = IdempotentVerdictSink(verdict_db_path)
-        consumer_ready = asyncio.Event()
-        paused_replay_buffer: deque[tuple[str, int, int, str, EventEnvelope]] = deque(maxlen=5000)
+        def _on_new_run(session_id: str, run_id: str, previous: str | None) -> None:
+            if previous:
+                store.retire_run(previous)
+            if replay_controller.session_id != session_id:  # restore the session the log was recording
+                replay_controller.session_id = session_id
+                replay_controller._load_session_envelopes(session_id)
+            store.switch_session(session_id)
+            store.begin_run(run_id)
+            normalizer.reset()
 
-        async def _route_normalized(topic: str, key_str: str, env: EventEnvelope) -> None:
-            if topic == NORMALISED_TOPICS["race_events"]:
-                await normalized_race_events_handler(topic, key_str, env)
-            elif topic == NORMALISED_TOPICS["driver_laps"]:
-                await normalized_driver_laps_handler(topic, key_str, env)
-            elif topic == NORMALISED_TOPICS["driver_state"]:
-                await normalized_driver_state_handler(topic, key_str, env)
-            elif topic == NORMALISED_TOPICS["track_segments"]:
-                await normalized_track_handler(topic, key_str, env)
-            elif topic == NORMALISED_TOPICS["tyre_stints"]:
-                await normalized_tyre_stints_handler(topic, key_str, env)
+        async def _on_gap(env: EventEnvelope, lost: list[int], lap: int | None) -> None:
+            """Lost events become MISSING_DATA evidence for SIA (never silent)."""
+            dn = env.subject.driver_number
+            logger.warning("Sequence gap: %d event(s) lost for %s driver %s (seq %s..%s)",
+                           len(lost), env.run.session_instance_id, dn, lost[0], lost[-1])
+            gap = EventEnvelope(
+                event_id=f"gap-{env.run.run_id}-{dn if dn is not None else 'session'}-{lost[0]}-{lost[-1]}",
+                event_type="MISSING_DATA",
+                source=SourceRef(provider="PULSE_PIPELINE", adapter="kafka_sequence_tracker",
+                                 source_record_id=f"seq-{lost[0]}-{lost[-1]}", capture_id=env.source.capture_id),
+                run=env.run,
+                session=env.session,
+                time=env.time,
+                subject=env.subject,
+                payload={"missing_events": len(lost), "lost_seq": lost[:50], "lap": lap if lap is not None else 0},
+                quality=Quality(interpretation=Interpretation.DERIVED),
+            )
+            await agent_ia.on_event(NORMALISED_TOPICS["race_events"], routing_key(env.run.session_instance_id, dn), gap)
 
-        async def kafka_consumer_loop() -> None:
-            try:
-                consumer = await broker.create_consumer(
-                    topics=list(NORMALISED_TOPICS.values()),
-                    group_id="pulse-backend-normalised-consumer-v2",
-                    auto_offset_reset="latest",
-                    enable_auto_commit=False,
-                )
-                consumer_ready.set()
-                logger.info("Kafka consumer loop assigned & ready for normalized topics: %s", list(NORMALISED_TOPICS.values()))
-                while True:
-                    batches = await consumer.getmany(timeout_ms=100, max_records=250)
-                    if not batches:
-                        continue
-                    rc = get_replay_controller()
-                    pending_offsets: dict[TopicPartition, int] = {}
-                    for _tp, records in batches.items():
-                        for msg in records:
-                            tp = TopicPartition(msg.topic, msg.partition)
-                            try:
-                                val = msg.value
-                                if val is None:
-                                    # Tombstone from upsert-kafka compaction: advance offset cleanly
-                                    pending_offsets[tp] = msg.offset + 1
-                                    continue
-                                if isinstance(val, (str, bytes)):
-                                    import json
-                                    val = json.loads(val)
-                                if isinstance(val, dict):
-                                    rblk = val.get("run")
-                                    if isinstance(rblk, dict):
-                                        rid = str(rblk.get("run_id") or "")
-                                        sid = str(rblk.get("session_instance_id") or "")
-                                        if (
-                                            store.is_run_retired(rid)
-                                            or rid.startswith(("bench-", "diag-"))
-                                            or sid.startswith(("e2e-session-", "sess-ph-"))
-                                            or (rc.session_id and sid and sid != rc.session_id)
-                                        ):
-                                            pending_offsets[tp] = msg.offset + 1
-                                            continue
-                                env = EventEnvelope.model_validate(val)
-                                key_str = msg.key.decode("utf-8") if isinstance(msg.key, bytes) else str(msg.key or "")
-                                if verdict_sink.has_verdict(msg.topic, msg.partition, msg.offset):
-                                    pending_offsets[tp] = msg.offset + 1
-                                    continue
-                                if (
-                                    store.is_run_retired(env.run.run_id)
-                                    or (rc.session_id and env.run.session_instance_id != rc.session_id)
-                                ):
-                                    pending_offsets[tp] = msg.offset + 1
-                                    continue
-                                if rc.status == ReplayStatus.PAUSED and env.run.run_id == rc.run_id:
-                                    paused_replay_buffer.append((msg.topic, msg.partition, msg.offset, key_str, env))
-                                    continue
-                                while paused_replay_buffer:
-                                    b_topic, b_part, b_off, b_key, b_env = paused_replay_buffer.popleft()
-                                    if not store.is_run_retired(b_env.run.run_id) and not verdict_sink.has_verdict(b_topic, b_part, b_off):
-                                        await _route_normalized(b_topic, b_key, b_env)
-                                        verdict_sink.insert_verdict(b_topic, b_part, b_off, b_key, b_env.event_id)
-                                    pending_offsets[TopicPartition(b_topic, b_part)] = max(
-                                        pending_offsets.get(TopicPartition(b_topic, b_part), 0), b_off + 1
-                                    )
-                                await _route_normalized(msg.topic, key_str, env)
-                                verdict_sink.insert_verdict(msg.topic, msg.partition, msg.offset, key_str, env.event_id)
-                                pending_offsets[tp] = msg.offset + 1
-                            except Exception as err:
-                                logger.error("Poison/unhandled Kafka normalized message from %s[%s]@%s: %s", msg.topic, msg.partition, msg.offset, err)
-                                raw_bytes = msg.value if isinstance(msg.value, (bytes, bytearray)) else str(msg.value or "").encode("utf-8")
-                                broker.publish_dlq(msg.topic, msg.partition, msg.offset, msg.key, bytes(raw_bytes), err)
-                                pending_offsets[tp] = msg.offset + 1
-                    if pending_offsets:
-                        await consumer.commit(pending_offsets)
-            except asyncio.CancelledError:
-                pass
-            except Exception as e:
-                consumer_ready.set()
-                logger.error("Kafka consumer loop exited with error: %s", e)
+        kafka_consumer = NormalisedStreamConsumer(
+            broker,
+            list(NORMALISED_TOPICS.values()),
+            dispatch_normalized,
+            group_id="pulse-backend-normalised-v3",
+            current_session=lambda: replay_controller.session_id,
+            is_run_retired=store.is_run_retired,
+            is_paused=lambda: replay_controller.status == ReplayStatus.PAUSED,
+            on_gap=_on_gap,
+            on_new_run=_on_new_run,
+            local_only=bus.local_only,
+        )
+        store.kafka_consumer = kafka_consumer
 
-        kafka_consumer_task = asyncio.create_task(kafka_consumer_loop())
+        def _producer_gauges():
+            prod = broker.producer
+            if prod is None:
+                return
+            yield "pulse_producer_in_flight", {}, float(prod.in_flight)
+            for outcome in ("enqueued", "delivered", "failed"):
+                yield "pulse_producer_records_total", {"outcome": outcome}, float(getattr(prod.stats, outcome))
+            for q, v in zip(("0.5", "0.95"), _quantiles(list(prod.stats.latency_ms))):
+                yield "pulse_producer_ack_latency_ms", {"quantile": q}, v
+
+        metrics.add_gauge_source(_producer_gauges)
+        kafka_consumer_task = asyncio.create_task(kafka_consumer.run())
         try:
-            await asyncio.wait_for(consumer_ready.wait(), timeout=8.0)
+            await asyncio.wait_for(kafka_consumer.ready.wait(), timeout=120.0)  # startup rebuild may take a while
         except asyncio.TimeoutError:
-            logger.warning("Timed out waiting for Kafka normalized consumer partition assignment")
+            logger.warning("Kafka consumer still rebuilding after 120 s; continuing startup")
+
+    def _sia_gauges():
+        counts: dict[str, int] = {}
+        for v in agent_ia.get_all_verdicts():
+            st = str(v.get("integrity_state") or "UNKNOWN")
+            counts[st] = counts.get(st, 0) + 1
+        for st, n in counts.items():
+            yield "pulse_sia_decisions", {"state": st}, float(n)
+
+    metrics.add_gauge_source(_sia_gauges)
 
     # 8. Initialize backend ReplayController and live SignalR ingestion service
     from pulse.stream.live_service import get_live_timing_service
@@ -361,8 +377,11 @@ async def lifespan(app: FastAPI):
 
     live_svc.set_emitter(emit_live_envelope)
     replay_controller.set_event_processor(process_replay_event)
-    replay_controller.set_reset_hook(normalizer.reset)
-    store.switch_session(replay_controller.session_id, preserve_wal=bool(wal_path))
+    def _reset_all() -> None:
+        normalizer.reset()
+        agents_v2.reset()
+
+    replay_controller.set_reset_hook(_reset_all)
     logger.info("Backend ReplayController initialized in READY state (session: %s).", replay_controller.session_id)
 
     yield
@@ -379,13 +398,14 @@ async def lifespan(app: FastAPI):
             await kafka_consumer_task
         except asyncio.CancelledError:
             pass
+        except Exception as e:  # the task died earlier; its error is already logged and on /api/health
+            logger.warning("Kafka consumer task had failed: %s", e)
     if replay_controller.status == ReplayStatus.RUNNING:
         replay_controller.pause()
     if runner.status == RunStatus.RUNNING:
         runner.pause()
+    agents_v2.reset()
     agent_ia.close()
-    if verdict_sink is not None:
-        verdict_sink.close()
     await broker.stop()
     logger.info("Shutdown complete.")
 

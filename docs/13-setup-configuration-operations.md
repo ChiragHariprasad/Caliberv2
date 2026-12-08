@@ -28,7 +28,7 @@ Settings are read by `pydantic-settings` with prefix `PULSE_` from the environme
 | `PULSE_PORT` (`PORT`) | `8000` | HTTP port |
 | `PULSE_LOG_LEVEL` | `INFO` | Declared; `main.py` configures logging at INFO directly |
 | `PULSE_TRANSPORT_MODE` (`TRANSPORT_MODE`) | `KAFKA` | `KAFKA`, `MEMORY` or `SIMULATOR` |
-| `CALIBRE_KAFKA_BOOTSTRAP` (`PULSE_KAFKA_BOOTSTRAP_SERVERS`, `KAFKA_BOOTSTRAP_SERVERS`) | `localhost:19092,localhost:19093,localhost:19094` | Broker list |
+| `CALIBRE_KAFKA_BOOTSTRAP` (`PULSE_KAFKA_BOOTSTRAP_SERVERS`, `KAFKA_BOOTSTRAP_SERVERS`) | `localhost:9092` | Demo broker. Full mode uses ports 19092–19094 |
 | `PULSE_KAFKA_GROUP_ID` | `pulse-api-v1` | Declared; the consumer loop uses the hard-coded group `pulse-backend-normalised-consumer-v2` |
 | `PULSE_KAFKA_REQUIRED`, `PULSE_KAFKA_AUTO_CREATE_TOPICS` | `true`, `false` | Declared; not read by runtime code [Code: grep] |
 | `CALIBRE_DRIVER_PARTITIONS` (`DRIVER_PARTITIONS`) | `11` | Partitions for driver-scoped topics |
@@ -42,15 +42,29 @@ Settings are read by `pydantic-settings` with prefix `PULSE_` from the environme
 | `PULSE_REQUIRE_CONTROL_AUTH` (`PULSE_REQUIRE_AUTH`) | `false` | Force authentication |
 | `PULSE_MAX_SSE_LISTENERS` | `64` (1–500) | SSE capacity |
 | `PULSE_DEFAULT_REPLAY_SPEED` | `1.0` | Declared |
-| `PULSE_GROQ_ENABLED`, `PULSE_GROQ_API_KEY` (`GROQ_API_KEY`), `PULSE_GROQ_MODEL` | `true`, empty, `openai/gpt-oss-120b` | Unused LLM client |
+| `PULSE_FLINK_ENABLED` | `true` | Disable Flink discovery for the Python-only demo normalizer |
+| `GROQ_API_KEY`, `GROQ_API_KEY_2`, `GROQ_API_KEY_3` | empty | Optional independent Groq accounts |
+| `PULSE_LLM_MODE` | `live` | `off` for deterministic operation, `replay` for recordings only, `live` for recorded or provider results |
 
-Two example files exist: the root `.env.example` (current) and `main/backend/.env.example`, which is **stale** (bootstrap `localhost:9092`, a different Groq model name) [Code]. Secret values are never shown in this documentation.
+### Groq accounts and health
+
+[Backend startup](../main/backend/pulse/main.py) creates the [LLM client](../main/backend/pulse/llm/client.py) once. The [router](../main/backend/pulse/llm/router.py) manages each account's [budget and breaker](../main/backend/pulse/llm/budget.py). See the [root example](../.env.example) or [backend example](../main/backend/.env.example). Set any subset of the three keys in the nearest local `.env` or inject them as backend environment variables. A nonempty file value takes precedence for that account. Whitespace around keys is trimmed, duplicates count once, and invalid header values are ignored. Restart after changing credentials. Never put secrets in an image, the frontend or the Kafka Compose services. The test suite defaults to replay and mocks HTTP.
+
+Live requests rotate through available accounts with a 30-second total deadline, including waits and retries. A timeout retry can incur a duplicate charge. The API health response reports per-account counters and availability without key material. Authentication failures disable the affected account until restart. Provider reset headers control rate-limit recovery.
 
 Hard-coded paths worth knowing: the offset-deduplication database is always `data/pulse_verdicts.sqlite` relative to the working directory; pipeline report endpoints read `reports/...` relative to the working directory; captures are found relative to the repository root regardless of working directory [Code: `main.py`, `api/router.py`, `replay/controller.py`].
 
 ---
 
 ## 3. Running the system
+
+The [stack launcher](../main/scripts/run_stack.py) selects services from the [Kafka and Flink Compose file](../docker-compose.kafka.yml). From the repository root run `python main/scripts/run_stack.py demo` for Kafka with the Python normalizer, or `python main/scripts/run_stack.py full` for the three-broker resilience profile with Flink. Full mode verifies the connector JAR before Compose starts. Both launch the API in the foreground and leave services running. The launcher defaults to LLM off. To enable accounts, export `PULSE_LLM_MODE=live` before launch.
+
+Integration tests delete local Kafka topics and stop brokers. Use a disposable Compose project with fresh volumes. Set `CALIBRE_CONTAINER_PREFIX=check-` in the shell used for both Compose and pytest, run `docker compose -p calibre-check -f docker-compose.kafka.yml --profile resilience up -d --wait kafka kafka-1 kafka-2 kafka-3 flink-jobmanager flink-taskmanager` after verifying the JAR, and ensure the published host ports are free. The prefix changes Docker names only. The project name isolates volumes.
+
+Build the [API image](../main/backend/Dockerfile) from the root with `docker build -f main/backend/Dockerfile -t calibre-backend .`. Supply the production API key, explicit CORS origins, routable broker addresses and optional Groq variables at runtime using a protected `--env-file` or deployment secret injection. Mount captures at `/app/captures` and persistent recordings at `/app/data/llm_records`. Compose defines infrastructure only.
+
+In the tactical feed, enter the control API key when required. The value entered there stays in browser memory and is sent only with control requests. Open **Why this?** and then **Why?** to inspect the findings, SIA verdicts and call records. The [evidence drawer](../main/frontend/src/components/EvidenceDrawer.tsx) requests [runs linked to this assessment](../main/backend/pulse/api/router.py). A run can cover multiple drivers. Review every pending driver before submitting. The server records the operator response. A lost response warrants checking the run status before retrying.
 
 ### 3.1 Quick start without Docker (`MEMORY` mode)
 

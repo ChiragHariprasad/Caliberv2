@@ -1,0 +1,169 @@
+{
+  "$defs": {
+    "FindingStatus": {
+      "enum": [
+        "OBSERVED",
+        "PROVISIONAL",
+        "CONFIRMED",
+        "REJECTED",
+        "SUPERSEDED",
+        "UNRESOLVED",
+        "WITHDRAWN"
+      ],
+      "title": "FindingStatus",
+      "type": "string"
+    },
+    "Interpretation": {
+      "enum": [
+        "OBSERVED",
+        "DERIVED",
+        "INFERRED",
+        "PREDICTED",
+        "SIMULATED"
+      ],
+      "title": "Interpretation",
+      "type": "string"
+    },
+    "Subject": {
+      "properties": {
+        "driver_number": {
+          "anyOf": [
+            {
+              "maximum": 99,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Driver Number"
+        },
+        "segment_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Segment Id"
+        }
+      },
+      "title": "Subject",
+      "type": "object"
+    }
+  },
+  "$id": "https://calibre.local/schemas/finding.v1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "agent_id": {
+      "title": "Agent Id",
+      "type": "string"
+    },
+    "as_of_event_time": {
+      "format": "date-time",
+      "title": "As Of Event Time",
+      "type": "string"
+    },
+    "assessment_status": {
+      "$ref": "#/$defs/FindingStatus",
+      "default": "PROVISIONAL"
+    },
+    "evidence_refs": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Evidence Refs",
+      "type": "array"
+    },
+    "finding_id": {
+      "title": "Finding Id",
+      "type": "string"
+    },
+    "finding_type": {
+      "title": "Finding Type",
+      "type": "string"
+    },
+    "finding_version": {
+      "default": 1,
+      "minimum": 1,
+      "title": "Finding Version",
+      "type": "integer"
+    },
+    "interpretation": {
+      "$ref": "#/$defs/Interpretation"
+    },
+    "model_version": {
+      "default": "0.1.0",
+      "title": "Model Version",
+      "type": "string"
+    },
+    "reason_codes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Reason Codes",
+      "type": "array"
+    },
+    "result": {
+      "additionalProperties": true,
+      "title": "Result",
+      "type": "object"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "session_id": {
+      "title": "Session Id",
+      "type": "string"
+    },
+    "subject": {
+      "$ref": "#/$defs/Subject"
+    },
+    "supersedes_finding_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Supersedes Finding Id"
+    },
+    "trigger_event_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Trigger Event Id"
+    },
+    "uncertainty": {
+      "additionalProperties": true,
+      "title": "Uncertainty",
+      "type": "object"
+    }
+  },
+  "required": [
+    "finding_id",
+    "agent_id",
+    "finding_type",
+    "session_id",
+    "run_id",
+    "as_of_event_time",
+    "interpretation"
+  ],
+  "title": "Finding",
+  "type": "object"
+}

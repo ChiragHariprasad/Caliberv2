@@ -98,9 +98,9 @@ def make_test_envelope(
 
 
 def test_contracts_loading_and_validation():
-    """All 5 Decision Evidence Contracts must parse and pass SIA Core v3 validation."""
+    """All 6 Decision Evidence Contracts must parse and pass SIA Core v3 validation (6th: stream_completeness, D7)."""
     contracts = get_default_contracts()
-    assert len(contracts) == 5
+    assert len(contracts) == 6
 
     expected_ids = {
         "lap_time",
@@ -108,6 +108,7 @@ def test_contracts_loading_and_validation():
         "sector_time",
         "driver_position",
         "weather_observation",
+        "stream_completeness",
     }
     c_map = {c["contract_id"]: c for c in contracts}
     assert set(c_map.keys()) == expected_ids
@@ -192,11 +193,11 @@ def test_integrity_agent_initialization():
     agent = IntegrityAgent()
     assert agent.agent_id == "agent-06-integrity"
     assert agent.name == "SIA Integrity Engine"
-    assert len(agent.get_contracts()) == 5
+    assert len(agent.get_contracts()) == 6
 
     summary = agent.get_summary()
     assert summary["overall_state"] == "HEALTHY"
-    assert summary["contract_count"] == 5
+    assert summary["contract_count"] == 6
     assert summary["decision_count"] == 0
     assert summary["chain_verified"] is True
 
@@ -257,7 +258,7 @@ def test_api_integrity_summary():
     data = res.json()
     assert "overall_state" in data
     assert "contract_count" in data
-    assert data["contract_count"] == 5
+    assert data["contract_count"] == 6
     assert "chain_verified" in data
     assert "state_distribution" in data
 
@@ -267,10 +268,11 @@ def test_api_integrity_contracts():
     res = client.get("/api/integrity/contracts")
     assert res.status_code == 200
     contracts = res.json()
-    assert len(contracts) == 5
+    assert len(contracts) == 6
     ids = [c["contract_id"] for c in contracts]
     assert "lap_time" in ids
     assert "pit_speed" in ids
+    assert "stream_completeness" in ids
 
 
 def test_api_integrity_ledger():

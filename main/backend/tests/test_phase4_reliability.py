@@ -304,7 +304,9 @@ async def test_06_kafka_consumer_restart_recovery():
 
 
 def test_07_flink_checkpoint_recovery():
-    """Verifies that Flink streaming cluster has completed >= 1 checkpoint and healthy v3 job."""
+    """Verifies that the Flink normalizer job is RUNNING, has checkpointed, and has the Phase 3 shape:
+    one raw source, the event-time race-state stage (OverAggregate), dedup, and all canonical sinks.
+    (The old v3 graph had one source per raw topic, >= 18 vertices; Phase 3 merged the raw topics.)"""
     flink_mgr = get_flink_manager()
     if not flink_mgr.client.is_cluster_online():
         pytest.skip("Flink cluster is offline on http://localhost:8081 (Docker offline)")
@@ -316,7 +318,10 @@ def test_07_flink_checkpoint_recovery():
     assert metrics.checkpoints_completed >= 1, f"Expected >= 1 completed Flink checkpoint, got {metrics.checkpoints_completed}"
     details = flink_mgr.client.get_job_status(jid) or {}
     vertices = details.get("vertices", [])
-    assert len(vertices) >= 18, f"Expected v3 Flink graph (>= 18 vertices for 9 raw topics), got {len(vertices)}"
+    names = " ".join(v.get("name", "") for v in vertices)
+    assert "Source: raw_events" in names and "OverAggregate" in names and "Deduplicate" in names, names
+    for sink in ("norm_race_events", "norm_driver_laps", "norm_driver_state", "norm_track_segments", "norm_tyre_stints"):
+        assert sink in names, f"missing sink {sink}"
     assert all(v.get("status") == "RUNNING" for v in vertices)
 
 

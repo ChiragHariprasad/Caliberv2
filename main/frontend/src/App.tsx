@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import {
   connectEventStream,
+  demoSnapshot,
+  setControlKey,
   fetchAllVerdicts,
   fetchCircuit,
   fetchContracts,
@@ -36,7 +38,7 @@ import { SiaLogicLabView } from './components/logic_lab/SiaLogicLabView';
 import { AgentsPipelineView } from './components/agents/AgentsPipelineView';
 import { ReplayAuditView } from './components/replay/ReplayAuditView';
 import { LiveTimingView } from './components/live/LiveTimingView';
-import { fallbackSnapshot } from './data';
+import { applyAssessment } from './snapshot';
 import type {
   Assessment,
   CircuitGeometry,
@@ -51,7 +53,7 @@ import type {
 } from './types/calibre';
 
 export default function App() {
-  const [snapshot, setSnapshot] = useState<PulseSnapshot>(fallbackSnapshot);
+  const [snapshot, setSnapshot] = useState<PulseSnapshot>(demoSnapshot);
   const [connected, setConnected] = useState<boolean>(false);
   const [activeView, setActiveView] = useState<PulseView>('TRACKSIDE');
   const [circuitId, setCircuitId] = useState<string>('monaco');
@@ -239,61 +241,7 @@ export default function App() {
         }
       },
       onImpactAssessmentUpdate: (assessment) => {
-        setSnapshot((prev) => {
-          const dn = assessment.subject?.driver_number;
-          const existing = prev.assessments.filter((a) => a.id !== assessment.assessment_id);
-          const summaryLower = String(assessment.impact?.summary || '').toLowerCase();
-          const hasConflicts = Array.isArray(assessment.uncertainty?.conflicts) && assessment.uncertainty.conflicts.length > 0;
-          const rng = assessment.impact?.forecast?.position_delta_range;
-          const rngLo = Array.isArray(rng) && rng.length >= 2 ? Number(rng[0]) : 0;
-          const rngHi = Array.isArray(rng) && rng.length >= 2 ? Number(rng[1]) : 0;
-          const computedImpact: 'positive' | 'negative' | 'neutral' =
-            summaryLower.includes('congestion') ||
-            summaryLower.includes('loss') ||
-            summaryLower.includes('risk') ||
-            summaryLower.includes('penalt') ||
-            rngLo < 0 ||
-            hasConflicts
-              ? 'negative'
-              : rngHi > 0 ||
-                  summaryLower.includes('gain') ||
-                  summaryLower.includes('opportunity') ||
-                  summaryLower.includes('clear')
-                ? 'positive'
-                : 'neutral';
-          const formatted = {
-            id: assessment.assessment_id,
-            version: assessment.assessment_version,
-            driverNumber: dn || 0,
-            title: assessment.impact?.summary || 'Tactical Assessment',
-            narrative: assessment.impact?.inferred_effects?.[0] || assessment.impact?.summary || '',
-            driverRadio: null,
-            impact: computedImpact,
-            status: assessment.status || 'PROVISIONAL',
-            confidence: assessment.uncertainty?.confidence_score,
-            calibrationStatus: assessment.uncertainty?.calibration_status || 'UNCALIBRATED',
-            forecast: (() => {
-              const rng = assessment.impact?.forecast?.position_delta_range;
-              if (!Array.isArray(rng) || rng.length < 2) return 'Awaiting gap convergence';
-              const lo = Number(rng[0]);
-              const hi = Number(rng[1]);
-              if (lo === 0 && hi === 0) return 'Hold track position (0 net delta)';
-              const fmtSigned = (n: number) => `${n >= 0 ? '+' : ''}${n}`;
-              return lo === hi
-                ? `Projected net delta: ${fmtSigned(lo)} pos`
-                : `Projected net delta: ${fmtSigned(lo)} to ${fmtSigned(hi)} pos`;
-            })(),
-            alternative: assessment.impact?.alternatives?.[0] || 'Stay out and risk track position',
-            evidence: assessment.evidence_refs || [],
-            supersedesId: assessment.supersedes_assessment_id,
-            changedAt: 'just now',
-          };
-          return {
-            ...prev,
-            assessments: [formatted, ...existing],
-            lastUpdated: 'live',
-          };
-        });
+        setSnapshot((prev) => applyAssessment(prev, assessment));
       },
       onConnectionChange: (state) => {
         setConnectionStatus(state);
@@ -312,12 +260,11 @@ export default function App() {
           loadSnapshot(),
         ]);
         if (rStatus) setReplayStatusData(rStatus);
-        if (snapRes && snapRes.connected && snapRes.snapshot.drivers?.length > 0) {
-          setSnapshot((prev) => ({
-            ...prev,
-            ...snapRes.snapshot,
-            lastUpdated: 'live',
-          }));
+        if (snapRes.connected) {
+          setSnapshot(snapRes.snapshot);
+          setConnected(true);
+          if (snapRes.snapshot.sessionId) setSessionId(snapRes.snapshot.sessionId);
+          if (snapRes.snapshot.circuitId) setCircuitId(snapRes.snapshot.circuitId);
         }
       } catch {
         // ignore network error
@@ -438,6 +385,9 @@ export default function App() {
         }
       />
 
+      {snapshot.dataMode === 'DEMO' && (
+        <div className="data-mode-banner offline" role="status">Backend offline · Demo data</div>
+      )}
       <main className="dashboard-content">
         {/* Backend Replay and Speed Controls Bar */}
         <ReplayControls
@@ -526,7 +476,13 @@ export default function App() {
                       <p className="eyebrow">Fused Multi-Agent Intelligence</p>
                       <h2 id="assessments-title">Live Tactical Consequence Feed</h2>
                     </div>
-                    <span className="subtle-chip">Agent 5 Fusion</span>
+                    {snapshot.dataMode !== 'DEMO' && (
+                      <label className="control-key">
+                        Control API key
+                        <input type="password" autoComplete="off" placeholder="If required"
+                          onChange={event => setControlKey(event.target.value)} />
+                      </label>
+                    )}
                   </div>
 
                   <div className="impact-cards-stack">
@@ -651,6 +607,7 @@ export default function App() {
 
       {/* Legacy Slide-over Evidence Drawer ("Why this?") */}
       <EvidenceDrawer
+        key={activeEvidenceAssessment?.id}
         assessment={activeEvidenceAssessment}
         driver={snapshot.drivers.find((d) => d.number === activeEvidenceAssessment?.driverNumber)}
         onClose={() => setActiveEvidenceAssessment(null)}

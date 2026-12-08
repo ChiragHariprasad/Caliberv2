@@ -22,6 +22,8 @@ class Interpretation(StrEnum):
     DERIVED = "DERIVED"
     INFERRED = "INFERRED"
     PREDICTED = "PREDICTED"
+    # Produced by the CALIBRE channel simulator; never an observation of the real world.
+    SIMULATED = "SIMULATED"
 
 
 class Completeness(StrEnum):
@@ -126,6 +128,10 @@ class EventEnvelope(PulseModel):
     subject: Subject = Field(default_factory=Subject)
     payload: dict[str, Any] = Field(default_factory=dict)
     quality: Quality
+    # Set by the Kafka producer: per-(run, session, driver) sequence number for gap detection (D7).
+    stream_seq: int | None = Field(default=None, ge=1)
+    # Set by the normalizer (Flink or Python): race-wide state valid at this event's time (K5).
+    race_state: str | None = None
 
 
 class Finding(PulseModel):
@@ -165,6 +171,9 @@ class Impact(PulseModel):
 
 
 class Assessment(PulseModel):
+    """Immutable: a change is a new revision (version + 1) that supersedes the previous one."""
+    model_config = ConfigDict(frozen=True)
+
     assessment_id: str
     assessment_version: int = Field(default=1, ge=1)
     session_id: str
@@ -218,3 +227,13 @@ class PipelineHealth(PulseModel):
     duplicate_events: int = 0
     last_event_time_utc: datetime | None = None
     active_agents: list[str] = Field(default_factory=list)
+
+
+_FINAL_STATUSES = {FindingStatus.REJECTED, FindingStatus.WITHDRAWN, FindingStatus.SUPERSEDED}
+
+
+def mark_superseded(history: Any, assessment_id: str) -> None:
+    """Replace the superseded revision in a list/deque with a SUPERSEDED copy (assessments are frozen)."""
+    for i, prev in enumerate(history):
+        if prev.assessment_id == assessment_id and prev.status not in _FINAL_STATUSES:
+            history[i] = prev.model_copy(update={"status": FindingStatus.SUPERSEDED})

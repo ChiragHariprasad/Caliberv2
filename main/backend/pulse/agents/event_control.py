@@ -137,13 +137,13 @@ class EventControlAgent(BaseAgent):
                         if d not in affected_drivers:
                             affected_drivers.append(d)
 
-                for idx, dn in enumerate(affected_drivers):
-                    driver_cfgs = event.payload.get("driver_exposures", {})
-                    dn_cfg = driver_cfgs.get(str(dn), {})
-                    default_exposure = "CRITICAL_OPPORTUNITY" if (event.subject.driver_number == dn or idx == 0) else "HIGH_TRAFFIC_RISK"
-                    default_pit = "OPEN" if (event.subject.driver_number == dn or idx == 0) else "EVALUATE"
-                    exposure_level = dn_cfg.get("exposure_level", default_exposure)
-                    pit_status = dn_cfg.get("pit_window_status", default_pit)
+                # These drivers are only those race control named. Their exposure is not assessed
+                # here (the old code ranked the first-listed car CRITICAL_OPPORTUNITY); the tyre
+                # strategy agent computes exposure for every running driver (CH-08).
+                for dn in affected_drivers:
+                    dn_cfg = event.payload.get("driver_exposures", {}).get(str(dn), {})
+                    exposure_level = dn_cfg.get("exposure_level", "LISTED_BY_RACE_CONTROL")
+                    pit_status = dn_cfg.get("pit_window_status", "UNASSESSED")
                     finding_exp = Finding(
                         finding_id=f"finding-exp-{event.event_id}-{dn}",
                         agent_id=self.agent_id,
@@ -281,7 +281,7 @@ class EventControlAgent(BaseAgent):
                     result={
                         "driver_number": dn,
                         "status": "RETIRED",
-                        "reason": event.payload.get("detail", event.payload.get("reason", "Mechanical failure")),
+                        "reason": event.payload.get("detail") or event.payload.get("reason") or "UNKNOWN",
                         "source_provenance": provenance,
                     },
                     evidence_refs=[event.event_id],

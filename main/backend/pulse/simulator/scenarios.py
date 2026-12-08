@@ -37,7 +37,7 @@ def create_envelope(
         event_type=event_type,
         schema_version=1,
         source=SourceRef(
-            provider="PULSE_SIMULATOR",
+            provider="CALIBRE_SIM",
             adapter="deterministic_vsc_v1",
             source_record_id=f"src-{event_id}",
             capture_id="pulse-sim-monaco-v1",
@@ -62,7 +62,7 @@ def create_envelope(
         subject=Subject(driver_number=driver_number, segment_id=segment_id),
         payload=payload or {},
         quality=Quality(
-            interpretation=Interpretation.OBSERVED,
+            interpretation=Interpretation.SIMULATED,
             completeness=Completeness.COMPLETE,
             unit_validation=UnitValidation.PASSED,
         ),

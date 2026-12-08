@@ -241,7 +241,7 @@ export function DriverTelemetryModal({ driverNumber, onClose }: DriverTelemetryM
             {/* Channel Quality & Lineage Footer */}
             <div className="telemetry-provenance-footer">
               <span className="prov-title">Telemetry Lineage:</span>
-              <span>All telemetry channels are acquired via calibrated timing loops and ECU packets. Missing channels are reported as UNAVAILABLE and are strictly never synthetic.</span>
+              <span>In replays of real races, lap timing, positions, gaps, pits and race control are OBSERVED (OpenF1 / FastF1 / Jolpica); car channels (speed, throttle, brake, gear, rpm, tyre temperature) are SIMULATED by the CALIBRE channel simulator. Missing channels are reported as UNAVAILABLE.</span>
             </div>
           </div>
         )}

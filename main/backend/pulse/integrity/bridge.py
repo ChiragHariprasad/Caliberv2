@@ -43,6 +43,9 @@ DEFAULT_ORIGINS: dict[str, list[str]] = {
     "FASTF1_RESEARCH": ["F1_TIMING_ARCHIVE", "F1_FOM_TIMING"],
     "JOLPICA_OPEN": ["ERGAST_JOLPICA_ARCHIVE"],
     "SYNTHETIC_SIM": ["PULSE_SYNTHETIC_GENERATOR"],
+    # Phase 1 (CH-01): free public sources and the channel simulator, each with its true upstream.
+    "OPENF1": ["F1_FOM_TIMING"],
+    "CALIBRE_SIM": ["CALIBRE_CHANNEL_SIMULATOR"],
     "LAB_ARCHIVE": ["PULSE_LAB_COMPOSED_STREAM"],
     "PULSE_PIPELINE": [],
 }
@@ -59,7 +62,8 @@ def build_origin_registry(origins: dict[str, list[str]] | None = None) -> Origin
 
 _EVENT_ROLE_MAP: dict[str, list[str]] = {
     # Lap timing
-    "LAP_COMPLETED": ["lap_record"],
+    # End-of-lap position is judged per driver-lap (CH-30/S-3); the 1 Hz position stream is not.
+    "LAP_COMPLETED": ["lap_record", "position_report"],
     "DRIVER_LAP_DATA": ["lap_record"],
     # Sector timing
     "SECTOR_COMPLETED": ["sector_record"],
@@ -70,12 +74,12 @@ _EVENT_ROLE_MAP: dict[str, list[str]] = {
     # Telemetry → vehicle speed
     "CAR_TELEMETRY": ["vehicle_speed"],
     "CAR_TELEMETRY_SAMPLE": ["vehicle_speed"],
-    "DRIVER_TELEMETRY": ["vehicle_speed", "position_report"],
-    # Position
-    "POSITION_UPDATE": ["position_report"],
-    "INTERVAL_UPDATE": ["position_report"],
+    # Simulated channels carry speed only; position evidence comes from observed timing.
+    "DRIVER_TELEMETRY": ["vehicle_speed"],
     # Weather
     "WEATHER_OBSERVATION": ["weather_reading"],
+    # Sequence gaps found by the Kafka consumer (D7)
+    "MISSING_DATA": ["missing_events"],
 }
 
 # Payload key → value extraction for each role
@@ -87,6 +91,7 @@ _VALUE_KEYS: dict[str, list[str]] = {
     "position_report": ["position", "driver_position", "value"],
     "weather_reading": ["air_temp_c", "air_temp", "air_temperature", "track_temp_c", "track_temp", "temperature", "value"],
     "configured_distance": ["distance_cm", "loop_distance_cm", "value"],
+    "missing_events": ["missing_events"],
 }
 
 # Role → unit mapping
@@ -98,6 +103,7 @@ _ROLE_UNITS: dict[str, str] = {
     "position_report": "enum",
     "weather_reading": "celsius",
     "configured_distance": "cm",
+    "missing_events": "count",
 }
 
 # Role → which contract(s) it belongs to
@@ -109,6 +115,7 @@ _ROLE_TO_CONTRACT: dict[str, str] = {
     "position_report": "driver_position",
     "weather_reading": "weather_observation",
     "configured_distance": "pit_speed",
+    "missing_events": "stream_completeness",
 }
 
 
@@ -131,7 +138,8 @@ def _interpretation_to_grade(interp: str | Interpretation) -> IntegrityState:
     s = str(interp).upper()
     if s in ("OBSERVED", "DERIVED"):
         return IntegrityState.HEALTHY
-    if s in ("INFERRED", "PREDICTED"):
+    # Simulated values are usable for the demo but are never healthy observations.
+    if s in ("INFERRED", "PREDICTED", "SIMULATED"):
         return IntegrityState.SUSPECT
     return IntegrityState.UNKNOWN
 
@@ -256,7 +264,8 @@ def _provider_to_origin(provider: str) -> str:
         "JOLPICA_OPEN": "JOLPICA_OPEN",
         "FASTF1": "FASTF1_RESEARCH",
         "FASTF1_RESEARCH": "FASTF1_RESEARCH",
-        "OPENF1": "TRACINGINSIGHTS",
+        "OPENF1": "OPENF1",
+        "CALIBRE_SIM": "CALIBRE_SIM",
         "F1_TIMING": "PITWALL",
         "FOM": "PITWALL",
         "LIVE_TIMING": "PITWALL",

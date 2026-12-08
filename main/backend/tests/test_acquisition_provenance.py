@@ -40,9 +40,16 @@ def test_historical_acquisition_declares_lab_regime() -> None:
     )
 
 
-def test_silverstone_capture_manifest_declares_lab_regime() -> None:
+def test_silverstone_capture_manifest_declares_honest_regime() -> None:
+    # Phase 1 (CH-01): the capture is now a simulation-enriched replay of the real race, so the
+    # manifest must say exactly that: real public timing, simulated channels with a recorded seed.
     manifest_path = ROOT / "captures" / "f1-2023-silverstone-race" / "capture_manifest.json"
     assert manifest_path.exists()
     data = json.loads(manifest_path.read_text(encoding="utf-8"))
-    assert data.get("data_regime") == "LAB", "f1-2023-silverstone-race capture_manifest.json must declare data_regime=LAB"
+    assert data.get("data_regime") == "PUBLIC"
+    assert data.get("dataset_classification") == "SIMULATION_ENRICHED_REPLAY"
+    assert data["simulation"]["simulation_model"] and isinstance(data["simulation"]["seed"], int)
+    assert set(data["provider_counts"]) <= {"OPENF1", "JOLPICA", "CALIBRE_SIM"}
+    assert data["interpretation_counts"].get("SIMULATED", 0) > 0
+    assert data["season"] == 2023 and data["total_laps"] == 52
 

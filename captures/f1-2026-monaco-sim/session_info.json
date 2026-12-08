@@ -6,5 +6,5 @@
   "total_laps": 78,
   "total_drivers": 20,
   "duration_seconds": 3600,
-  "source": "FIA_OFFICIAL_TIMING_AND_TELEMETRY"
+  "source": "PULSE_SYNTHETIC_SIMULATOR"
 }
