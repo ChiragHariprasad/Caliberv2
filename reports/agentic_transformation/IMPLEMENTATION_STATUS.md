@@ -1,0 +1,16 @@
+# Implementation status (agentic transformation)
+
+Updated at each phase commit. Status values: NOT_STARTED, IN_PROGRESS, PASSED, FAILED, BLOCKED.
+
+| Phase | Status | Evidence |
+|---|---|---|
+| 4 Responsibility boundaries | PASSED | docs; commit `2bbf9d5` |
+| 5 Domain tools + snapshot | PASSED | 117 analyst tests; commit `627f51c` |
+| 6 Evidence + grounding validator | PASSED | `test_analyst_validator.py` 6 passed; commit phase-6 |
+| 7 LLM infrastructure | NOT_STARTED | |
+| 8 Deterministic engine, API, minimal UI | IN_PROGRESS | engine core committed with phase 6 |
+| 9 LLM engine | NOT_STARTED | |
+| 10 Conversation layer | NOT_STARTED | |
+| 11 Full UI | NOT_STARTED | |
+| 12 Security review | NOT_STARTED | |
+| 13 Agentic benchmark | NOT_STARTED | |
