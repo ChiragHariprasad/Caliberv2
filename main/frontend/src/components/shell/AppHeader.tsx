@@ -6,6 +6,7 @@ import {
   ClockIcon,
   FlagIcon,
   ShieldIcon,
+  SparkleIcon,
   ZapIcon,
 } from '../icons';
 import { RegimePill, type DataRegime } from '../shared/RegimePill';
@@ -140,6 +141,16 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           >
             <ClockIcon size={14} className="nav-icon" />
             <span>Replay & Audit</span>
+          </button>
+
+          <button
+            type="button"
+            className={`nav-tab-btn ${activeView === 'ASK_PULSE' ? 'active' : ''}`}
+            onClick={() => onChangeView('ASK_PULSE')}
+            title="Ask PULSE: evidence-grounded questions about this race"
+          >
+            <SparkleIcon size={14} className="nav-icon" />
+            <span>Ask PULSE</span>
           </button>
         </nav>
       </div>

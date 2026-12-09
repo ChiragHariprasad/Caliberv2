@@ -95,3 +95,21 @@ The independent review ran as a read-only general-purpose subagent with probe sc
 | L3 | Docs overstated (no new math, no leakage, 100% recall / 0 false rejections) | Corrected in place, with a correction section | the reports |
 
 Full suite: **710 passed, 18 skipped**. The analyst and LLM subset: 183 passed, 0 skipped. The earlier skip of `test_untrusted_text_echo_is_rejected` is gone, because the notice category now reaches `untrusted_text`.
+
+## Phase 8 — Deterministic engine, API and minimal UI: PASSED (commit phase-8)
+
+- Code:
+  - `pulse/analyst/{store,service,api}.py`; lifespan creation is flag-gated, and the router and error handler are mounted in `create_app`;
+  - `config.analyst_audit_dir`;
+  - frontend `src/api/analyst.ts`, `components/analyst/AskPulseView.tsx`, an "Ask PULSE" nav tab, styles;
+  - `vite.config.ts` proxy target via `PULSE_API_TARGET` (`loadEnv`; no new dependency).
+- Tests:
+  - `test_analyst_engine.py` 141 passed: the 121-pair lifecycle table, parallel vs sequential, the concurrency bound, step/tool limits, cache strikes, review outcomes, 11 canned intent classes, deadline, cancel, missing data, the replan limit;
+  - `test_analyst_api.py` 2 passed (see API_INTEGRATION.md).
+- Byte-identical check, found while building it:
+  - two flag-off replays already differ in finding ids, because the ids hash the random run id; the fingerprint therefore compares finding type and result;
+  - in-process singletons carry state across lifespans (assessment history and Fusion versions), so the comparison runs each scenario in a fresh subprocess. This is relevant to tests only; production runs one lifespan per process.
+- Playwright smoke (`python main/frontend/e2e/ask_pulse_smoke.py`): 5/5 checks PASS; screenshot `ui/phase8_ask_pulse_smoke.png`.
+  - The first attempt hung: Vite bound to `localhost`, which is `::1` on Windows, and leaked server processes held the pipe. Fixed with `--host 127.0.0.1`, child logs written to files, and cleanup on start failure. The leaked processes were stopped (PIDs listed in the transcript, both started by this run).
+- Frontend `npx tsc -b`: clean. Full backend suite: **853 passed, 18 skipped**.
+- Fixes from the screenshot: "1 green-flag laps" wording; evidence drawer hidden under the app header.

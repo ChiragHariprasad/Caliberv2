@@ -153,7 +153,8 @@ def render(intent: IntentClass, results: dict[str, ToolResult], b: Builder) -> N
     if (r := R("compare_driver_pace")):
         a, c, gap = r.data["a"], r.data["b"], r.data["mean_gap_sec"]
         span = f"lap {r.data['first_lap']}" if r.data["n_laps"] == 1 else f"laps {r.data['first_lap']} to {r.data['last_lap']}"
-        b.say(f"Over the {r.data['n_laps']} green-flag laps both completed ({span}), {b.name(a['driver'])} averaged "
+        laps_word = "lap" if r.data["n_laps"] == 1 else "laps"
+        b.say(f"Over the {r.data['n_laps']} green-flag {laps_word} both completed ({span}), {b.name(a['driver'])} averaged "
               f"{_f(a['mean_lap_time_sec'])} s and {b.name(c['driver'])} averaged {_f(c['mean_lap_time_sec'])} s.", r,
               values={"n_laps": r.data["n_laps"], "first_lap": r.data["first_lap"], "last_lap": r.data["last_lap"],
                       "a.mean_lap_time_sec": a["mean_lap_time_sec"], "b.mean_lap_time_sec": c["mean_lap_time_sec"]})

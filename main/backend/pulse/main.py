@@ -378,7 +378,20 @@ async def lifespan(app: FastAPI):
     store.switch_session(replay_controller.session_id, preserve_wal=bool(wal_path))
     logger.info("Backend ReplayController initialized in READY state (session: %s).", replay_controller.session_id)
 
+    analyst = None
+    if settings.analyst_enabled:  # off by default: then nothing analyst-related is created or runs
+        from pulse.analyst.service import AnalystService
+
+        analyst = AnalystService(audit_dir=settings.analyst_audit_dir, log_prompts=settings.analyst_log_prompts,
+                                 store_provider=get_state_store)
+        logger.info("Race Analyst enabled (audit: %s).", settings.analyst_audit_dir)
+    app.state.analyst = analyst
+
     yield
+
+    if analyst is not None:
+        await analyst.close()
+        app.state.analyst = None
 
     # Teardown
     logger.info("Shutting down PULSE Race Intelligence Engine...")
@@ -424,9 +437,13 @@ def create_app() -> FastAPI:
 
     app.include_router(api_router)
     app.include_router(integrity_router)
+    from pulse.analyst.api import analyst_error_handler, analyst_router
+    from pulse.analyst.service import AnalystError
     from pulse.llm.api import llm_router
 
     app.include_router(llm_router)
+    app.include_router(analyst_router)
+    app.add_exception_handler(AnalystError, analyst_error_handler)
 
     @app.get("/")
     async def root():

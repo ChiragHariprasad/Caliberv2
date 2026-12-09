@@ -36,6 +36,7 @@ import { SiaLogicLabView } from './components/logic_lab/SiaLogicLabView';
 import { AgentsPipelineView } from './components/agents/AgentsPipelineView';
 import { ReplayAuditView } from './components/replay/ReplayAuditView';
 import { LiveTimingView } from './components/live/LiveTimingView';
+import { AskPulseView } from './components/analyst/AskPulseView';
 import { fallbackSnapshot } from './data';
 import type {
   Assessment,
@@ -618,6 +619,9 @@ export default function App() {
             onControlAction={handleControlAction}
           />
         )}
+
+        {/* VIEW 6: ASK PULSE (Race Analyst; evidence-grounded answers) */}
+        {activeView === 'ASK_PULSE' && <AskPulseView />}
       </main>
 
       {/* Declared Baseline Survey & Uncertainty Guard Band Footer */}

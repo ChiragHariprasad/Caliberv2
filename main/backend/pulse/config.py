@@ -95,6 +95,7 @@ class Settings(BaseSettings):
     )
     analyst_enabled: bool = False
     analyst_log_prompts: bool = False
+    analyst_audit_dir: str = "data/analyst_audit"
 
     @field_validator("llm_model")
     @classmethod

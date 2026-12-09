@@ -1,0 +1,137 @@
+"""Analyst runtime: owns the store, audit log, global concurrency bound, per-client rate limit and execution tasks.
+
+Created in the app lifespan only when PULSE_ANALYST_ENABLED is true. Executions run in their own asyncio tasks;
+nothing here is awaited from the event bus or from Fusion.
+"""
+from __future__ import annotations
+
+import asyncio
+import logging
+import time
+from collections import deque
+from typing import Any
+
+from pulse.analyst.access import AnalystDataAccess
+from pulse.analyst.domain.answer import AnalysisMode
+from pulse.analyst.domain.lifecycle import TERMINAL, State
+from pulse.analyst.domain.plan import Policy
+from pulse.analyst.domain.subject import SubjectRef
+from pulse.analyst.engine.deterministic import DeterministicEngine
+from pulse.analyst.engine.protocol import AnalystRequest, ExecutionRecord
+from pulse.analyst.snapshot import build_snapshot
+from pulse.analyst.store import MAX_TURNS, AuditLog, ExecutionStore, Thread
+
+logger = logging.getLogger("pulse.analyst")
+
+TERMINAL_STATUS = {s.value for s in TERMINAL}
+
+
+class AnalystError(Exception):
+    def __init__(self, status: int, code: str, message: str) -> None:
+        super().__init__(message)
+        self.status, self.code, self.message = status, code, message
+
+
+class AnalystService:
+    def __init__(self, *, audit_dir: str, log_prompts: bool = False, max_concurrent: int = 4, rate_per_min: int = 20,
+                 policy: Policy | None = None, store_provider) -> None:
+        self.store = ExecutionStore()
+        self.audit = AuditLog(audit_dir, log_prompts=log_prompts)
+        self.sem = asyncio.Semaphore(max_concurrent)
+        self.rate_per_min = rate_per_min
+        self.policy = policy or Policy()
+        self.tasks: dict[str, asyncio.Task] = {}
+        self.cancels: dict[str, asyncio.Event] = {}
+        self._hits: dict[str, deque[float]] = {}
+        self._store_provider = store_provider
+
+    # ---- state access -------------------------------------------------------------------------------------
+    def access(self) -> AnalystDataAccess:
+        # The store is injected by the app lifespan: pulse.analyst never imports PULSE state modules.
+        store = self._store_provider()
+        return AnalystDataAccess(store, store.agents.get("agent-06-integrity"))
+
+    # ---- limits -------------------------------------------------------------------------------------------
+    def check_rate(self, client: str) -> None:
+        now = time.monotonic()
+        q = self._hits.setdefault(client, deque())
+        while q and now - q[0] > 60:
+            q.popleft()
+        if len(q) >= self.rate_per_min:
+            raise AnalystError(429, "RATE_LIMITED", f"at most {self.rate_per_min} questions per minute")
+        q.append(now)
+        if len(self._hits) > 1000:  # bound the limiter itself
+            for k in [k for k, v in self._hits.items() if not v][:500]:
+                del self._hits[k]
+
+    # ---- threads and executions ----------------------------------------------------------------------------
+    def create_thread(self) -> Thread:
+        a = self.access()
+        return self.store.new_thread(a.session_id(), a.run_id())
+
+    def thread(self, thread_id: str) -> Thread:
+        t = self.store.thread(thread_id)
+        if t is None:
+            raise AnalystError(404, "THREAD_NOT_FOUND", "unknown or expired thread")
+        return t
+
+    def execution(self, execution_id: str) -> ExecutionRecord:
+        r = self.store.get(execution_id)
+        if r is None:
+            raise AnalystError(404, "EXECUTION_NOT_FOUND", "unknown or expired execution")
+        return r
+
+    def submit(self, thread: Thread, question: str, as_of_lap: int | None = None, subject: SubjectRef | None = None) -> ExecutionRecord:
+        a = self.access()
+        if (a.session_id(), a.run_id()) != (thread.session_id, thread.run_id):
+            thread.stale_reason = "RUN_CHANGED"
+            raise AnalystError(409, "THREAD_STALE", "the replay or session changed since this thread started; start a new thread")
+        if len(thread.executions) >= MAX_TURNS:
+            raise AnalystError(409, "THREAD_FULL", f"a thread holds at most {MAX_TURNS} questions")
+        req = AnalystRequest(question=question, thread_id=thread.thread_id, subject=subject)
+        rec = ExecutionRecord(request_id=req.request_id, thread_id=thread.thread_id, session_id=thread.session_id, run_id=thread.run_id)
+        rec.lifecycle = [State.RECEIVED.value]
+        rec.emit("state", State.RECEIVED.value)
+        # The snapshot is cut here, on the event loop, so it is one consistent view of authoritative state.
+        snapshot = build_snapshot(a, as_of_lap=as_of_lap)
+        self.store.add(rec)
+        thread.executions.append(rec.execution_id)
+        cancel = asyncio.Event()
+        self.cancels[rec.execution_id] = cancel
+        task = asyncio.create_task(self._run(req, rec, snapshot, cancel), name=f"analyst-{rec.execution_id}")
+        self.tasks[rec.execution_id] = task
+        task.add_done_callback(lambda _t, eid=rec.execution_id: (self.tasks.pop(eid, None), self.cancels.pop(eid, None)))
+        return rec
+
+    def engine(self):
+        """Engine selection. Phase 9 adds the LLM engine; until then (and whenever the LLM is off) deterministic."""
+        return DeterministicEngine(AnalysisMode.DETERMINISTIC), None
+
+    async def _run(self, req: AnalystRequest, rec: ExecutionRecord, snapshot: Any, cancel: asyncio.Event) -> None:
+        try:
+            async with self.sem:
+                engine, fallback = self.engine()
+                await engine.run(req, snapshot, self.policy, cancel, rec, fallback_reason=fallback)
+        except Exception as exc:  # the engine maps its own failures; this is the last line of defence
+            logger.exception("analyst execution %s crashed", rec.execution_id)
+            rec.status, rec.abstain_reason = State.FAILED.value, f"INTERNAL:{type(exc).__name__}"
+            rec.finished_at = time.time()
+        finally:
+            try:
+                self.audit.write(rec, req.question)
+            except OSError:
+                logger.warning("analyst audit write failed for %s", rec.execution_id)
+
+    def cancel(self, execution_id: str) -> ExecutionRecord:
+        rec = self.execution(execution_id)
+        ev = self.cancels.get(execution_id)
+        if ev is not None:
+            ev.set()
+        return rec
+
+    async def close(self) -> None:
+        for ev in self.cancels.values():
+            ev.set()
+        tasks = list(self.tasks.values())
+        if tasks:
+            await asyncio.wait(tasks, timeout=5)
