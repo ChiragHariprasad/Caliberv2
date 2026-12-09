@@ -9,7 +9,7 @@ Updated at each phase commit. Status values: NOT_STARTED, IN_PROGRESS, PASSED, F
 | 6 Evidence + grounding validator | PASSED | `test_analyst_validator.py` 6 passed; commit phase-6 |
 | 7 LLM infrastructure | PASSED | 29 tests; framework 1.107.12 |
 | 8 Deterministic engine, API, minimal UI | PASSED | 143 tests + Playwright smoke |
-| 9 LLM engine | NOT_STARTED | |
+| 9 LLM engine | PASSED | 28 offline tests (FunctionModel/TestModel) |
 | 10 Conversation layer | NOT_STARTED | |
 | 11 Full UI | NOT_STARTED | |
 | 12 Security review | NOT_STARTED | |

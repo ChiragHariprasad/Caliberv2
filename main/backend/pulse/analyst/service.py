@@ -104,8 +104,35 @@ class AnalystService:
         return rec
 
     def engine(self):
-        """Engine selection. Phase 9 adds the LLM engine; until then (and whenever the LLM is off) deterministic."""
-        return DeterministicEngine(AnalysisMode.DETERMINISTIC), None
+        """(engine, fallback_reason). LLM off → DETERMINISTIC. LLM on but unusable (SDK missing, no key, cooling down,
+        budget) → DETERMINISTIC_FALLBACK with the reason. Otherwise the LLM engine (imported lazily: the SDK is optional)."""
+        from pulse.config import get_settings
+        from pulse.llm.errors import LLMError
+        from pulse.llm.router import get_llm_router
+
+        s = get_settings()
+        if not s.llm_enabled:
+            return DeterministicEngine(AnalysisMode.DETERMINISTIC), None
+        router = get_llm_router()
+        status = router.health()["status"]
+        if status != "HEALTHY":
+            return DeterministicEngine(AnalysisMode.DETERMINISTIC_FALLBACK), f"LLM_{status}"
+        try:
+            route = router.select("answer", prefer_model_id=s.llm_model)
+            from pulse.analyst.engine.llm import LLMEngine
+            from pulse.llm.models import build_model, model_settings
+
+            model = build_model(route.entry, s.groq_api_key)
+        except LLMError as e:
+            return DeterministicEngine(AnalysisMode.DETERMINISTIC_FALLBACK), f"LLM_{e.cls.value}"
+        except ImportError:
+            return DeterministicEngine(AnalysisMode.DETERMINISTIC_FALLBACK), "LLM_SDK_MISSING"
+        def factory(r):
+            return build_model(r.entry, s.groq_api_key), model_settings(r.entry, self.policy.max_output_tokens, r.entry.timeout_s)
+
+        return LLMEngine(model, model_key=route.entry.key, model_id=route.entry.model_id, provider=route.entry.provider,
+                         router=router, route=route, entry=route.entry, model_factory=factory,
+                         model_settings=model_settings(route.entry, self.policy.max_output_tokens, route.entry.timeout_s)), None
 
     async def _run(self, req: AnalystRequest, rec: ExecutionRecord, snapshot: Any, cancel: asyncio.Event) -> None:
         try:

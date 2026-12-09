@@ -70,7 +70,7 @@ class LLMRouter:
 
     # ---- selection ----------------------------------------------------------------------------------------
     def select(self, purpose: str, *, needs_tools: bool = True, needs_structured: bool = True,
-               exclude_billing_groups: frozenset[str] = frozenset()) -> Route:
+               exclude_billing_groups: frozenset[str] = frozenset(), prefer_model_id: str | None = None) -> Route:
         if self.health()["status"] in {"DISABLED", "SDK_MISSING"} or not self.api_key_present:
             raise LLMError(ErrorClass.MODEL_UNAVAILABLE, self.health()["status"])
         if self.daily_spend_cap_usd is not None and self.usage.spent_today() >= self.daily_spend_cap_usd:
@@ -81,7 +81,8 @@ class LLMRouter:
                 continue
             if self._rate_exhausted(st, t):
                 continue
-            for key in st.pool.models:
+            keys = sorted(st.pool.models, key=lambda k: MODELS[k].model_id != prefer_model_id if k in MODELS else True)
+            for key in keys:  # the configured model first, if this pool serves it
                 entry = MODELS.get(key)
                 if entry and eligible(entry, purpose, needs_tools, needs_structured):
                     return Route(entry, st.pool)

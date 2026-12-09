@@ -51,3 +51,4 @@ class Policy(BaseModel):
     max_input_tokens: int = 12000
     max_output_tokens: int = 2000
     max_concurrent_tools: int = 4
+    max_llm_requests: int = 8  # model requests per execution (planner + executor + one repair), Pydantic AI UsageLimits

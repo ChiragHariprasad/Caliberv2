@@ -113,3 +113,16 @@ Full suite: **710 passed, 18 skipped**. The analyst and LLM subset: 183 passed, 
   - The first attempt hung: Vite bound to `localhost`, which is `::1` on Windows, and leaked server processes held the pipe. Fixed with `--host 127.0.0.1`, child logs written to files, and cleanup on start failure. The leaked processes were stopped (PIDs listed in the transcript, both started by this run).
 - Frontend `npx tsc -b`: clean. Full backend suite: **853 passed, 18 skipped**.
 - Fixes from the screenshot: "1 green-flag laps" wording; evidence drawer hidden under the app header.
+
+## Phase 9 — LLM engine (Pydantic AI 1.107.12): PASSED (commit phase-9)
+
+- Code:
+  - `pulse/analyst/engine/llm.py`: `LLMEngine` with planner and executor agents, tool adapters over the ToolSpecs, `check_plan`, bounded retries, one cross-billing-group failover, and the labelled deterministic fallback;
+  - `engine/prompts.py` (`PROMPT_VERSION=analyst-v1.0`);
+  - `Policy.max_llm_requests=8`;
+  - `AnalystService.engine()` selection;
+  - `LLMRouter.select(prefer_model_id=…)`.
+- Tests: `tests/test_analyst_llm_engine.py` **28 passed**, offline (FunctionModel/TestModel; no network). Every case listed in Phase 9.5 is covered (see RACE_ANALYST_DESIGN.md).
+- Found while testing: the first version drafted the answer before the deterministic review. A replan therefore wasted a model call, and `test_replan_path` failed (replans=0). Now the review runs on the plan's evidence before drafting.
+- Not implemented, by decision: the optional LLM intent classifier. The rules cover every benchmark intent, and each extra call costs scarce RPM/TPM.
+- Full backend suite: **881 passed, 18 skipped**.
