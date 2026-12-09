@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Iterable
 
 from pulse.analyst.access import AnalystDataAccess
@@ -31,21 +31,29 @@ def notice_key(n: dict[str, Any]) -> str:
     return f"notice-{content_hash(n)[:12]}"
 
 
+def _int_lap(v: Any) -> int | None:
+    if isinstance(v, bool):
+        return None
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return None
+    return int(f) if f.is_integer() and f > 0 else None
+
+
 def finding_lap(f: dict[str, Any]) -> int | None:
+    """The lap a finding is about: result lap fields, else the SIA decision scope (a string, e.g. "4" or "4.0")."""
     res = f.get("result") or {}
     for k in ("lap_number", "lap", "current_lap"):
-        v = res.get(k)
-        if isinstance(v, int) and not isinstance(v, bool):
-            return v
-    return None
+        lap = _int_lap(res.get(k))
+        if lap is not None:
+            return lap
+    scope = res.get("scope")
+    return _int_lap(scope.get("lap_number")) if isinstance(scope, dict) else None
 
 
 def verdict_lap(v: dict[str, Any]) -> int | None:
-    lap = (v.get("scope") or {}).get("lap_number")
-    try:
-        return int(lap) if lap is not None else None
-    except (TypeError, ValueError):
-        return None
+    return _int_lap((v.get("scope") or {}).get("lap_number"))
 
 
 @dataclass(frozen=True)
@@ -73,9 +81,20 @@ class EvidenceSnapshot:
     integrity_summary: dict[str, Any]
     chain_status: dict[str, Any]
     notices: tuple[dict[str, Any], ...]
+    # (lap, ISO time the race first had evidence of that lap completing), ascending; laps <= as_of.lap only.
+    lap_ends: tuple[tuple[int, str], ...] = ()
     built_at_monotonic: float = field(default_factory=time.monotonic)
 
     # --- lookups (pure) ------------------------------------------------
+    def lap_at(self, when: str | None) -> int | None:
+        """Race lap in progress at `when`: one more than the last lap completed strictly before it."""
+        if not when or not self.lap_ends:
+            return None
+        t = ts(when)
+        done = [lap for lap, end in self.lap_ends if ts(end) < t]
+        lap = (max(done) + 1) if done else 1
+        return min(lap, self.as_of.lap) if self.as_of.lap else lap
+
     def driver_numbers(self) -> list[int]:
         return sorted(int(d["number"]) for d in self.drivers if d.get("number") is not None)
 
@@ -113,51 +132,91 @@ class EvidenceSnapshot:
         return idx
 
 
+_DRIVER_STATIC = ("number", "name", "initials", "team", "teamColor")
+_SESSION_STATIC = ("sessionId", "sessionName", "sessionType", "circuitId", "totalLaps", "sourceProvenance",
+                   "datasetClassification", "dataRegime", "isSynthetic", "licenceReference", "timingBaseline")
+
+
+def lap_index(findings: list[dict[str, Any]], verdicts: list[dict[str, Any]]) -> dict[int, datetime]:
+    """Earliest time any lap-scoped evidence (A3 lap findings, SIA decision scopes) refers to each lap: the moment
+    the leader completed it. The store keeps no lap timeline, so this is derived from authoritative evidence."""
+    out: dict[int, datetime] = {}
+    for f in findings:
+        lap, when = finding_lap(f), f.get("as_of_event_time")
+        if lap is not None and when:
+            t = ts(when)
+            if lap not in out or t < out[lap]:
+                out[lap] = t
+    # Ends must be monotonic: a lap cannot end before an earlier lap ended.
+    latest = None
+    for lap in sorted(out, reverse=True):
+        if latest is not None and out[lap] > latest:
+            out[lap] = latest
+        latest = out[lap]
+    return out
+
+
 def build_snapshot(access: AnalystDataAccess, as_of_lap: int | None = None) -> EvidenceSnapshot:
+    """As of lap N = what PULSE knew when the leader completed lap N (one rule for every kind of evidence).
+    Live projections that cannot be reconstructed for that moment (positions, tyres, gaps, session status, the
+    integrity summary) are reduced to static identity fields, never shown as if they were the past."""
     session = access.session()
     current_lap = session.get("lap") if isinstance(session.get("lap"), int) else None
     pinned = as_of_lap is not None and (current_lap is None or as_of_lap < current_lap)
     findings = access.findings()
     history = access.assessment_history()
     verdicts = [{k: v.get(k) for k in _VERDICT_KEYS if k in v} for v in access.verdicts()]
+    notices = list(access.notices())
+    drivers = [{k: v for k, v in d.items() if k not in ("history", "momentumHistory")} for d in access.drivers()]
+    integrity_summary = access.integrity_summary()
+    laps = lap_index(findings, verdicts)
     cutoff: str | None = None
     if pinned:
-        later = [ts(f["as_of_event_time"]) for f in findings if (finding_lap(f) or -1) > as_of_lap]
-        cut = min(later) if later else None
-        cutoff = cut.isoformat() if cut else None
-        if cut is not None:
-            findings = [f for f in findings if ts(f["as_of_event_time"]) < cut]
-            history = [a for a in history if ts(a["as_of_event_time"]) < cut]
-        findings = [f for f in findings if (finding_lap(f) or 0) <= as_of_lap]
+        later = [t for lap, t in laps.items() if lap > as_of_lap]
+        cut, inclusive = (laps[as_of_lap], True) if as_of_lap in laps else ((min(later), False) if later else (None, False))
+        if cut is None:  # no lap-scoped evidence at or after N: nothing can be placed in time; show nothing
+            cut, inclusive = datetime.min.replace(tzinfo=timezone.utc), False
+        known = (lambda t: t <= cut) if inclusive else (lambda t: t < cut)
+        cutoff = cut.isoformat()
+        findings = [f for f in findings if known(ts(f["as_of_event_time"])) and (finding_lap(f) or 0) <= as_of_lap]
+        history = [a for a in history if known(ts(a["as_of_event_time"]))]
+        notices = [n for n in notices if n.get("timestamp_utc") and known(ts(n["timestamp_utc"]))]
         pinned_verdicts = []
         for v in verdicts:
             lap = verdict_lap(v)
             if lap is not None and lap > as_of_lap:
                 continue
-            if cutoff is not None and v.get("decision_instance_id"):
-                past = access.verdict_as_of(str(v["decision_instance_id"]), cutoff)
-                if past is None:
-                    continue
-                v = {k: past.get(k) for k in _VERDICT_KEYS if k in past}
-            pinned_verdicts.append(v)
+            past = access.verdict_as_of(str(v["decision_instance_id"]), cutoff) if v.get("decision_instance_id") else None
+            if past is None:
+                continue
+            pinned_verdicts.append({k: past.get(k) for k in _VERDICT_KEYS if k in past})
         verdicts = pinned_verdicts
+        drivers = [{k: d.get(k) for k in _DRIVER_STATIC if k in d} for d in drivers]
+        session = {**{k: session.get(k) for k in _SESSION_STATIC if k in session}, "lap": as_of_lap}
+        dist: dict[str, int] = {}
+        for v in verdicts:
+            st = str(v.get("integrity_state") or "UNKNOWN")
+            dist[st] = dist.get(st, 0) + 1
+        worst = next((x for x in ("DEGRADED", "UNKNOWN", "SUSPECT", "HEALTHY") if dist.get(x)), None)
+        integrity_summary = {"overall_state": worst, "state_distribution": dist, "decision_count": len(verdicts),
+                             "reconstructed_as_of": cutoff}
     chains = access.verify_chains()
-    failed = sorted(k for k, s in chains.items() if s != "OK")
-    last_time = max((f["as_of_event_time"] for f in findings), key=ts, default=None)
-    cut_at = ts(cutoff) if cutoff else None
-    # A notice without a parseable time cannot be shown to precede a pinned cutoff: drop it from pinned views.
-    notices = tuple(n for n in access.notices() if cut_at is None or (n.get("timestamp_utc") and ts(n["timestamp_utc"]) < cut_at))
+    failed = sorted(k for k, st in chains.items() if st != "OK")
+    last_time = cutoff if pinned else max((f["as_of_event_time"] for f in findings), key=ts, default=None)
+    as_of_lap_eff = as_of_lap if pinned else current_lap
+    lap_ends = tuple((lap, laps[lap].isoformat()) for lap in sorted(laps) if as_of_lap_eff is None or lap <= as_of_lap_eff)
     return EvidenceSnapshot(
         session_id=access.session_id(),
         run_id=access.run_id(),
-        as_of=AsOf(lap=as_of_lap if pinned else current_lap, event_time=last_time, sequence=access.sequence(), pinned=pinned),
+        as_of=AsOf(lap=as_of_lap_eff, event_time=last_time, sequence=access.sequence(), pinned=pinned),
         session=session,
         metadata=access.session_metadata(),
-        drivers=tuple({k: v for k, v in d.items() if k not in ("history", "momentumHistory")} for d in access.drivers()),
+        drivers=tuple(drivers),
         findings=tuple(findings),
         assessment_history=tuple(history),
         verdicts=tuple(verdicts),
-        integrity_summary=access.integrity_summary(),
+        integrity_summary=integrity_summary,
         chain_status={"decisions": len(chains), "verified": len(chains) - len(failed), "failed": failed[:50]},
-        notices=notices,
+        notices=tuple(notices),
+        lap_ends=lap_ends,
     )

@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 from pulse.analyst.domain.answer import AnalysisMode, ValidatedAnswer
-from pulse.analyst.domain.lifecycle import Lifecycle, State
+from pulse.analyst.domain.lifecycle import Lifecycle, State, allowed
 from pulse.analyst.domain.plan import Plan, Policy
 from pulse.analyst.domain.subject import SubjectRef
 from pulse.analyst.entities import Entities
@@ -186,6 +186,12 @@ async def guarded(record: ExecutionRecord, lc: Lifecycle, policy: Policy, cancel
 
 def _finish(record: ExecutionRecord, lc: Lifecycle, state: State, reason: str | None) -> None:
     if not lc.terminal:
+        if not allowed(lc.state, state):
+            # A limit hit mid-execution is reviewed first (EXECUTING -> REVIEWING -> ABSTAINED); anything else fails.
+            if lc.state == State.EXECUTING and allowed(State.REVIEWING, state):
+                lc.to(State.REVIEWING)
+            else:
+                state = State.FAILED
         lc.to(state)
     record.abstain_reason = record.abstain_reason or reason
     record.status = lc.state.value

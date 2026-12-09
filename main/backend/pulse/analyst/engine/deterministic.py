@@ -18,8 +18,8 @@ from pulse.analyst.tools.spec import ToolResult
 from pulse.analyst.verify.grounding import finalize, validate
 
 EXAMPLES = ["Give me a race overview", "How is car 10's pace?", "Why is driver 10's card provisional?", "What is the SIA verdict for driver 10's lap times?"]
-REPLAN_FALLBACK = {"compare_stint_performance": "get_driver_stints", "get_stint_performance": "get_driver_stints",
-                   "compare_driver_pace": "get_driver_lap_history"}
+# A replan may only narrow to the evidence behind the failed step; the answer is then PARTIAL and says what failed.
+REPLAN_FALLBACK = {"compare_stint_performance": "get_driver_stints", "get_stint_performance": "get_driver_stints"}
 
 
 class NeedClarification(Exception):
@@ -40,10 +40,13 @@ def plan_for(intent: IntentClass, e: Entities, snap: EvidenceSnapshot) -> list[P
     if intent == IntentClass.SESSION_OVERVIEW:
         return [S(1, "get_session_summary"), S(2, "get_race_status"), S(3, "get_integrity_findings")]
     if intent == IntentClass.DRIVER_PACE:
-        if len(e.drivers) >= 2:
-            a, b = e.drivers[:2]
-            n = (e.lap_to - e.lap_from + 1) if e.lap_from and e.lap_to else 5
-            return [S(1, "compare_driver_pace", {"driver_a": a, "driver_b": b, "last_n_laps": max(1, min(n, 30))})]
+        if len(e.drivers) > 2:  # never silently drop a named driver
+            raise NeedClarification({"reason": "TOO_MANY_DRIVERS", "question": "I compare two drivers at a time. Which two?",
+                                     "options": [f"#{x} vs #{y}" for i, x in enumerate(e.drivers) for y in e.drivers[i + 1:]][:6]})
+        if len(e.drivers) == 2:
+            a, b = e.drivers
+            window = {"lap_from": e.lap_from, "lap_to": e.lap_to or e.lap_from} if e.lap_from else {}
+            return [S(1, "compare_driver_pace", {"driver_a": a, "driver_b": b, **window})]
         (d,) = _need_driver(e, snap)
         lh = {"driver": d, **({"lap_from": e.lap_from, "lap_to": e.lap_to} if e.lap_from else {})}
         return [S(1, "get_vehicle_response", {"driver": d}), S(2, "get_driver_lap_history", lh)]
@@ -100,7 +103,8 @@ class Builder:
         klass = cls or r.evidence_class
         ref_ids = refs if refs is not None else [x.ref_id for x in r.evidence_refs][:6]
         cited_status = {x.sia_status for x in r.evidence_refs if x.ref_id in ref_ids}
-        if klass == EvidenceClass.INTEGRITY_VERIFIED and (r.integrity_status != "HEALTHY" or cited_status != {"HEALTHY"}):
+        if klass == EvidenceClass.INTEGRITY_VERIFIED and (r.integrity_status != "HEALTHY" or cited_status != {"HEALTHY"}
+                                                          or "SIA_DECISION_NOT_FINAL" in r.warnings):
             klass = EvidenceClass.DETERMINISTIC_CALCULATION
         if not ref_ids and klass not in {EvidenceClass.UNAVAILABLE, EvidenceClass.UNCERTAIN}:
             klass = EvidenceClass.UNAVAILABLE
@@ -137,7 +141,7 @@ def render(intent: IntentClass, results: dict[str, ToolResult], b: Builder) -> N
         b.say(f"At lap {d['lap']} of {d['total_laps']}, the {d['session_name']} status is {d['status']}.", r,
               values={"lap": d["lap"], "total_laps": d["total_laps"]})
         if d.get("leader"):
-            b.say(f"{b.name(d['leader']['driver'])} is the race leader.", r, values={"leader": d["leader"]["driver"]})
+            b.say(f"{b.name(d['leader']['driver'])} is the race leader.", r, values={"leader.driver": d["leader"]["driver"]})
     if (r := R("get_race_status")) and not R("get_session_summary"):
         b.say(f"The race is on lap {r.data['lap']} of {r.data['total_laps']}.", r, values={"lap": r.data["lap"]})
     if (r := R("get_integrity_findings")):
@@ -145,14 +149,17 @@ def render(intent: IntentClass, results: dict[str, ToolResult], b: Builder) -> N
         parts = ", ".join(f"{v} {k.lower()}" for k, v in sorted(c.items()))
         who = f" for {b.name(r.data['driver'])}" if r.data.get("driver") else ""
         b.say(f"SIA has evaluated {r.data['decision_count']} integrity decisions{who}: {parts}.", r,
-              values={"decision_count": r.data["decision_count"], **{f"count_{k}": v for k, v in c.items()}})
+              values={"decision_count": r.data["decision_count"], **{f"state_counts.{k}": v for k, v in c.items()}})
     if (r := R("compare_driver_pace")):
         a, c, gap = r.data["a"], r.data["b"], r.data["mean_gap_sec"]
-        b.say(f"Over their last {r.data['n_laps']} green-flag laps, {b.name(a['driver'])} averaged {_f(a['mean_lap_time_sec'])} s and "
-              f"{b.name(c['driver'])} averaged {_f(c['mean_lap_time_sec'])} s.", r,
-              values={"n_laps": r.data["n_laps"], "a_mean": a["mean_lap_time_sec"], "b_mean": c["mean_lap_time_sec"]})
+        span = f"lap {r.data['first_lap']}" if r.data["n_laps"] == 1 else f"laps {r.data['first_lap']} to {r.data['last_lap']}"
+        b.say(f"Over the {r.data['n_laps']} green-flag laps both completed ({span}), {b.name(a['driver'])} averaged "
+              f"{_f(a['mean_lap_time_sec'])} s and {b.name(c['driver'])} averaged {_f(c['mean_lap_time_sec'])} s.", r,
+              values={"n_laps": r.data["n_laps"], "first_lap": r.data["first_lap"], "last_lap": r.data["last_lap"],
+                      "a.mean_lap_time_sec": a["mean_lap_time_sec"], "b.mean_lap_time_sec": c["mean_lap_time_sec"]})
         if r.data.get("faster"):
-            b.say(f"{b.name(r.data['faster'])} was faster by {_f(abs(gap))} s on average.", r, values={"mean_gap_sec": gap})
+            b.say(f"{b.name(r.data['faster'])} was faster by {_f(abs(gap))} s on average.", r,
+                  values={"faster": r.data["faster"], "mean_gap_sec": gap})
     if (r := R("get_vehicle_response")) and r.data.get("lap") is not None:
         d = r.data
         b.say(f"{b.name(d['driver'])} set {_f(d['lap_time_sec'])} s on lap {d['lap']}.", r, cls=EvidenceClass.DIRECT_OBSERVATION,
@@ -165,7 +172,7 @@ def render(intent: IntentClass, results: dict[str, ToolResult], b: Builder) -> N
     if (r := R("get_driver_lap_history")) and r.data.get("items") and not R("get_vehicle_response"):
         it = r.data["items"]
         b.say(f"{r.data['total_items']} lap times are recorded for {b.name(r.data['driver'])}, from lap {it[0]['lap']} to lap {it[-1]['lap']}.", r,
-              values={"first_lap": it[0]["lap"], "last_lap": it[-1]["lap"]}, artifacts=[a.artifact_id for a in r.artifacts])
+              values={"total_items": r.data["total_items"], "items.0.lap": it[0]["lap"], "items.-1.lap": it[-1]["lap"]}, artifacts=[a.artifact_id for a in r.artifacts])
     if (r := R("get_driver_stints")) and not R("compare_stint_performance"):
         it = r.data.get("items") or []
         b.say(f"{b.name(r.data['driver'])} is on stint {r.data['current_stint']} on the {r.data['current_compound']} compound.", r,
@@ -176,7 +183,7 @@ def render(intent: IntentClass, results: dict[str, ToolResult], b: Builder) -> N
         a, c = r.data["a"], r.data["b"]
         b.say(f"Stint {a['stint_seq']} on {a['compound']} degraded at {_f(a['slope_sec_per_lap'])} s/lap and stint {c['stint_seq']} on "
               f"{c['compound']} at {_f(c['slope_sec_per_lap'])} s/lap.", r,
-              values={"a_slope": a["slope_sec_per_lap"], "b_slope": c["slope_sec_per_lap"]})
+              values={"a.slope_sec_per_lap": a["slope_sec_per_lap"], "b.slope_sec_per_lap": c["slope_sec_per_lap"]})
     if (r := R("get_tyre_degradation")):
         if r.data.get("slope_sec_per_lap") is not None:
             d = r.data
@@ -200,23 +207,23 @@ def render(intent: IntentClass, results: dict[str, ToolResult], b: Builder) -> N
             b.say(f"The recorded reasons are {', '.join(dict.fromkeys(str(x).split(':')[0] for x in d['reasons']))}.", r)
     if (r := R("get_fusion_findings")) and r.data.get("items"):
         types = sorted({i["type"] for i in r.data["items"]})
-        b.say(f"It is built from {r.data['total_items']} agent findings ({', '.join(types)}).", r, values={"findings": r.data["total_items"]})
+        b.say(f"It is built from {r.data['total_items']} agent findings ({', '.join(types)}).", r, values={"total_items": r.data["total_items"]})
     if (r := R("get_sia_verdict")):
         c = r.data.get("state_counts") or {}
         if c:
             parts = ", ".join(f"{v} {k.lower()}" for k, v in sorted(c.items()))
-            b.say(f"For contract {r.data['contract_id']}, SIA holds {parts} decisions in this scope.", r, values={f"count_{k}": v for k, v in c.items()})
+            b.say(f"For contract {r.data['contract_id']}, SIA holds {parts} decisions in this scope.", r, values={f"state_counts.{k}": v for k, v in c.items()})
         else:
             b.unanswered.append("SIA has no decision for that contract and scope yet.")
     if (r := R("get_race_control_timeline") or R("get_session_event_window")):
         items = r.data.get("items") or []
         if items:
             kinds = r.data.get("event_types") or []
-            b.say(f"{r.data['total_items']} race-control events are recorded ({', '.join(kinds[:5])}).", r, values={"events": r.data["total_items"]})
+            b.say(f"{r.data['total_items']} race-control events are recorded ({', '.join(kinds[:5])}).", r, values={"total_items": r.data["total_items"]})
     if (r := R("get_neutralisation_impact")) and r.data.get("items"):
-        b.say(f"{b.name(r.data['driver'])} has {r.data['total_items']} recorded neutralisation exposures.", r, values={"exposures": r.data["total_items"]})
+        b.say(f"{b.name(r.data['driver'])} has {r.data['total_items']} recorded neutralisation exposures.", r, values={"total_items": r.data["total_items"]})
     if (r := R("get_evidence_references")) and r.data.get("items"):
-        b.say(f"{r.data['total_items']} evidence items are recorded for {b.name(r.data['driver'])}.", r, values={"items": r.data["total_items"]})
+        b.say(f"{r.data['total_items']} evidence items are recorded for {b.name(r.data['driver'])}.", r, values={"total_items": r.data["total_items"]})
 
 
 class DeterministicEngine:
@@ -251,6 +258,7 @@ class DeterministicEngine:
             results = await runner.run_plan(plan)
             lc.to(State.REVIEWING)
             verdict, why = review(results)
+            failed_first = why
             while verdict == "replan" and record.replans < policy.max_replans:
                 record.replans += 1
                 lc.to(State.REPLANNING)
@@ -268,6 +276,8 @@ class DeterministicEngine:
                 return _abstain(record, lc, snapshot, why or "INSUFFICIENT_EVIDENCE", "I can't establish that from the available evidence.", fallback_reason)
             b = Builder(snapshot)
             render(intent, results, b)
+            if record.replans:  # the original step failed: say so, never present the fallback as the answer
+                b.unanswered.append(f"The requested comparison could not be computed ({failed_first}); only the underlying evidence is shown.")
             draft = b.draft("PARTIAL" if verdict == "partial" or b.unanswered else "ANSWERED")
             lc.to(State.VALIDATING)
             checked, errors = validate(draft, runner.trace, snapshot)

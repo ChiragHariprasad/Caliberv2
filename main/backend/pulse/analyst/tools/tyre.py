@@ -106,7 +106,7 @@ def _get_neutralisation_impact(s: EvidenceSnapshot, a: DriverInput) -> Partial:
     ex = s.findings_of({"DRIVER_EVENT_EXPOSURE"}, a.driver)
     items = [{"event_type": (f.get("result") or {}).get("event_type"), "exposure_level": (f.get("result") or {}).get("exposure_level"),
               "pit_window_status": (f.get("result") or {}).get("pit_window_status"), "ref": f["finding_id"]} for f in ex]
-    return Partial(data={"driver": a.driver, "items": items}, refs=[ref_for_finding(f) for f in ex][-10:],
+    return Partial(data={"driver": a.driver, "items": items}, refs=[ref_for_finding(f) for f in ex],
                    evidence_class=EvidenceClass.DIRECT_OBSERVATION if items else EvidenceClass.UNAVAILABLE,
                    warnings=[] if items else ["NO_NEUTRALISATION_EXPOSURE_FINDINGS"])
 

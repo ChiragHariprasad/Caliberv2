@@ -5,6 +5,9 @@ from pulse.analyst.domain.answer import ConfidenceLabel, DraftAnswer
 from pulse.analyst.domain.evidence import CLASS_RANK, EvidenceClass
 from pulse.analyst.tools.spec import ToolResult
 
+# Evidence that is uncalibrated, not finalized or under-sampled caps confidence at LOW; live/unpinned state at MEDIUM.
+WEAK_WARNINGS = ("UNCALIBRATED", "PRIOR_UNMEASURED", "NOT_FINAL", "INSUFFICIENT", "SIA_INTEGRITY_UNKNOWN")
+SOFT_WARNINGS = ("LIVE_STATE", "LATEST_SAMPLE_ONLY")
 NO_REF_CLASSES = {EvidenceClass.UNAVAILABLE, EvidenceClass.UNCERTAIN}
 BASE_CLASSES = {EvidenceClass.DIRECT_OBSERVATION, EvidenceClass.DETERMINISTIC_CALCULATION, EvidenceClass.INTEGRITY_VERIFIED}
 
@@ -35,6 +38,8 @@ def check_classes(draft: DraftAnswer, trace: list[ToolResult]) -> list[str]:
             statuses = {ref.sia_status for r in results for ref in r.evidence_refs if ref.ref_id in c.evidence_refs}
             if not results or statuses != {"HEALTHY"}:
                 errors.append(f"V5:{c.id}:INTEGRITY_VERIFIED requires HEALTHY SIA evidence")
+            elif any("SIA_DECISION_NOT_FINAL" in r.warnings for r in results):
+                errors.append(f"V5:{c.id}:INTEGRITY_VERIFIED requires FINAL SIA decisions")
         if c.evidence_class == EvidenceClass.INFERENCE:
             base = [by_id[s] for s in c.supports if s in by_id and by_id[s].evidence_class in BASE_CLASSES]
             if not base:
@@ -51,9 +56,9 @@ def confidence_label(draft: DraftAnswer, trace: list[ToolResult]) -> ConfidenceL
         return ConfidenceLabel.INSUFFICIENT_EVIDENCE
     if any(c.evidence_class == EvidenceClass.UNAVAILABLE for c in draft.claims):
         return ConfidenceLabel.INSUFFICIENT_EVIDENCE
-    weak = any(r.integrity_status == "SUSPECT" or any("UNCALIBRATED" in w or "PRIOR_UNMEASURED" in w for w in r.warnings) for r in used)
+    weak = any(r.integrity_status == "SUSPECT" or any(k in w for w in r.warnings for k in WEAK_WARNINGS) for r in used)
     if weak or all(c.evidence_class in {EvidenceClass.INFERENCE, EvidenceClass.HYPOTHESIS, EvidenceClass.UNCERTAIN} for c in draft.claims):
         return ConfidenceLabel.LOW
-    if draft.status == "PARTIAL" or any(c.evidence_class in {EvidenceClass.INFERENCE, EvidenceClass.HYPOTHESIS, EvidenceClass.UNCERTAIN} for c in draft.claims):
+    if draft.status == "PARTIAL" or any(k in w for r in used for w in r.warnings for k in SOFT_WARNINGS) or any(c.evidence_class in {EvidenceClass.INFERENCE, EvidenceClass.HYPOTHESIS, EvidenceClass.UNCERTAIN} for c in draft.claims):
         return ConfidenceLabel.MEDIUM
     return ConfidenceLabel.HIGH

@@ -24,7 +24,11 @@ def untrusted(text: Any) -> str | None:
     """Untrusted source text: control chars and markup stripped, capped. Always returned as data, never instructions."""
     if text is None:
         return None
-    return _CTRL.sub(" ", str(text))[:UNTRUSTED_MAX].strip()
+    import unicodedata
+
+    # Unicode format characters (bidi overrides, zero-width) can hide or reorder text: drop them.
+    clean = "".join(ch for ch in str(text) if unicodedata.category(ch) != "Cf")
+    return _CTRL.sub(" ", clean)[:UNTRUSTED_MAX].strip()
 
 
 def worst_state(states: list[str | None]) -> str:
@@ -109,35 +113,52 @@ def _validate_entities(snapshot: EvidenceSnapshot, args: BaseModel) -> None:
 
 
 def _serialize(result: ToolResult) -> int:
-    return len(result.model_dump_json().encode())
+    return len(result.model_dump_json(exclude_none=True).encode())  # the form sent to a model
+
+
+def _item_ids(items: list) -> set[str]:
+    return {str(v) for it in items if isinstance(it, dict) for v in it.values() if isinstance(v, str)}
 
 
 def _paginate(spec: ToolSpec, result: ToolResult, cursor: int) -> ToolResult:
+    """Items page from `cursor`. A page always holds at least one item and its next cursor always advances. Refs
+    tied to items (their id appears in an item) are returned only for the items on the page; other refs are context."""
     items = result.data.get("items")
-    if isinstance(items, list):
-        result.data["items"] = items[cursor:]
-        result.data["total_items"] = len(items)
-        if cursor:
-            result.data["offset"] = cursor
-    while _serialize(result) > spec.max_output_bytes:
-        page = result.data.get("items")
-        if isinstance(page, list) and page:
-            keep = len(page) // 2
-            result.data["items"] = page[:keep]
-            result.cursor = cursor + keep
-        elif len(result.evidence_refs) > 3:
-            result.evidence_refs = result.evidence_refs[-3:]  # newest refs; full list is reachable by paging items
+    if not isinstance(items, list):
+        while _serialize(result) > spec.max_output_bytes:
+            if len(result.evidence_refs) > 3:
+                result.evidence_refs = result.evidence_refs[-3:]
+            elif result.artifacts:
+                result.artifacts = []
+            else:
+                return ToolResult(tool_id=spec.id, ok=False, error_code="OUTPUT_TOO_LARGE", message="result exceeds output cap")
+            result.truncated = True
+        return result
+    linked = _item_ids(items)
+    context = [r for r in result.evidence_refs if r.ref_id not in linked]
+    by_id = {r.ref_id: r for r in result.evidence_refs if r.ref_id in linked}
+    rest = items[cursor:]
+    result.data["total_items"] = len(items)
+    if cursor:
+        result.data["offset"] = cursor
+    size = len(rest)
+    while True:
+        page = rest[:size]
+        shown = _item_ids(page)
+        result.data["items"] = page
+        result.evidence_refs = context + [r for rid, r in by_id.items() if rid in shown]
+        result.cursor = cursor + size if cursor + size < len(items) else None
+        result.truncated = result.cursor is not None or cursor > 0
+        if _serialize(result) <= spec.max_output_bytes:
+            return result
+        if size > 1:
+            size //= 2
+        elif len(context) > 3:
+            context = context[-3:]
         elif result.artifacts:
             result.artifacts = []
         else:
-            return ToolResult(tool_id=spec.id, ok=False, error_code="OUTPUT_TOO_LARGE", message="result exceeds output cap")
-        result.truncated = True
-        if isinstance(result.data.get("items"), list):
-            shown = {str(v) for it in result.data["items"] if isinstance(it, dict) for v in it.values()}
-            kept = [r for r in result.evidence_refs if r.ref_id in shown]
-            if kept or result.data["items"] == []:
-                result.evidence_refs = kept or result.evidence_refs[-3:]
-    return result
+            return ToolResult(tool_id=spec.id, ok=False, error_code="OUTPUT_TOO_LARGE", message="one item exceeds output cap")
 
 
 async def run_tool(spec: ToolSpec, snapshot: EvidenceSnapshot, raw_args: dict[str, Any]) -> ToolResult:

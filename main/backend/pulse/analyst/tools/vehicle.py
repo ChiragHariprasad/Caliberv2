@@ -28,8 +28,8 @@ def _get_clean_air_pace(s: EvidenceSnapshot, a: DriverInput) -> Partial:
         return Partial(data={"driver": a.driver, "items": []}, evidence_class=EvidenceClass.UNAVAILABLE, warnings=["NO_CLEAN_AIR_LAPS"])
     status, _ = sia_status(s, a.driver, {r["lap"] for r in rows}, {"lap_time"})
     return Partial(data={"driver": a.driver, "clean_air_laps": len(rows),
-                         "items": [{"lap": r["lap"], "lap_time_sec": r["lap_time_sec"], "pace_delta_sec": r["pace_delta_sec"]} for r in rows]},
-                   refs=[ref_for_finding(r["_f"]) for r in rows][-20:], integrity_status=status,
+                         "items": [{"lap": r["lap"], "lap_time_sec": r["lap_time_sec"], "pace_delta_sec": r["pace_delta_sec"], "ref": r["ref"]} for r in rows]},
+                   refs=[ref_for_finding(r["_f"]) for r in rows], integrity_status=status,
                    evidence_class=EvidenceClass.DIRECT_OBSERVATION)
 
 
@@ -40,8 +40,8 @@ def _get_traffic_impact(s: EvidenceSnapshot, a: DriverInput) -> Partial:
         counts[str(r["clean_air_status"])] = counts.get(str(r["clean_air_status"]), 0) + 1
     traffic = [r for r in rows if r["clean_air_status"] == "TRAFFIC_AFFECTED"]
     return Partial(data={"driver": a.driver, "clean_air_status_counts": counts,
-                         "items": [{"lap": r["lap"], "pace_delta_sec": r["pace_delta_sec"]} for r in traffic]},
-                   refs=[ref_for_finding(r["_f"]) for r in (traffic or rows)][-15:],
+                         "items": [{"lap": r["lap"], "pace_delta_sec": r["pace_delta_sec"], "ref": r["ref"]} for r in traffic]},
+                   refs=[ref_for_finding(r["_f"]) for r in (traffic or rows[-1:])],
                    evidence_class=EvidenceClass.DIRECT_OBSERVATION if rows else EvidenceClass.UNAVAILABLE,
                    warnings=[] if rows else ["NO_LAP_FINDINGS"])
 
@@ -50,7 +50,7 @@ def _get_pace_anomaly(s: EvidenceSnapshot, a: DriverInput) -> Partial:
     rows = pace_rows(s, a.driver)
     anomalies = [r for r in rows if r["classification"] not in (None, "NOMINAL_PACING", "BASELINE_INITIALIZING")]
     return Partial(data={"driver": a.driver, "laps_checked": len(rows),
-                         "items": [{"lap": r["lap"], "classification": r["classification"], "pace_delta_sec": r["pace_delta_sec"]} for r in anomalies]},
+                         "items": [{"lap": r["lap"], "classification": r["classification"], "pace_delta_sec": r["pace_delta_sec"], "ref": r["ref"]} for r in anomalies]},
                    refs=[ref_for_finding(r["_f"]) for r in (anomalies or rows[-1:])],
                    evidence_class=EvidenceClass.DETERMINISTIC_CALCULATION if rows else EvidenceClass.UNAVAILABLE,
                    warnings=[] if rows else ["NO_LAP_FINDINGS"])

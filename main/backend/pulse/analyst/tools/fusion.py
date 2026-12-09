@@ -48,7 +48,7 @@ def _get_assessment_history(s: EvidenceSnapshot, a: DriverInput) -> Partial:
     hist = s.assessments_for(a.driver)
     return Partial(data={"driver": a.driver, "items": [{"assessment_ref": _view(x)["assessment_ref"], "status": x.get("status"),
                                                          "summary": (x.get("impact") or {}).get("summary")} for x in hist]},
-                   refs=[ref_for_assessment(x) for x in hist][-15:],
+                   refs=[ref_for_assessment(x) for x in hist],
                    evidence_class=EvidenceClass.DETERMINISTIC_CALCULATION if hist else EvidenceClass.UNAVAILABLE,
                    warnings=[] if hist else ["NO_ASSESSMENT"])
 
@@ -63,7 +63,7 @@ def _get_fusion_findings(s: EvidenceSnapshot, a: DriverInput) -> Partial:
                          "items": [{"ref": f["finding_id"], "type": f["finding_type"], "agent": f["agent_id"],
                                     "status": f.get("assessment_status")} for f in fs],
                          "integrity_supporting_count": len(ids) - len(fs)},
-                   refs=[ref_for_assessment(cur)] + [ref_for_finding(f) for f in fs][-15:],
+                   refs=[ref_for_assessment(cur)] + [ref_for_finding(f) for f in fs],
                    evidence_class=EvidenceClass.DETERMINISTIC_CALCULATION)
 
 
@@ -86,7 +86,8 @@ def _explain_assessment_status(s: EvidenceSnapshot, a: DriverInput) -> Partial:
               "reasons": (v["integrity_reasons"] + v["conflicts"])[:8], "calibration_status": v["calibration_status"],
               "confirmation_basis": v["confirmation_basis"], "dependency": v["dependency"], "evidence_coverage": v["evidence_coverage"]},
         refs=[ref_for_assessment(cur)], integrity_status=_dep_status(s, cur, a.driver),
-        evidence_class=EvidenceClass.DETERMINISTIC_CALCULATION)
+        evidence_class=EvidenceClass.DETERMINISTIC_CALCULATION,
+        warnings=sorted({str(x).split(":")[0] for x in v["integrity_reasons"]}))  # e.g. SIA_EVIDENCE_NOT_FINALIZED
 
 
 TOOLS = [

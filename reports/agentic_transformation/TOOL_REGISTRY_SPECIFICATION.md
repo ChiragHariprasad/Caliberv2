@@ -8,7 +8,12 @@ Generated from `pulse/analyst/tools/registry.py` (the live registry) by introspe
 - Inputs are strict Pydantic models (`extra=forbid`) of ids, enums and bounded ints only. Driver numbers are checked against the snapshot's driver list (`UNKNOWN_DRIVER`), and laps against `as_of.lap` (`FUTURE_LAP`). No free-form query string reaches data access.
 - Every call returns `ToolResult{ok, data, evidence_refs[], integrity_status, evidence_class, warnings, truncated, cursor, artifacts[], error_code, message}`. Errors never raise into the engine.
 - `asyncio.wait_for` enforces the timeout, and the handler runs in `asyncio.to_thread`.
-- Output is capped at 4 KB serialized. Pagination halves `items` and returns a `cursor`, then trims refs, then drops artifacts, else returns `OUTPUT_TOO_LARGE`.
+- Output is capped at 4 KB, measured as sent: JSON without null fields.
+- Pagination, rewritten after the phase 4–6 review:
+  - a page always holds at least one item, and the next `cursor` always advances (`None` on the last page);
+  - refs tied to items (their id appears in an item) are returned only for the items on the page;
+  - context refs are trimmed, then artifacts are dropped, else the result is `OUTPUT_TOO_LARGE`.
+  - The earlier version halved items to an empty page and returned a cursor that never moved.
 - The evidence class is clamped to the tool's ceiling. `INTEGRITY_VERIFIED` is downgraded unless the cited SIA evidence is HEALTHY.
 - Unregistered ids return `UNKNOWN_TOOL`. There is no reflection or dynamic dispatch.
 - Untrusted text (race-control messages, decisions, reasons, titles) appears only in `untrusted_text`: control characters and `<>`` are stripped, and it is capped at 240 characters.
@@ -18,7 +23,7 @@ Generated from `pulse/analyst/tools/registry.py` (the live registry) by introspe
 
 | Tool | Inputs (besides `cursor`) | Ceiling | Timeout s | Max bytes | Authoritative source module | Toolsets (intents) |
 |---|---|---|---|---|---|---|
-| `compare_driver_pace` | `driver_a`, `driver_b`, `last_n_laps` | DETERMINISTIC_CALCULATION | 2.0 | 4096 | `pulse.analyst.tools.driver` | DRIVER_PACE |
+| `compare_driver_pace` | `driver_a`, `driver_b`, `last_n_laps`, `lap_from`, `lap_to` | DETERMINISTIC_CALCULATION | 2.0 | 4096 | `pulse.analyst.tools.driver` | DRIVER_PACE |
 | `compare_stint_performance` | `driver`, `stint_a`, `stint_b` | DETERMINISTIC_CALCULATION | 2.0 | 4096 | `pulse.analyst.tools.tyre` | STINT_COMPARE |
 | `explain_assessment_status` | `driver` | DETERMINISTIC_CALCULATION | 2.0 | 4096 | `pulse.analyst.tools.fusion` | PIT_WINDOW, ASSESSMENT_EXPLAIN |
 | `explain_integrity_decision` | `decision_id` | INTEGRITY_VERIFIED | 2.0 | 4096 | `pulse.analyst.tools.integrity` | INTEGRITY_EXPLAIN |
@@ -51,7 +56,7 @@ Generated from `pulse/analyst/tools/registry.py` (the live registry) by introspe
 
 Descriptions:
 
-- `compare_driver_pace`: Compare two drivers' recent green-flag pace with interval status
+- `compare_driver_pace`: Mean green-flag lap time of two drivers over the same laps (the last N both completed, or every common lap in `lap_from..lap_to`)
 - `compare_stint_performance`: Two stints of one driver side by side
 - `explain_assessment_status`: Why an assessment is CONFIRMED/PROVISIONAL/REJECTED
 - `explain_integrity_decision`: Why an SIA decision has its state
@@ -110,7 +115,7 @@ No calculation was synthesized for these; `registry.call` returns `error_code=NO
 - `tests/test_analyst_tools.py` covers:
   - every tool against a real Las Vegas replay prefix, with golden values compared to authoritative stores;
   - entity validation, pagination, timeout, the size cap and unknown tools;
-  - as-of pinning (no future leakage);
+  - as-of pinning. The original claim of "no future leakage" was untrue (the phase 4–6 review found later-lap events in pinned views); fixed and covered by `tests/test_analyst_review_fixes.py`;
   - SIA state unchanged by any tool call (`sia_fingerprint`);
   - hostile race-control strings reaching only `untrusted_text`.
 - `tests/test_analyst_boundary.py` covers the import and call allowlists and confirms the app imports without an LLM SDK.

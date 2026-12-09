@@ -43,8 +43,12 @@ def _resolve_drivers(q: str, raw: str, s: EvidenceSnapshot, e: Entities) -> None
     idx = _driver_index(s)
     numbers = {d["number"] for d in idx}
     found: list[int] = []
-    for m in re.finditer(r"(?:\bdriver|\bcar|\bno\.?|#)\s*(\d{1,2})\b", q):
-        n = int(m.group(1))
+    # "driver 1 and 44", "cars 1, 4 and 16": every number in a list that follows a driver/car word is a driver
+    listed = []
+    for m in re.finditer(r"(?:\bdrivers?|\bcars?|\bno\.|\bnumber|#)\s*(\d{1,2})((?:\s*(?:,|\band\b|&|\bvs\.?|\bversus\b)\s*(?:drivers?|cars?|#)?\s*\d{1,2}\b)*)", q):
+        listed += [m.group(1)] + re.findall(r"\d{1,2}", m.group(2))
+    for tok in listed:
+        n = int(tok)
         if n not in numbers:
             e.clarification = {"reason": "UNKNOWN_DRIVER", "question": f"There is no car #{n} in this session. Which driver did you mean?",
                                "options": [f"#{d['number']} {d['name']}" for d in idx][:20]}
@@ -109,7 +113,7 @@ def _resolve_laps(q: str, s: EvidenceSnapshot, e: Entities) -> None:
         sc = _sc_lap(s)
         if sc is None:
             e.clarification = {"reason": "UNRESOLVED_EVENT_REFERENCE", "question": "No safety car or VSC is recorded up to this point. Which laps do you mean?",
-                               "options": [f"last 5 laps", f"laps 1-{cap or 1}"]}
+                               "options": ["last 5 laps", f"laps 1-{cap or 1}"]}
             return
         lap, ref = sc
         if m.group(1) == "before":

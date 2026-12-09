@@ -66,3 +66,27 @@ Any error means the draft is not delivered as is. The deterministic engine absta
   - Pinned snapshots drop notices after the cutoff.
 
 Result: 6 passed, 0 skipped.
+
+## Correction after the phase 4–6 review
+
+The two headline claims above held only for the seeded fault kinds. They did not hold in general:
+- **Recall.** The review got 13 kinds of wrong statement past the validator. Each is now a regression case in `tests/test_analyst_review_fixes.py`, and every one is rejected:
+  - swapped faster driver; negated comparison;
+  - a value attributed to the wrong driver; an invented value name; a value name matched to an unrelated field;
+  - explicit sign flip; a car number used as a quantity; numbers written in words; `P7`; `.9`;
+  - integrity synonyms ("verified", "trustworthy");
+  - an unmarked factual sentence without digits;
+  - a marker pointing at an unrelated claim;
+  - future laps written as "4th lap", "laps 2 through 4" or "L4".
+- **False rejections.** Lap times written as `1:24.35` were refused. They are now read as 84.35 s and accepted.
+
+What the validator now enforces, in addition to V1–V10 above:
+- Numbers in a sentence must match the **cited** claims or the tool output behind them, not any number in the trace.
+- Numbers followed by a seconds unit must match fields measured in seconds. Car numbers never ground a quantity.
+- Claim values name a real field (or dotted path, e.g. `a.mean_lap_time_sec`) of the cited output and must equal it.
+- Every driver named in a sentence must be named by, or be the subject of, a cited claim.
+- A comparison's direction must agree with the tool's `faster` field. Negated comparisons are refused.
+- Positive integrity wording needs an `INTEGRITY_VERIFIED` claim, which in turn needs HEALTHY **and FINAL** SIA decisions.
+- Confidence is capped at LOW by non-final, uncalibrated or under-sampled evidence, and at MEDIUM by live (unpinned) state.
+
+Known residual limit: the validator checks grounding, attribution and direction. It cannot prove that a free-text verb ("crashed", "pitted") is supported unless that sentence names a driver or number that the cited claim does not.

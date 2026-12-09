@@ -60,11 +60,16 @@ def _get_sia_verdict(s: EvidenceSnapshot, a: VerdictInput) -> Partial:
     status = worst_state([v.get("integrity_state") for v in vs])
     return Partial(
         data={"contract_id": a.contract_id, "items": items, "state_counts": _counts(vs)},
-        refs=[ref_for_verdict(v, s.session_id) for v in vs[-20:]],
+        refs=[ref_for_verdict(v, s.session_id) for v in vs],
         integrity_status=status,
         evidence_class=EvidenceClass.INTEGRITY_VERIFIED if vs else EvidenceClass.UNAVAILABLE,
-        warnings=[] if vs else ["NO_SIA_DECISION_FOR_SCOPE"],
+        warnings=(["SIA_DECISION_NOT_FINAL"] if _open(vs) else []) if vs else ["NO_SIA_DECISION_FOR_SCOPE"],
     )
+
+
+def _open(vs: list[dict]) -> bool:
+    """Any decision still revisable (finality OPEN): it may not be presented as verified."""
+    return any(v.get("finality_status") != "FINAL" for v in vs)
 
 
 def _counts(vs: list[dict]) -> dict[str, int]:
@@ -89,7 +94,7 @@ def _get_integrity_findings(s: EvidenceSnapshot, a: DriverOptInput) -> Partial:
             "items": [_summary(v) for v in non_healthy],
             "summary": {k: s.integrity_summary.get(k) for k in ("overall_state", "quarantined_count", "chain_verified", "finality_violations")},
         },
-        refs=[ref_for_verdict(v, s.session_id) for v in (non_healthy or vs)[-20:]]
+        refs=[ref_for_verdict(v, s.session_id) for v in non_healthy]
         + [ref_for_state(s.session_id, "integrity-summary", s.as_of.sequence, s.integrity_summary, source="agent-06-integrity")],
         integrity_status=worst_state([v.get("integrity_state") for v in vs]),
         evidence_class=EvidenceClass.INTEGRITY_VERIFIED,
@@ -173,8 +178,8 @@ def _interval_status(baseline_status: str | None) -> str:
 def _get_evidence_references(s: EvidenceSnapshot, a: FindingRefInput) -> Partial:
     fs = [f for f in s.findings if (f.get("subject") or {}).get("driver_number") == a.driver and f.get("finding_type") != "INTEGRITY_ASSESSMENT"]
     return Partial(
-        data={"driver": a.driver, "items": [{"ref_id": f["finding_id"], "type": f["finding_type"], "agent": f["agent_id"]} for f in fs[-40:]]},
-        refs=[ref_for_finding(f) for f in fs[-20:]],
+        data={"driver": a.driver, "items": [{"ref_id": f["finding_id"], "type": f["finding_type"], "agent": f["agent_id"]} for f in fs]},
+        refs=[ref_for_finding(f) for f in fs],
         evidence_class=EvidenceClass.DIRECT_OBSERVATION,
     )
 

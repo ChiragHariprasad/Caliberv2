@@ -5,7 +5,21 @@ import re
 from typing import Any, Iterable
 
 MARKER = re.compile(r"\[\[(c\d{1,3})\]\]")
-NUMBER = re.compile(r"(?<![\w.])[-+]?\d+(?:\.\d+)?(?![\w.]*\])")
+NUMBER = re.compile(r"(?<![\w.])[-+]?(?:\d+(?:\.\d+)?|\.\d+)(?![\w.]*\])")
+MIN_SEC = re.compile(r"\b(\d{1,2}):(\d{2}(?:\.\d+)?)\b")
+PREFIXED = re.compile(r"\b[PL](\d{1,3})\b")
+
+
+def normalise(text: str) -> str:
+    """m:ss.xx -> seconds (same decimals); P7 / L4 -> the bare number, so every stated number is extracted."""
+    def mss(m: re.Match) -> str:
+        sec = int(m.group(1)) * 60 + float(m.group(2))
+        return f"{sec:.{decimals(m.group(2))}f}"
+    return PREFIXED.sub(r" \1", MIN_SEC.sub(mss, text))
+
+
+def decimals(token: str) -> int:
+    return len(token.split(".")[1]) if "." in token else 0
 
 
 def strip_markers(text: str) -> str:
@@ -14,19 +28,18 @@ def strip_markers(text: str) -> str:
 
 def numbers_in(text: str) -> list[str]:
     """Numbers stated in prose, excluding citation markers like [[c3]]."""
-    return NUMBER.findall(strip_markers(text))
+    return NUMBER.findall(normalise(strip_markers(text)))
 
 
-def decimals(token: str) -> int:
-    return len(token.split(".")[1]) if "." in token else 0
 
 
 def matches(token: str, candidates: Iterable[float]) -> bool:
-    """A stated number matches a source value if equal after rounding the source to the stated precision."""
+    """A stated number matches a source value if equal after rounding the source to the stated precision. An unsigned
+    number may state a magnitude; an explicitly signed one must carry the source's sign."""
     x = float(token)
-    d = decimals(token)
-    tol = 0.5 * 10 ** (-d) + 1e-9
-    return any(abs(x - c) <= tol or abs(abs(x) - abs(c)) <= tol for c in candidates)
+    tol = 0.5 * 10 ** (-decimals(token.lstrip("+-"))) + 1e-9
+    signed = token[:1] in "+-"
+    return any(abs(x - c) <= tol or (not signed and abs(abs(x) - abs(c)) <= tol) for c in candidates)
 
 
 def scalars(obj: Any) -> Iterable[Any]:

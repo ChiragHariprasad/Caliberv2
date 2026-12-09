@@ -74,3 +74,24 @@ The deterministic engine core (`domain/{lifecycle,plan,subject}.py`, `engine/{pr
 - Tests: `test_llm_infrastructure.py` 29 passed. `test_analyst_boundary.py` now also checks startup with the SDK blocked (`create_app()`; health reports SDK_MISSING).
 - Full suite: **679 passed, 18 skipped**.
 - NOT RUN: the Docker build with `WITH_LLM=1` (no Docker engine; Phase 16). No live provider call (no key use authorised in tests).
+
+## Phase 4–6 review reconciliation (commit phase-6 review fixes)
+
+The independent review ran as a read-only general-purpose subagent with probe scripts in the session scratchpad. It confirmed **5 HIGH, 4 MEDIUM, 3 LOW**. Each finding was re-run against the code before fixing.
+
+| # | Finding | Fix | Evidence |
+|---|---|---|---|
+| H1 | As-of pinning leaked later laps: 749/749 findings kept at lap 2; safety-car answers at lap 2; live positions, session and summary shown as past | One rule: "as of lap N" = what was known when the leader completed lap N, from a lap index built from A3 lap findings and SIA decision scopes. Findings, assessments, notices and verdicts are cut at that instant. Verdicts come from `verdict_as_of`. Drivers and session are reduced to identity fields. The integrity summary is recomputed from the pinned verdicts | Lap-2 view now 28 findings; `test_pinned_*` |
+| H2 | Pagination: empty pages, cursor never moved | Rewritten: at least one item per page, cursor always advances, page refs match page items, size measured as sent | 54/54 SIA verdicts over 14 pages; `test_pagination_*` |
+| H3 | Limits raised `IllegalTransition` out of the engine | Limits go EXECUTING → REVIEWING → ABSTAINED; any other illegal edge becomes FAILED | `test_limits_end_as_abstained` |
+| H4 | 13 validator bypasses and 1 false rejection | Sentence-level grounding against cited claims; unit-aware seconds; value names are real fields; driver attribution; comparison direction; negation; spelled numbers; P/L notation; leading dot; m:ss; integrity synonyms; wider factual detection; more lap formats | 13 bypass cases + 3 valid cases + 3 lap formats |
+| H5 | Compare averaged different laps per driver, dropped lap ranges, replanned into a different answer | Same laps for both drivers; `lap_from`/`lap_to` honoured; `compare_driver_pace` no longer replanned; remaining replans are PARTIAL and say what failed | `test_compare_*` |
+| M1 | Notice `category`/`flag` bypassed `untrusted_text` | They now appear only inside `untrusted_text` | `test_notice_feed_fields_only_inside_untrusted_text` |
+| M2 | `lap_at` labelled everything after 06:00 as lap 3 | Uses the snapshot lap index | SC at lap 4, VSC at lap 7 in the lap-7 probe |
+| M3 | HIGH confidence on weak or non-final evidence | `SIA_DECISION_NOT_FINAL` and assessment-reason warnings. INTEGRITY_VERIFIED requires FINAL. LOW for weak evidence, MEDIUM for live state | `test_open_sia_*`, `test_provisional_card_*` |
+| M4 | Entities guessed | Number lists after driver/car words; three drivers ask for clarification; "no 5" is not a car; integrity words outrank pace | `test_entity_resolution_cases` |
+| L1 | Snapshot build refreshes IntegrityAgent's chain-verification cache and re-verifies every chain | **Recorded as debt**: no ledger or verdict state is touched, and pinned views no longer use the live summary. Cost not measured; Phase 14 soak covers snapshot latency | — |
+| L2 | Echo check compared only the first 24 characters; bidi characters not stripped | Any 24-character window; Unicode format characters removed | full suite |
+| L3 | Docs overstated (no new math, no leakage, 100% recall / 0 false rejections) | Corrected in place, with a correction section | the reports |
+
+Full suite: **710 passed, 18 skipped**. The analyst and LLM subset: 183 passed, 0 skipped. The earlier skip of `test_untrusted_text_echo_is_rejected` is gone, because the notice category now reaches `untrusted_text`.

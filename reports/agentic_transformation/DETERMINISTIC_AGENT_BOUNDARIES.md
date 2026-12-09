@@ -27,4 +27,4 @@
 | telemetry traces (speed/throttle) | `StateStore.get_driver_telemetry()` holds only the latest sample, not a history | partial: latest only |
 | traffic impact | A3 clean-air classification inside `PACE_DEVIATION` results | via pace findings; no separate calculation |
 
-Gaps are recorded in `TOOL_REGISTRY_SPECIFICATION.md`. No gap is filled by new analyst math.
+Gaps are recorded in `TOOL_REGISTRY_SPECIFICATION.md`. No gap is filled by new analyst modelling. The analyst does compute descriptive statistics over recorded values: `compare_driver_pace` takes the mean of recorded green-flag lap times over the laps both drivers completed (traffic-affected laps included, and stated in the output `method`). This was corrected after the phase 4–6 review, which found the earlier sentence untrue.

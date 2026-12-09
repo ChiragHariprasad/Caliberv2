@@ -4,7 +4,7 @@ from __future__ import annotations
 from pydantic import Field, model_validator
 
 from pulse.analyst.domain.evidence import EvidenceClass, ref_for_finding, ref_for_state
-from pulse.analyst.snapshot import EvidenceSnapshot, notice_key, ts
+from pulse.analyst.snapshot import EvidenceSnapshot, notice_key
 from pulse.analyst.tools.spec import Partial, ToolInput, ToolSpec, untrusted
 
 RACE_CONTROL_TYPES = {"RACE_EVENT_LIFECYCLE", "STEWARD_ACTION", "DRIVER_RETIREMENT"}
@@ -15,12 +15,8 @@ class NoArgs(ToolInput):
 
 
 def lap_at(snapshot: EvidenceSnapshot, event_time: str) -> int | None:
-    """Race lap in progress at an instant: highest lap any driver had completed by then, plus one.
-    Derived only from recorded A3 lap findings."""
-    t = ts(event_time)
-    done = [f["result"]["lap_number"] for f in snapshot.findings_of({"PACE_DEVIATION"})
-            if isinstance((f.get("result") or {}).get("lap_number"), int) and ts(f["as_of_event_time"]) <= t]
-    return (max(done) + 1) if done else 1
+    """Race lap in progress at an instant (from the snapshot's lap index: A3 lap findings and SIA decision scopes)."""
+    return snapshot.lap_at(event_time)
 
 
 def _get_session_summary(s: EvidenceSnapshot, _: NoArgs) -> Partial:
@@ -101,10 +97,10 @@ def _rc_items(s: EvidenceSnapshot, lap_from: int | None, lap_to: int | None) -> 
             "ref": ref.ref_id,
             "lap": lap,
             "type": "OFFICIAL_NOTICE",
-            "event_type": n.get("category"),
-            "lifecycle": n.get("flag"),
+            "event_type": None,
+            "lifecycle": None,
             "driver": None,
-            "untrusted_text": untrusted(" - ".join(str(n[k]) for k in ("title", "detail") if n.get(k)) or None),
+            "untrusted_text": untrusted(" - ".join(str(n[k]) for k in ("category", "flag", "title", "detail") if n.get(k)) or None),
         })
         refs.append(ref)
     order = sorted(range(len(items)), key=lambda i: (items[i]["lap"] is None, items[i]["lap"] or 0))
@@ -114,7 +110,7 @@ def _rc_items(s: EvidenceSnapshot, lap_from: int | None, lap_to: int | None) -> 
 def _get_race_control_timeline(s: EvidenceSnapshot, _: NoArgs) -> Partial:
     items, refs = _rc_items(s, None, None)
     kinds = sorted({str(i["event_type"] or i["type"]) for i in items})
-    return Partial(data={"event_types": kinds, "items": items}, refs=refs[-8:], evidence_class=EvidenceClass.DIRECT_OBSERVATION)
+    return Partial(data={"event_types": kinds, "items": items}, refs=refs, evidence_class=EvidenceClass.DIRECT_OBSERVATION)
 
 
 class LapWindow(ToolInput):
@@ -131,7 +127,7 @@ class LapWindow(ToolInput):
 def _get_session_event_window(s: EvidenceSnapshot, a: LapWindow) -> Partial:
     items, refs = _rc_items(s, a.lap_from, a.lap_to)
     kinds = sorted({str(i["event_type"] or i["type"]) for i in items})
-    return Partial(data={"lap_from": a.lap_from, "lap_to": a.lap_to, "event_types": kinds, "items": items}, refs=refs[-8:],
+    return Partial(data={"lap_from": a.lap_from, "lap_to": a.lap_to, "event_types": kinds, "items": items}, refs=refs,
                    evidence_class=EvidenceClass.DIRECT_OBSERVATION)
 
 

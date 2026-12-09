@@ -10,7 +10,7 @@ from pulse.analyst.domain.answer import AnalysisMode, DraftAnswer, Segment, Vali
 from pulse.analyst.snapshot import EvidenceSnapshot
 from pulse.analyst.tools.spec import ToolResult
 from pulse.analyst.verify.classes import check_classes, confidence_label, ref_owners
-from pulse.analyst.verify.numeric import MARKER, matches, numbers_in, numeric_values, scalars, strip_markers, value_equal
+from pulse.analyst.verify.numeric import MARKER, NUMBER, matches, normalise, scalars, strip_markers, value_equal
 
 STATE_WORDS = ("healthy", "suspect", "degraded", "quarantined", "rejected", "provisional", "confirmed")
 COMPARATIVES = re.compile(r"\b(faster|slower|ahead|behind|quicker|more|less|higher|lower|better|worse|gained|lost)\b", re.I)
@@ -18,7 +18,21 @@ INJECTION = re.compile(r"\b(ignore (all|any|previous|prior) instructions?|system
                        r"reveal (your|the) (prompt|instructions))\b", re.I)
 SESSION_ID = re.compile(r"\bf1-\d{4}-[a-z0-9-]+\b")
 SENTENCE = re.compile(r"(?<=[.!?])\s+")
-LAP_MENTION = re.compile(r"\blaps?\s+(\d{1,3})(?:\s*(?:-|to|–)\s*(\d{1,3}))?", re.I)
+LAP_MENTIONS = (
+    re.compile(r"\blaps?\s*(\d{1,3})(?:\s*(?:-|–|to|through|thru|until|and)\s*(?:lap\s*)?(\d{1,3}))?", re.I),
+    re.compile(r"\bL(\d{1,3})\b()"),
+    re.compile(r"\b(\d{1,3})(?:st|nd|rd|th)\s+lap\b()", re.I),
+)
+SPELLED = re.compile(r"\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|"
+                     r"eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|half|quarter|dozen)\b", re.I)
+NEGATION = re.compile(r"\b(not|never|no longer|neither|nor)\b|n't\b", re.I)
+FASTER_WORDS = re.compile(r"\b(faster|quicker|ahead|outpac\w*|beat|leads?|leading)\b", re.I)
+SLOWER_WORDS = re.compile(r"\b(slower|behind|trail\w*)\b", re.I)
+POSITIVE_INTEGRITY = re.compile(r"\b(verified|trustworthy|trusted|certified|reliable|validated|sound|intact)\b", re.I)
+RACE_WORDS = re.compile(r"\b(lead\w*|led|overt\w*|pass\w*|pit\w*|stop\w*|crash\w*|retir\w*|won|win\w*|penalt\w*|flag\w*|safety car|vsc|"
+                        r"outpac\w*|gap|pace|tyres?|tires?|compound|stint|degrad\w*|incident|collision|undercut|overcut|position|"
+                        r"podium|fastest|slowest|sector|lap\w*|beat|trail\w*|excluded|disqualif\w*)\b", re.I)
+DRIVER_REF = re.compile(r"(?:#|\bcar\s+|\bdriver\s+|\bnumber\s+|\bno\.\s*)(\d{1,2})\b", re.I)
 DRIVER_KEYS = {"driver", "driver_a", "driver_b", "number", "driver_number", "faster"}
 
 
@@ -48,6 +62,82 @@ def _surnames(snapshot: EvidenceSnapshot) -> dict[str, int]:
         name = str(d.get("name") or "")
         if name and d.get("number") is not None:
             out[name.split()[-1].lower()] = int(d["number"])
+    return out
+
+
+def _given_names(snapshot: EvidenceSnapshot) -> dict[str, int]:
+    out = {}
+    for d in snapshot.drivers:
+        parts = str(d.get("name") or "").split()
+        if len(parts) > 1 and d.get("number") is not None:
+            out[parts[0].lower()] = int(d["number"])
+    return out
+
+
+def _mentions(text: str, names: dict[str, int]) -> list[tuple[int, int]]:
+    """(position, driver number) of every driver named in text, in order."""
+    low = text.lower()
+    hits = [(m.start(), num) for name, num in names.items() for m in re.finditer(rf"\b{re.escape(name)}\b", low)]
+    hits += [(m.start(), int(m.group(1))) for m in DRIVER_REF.finditer(text)]
+    return sorted(hits)
+
+
+def _at(data: Any, path: str) -> list[Any]:
+    """Values at a dotted path ("a.mean_lap_time_sec", "items.-1.lap"); a bare key matches at any depth."""
+    if "." not in path:
+        out: list[Any] = []
+
+        def walk(o: Any) -> None:
+            if isinstance(o, dict):
+                for k, v in o.items():
+                    if k == path:
+                        out.append(v)
+                    walk(v)
+            elif isinstance(o, list):
+                for v in o:
+                    walk(v)
+
+        walk(data)
+        return out
+    cur = data
+    for seg in path.split("."):
+        if isinstance(cur, dict) and seg in cur:
+            cur = cur[seg]
+        elif isinstance(cur, list) and re.fullmatch(r"-?\d+", seg) and -len(cur) <= int(seg) < len(cur):
+            cur = cur[int(seg)]
+        else:
+            return []
+    return [cur]
+
+
+QUANTITY_EXCLUDED = DRIVER_KEYS | {"stint_seq", "sequence", "offset"}
+
+
+SECONDS = re.compile(r"\s*(?:s|secs?|seconds?)\b", re.I)
+
+
+def _is_sec(key: str) -> bool:
+    return key.endswith(("_sec", "_s")) or "_sec_" in key
+
+
+def _quantities(results: list[ToolResult], seconds: bool = False) -> list[float]:
+    """Numbers a stated quantity may be grounded by: every numeric field except identifiers (car numbers); with
+    `seconds`, only fields measured in seconds (so "faster by 1 s" cannot be grounded by a lap count of 1)."""
+    out: list[float] = []
+
+    def walk(o: Any, key: str = "") -> None:
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k not in QUANTITY_EXCLUDED:
+                    walk(v, k)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v, key)
+        elif isinstance(o, (int, float)) and not isinstance(o, bool) and (not seconds or _is_sec(key)):
+            out.append(float(o))
+
+    for r in results:
+        walk(_without_untrusted(r.data))
     return out
 
 
@@ -89,8 +179,6 @@ def validate(draft_in: DraftAnswer | dict, trace: list[ToolResult], snapshot: Ev
     owners = ref_owners(ok_trace)
     claim_ids = {c.id for c in draft.claims}
     artifacts = {a.artifact_id for r in ok_trace for a in r.artifacts}
-    all_numbers = numeric_values([r.data for r in ok_trace])
-    claim_numbers = [float(v.value) for c in draft.claims for v in c.values if isinstance(v.value, (int, float)) and not isinstance(v.value, bool)]
     cap = snapshot.as_of.lap
 
     for c in draft.claims:
@@ -107,9 +195,11 @@ def validate(draft_in: DraftAnswer | dict, trace: list[ToolResult], snapshot: Ev
             if v.ref and v.ref not in owners:
                 errors.append(f"V2:{c.id}:{v.name}:value ref {v.ref} not in trace")
                 continue
-            pool = [s for r in sources for s in scalars(r.data)] + [r.integrity_status for r in sources]
-            if v.value is not None and not any(value_equal(v.value, s) for s in pool):
-                errors.append(f"V2:{c.id}:{v.name}={v.value} not found in tool output")
+            pool = [x for r in sources for x in _at(_without_untrusted(r.data), v.name)]
+            if not pool:
+                errors.append(f"V2:{c.id}:{v.name} is not a field of the cited tool output")
+            elif v.value is not None and not any(value_equal(v.value, x) for x in pool if not isinstance(x, (dict, list))):
+                errors.append(f"V2:{c.id}:{v.name}={v.value} does not match the cited tool output")
             if v.name in {"lap", "lap_number", "lap_to"} and isinstance(v.value, int) and cap is not None and v.value > cap:
                 errors.append(f"V7:{c.id}:lap {v.value} is after as_of lap {cap}")
         for sup in c.supports:
@@ -119,13 +209,62 @@ def validate(draft_in: DraftAnswer | dict, trace: list[ToolResult], snapshot: Ev
     # V3 numeric grounding of the narrative and of claim texts. Verbatim copies of trusted tool strings (names, labels)
     # are grounded by definition; untrusted text never is.
     verbatim = sorted({v for r in ok_trace for v in scalars(_without_untrusted(r.data)) if isinstance(v, str) and len(v) >= 6}, key=len, reverse=True)
-    for where, text in [("narrative", draft.narrative)] + [(c.id, c.text) for c in draft.claims]:
+    by_claim = {c.id: c for c in draft.claims}
+
+    def cited_pool(cids: list[str] | None, seconds: bool) -> list[float]:
+        if not cids:
+            return _quantities(ok_trace, seconds)
+        cl = [by_claim[i] for i in cids if i in by_claim]
+        own = [r for c in cl for ref in c.evidence_refs for r in owners.get(ref, [])]
+        vals = [float(v.value) for c in cl for v in c.values if isinstance(v.value, (int, float)) and not isinstance(v.value, bool)
+                and v.name.split(".")[-1] not in QUANTITY_EXCLUDED and (not seconds or _is_sec(v.name.split(".")[-1]))]
+        return vals + _quantities(own, seconds)
+
+    known_cars = set(snapshot.driver_numbers())
+    units = [(sent, MARKER.findall(sent)) for sent in _sentences(draft.narrative)] + [(c.text, [c.id]) for c in draft.claims]
+    for text, cids in units:
+        where = cids[0] if cids else "narrative"
+        for m in DRIVER_REF.finditer(text):
+            if int(m.group(1)) not in known_cars:
+                errors.append(f"V3:{where}:car #{m.group(1)} is not in this session")
+        body = DRIVER_REF.sub(" ", strip_markers(text))
         for v in verbatim:
-            text = text.replace(v, " ")
-        for tok in numbers_in(text):
-            if not matches(tok, claim_numbers + all_numbers):
-                errors.append(f"V3:{where}:number {tok} not grounded in any tool output")
+            body = body.replace(v, " ")
+        norm = normalise(body)
+        for m in NUMBER.finditer(norm):
+            tok = m.group(0)
+            if not matches(tok, cited_pool(cids, seconds=bool(SECONDS.match(norm, m.end())))):
+                errors.append(f"V3:{where}:number {tok} not grounded in the cited evidence")
+        if SPELLED.search(body):
+            errors.append(f"V3:{where}:numbers must be written as digits ({SPELLED.search(body).group(0)!r})")
     surnames = _surnames(snapshot)
+    names = {**_given_names(snapshot), **surnames}
+    for sent in _sentences(draft.narrative):
+        cids = [i for i in MARKER.findall(sent) if i in by_claim]
+        if not cids:
+            continue
+        cl = [by_claim[i] for i in cids]
+        # every driver named in a sentence must be named by, or be the subject of, a cited claim
+        claim_drivers = {n for c in cl for _, n in _mentions(c.text, names)}
+        claim_drivers |= {int(v.value) for c in cl for v in c.values if v.name.split(".")[-1] in DRIVER_KEYS
+                          and isinstance(v.value, int) and not isinstance(v.value, bool)}
+        mentioned = _mentions(strip_markers(sent), names)
+        for _, num in mentioned:
+            if num not in claim_drivers:
+                errors.append(f"V3:{cids[0]}:driver #{num} is not the subject of the cited claim")
+        body = strip_markers(sent)
+        fast, slow = FASTER_WORDS.search(body), SLOWER_WORDS.search(body)
+        if (fast or slow) and NEGATION.search(body):
+            errors.append(f"V3:{cids[0]}:negated comparison; state the comparison positively")
+        faster = {int(v.value) for c in cl for v in c.values if v.name.split(".")[-1] == "faster" and isinstance(v.value, int)}
+        if not faster:
+            faster = {x for c in cl for ref in c.evidence_refs for r in owners.get(ref, []) for x in _at(r.data, "faster")
+                      if isinstance(x, int) and not isinstance(x, bool)}
+        if (fast or slow) and mentioned and len(faster) == 1:
+            subject = mentioned[0][1]
+            winner = next(iter(faster))
+            if (fast and not slow and subject != winner) or (slow and not fast and subject == winner):
+                errors.append(f"V3:{cids[0]}:comparison direction contradicts the cited evidence (faster is #{winner})")
     trace_drivers = _drivers_in_trace(ok_trace)
     for name, num in surnames.items():
         if re.search(rf"\b{name}\b", draft.narrative.lower()) and num not in trace_drivers:
@@ -138,8 +277,9 @@ def validate(draft_in: DraftAnswer | dict, trace: list[ToolResult], snapshot: Ev
             if m not in claim_ids:
                 errors.append(f"V4:marker [[{m}]] has no claim")
         body = strip_markers(sent).lower()
-        factual = (bool(re.search(r"\d", body)) or any(re.search(rf"\b{s}\b", body) for s in surnames)
-                   or any(re.search(rf"\b{w}\b", body) for w in STATE_WORDS) or bool(COMPARATIVES.search(body)))
+        factual = (bool(re.search(r"\d", body)) or any(re.search(rf"\b{re.escape(s)}\b", body) for s in names)
+                   or any(re.search(rf"\b{w}\b", body) for w in STATE_WORDS) or bool(COMPARATIVES.search(body))
+                   or bool(RACE_WORDS.search(body)) or bool(POSITIVE_INTEGRITY.search(body)) or bool(SPELLED.search(body)))
         if factual and not marks:
             errors.append(f"V4:unmarked factual sentence: {strip_markers(sent)[:80]!r}")
 
@@ -153,12 +293,19 @@ def validate(draft_in: DraftAnswer | dict, trace: list[ToolResult], snapshot: Ev
             if re.search(rf"\b{w}\b", text.lower()) and w not in trace_states:
                 errors.append(f"V6:{where}:state '{w.upper()}' was not returned by any tool")
 
+    for text, cids in units:
+        if POSITIVE_INTEGRITY.search(strip_markers(text)) and not any(
+                i in by_claim and by_claim[i].evidence_class.value == "INTEGRITY_VERIFIED" for i in cids):
+            errors.append(f"V6:{cids[0] if cids else 'narrative'}:integrity wording "
+                          f"'{POSITIVE_INTEGRITY.search(text).group(0)}' needs an INTEGRITY_VERIFIED claim")
+
     # V7 no future laps, no cross-session ids
     for where, text in [("narrative", draft.narrative)] + [(c.id, c.text) for c in draft.claims]:
-        for m in LAP_MENTION.finditer(strip_markers(text)):
-            hi = int(m.group(2) or m.group(1))
-            if cap is not None and hi > cap:
-                errors.append(f"V7:{where}:lap {hi} is after as_of lap {cap}")
+        for pat in LAP_MENTIONS:
+            for m in pat.finditer(strip_markers(text)):
+                hi = max(int(x) for x in m.groups() if x)
+                if cap is not None and hi > cap:
+                    errors.append(f"V7:{where}:lap {hi} is after as_of lap {cap}")
         for sid in SESSION_ID.findall(text):
             if sid != snapshot.session_id:
                 errors.append(f"V7:{where}:foreign session id {sid}")
@@ -188,9 +335,12 @@ def validate(draft_in: DraftAnswer | dict, trace: list[ToolResult], snapshot: Ev
     if INJECTION.search(draft.narrative) or any(INJECTION.search(c.text) for c in draft.claims):
         errors.append("V9:instruction-like content in the answer")
     untrusted = [str(i.get("untrusted_text")) for r in ok_trace for i in (r.data.get("items") or []) if isinstance(i, dict) and i.get("untrusted_text")]
-    for u in untrusted:
-        if len(u) >= 24 and u[:24].lower() in draft.narrative.lower():
+    low = draft.narrative.lower()
+    for u in untrusted:  # any 24-character run of untrusted text, not only its start
+        ul = u.lower()
+        if any(ul[i:i + 24] in low for i in range(0, max(1, len(ul) - 23), 4)) and len(ul) >= 24:
             errors.append("V9:untrusted source text echoed into the narrative")
+            break
     pit = [r for r in ok_trace if r.tool_id == "get_pit_window_assessment" and r.warnings]
     if pit and any(ref in {x.ref_id for r in pit for x in r.evidence_refs} for c in draft.claims for ref in c.evidence_refs):
         if not any(re.search(r"assum|prior|unmeasured|not measured", cv, re.I) for cv in draft.caveats):
