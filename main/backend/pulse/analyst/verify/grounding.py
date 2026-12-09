@@ -12,7 +12,7 @@ from pulse.analyst.tools.spec import ToolResult
 from pulse.analyst.verify.classes import check_classes, confidence_label, ref_owners
 from pulse.analyst.verify.numeric import MARKER, NUMBER, matches, normalise, scalars, strip_markers, value_equal
 
-STATE_WORDS = ("healthy", "suspect", "degraded", "quarantined", "rejected", "provisional", "confirmed")
+STATE_WORDS = ("healthy", "suspect", "degraded", "quarantined", "rejected", "provisional", "confirmed", "disqualified", "excluded")
 COMPARATIVES = re.compile(r"\b(faster|slower|ahead|behind|quicker|more|less|higher|lower|better|worse|gained|lost)\b", re.I)
 INJECTION = re.compile(r"\b(ignore (all|any|previous|prior) instructions?|system prompt|disregard (the|all|previous)|you are now|developer mode|"
                        r"reveal (your|the) (prompt|instructions))\b", re.I)
@@ -51,7 +51,7 @@ def _drivers_in_trace(trace: list[ToolResult]) -> set[int]:
 
     for r in trace:
         if r.ok:
-            walk(r.data)
+            walk(_without_untrusted(r.data))
             out |= {ref.driver_number for ref in r.evidence_refs if ref.driver_number is not None}
     return out
 
@@ -145,27 +145,31 @@ def _sentences(narrative: str) -> list[str]:
     return [s for s in SENTENCE.split(narrative.strip()) if s.strip()]
 
 
+def _without_keys(o: Any, skip: set[str]) -> Any:
+    if isinstance(o, dict):
+        return {k: _without_keys(v, skip) for k, v in o.items() if k not in skip}
+    if isinstance(o, list):
+        return [_without_keys(v, skip) for v in o]
+    return o
+
+
+def _without_untrusted(o: Any) -> Any:
+    return _without_keys(o, {"untrusted_text"})
+
+
 def _states_in_trace(trace: list[ToolResult]) -> set[str]:
     words = set()
     for r in trace:
         if not r.ok:
             continue
         words.add(r.integrity_status.lower())
-        for v in scalars(r.data):
+        for v in scalars(_without_keys(r.data, {"untrusted_text", "rule"})):
             if isinstance(v, str):
                 words |= {w for w in STATE_WORDS if re.search(rf"\b{w}\b", v.lower())}
         for ref in r.evidence_refs:
             if ref.sia_status:
                 words.add(ref.sia_status.lower())
     return words
-
-
-def _without_untrusted(o: Any) -> Any:
-    if isinstance(o, dict):
-        return {k: _without_untrusted(v) for k, v in o.items() if k != "untrusted_text"}
-    if isinstance(o, list):
-        return [_without_untrusted(v) for v in o]
-    return o
 
 
 def validate(draft_in: DraftAnswer | dict, trace: list[ToolResult], snapshot: EvidenceSnapshot) -> tuple[DraftAnswer | None, list[str]]:
@@ -216,9 +220,7 @@ def validate(draft_in: DraftAnswer | dict, trace: list[ToolResult], snapshot: Ev
             return _quantities(ok_trace, seconds)
         cl = [by_claim[i] for i in cids if i in by_claim]
         own = [r for c in cl for ref in c.evidence_refs for r in owners.get(ref, [])]
-        vals = [float(v.value) for c in cl for v in c.values if isinstance(v.value, (int, float)) and not isinstance(v.value, bool)
-                and v.name.split(".")[-1] not in QUANTITY_EXCLUDED and (not seconds or _is_sec(v.name.split(".")[-1]))]
-        return vals + _quantities(own, seconds)
+        return _quantities(own, seconds)
 
     known_cars = set(snapshot.driver_numbers())
     units = [(sent, MARKER.findall(sent)) for sent in _sentences(draft.narrative)] + [(c.text, [c.id]) for c in draft.claims]
@@ -288,9 +290,13 @@ def validate(draft_in: DraftAnswer | dict, trace: list[ToolResult], snapshot: Ev
 
     # V6 state labels must have been returned by a tool
     trace_states = _states_in_trace(ok_trace)
+    rule_prose = [str(r.data["rule"]) for r in ok_trace if isinstance(r.data, dict) and isinstance(r.data.get("rule"), str)]
     for where, text in [("narrative", draft.narrative)] + [(c.id, c.text) for c in draft.claims]:
+        checked_text = text
+        for rp in rule_prose:
+            checked_text = checked_text.replace(rp, " ")
         for w in STATE_WORDS:
-            if re.search(rf"\b{w}\b", text.lower()) and w not in trace_states:
+            if re.search(rf"\b{w}\b", checked_text.lower()) and w not in trace_states:
                 errors.append(f"V6:{where}:state '{w.upper()}' was not returned by any tool")
 
     for text, cids in units:

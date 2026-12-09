@@ -1,0 +1,62 @@
+{
+ "Q1": {
+  "X": "analyst_deterministic",
+  "Y": "control_tool_data",
+  "item": "CV-LV-01"
+ },
+ "Q10": {
+  "X": "analyst_deterministic",
+  "Y": "control_tool_data",
+  "item": "CV-MC-07"
+ },
+ "Q11": {
+  "X": "analyst_deterministic",
+  "Y": "control_tool_data",
+  "item": "CV-MC-08"
+ },
+ "Q12": {
+  "X": "control_tool_data",
+  "Y": "analyst_deterministic",
+  "item": "CV-MC-09"
+ },
+ "Q2": {
+  "X": "control_tool_data",
+  "Y": "analyst_deterministic",
+  "item": "CV-LV-02"
+ },
+ "Q3": {
+  "X": "analyst_deterministic",
+  "Y": "control_tool_data",
+  "item": "CV-LV-03"
+ },
+ "Q4": {
+  "X": "control_tool_data",
+  "Y": "analyst_deterministic",
+  "item": "CV-LV-04"
+ },
+ "Q5": {
+  "X": "control_tool_data",
+  "Y": "analyst_deterministic",
+  "item": "CV-LV-11"
+ },
+ "Q6": {
+  "X": "analyst_deterministic",
+  "Y": "control_tool_data",
+  "item": "CV-LV-12"
+ },
+ "Q7": {
+  "X": "control_tool_data",
+  "Y": "analyst_deterministic",
+  "item": "CV-LV-13"
+ },
+ "Q8": {
+  "X": "control_tool_data",
+  "Y": "analyst_deterministic",
+  "item": "CV-MC-01"
+ },
+ "Q9": {
+  "X": "analyst_deterministic",
+  "Y": "control_tool_data",
+  "item": "CV-MC-02"
+ }
+}

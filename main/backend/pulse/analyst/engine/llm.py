@@ -187,6 +187,7 @@ class LLMEngine:
         deps = AnalystDeps(snapshot=snapshot, runner=runner, toolset=toolset, policy=policy)
         lc.to(State.PLANNING)
         plan = await self._plan(request, intent, entities, deps, usage, limits, deadline, record, retries, gap=None)
+        failed_first: str | None = None
         while True:
             record.plan_id, record.plan = plan.plan_id, plan.model_dump()
             record.emit("plan", record.plan)
@@ -195,6 +196,8 @@ class LLMEngine:
             lc.to(State.REVIEWING)
             verdict, why = review(results)  # deterministic review of the plan's evidence, before any drafting
             if verdict == "replan" and record.replans < policy.max_replans:
+                if failed_first is None:
+                    failed_first = why
                 record.replans += 1
                 lc.to(State.REPLANNING)
                 plan = await self._plan(request, intent, entities, deps, usage, limits, deadline, record, retries, gap=why)
@@ -210,8 +213,9 @@ class LLMEngine:
             raise _Fallback("VALIDATION_FAILED")
         if checked.status == "ABSTAIN":  # the review found usable evidence: a model refusal is not a verified answer
             raise _Fallback("MODEL_ABSTAINED")
-        if verdict == "partial" and checked.status == "ANSWERED":
-            checked = checked.model_copy(update={"status": "PARTIAL", "unanswered": checked.unanswered + [f"Some evidence was unavailable ({why})."]})
+        if (verdict == "partial" or record.replans) and checked.status == "ANSWERED":
+            why_note = failed_first or why or "the original step could not be completed"
+            checked = checked.model_copy(update={"status": "PARTIAL", "unanswered": checked.unanswered + [f"Some evidence was unavailable ({why_note})."]})
         record.answer = finalize(checked, runner.trace, snapshot, AnalysisMode.LLM_VERIFIED, record.execution_id)
         lc.to(State.COMPLETED)
         _finish(record, lc, lc.state, None)

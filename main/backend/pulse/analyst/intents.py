@@ -23,7 +23,7 @@ class IntentClass(str, Enum):
 
 # Order matters only for reporting; every matching rule counts, and ≥2 distinct matches => COMPOUND.
 _RULES: list[tuple[IntentClass, re.Pattern[str]]] = [
-    (IntentClass.INTEGRITY_EXPLAIN, re.compile(r"\b(sia|integrity|degraded|suspect|quarantin\w*|provenance|witness\w*|hash[- ]?chain|verdict|healthy|trustworthy|data quality|reliable|valid)\b")),
+    (IntentClass.INTEGRITY_EXPLAIN, re.compile(r"\b(sia|integrity|degraded|suspect|quarantin\w*|provenance|witness\w*|hash[- ]?chain|verdict|healthy|trustworthy|data quality|reliable|valid|verif\w*)\b")),
     (IntentClass.ASSESSMENT_EXPLAIN, re.compile(r"\b(rejected|provisional|confirmed|assessment|card|why is (this|it))\b")),
     (IntentClass.PIT_WINDOW, re.compile(r"\b(pit|box|pit[- ]?stop|undercut|overcut|pit window)\b")),
     (IntentClass.STINT_COMPARE, re.compile(r"\b(stints?|compare (the )?stints?|first stint|second stint)\b")),

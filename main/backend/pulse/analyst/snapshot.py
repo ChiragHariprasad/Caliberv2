@@ -137,10 +137,13 @@ _DRIVER_STATIC = ("number", "name", "initials", "team", "teamColor")
 # Names come from the external entry-list feed but are quoted by tools as trusted strings, so they are reduced to what
 # a real name or team needs (letters, digits, space, . ' & -; 40 chars). Anything else cannot reach a prompt as markup.
 _NAME_JUNK = re.compile(r"[^\w .'&-]+")
+_NAME_CUT = re.compile(r"[<>\"{}\[\]\u202e:].*$")
 
 
 def _clean_name(v: Any) -> Any:
-    return " ".join(_NAME_JUNK.sub(" ", v).split())[:40] if isinstance(v, str) else v
+    if not isinstance(v, str):
+        return v
+    return " ".join(_NAME_JUNK.sub(" ", _NAME_CUT.sub("", v)).split())[:40]
 _SESSION_STATIC = ("sessionId", "sessionName", "sessionType", "circuitId", "totalLaps", "sourceProvenance",
                    "datasetClassification", "dataRegime", "isSynthetic", "licenceReference", "timingBaseline")
 

@@ -13,4 +13,4 @@ Updated at each phase commit. Status values: NOT_STARTED, IN_PROGRESS, PASSED, F
 | 10 Conversation layer | PASSED | 11 multi-turn tests (LV + Monaco); Explain buttons in phase 11 |
 | 11 Full UI | PASSED | tsc clean; Playwright 13/13 + flag-off 1/1 + phase-8 5/5 |
 | 12 Security review | PASSED (pip-audit, bandit BLOCKED) | 10 security tests; npm audit 0; review 9–11 fixes |
-| 13 Agentic benchmark | NOT_STARTED | |
+| 13 Agentic benchmark | PASSED (offline suite + Hydrogen reconciled; live NOT RUN; human NOT COLLECTED) | `v1.1/results_offline.json`, 413 analyst/Phase 13 tests, ruff clean |

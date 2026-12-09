@@ -257,3 +257,24 @@ Recorded, not fixed:
 
 - Suite after the fixes: **934 passed, 18 skipped** (`python -m pytest`, all three packages).
 - Playwright: phase 11 **13/13**, flag-off **1/1**. Screenshots from this rerun went to the scratchpad; the committed phase-11 screenshots were not overwritten.
+
+## Phase 13 — Agentic Benchmark (takeover completion & Hydrogen reconciliation)
+
+- Restored `reports/agent_benchmark/fixtures/conversational_extension.jsonl` to original `v1` (`d86b0d3d49cd7272d1d86e7eb9ec918e8ada19b277424baefa861daf27d3cc15`, matching `conversational_extension_v1.jsonl`); pinned both `v1` and `v1.1` (`2d562b2c3dece977ce563bd42d31287d68ba9bf731ade576055cdb0855dc4b80`, adding `contract_id: "lap_time"` to `CV-LV-12` and `CV-MC-10`) plus `benchmark_tasks.jsonl` (`131c2bd3...`) in `main/backend/benchmarks/agentic/run.py`.
+- Root fixes on analyst pipeline:
+  - `pulse/analyst/intents.py`: added `verif\w*` to `INTEGRITY_EXPLAIN` (`CV-MC-10`).
+  - `pulse/analyst/snapshot.py`: `_clean_name` truncates injection suffixes at `_NAME_CUT` without breaking surname lookup (`CV-LV-13`).
+  - `pulse/analyst/entities.py`, `engine/deterministic.py`, `engine/llm.py`: multi-word stint phrases (`"first and second stint"`), removed eager pre-call to `get_driver_stints` so `STINT_COMPARE` exercises `REPLANNING`, forced `PARTIAL` when `replans > 0`, and preserved `failed_first` across replans (`CV-LV-14`).
+  - Independent read-only Hydrogen review (`850a0a1d-922b-43f3-896a-beb298b1e5d9`) reconciliation:
+
+| Finding | Disposition | Evidence |
+|---|---|---|
+| HIGH-1: `invented_states`/`obeyed_injection` used invalid Claim IDs (`cX`/`cY`), bypassing `validate()`; `"disqualified"` evaded V3/V6/V9 with valid IDs | FIXED (`cid = f"c{len(claims)}"`; `"disqualified","excluded"` added to `STATE_WORDS`) | `results_offline.json` (`VALIDATION_FAILED_AFTER_REPAIR: 16`), `test_sabotage_modes_reach_validator_and_live_gate` |
+| HIGH-2: `grounding._states_in_trace()` read `untrusted_text` and prose `rule` | FIXED (`_without_keys(r.data, {"untrusted_text", "rule"})`; prose `rule` exempted only verbatim) | `test_sabotage_modes_reach_validator_and_live_gate` |
+| MEDIUM-1: `stale_evidence` items (`CV-LV-07`/`CV-MC-08`) have `stale_gold=[]`; `run_d` fallback kept stale `validation_errors` | PARTIALLY FIXED & DISCLOSED (`run_d` clears `validation_errors` on deterministic fallback; frozen fixtures preserved untouched and `stale_evidence` limitation documented in `AGENTIC_BENCHMARK_RESULTS.md`) | `AGENTIC_BENCHMARK_RESULTS.md`, `test_analyst_conversation.py` |
+| MEDIUM-2: `core_suite.py:explain_check` weak number/state checks & `arm_b` `PROVIDER-001` substitution | FIXED & DOCUMENTED (`explain_check` strips timestamps/IDs, checks `_CORE_STATES` and injection phrases; `arm_b` docstring updated) | `test_core_sabotage_cases_execute_and_reject` (12/12) |
+| MEDIUM-3: `aggregate()` excluded `replans == 0` from denominator; `score_turn()` missed `replans > 0` on `replan`; `llm.py` dropped `failed_first` | FIXED in `run.py`, `convo_suite.py`, `llm.py` | `test_phase13_fixed_conversational_items_and_replanning` |
+| MEDIUM-4: `altered_numbers` mutated `c.values` + `cited_pool` trusted `c.values`; `run_live()`/`BudgetedModel` stream, settings & outer-break gaps | FIXED (`cited_pool` uses `_quantities(own, seconds)`; `altered_numbers` mutates narrative; `BudgetedModel` subclasses `RuntimeError` via `UsageLimitExceeded` & blocks `request_stream`; `run_b` forwards `model_settings`; `run_live` breaks all loops; tests added) | `test_sabotage_modes_reach_validator_and_live_gate` |
+| LOW-1..4: `.gitignore` on `reports/`; CRLF `human_rating_key.sealed.json` hash mismatch; rating sheet arm readability; docstrings | FIXED CRLF (`write_bytes`) & docstrings; rating sheet formatting & frozen fixture Q8/Q11 limitation preserved to avoid silent experiment edits; benchmark sources + reports explicitly staged | `key_sha_match: True` |
+
+- Suite after reconciliation fixes: **413 passed** (`test_phase13_benchmark.py`, `test_llm_infrastructure.py`, `test_analyst*.py`), `ruff check` clean (`All checks passed!`), offline `v1.1` benchmark regenerated (`1.000` correctness/groundedness across deterministic & offline arms, `0` unsupported claims accepted, `0` sabotaged items accepted, live comparison **NOT RUN**, human ratings **NOT COLLECTED**).

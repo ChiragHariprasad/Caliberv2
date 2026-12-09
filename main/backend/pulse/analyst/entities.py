@@ -141,7 +141,8 @@ def resolve(question: str, s: EvidenceSnapshot, carry: Entities | None = None) -
         if w in q:
             e.contract_id = c
             break
-    e.stints = [ORDINALS[w] for w in re.findall(r"\b(first|second|third|fourth|1st|2nd|3rd|4th)\s+stint", q)]
+    stint_phrase = re.findall(r"((?:\b(?:first|second|third|fourth|1st|2nd|3rd|4th)\b(?:\s*(?:,|and|&|vs\.?|versus|to)\s*(?:the\s+)?)?)+)\s+stints?\b", q)
+    e.stints = [ORDINALS[w] for phrase in stint_phrase for w in re.findall(r"\b(?:first|second|third|fourth|1st|2nd|3rd|4th)\b", phrase)]
     e.stints += [int(n) for n in re.findall(r"\bstint\s+(\d)\b", q)]
     if carry is not None:  # follow-up carry-over from structured thread state (Phase 10)
         if not e.drivers and carry.drivers and re.search(r"\b(he|his|him|they|their|them|that driver|same driver)\b", q):

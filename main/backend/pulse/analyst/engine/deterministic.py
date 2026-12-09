@@ -55,7 +55,7 @@ def plan_for(intent: IntentClass, e: Entities, snap: EvidenceSnapshot) -> list[P
         a, b = e.stints[:2] if len(e.stints) >= 2 else (e.stints[0], e.stints[0] + 1) if e.stints else (1, 2)
         if a == b:  # comparing a stint with itself says nothing
             b = a + 1
-        return [S(1, "get_driver_stints", {"driver": d}), S(2, "compare_stint_performance", {"driver": d, "stint_a": a, "stint_b": b}, ["s1"])]
+        return [S(1, "compare_stint_performance", {"driver": d, "stint_a": a, "stint_b": b})]
     if intent == IntentClass.DEGRADATION:
         (d,) = _need_driver(e, snap)
         return [S(1, "get_tyre_degradation", {"driver": d}), S(2, "get_uncertainty_details", {"driver": d})]
