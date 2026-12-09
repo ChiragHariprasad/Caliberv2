@@ -205,7 +205,7 @@ async def test_agents_03_and_04_do_not_invent_baselines_or_age23_stints() -> Non
 
 
 def test_fastf1_cached_dry_races_pace_mae_under_half_second() -> None:
-    cache_dir = Path(r"E:\Caliberv2\data\fastf1_cache")
+    cache_dir = Path(__file__).resolve().parents[3] / "data" / "fastf1_cache"  # repo-relative: any checkout
     if not (cache_dir / "2021" / "2021-07-18_British_Grand_Prix" / "2021-07-18_Race" / "_extended_timing_data.ff1pkl").exists():
         pytest.skip("FastF1 offline cache not present")
 
@@ -213,7 +213,12 @@ def test_fastf1_cached_dry_races_pace_mae_under_half_second() -> None:
 
     fastf1.Cache.configure(cache_dir=str(cache_dir))
     fastf1.Cache.offline_mode(True)
-    sess = fastf1.get_session(2021, "British Grand Prix", "R")
+    try:
+        sess = fastf1.get_session(2021, "British Grand Prix", "R")
+    except ValueError as exc:
+        if str(exc) != "Failed to load any schedule data.":
+            raise
+        pytest.skip("FastF1 offline cache is missing the 2021 season schedule")
     sess.load(laps=True, telemetry=False, weather=False, messages=False)
     laps = sess.laps
     total_laps = int(laps["LapNumber"].max())
@@ -223,7 +228,7 @@ def test_fastf1_cached_dry_races_pace_mae_under_half_second() -> None:
         (df["TrackStatus"].astype(str) == "1")
         & df["PitInTime"].isna()
         & df["PitOutTime"].isna()
-        & (df["IsAccurate"] == True)  # noqa: E712
+        & (df["IsAccurate"] == True)
         & df["lap_sec"].notna()
         & (df["LapNumber"] > 1)
     ]

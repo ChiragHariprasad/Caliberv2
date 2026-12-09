@@ -1,19 +1,29 @@
 from __future__ import annotations
 
-from collections import OrderedDict
-from hashlib import blake2b
+import bisect
 import logging
+from collections import OrderedDict
+from datetime import datetime
+from hashlib import blake2b
 from typing import Any
 
 from pulse.contracts import EventEnvelope
-from pulse.topics import NORMALISED_TOPICS
+from pulse.routing import RACE_STATE_TRANSITIONS, RACE_STATE_UNKNOWN, norm_topic_for_event
 
 logger = logging.getLogger("pulse.normalizer")
 
 
 class StreamNormalizer:
-    """Validates, deduplicates, and normalises raw F1 events into canonical streams."""
+    """Python fallback normalizer, with the same semantics as the Flink job (P-11).
 
+    Validates, deduplicates, routes each event to its canonical topic (`pulse.routing`), and
+    stamps it with the race-control state valid at its *event time* (K5): a per-(run, session)
+    timeline of state changes, looked up with the event's time. Ties go to the race-control
+    event, as in Flink's temporal join (`FOR SYSTEM_TIME AS OF` includes equal timestamps).
+    """
+
+    # Dedup is per (session instance, run): a bounded number of live sessions, a few closed ones kept
+    # so late redeliveries are still recognised, and a hard cap per session (phase 14 memory bounds).
     MAX_LIVE_SESSIONS = 4
     N_CLOSED_SESSIONS = 2
     MAX_EVENTS_PER_SESSION = 250_000
@@ -27,6 +37,9 @@ class StreamNormalizer:
         self.events_per_session = events_per_session
         self._live: OrderedDict[tuple[str, str], set[bytes]] = OrderedDict()
         self._closed: OrderedDict[tuple[str, str], set[bytes]] = OrderedDict()
+        # (run_id, session) -> sorted event times and the state from each time on (K5)
+        self._state_times: dict[tuple[str, str], list[datetime]] = {}
+        self._state_values: dict[tuple[str, str], list[str]] = {}
         self.processed_count = 0
         self.duplicate_count = 0
         self.invalid_count = 0
@@ -78,7 +91,24 @@ class StreamNormalizer:
         """Clear every generation for an explicit full normalizer reset."""
         self._live.clear()
         self._closed.clear()
+        self._state_times.clear()
+        self._state_values.clear()
         self.processed_count = self.duplicate_count = self.invalid_count = self.capacity_exceeded_count = 0
+
+    def race_state_at(self, run_id: str, session_id: str, at: datetime) -> str:
+        times = self._state_times.get((run_id, session_id))
+        if not times:
+            return RACE_STATE_UNKNOWN
+        i = bisect.bisect_right(times, at) - 1
+        return self._state_values[(run_id, session_id)][i] if i >= 0 else RACE_STATE_UNKNOWN
+
+    def _record_state(self, env: EventEnvelope, state: str) -> None:
+        key = (env.run.run_id, env.run.session_instance_id)
+        times = self._state_times.setdefault(key, [])
+        values = self._state_values.setdefault(key, [])
+        i = bisect.bisect_right(times, env.time.event_time_utc)
+        times.insert(i, env.time.event_time_utc)
+        values.insert(i, state)
 
     def process(self, raw_data: dict[str, Any] | EventEnvelope) -> tuple[EventEnvelope | None, str | None]:
         """Validates envelope and returns (canonical_envelope, target_topic).
@@ -99,36 +129,12 @@ class StreamNormalizer:
         # Deduplication
         if self._check_dedupe(envelope, digest):
             self.duplicate_count += 1
-            logger.debug("Deduplicated event %s", envelope.event_id)
             return None, "DUPLICATE_EVENT"
-
         self.processed_count += 1
 
-        # Determine target canonical topic
-        event_type = envelope.event_type.upper()
-        if event_type in {
-            "VSC_DEPLOYED", "VSC_ENDING", "VSC_ENDED",
-            "SAFETY_CAR_DEPLOYED", "SAFETY_CAR_ENDING", "SAFETY_CAR_ENDED",
-            "RED_FLAG", "YELLOW_FLAG", "INCIDENT_NOTICE", "SESSION_STARTED"
-        }:
-            target_topic = NORMALISED_TOPICS["race_events"]
-        elif event_type in {"LAP_COMPLETED", "SECTOR_COMPLETED"}:
-            target_topic = NORMALISED_TOPICS["driver_laps"]
-        elif event_type in {
-            "POSITION_UPDATE", "DRIVER_TELEMETRY", "CAR_TELEMETRY",
-            "CAR_TELEMETRY_SAMPLE", "INTERVAL_UPDATE",
-            "PIT_SPEED", "SPEED_TRAP",
-        }:
-            target_topic = NORMALISED_TOPICS["driver_state"]
-        elif event_type in {
-            "TYRE_FITTED", "STINT_UPDATE",
-            "PIT_ENTRY", "PIT_STOP", "PIT_STOP_RECORDED", "PIT_EXIT",
-        }:
-            target_topic = NORMALISED_TOPICS["tyre_stints"]
-        elif event_type in {"TRACK_STATUS_UPDATE", "SEGMENT_STATUS_UPDATE", "WEATHER_OBSERVATION"}:
-            target_topic = NORMALISED_TOPICS["track_segments"]
-        else:
-            target_topic = NORMALISED_TOPICS["race_events"]
-
-        return envelope, target_topic
-
+        new_state = RACE_STATE_TRANSITIONS.get(envelope.event_type.upper())
+        if new_state is not None:
+            self._record_state(envelope, new_state)
+        stamped = envelope.model_copy(update={"race_state": self.race_state_at(
+            envelope.run.run_id, envelope.run.session_instance_id, envelope.time.event_time_utc)})
+        return stamped, norm_topic_for_event(envelope.event_type)

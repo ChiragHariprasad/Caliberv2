@@ -135,6 +135,8 @@ Learns pit loss = (in-lap − baseline) + (out-lap − baseline) when between 10
 
 ## 7. A wiring gap that limits what runs in the live service
 
+> **Superseded on 2026-12-10** ([20](20-merge-reconciliation.md) §2.3). Agents 03 and 04 now share one `PaceTyreModel` (`pulse/analytics/pace_tyre_model.py`) that observes each lap once, and routing lives in `pulse/routing.py`; both agents receive laps and neutralisation events. Fusion counts corroboration by model lineage, so A3 and A4 no longer corroborate each other. This section and §10 describe the earlier state.
+
 Reading `main.py` (normalised-topic handlers) shows [Code: `main/backend/pulse/main.py` lines 125–171]:
 
 1. `LAP_COMPLETED` is routed to `pulse.norm.driver_laps.v1` by both the Python normaliser and the Flink job, and that handler calls **Agents 03 and 06 only**. Agent 04's whole `LAP_COMPLETED` branch — degradation regression, pit-loss learning, field-gap state, `DEGRADATION_ANALYSIS` — therefore never executes in the running service.

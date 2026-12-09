@@ -101,6 +101,8 @@ The charter excluded video recognition, radio sentiment, mechanical failure diag
 
 ### 5.3 What is *not* present although older documents imply it
 
+> **Superseded on 2026-12-10** ([20](20-merge-reconciliation.md) §4). Three rows below no longer hold: Groq is now called by two LLM layers when enabled ([19](19-agentic-ai-layer.md)); Flink also stamps event-time race state; captures are rebuilt from real races plus labelled simulator channels. The table is kept as the record of the 2026-12-01 state.
+
 | Claim in older documents | Finding |
 |---|---|
 | An LLM (Groq) generates tactical briefings | The Groq client exists but **is never called** anywhere, and never has been since the first commit [Code: `main/backend/pulse/intelligence/groq_client.py`; History: `git log -S get_groq_analyst`]. |

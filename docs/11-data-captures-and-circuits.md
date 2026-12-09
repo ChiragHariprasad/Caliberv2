@@ -4,6 +4,40 @@
 
 ---
 
+## 0. Current state (remediation Phase 1, authoritative)
+
+Sections 1–2 below describe the captures **before** remediation and are kept for history.
+
+Since Phase 1, every race capture is a **simulation-enriched replay of a real race**, rebuilt by one script:
+
+```
+pip install -r main/scripts/requirements-data.txt   # fastf1, only for the 2021 races
+python main/scripts/build_captures.py               # fetch once (cached in data/cache/), then build
+python main/scripts/build_captures.py --offline     # rebuild from the local cache only
+```
+
+| What | Source | `quality.interpretation` | `source.provider` |
+|---|---|---|---|
+| Lap/sector times, lap start/end, pit entry/exit and lane time, compounds and stints, race control (SC/VSC/flags/stewards), weather | OpenF1 historical API (2023+), FastF1 cache (2021) | `OBSERVED` | `OPENF1` / `FASTF1` |
+| Position and gap stream | OpenF1 `position` + `intervals` | `OBSERVED` | `OPENF1` |
+| Position and gap per lap (2021 races) | Rebuilt from FastF1 lap-end times | `DERIVED` | `FASTF1` |
+| Finishing status / retirements | Jolpica results (FastF1 results for 2021) | `OBSERVED` | `JOLPICA` / `FASTF1` |
+| Progress on track, speed, throttle, brake, gear, rpm, tyre surface temperature | `pulse.simulator.channels` (model `calibre-channel-sim-v1`, seed in manifest) | `SIMULATED` | `CALIBRE_SIM` |
+| `f1-2026-monaco-sim` (fictional race) | `main/scripts/generate_full_race_telemetry.py` | `SIMULATED` | `CALIBRE_SIM` |
+
+Rules enforced at load time by `pulse/replay/provenance.py`:
+- no envelope may claim an official FIA/FOM feed;
+- simulator output must be `SIMULATED`;
+- a `SYNTHETIC` capture may not contain `OBSERVED` envelopes.
+
+In SIA, `SIMULATED` evidence is graded `SUSPECT`, so it can feed the demo but can never become a healthy observation. `CALIBRE_SIM` is its own origin, with upstream `CALIBRE_CHANNEL_SIMULATOR`. `OPENF1` declares its true upstream `F1_FOM_TIMING`.
+
+`envelopes.jsonl` and `data/cache/` are gitignored. The committed `capture_manifest.json` records the sources, simulation model, seed, parameters and per-interpretation counts.
+
+Races with both a real Safety Car and a real VSC: 2023 Silverstone, Austria, Australia and Las Vegas, and 2021 Abu Dhabi and Saudi Arabia.
+
+---
+
 ## 1. Inventory
 
 | Location | Contents | Used by | Regime (as labelled by code) |

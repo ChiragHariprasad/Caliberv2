@@ -159,7 +159,8 @@ def test_application_routes_neutralisation_and_recovery_to_vehicle_response(runt
             driver_number=16,
         )
         _dispatch(runtime, event)
-        assert vehicle.vsc_active is expected_active, event_type
+        active = vehicle.model.neutralisation(event.session.session_id) is not None  # shared PaceTyreModel
+        assert active is expected_active, event_type
 
     assert runtime.store.get_agent_metrics()["agent-03-vehicle-response"]["inputs_received"] == 4
 

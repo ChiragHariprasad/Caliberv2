@@ -1,5 +1,7 @@
 # Caliberv2 Documentation — Start Here
 
+> **Updated 2026-12-10** after merging the agentic work with the audit remediation. New: [19](19-agentic-ai-layer.md), [20](20-merge-reconciliation.md). Files 01–18 describe the 2026-12-01 state; superseded statements carry a dated note.
+
 This folder is the formal documentation of **Caliberv2**: **PULSE** (a Formula 1 race-intelligence streaming system on Kafka and Flink with six deterministic agents and Consequence Fusion), **SIA** (`sia_core_v3`, a hash-chained, bitemporal evidence-integrity engine) and **CALIBRE core** (a portable archive and verification library). It was rebuilt from the code and git history on 2026-12-01; older documents were treated as leads and checked against the code.
 
 > **Evidence tags.** Every non-trivial claim carries one: **[Code]** verified in a file (path given), **[History]** observed in git (commit hash given), **[Doc]** stated only in an older document and not verified, **[Inferred]** reasoning with its basis stated, **[Unknown]** cannot be determined. Rationale that the project never recorded is labelled [Inferred] and listed as an owner question in [17](17-limitations-gaps-and-open-questions.md).
@@ -49,6 +51,9 @@ All files in numeric order, then the Obsidian vault for file-level navigation.
 | [16-viva-faq.md](16-viva-faq.md) | 37 examiner questions with evidence-based answers |
 | [17-limitations-gaps-and-open-questions.md](17-limitations-gaps-and-open-questions.md) | Limitations, Phase K defect status, old-doc discrepancies, unknowns, owner questions |
 | [18-module-reference.md](18-module-reference.md) | Condensed file-by-file digest |
+| [19-agentic-ai-layer.md](19-agentic-ai-layer.md) | The two LLM layers (Race Analyst, Agents v2), their guarantees and evaluation |
+| [20-merge-reconciliation.md](20-merge-reconciliation.md) | How the local agentic line and the audit-remediation line were merged; which older statements it supersedes |
+| [reports/](reports/) | Invention disclosure and two project reports |
 | [DOCUMENTATION_INDEX.md](DOCUMENTATION_INDEX.md) | Redirect kept for older links |
 | [screenshots/](screenshots/) | 22 UI screenshots from earlier validation runs |
 | [obsidian-codebase-map/](obsidian-codebase-map/00%20Start%20Here.md) | Navigable vault (open the folder in Obsidian): module-level notes, wikilinks, canvases |
@@ -72,11 +77,11 @@ All files in numeric order, then the Obsidian vault for file-level navigation.
 |---|---|
 | Git history | 40 commits, 2026-11-05 → 2026-11-30, full (not shallow) |
 | Languages | Python 3.12 (backend, SIA, CALIBRE), TypeScript/React 19 (frontend), Flink SQL |
-| Agents | 6 deterministic agents (4 specialists, integrity, fusion); no ML or LLM in decision paths |
+| Agents | 6 deterministic agents (4 specialists, integrity, fusion); no LLM in decision paths. Two LLM layers beside them (Race Analyst, Agents v2) propose and explain only ([19](19-agentic-ai-layer.md)) |
 | Kafka | 3 KRaft brokers, RF 3, min ISR 2; 9 raw + 5 normalised topics in use; 70-topic catalogue |
 | Integrity contracts at runtime | 5 (lap time, pit speed, sector time, driver position, weather) |
-| Sessions | 13 (10 captures — all synthetic or lab-composed — 2 previews, 1 live) |
+| Sessions | Captures rebuilt from real races (OpenF1/FastF1/Jolpica) plus labelled simulator channels, a Monaco simulation, previews and live ([20](20-merge-reconciliation.md) §2.8) |
 | Circuits | 11 OSM-derived centrelines |
-| Tests | 288 test functions (backend 175, SIA 90, CALIBRE 23) |
+| Tests | 68 backend, 8 SIA and 4 CALIBRE test files (2026-12-10); see [12](12-testing-validation-benchmarks.md) |
 | Headline science | Revised pace model PI95 ≈ 94 % on unseen 2023–24 races; not lower MAE than previous-lap on identical laps |
 | Headline systems | Cold seek ≈ 15 s to event 36,321; WAL recovery 0.75 s; full pipeline 9.67 events/s |

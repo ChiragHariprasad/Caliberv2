@@ -1,16 +1,97 @@
 {
   "capture_id": "f1-2023-australia",
-  "data_regime": "LAB",
-  "regime": "LAB",
-  "provenance_status": "LAB_SYNTHETIC_WINDOWED_REPLAY",
-  "provider": "PULSE_LAB_REPLAY_CAPTURE",
   "session_id": "f1-2023-australia",
   "session_name": "Australian Grand Prix 2023",
+  "season": 2023,
   "circuit_id": "albert_park",
   "total_laps": 58,
-  "duration_seconds": 600,
-  "dataset_classification": "LAB_SYNTHETIC_CAPTURE",
-  "is_synthetic": true,
-  "licence_reference": "PULSE-LAB-REPLAY-INTERNAL",
-  "raw_archive_note": "Legacy raw envelopes preserved verbatim; runtime loader normalizes synthetic/lab provenance honestly."
+  "duration_seconds": 9165,
+  "race_start_utc": "2023-04-02T05:03:18.684000+00:00",
+  "data_regime": "PUBLIC",
+  "dataset_classification": "SIMULATION_ENRICHED_REPLAY",
+  "is_synthetic": false,
+  "description": "Simulation-enriched replay of a real race: real timing from free sources, simulated car channels.",
+  "sources": {
+    "OPENF1": {
+      "base_url": "https://api.openf1.org/v1",
+      "session_key": 7787,
+      "endpoints": [
+        "drivers",
+        "intervals",
+        "laps",
+        "pit",
+        "position",
+        "race_control",
+        "stints",
+        "weather"
+      ],
+      "empty_endpoints": [
+        "pit"
+      ]
+    },
+    "JOLPICA": {
+      "results_url": "https://api.jolpi.ca/ergast/f1/2023/circuits/albert_park/results.json?limit=40"
+    }
+  },
+  "simulation": {
+    "simulation_model": "calibre-channel-sim-v1",
+    "seed": 20261201,
+    "params": {
+      "v_max_kph": 330.0,
+      "a_brake_ms2": 35.0,
+      "a_accel_ms2": 9.0,
+      "default_apex_kph": 150.0,
+      "profile_points": 600,
+      "speed_noise_kph": 1.5,
+      "rpm_noise": 80.0,
+      "tyre_temp_noise_c": 1.5
+    },
+    "pit_limit_kph": 80.0,
+    "channels": [
+      "progress",
+      "speed",
+      "throttle",
+      "brake",
+      "gear",
+      "rpm",
+      "tyre_surface_temp_c"
+    ],
+    "telemetry_period_s": 2.0
+  },
+  "total_canonical_records": 95284,
+  "interpretation_counts": {
+    "OBSERVED": 21814,
+    "SIMULATED": 73470
+  },
+  "provider_counts": {
+    "OPENF1": 21806,
+    "CALIBRE_SIM": 73470,
+    "JOLPICA": 8
+  },
+  "event_type_counts": {
+    "SESSION_ENTRY_LIST": 1,
+    "RACE_CONTROL_NOTICE": 62,
+    "SESSION_STARTED": 1,
+    "DRIVER_TELEMETRY": 73470,
+    "DRIVER_RETIRED": 8,
+    "POSITION_UPDATE": 20564,
+    "WEATHER_OBSERVATION": 153,
+    "TRACK_STATUS_UPDATE": 7,
+    "SAFETY_CAR_DEPLOYED": 3,
+    "LAP_COMPLETED": 995,
+    "STEWARD_DECISION": 7,
+    "SAFETY_CAR_ENDING": 1,
+    "TRACK_STATUS_GREEN": 5,
+    "RED_FLAG": 4,
+    "VSC_DEPLOYED": 1,
+    "VSC_ENDING": 1,
+    "SESSION_CHEQUERED": 1
+  },
+  "neutralisations": {
+    "SAFETY_CAR_DEPLOYED": 3,
+    "RED_FLAG": 4,
+    "VSC_DEPLOYED": 1
+  },
+  "licence_reference": "Free public sources (OpenF1 historical API, Jolpica, FastF1); data is not redistributed in git",
+  "builder": "main/scripts/build_captures.py"
 }

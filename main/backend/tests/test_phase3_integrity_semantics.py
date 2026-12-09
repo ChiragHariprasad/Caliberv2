@@ -18,7 +18,10 @@ SID = "sim-2026-monaco"
 
 def _env(eid: str, et: str, ms: int, provider: str = "PULSE_SYNTHETIC_SIM", **kw: Any):
     e = create_envelope(eid, et, ms, **kw)
-    return e.model_copy(update={"source": e.source.model_copy(update={"provider": provider})})
+    # The shared helper now labels envelopes SIMULATED (P1-02); real providers carry OBSERVED evidence.
+    interp = "SIMULATED" if "SIM" in provider else "OBSERVED"
+    return e.model_copy(update={"source": e.source.model_copy(update={"provider": provider}),
+                                "quality": e.quality.model_copy(update={"interpretation": interp})})
 
 
 async def _drive(ia: IntegrityAgent, events: list) -> None:
@@ -26,7 +29,8 @@ async def _drive(ia: IntegrityAgent, events: list) -> None:
         await ia.on_event("t", "k", e)
 
 
-def _lap(eid: str, ms: int, lap: int, secs: float, provider: str = "PULSE_SYNTHETIC_SIM", driver: int = 16):
+# Real timing (one FOM lineage): simulated providers are graded LOW and never reach HEALTHY (P1-02).
+def _lap(eid: str, ms: int, lap: int, secs: float, provider: str = "OPENF1", driver: int = 16):
     return _env(eid, "LAP_COMPLETED", ms, provider, driver_number=driver,
                 payload={"lap_number": lap, "lap_time_seconds": secs})
 
@@ -88,9 +92,9 @@ async def test_multi_origin_conflict_is_not_healthy(ia: IntegrityAgent) -> None:
 
 
 async def test_missing_reference_fact_is_not_degraded(ia: IntegrityAgent) -> None:
-    # No lap time in payload -> no lap_start fact; a sector-less position report has its own contract.
+    # No lap time in payload -> no lap_start fact; the end-of-lap position (CH-30/S-3) has its own contract.
     await _drive(ia, [_env("s0", "SESSION_STARTED", 0),
-                      _env("p", "POSITION_UPDATE", 120_000, driver_number=16, payload={"position": 3, "lap_number": 2}),
+                      _env("p", "LAP_COMPLETED", 120_000, provider="OPENF1", driver_number=16, payload={"position": 3, "lap_number": 2}),
                       _advance(900_000)])
     v = _verdict(ia, f"driver_position@{SID}|16|2")
     assert v["integrity_state"] == "HEALTHY", _codes(v)
@@ -98,9 +102,9 @@ async def test_missing_reference_fact_is_not_degraded(ia: IntegrityAgent) -> Non
 
 async def test_post_finality_evidence_is_quarantined_not_verdict_changing(ia: IntegrityAgent) -> None:
     await _drive(ia, [_env("s0", "SESSION_STARTED", 0),
-                      _env("p1", "POSITION_UPDATE", 120_000, driver_number=16, payload={"position": 3, "lap_number": 2}),
+                      _env("p1", "LAP_COMPLETED", 120_000, provider="OPENF1", driver_number=16, payload={"position": 3, "lap_number": 2}),
                       _advance(900_000),
-                      _env("p2", "POSITION_UPDATE", 901_000, driver_number=16, payload={"position": 9, "lap_number": 2})])
+                      _env("p2", "LAP_COMPLETED", 901_000, provider="OPENF1", driver_number=16, payload={"position": 9, "lap_number": 2})])
     v = _verdict(ia, f"driver_position@{SID}|16|2")
     assert v["integrity_state"] == "HEALTHY"
     assert any(q["code"] == "POST_FINALITY_QUARANTINED" for q in ia.engine.quarantined_items)

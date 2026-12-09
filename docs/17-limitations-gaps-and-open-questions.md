@@ -6,6 +6,8 @@ This is the honest ledger: what the system does not do, where older documents di
 
 ## 1. Technical limitations (current code)
 
+> **Update 2026-12-10.** The agent-wiring gap (row 1) and the "Groq client never called" items are resolved by the merge ([20](20-merge-reconciliation.md)). The agentic layers' own limits are in [19](19-agentic-ai-layer.md) §5: live LLM accuracy and human ratings are not measured.
+
 | Area | Limitation | Evidence |
 |---|---|---|
 | Agent wiring | `LAP_COMPLETED` never reaches Agent 04; race-control events never reach Agent 03 in `main.py`. Degradation learning, pit-loss learning and `DEGRADATION_ANALYSIS` do not run in the live service; pit-window assessments stay on priors and cannot be confirmed | [Code: `main.py` 125–171; Inferred effect] |

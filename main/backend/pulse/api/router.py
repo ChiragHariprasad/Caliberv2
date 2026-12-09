@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from fastapi.responses import StreamingResponse
+from fastapi.responses import PlainTextResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 from pulse.api.security import require_control_api_key
@@ -48,9 +48,74 @@ class LiveStartPayload(BaseModel):
 
 
 @api_router.get("/health")
-async def get_health() -> dict[str, Any]    :
+async def get_health() -> dict[str, Any]:
     store = get_state_store()
     return store.get_health()
+
+
+@api_router.get("/metrics", response_class=PlainTextResponse)
+async def get_prometheus_metrics() -> str:
+    """Prometheus text format: consumer lag, per-stage latency, DLQ, gaps, SIA decision states (CH-27)."""
+    from pulse.metrics import get_metrics
+
+    return get_metrics().render()
+
+
+class AgentDecisionPayload(BaseModel):
+    approve: list[int] = Field(default_factory=list)
+    reject: list[int] = Field(default_factory=list)
+    feedback: str = Field(default="", max_length=2000)
+
+
+def _runner():
+    r = get_state_store().agents_v2
+    if r is None:
+        raise HTTPException(status_code=503, detail="agents v2 not initialised")
+    return r
+
+
+@api_router.get("/agents/v2/status")
+async def get_agents_v2_status() -> dict[str, Any]:
+    return _runner().status()
+
+
+@api_router.get("/agents/v2/runs")
+async def list_agents_v2_runs(assessment_id: str | None = None) -> list[dict[str, Any]]:
+    return [{k: r.get(k) for k in ("trace_id", "status", "condition", "proposal_source", "degraded", "output_hash")}
+            | {"drivers": (r.get("trigger") or {}).get("drivers")} for r in reversed(_runner().runs.values())
+            if assessment_id is None or any(
+                d.get("assessment_id") == assessment_id for d in r.get("decisions", [])
+            )]
+
+
+@api_router.get("/agents/v2/runs/{trace_id}")
+async def get_agents_v2_run(trace_id: str) -> dict[str, Any]:
+    run = _runner().runs.get(trace_id)
+    if run is None:
+        raise HTTPException(status_code=404, detail="run not found")
+    return run
+
+
+@api_router.post("/agents/v2/runs/{trace_id}/decision", dependencies=[Depends(require_control_api_key)])
+async def decide_agents_v2_run(trace_id: str, payload: AgentDecisionPayload) -> dict[str, Any]:
+    """Human approval: only an approved recommendation becomes OPERATOR_READY (stored append-only)."""
+    try:
+        return await _runner().decide(trace_id, approve=payload.approve, reject=payload.reject, feedback=payload.feedback)
+    except KeyError:
+        raise HTTPException(status_code=409, detail="run not found or not awaiting approval") from None
+
+
+@api_router.get("/llm/records/{key}")
+async def get_llm_record(key: str) -> dict[str, Any]:
+    """One recorded LLM call (request, response, usage) by its content hash."""
+    if not key.isalnum() or len(key) != 64:
+        raise HTTPException(status_code=400, detail="bad key")
+    from pulse.llm.client import get_llm_client
+
+    rec = get_llm_client().store.get(key)
+    if rec is None:
+        raise HTTPException(status_code=404, detail="record not found")
+    return rec
 
 
 @api_router.get("/session")
@@ -328,25 +393,28 @@ async def get_pipeline_status() -> dict[str, Any]:
         "read_records": 0,
         "write_records": 0,
     }
-    try:
-        from pulse.stream.flink.manager import get_flink_manager
-        mgr = get_flink_manager()
-        metrics = mgr.get_metrics()
-        if metrics:
-            flink_info = {
-                "status": metrics.state,
-                "job_id": metrics.job_id,
-                "job_name": metrics.name,
-                "checkpoints_completed": metrics.checkpoints_completed,
-                "read_records": metrics.read_records,
-                "write_records": metrics.write_records,
-            }
-    except Exception as e:
-        logger.debug("Could not query Flink metrics: %s", e)
-
     from pulse.config import get_settings
     from pulse.stream.kafka_io import build_topic_catalogue
     cfg = get_settings()
+    if not cfg.flink_enabled:
+        flink_info["status"] = "DISABLED"
+    else:
+        try:
+            from pulse.stream.flink.manager import get_flink_manager
+            mgr = get_flink_manager()
+            metrics = mgr.get_metrics()
+            if metrics:
+                flink_info = {
+                    "status": metrics.state,
+                    "job_id": metrics.job_id,
+                    "job_name": metrics.name,
+                    "checkpoints_completed": metrics.checkpoints_completed,
+                    "read_records": metrics.read_records,
+                    "write_records": metrics.write_records,
+                }
+        except Exception as e:
+            logger.debug("Could not query Flink metrics: %s", e)
+
     topic_count = len(build_topic_catalogue())
 
     return {

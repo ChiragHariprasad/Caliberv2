@@ -1,5 +1,7 @@
 # 12 — Testing, Validation and Benchmarks
 
+> **Update 2026-12-10.** After the merge there are 68 backend test files, 8 SIA and 4 CALIBRE test files, and the suite **was run**; results are in the merge commit message and [20](20-merge-reconciliation.md) §3. Captures must be rebuilt first with `main/scripts/build_captures.py`. The inventory below is the 2026-12-01 snapshot.
+
 > **Scope note.** Tests were **not run** for this documentation (the rules forbid commands that write outside `docs/`, and the Phase K audit records that the test suite modifies 14 tracked files when run unisolated). Counts below are of test *functions* found by reading the code; numbers of *collected items* (larger, because of parametrisation) come from older documents and logs and are marked [Doc]. Benchmark figures are read directly from the committed JSON files in `reports/benchmarks/`.
 
 ---

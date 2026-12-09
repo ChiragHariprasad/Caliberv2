@@ -185,6 +185,9 @@ class BaseAgent(ABC):
 
     async def emit_finding(self, finding: Finding) -> None:
         """Publishes finding to Kafka topic and bus with full lineage tracking."""
+        from pulse.findings import typed_result
+
+        typed_result(finding)  # CH-20: refuse to publish a result that breaks its type's schema
         self.emitted_findings += 1
         self._record_output_finding_id(finding.finding_id)
         routing_key = f"{finding.session_id}:{finding.subject.driver_number or 'session'}"

@@ -1,136 +1,145 @@
-"""Phase 9: Kafka Unit Test Suite (No Broker Required).
+"""Phase 3 unit tests for the Kafka layer (no broker needed).
 
-Tests:
-1. DriverSlots: dense slots, deterministic for a sorted seed, late driver gets next slot without moving existing slots, thread-safe.
-2. driver_partition: with 22 drivers, 11 partitions gives exactly 2 per partition; 22 partitions gives exactly 1.
-3. TopicSpec.configs() for delete and compact topics.
-4. DLQ header builder includes source topic, partition, offset, and error.
-5. Producer passes bytes through unchanged (byte-for-byte SHA-256 hash parity).
+1. Topic catalogue: exactly the topics in pulse.topics; driver-keyed topics get the driver partitions.
+2. Replication follows the cluster size (1 broker: RF 1; 3+: RF 3, min ISR 2).
+3. SequenceTracker: duplicates dropped, reordering tolerated, losses declared (D7).
+4. Producer bytes pass through untouched (verdict-hash parity).
+5. One routing table: the Python normalizer and the generated Flink SQL route every event type alike.
+6. Race-state stamping by event time (K5).
+
+The old DriverSlots tests were removed with DriverSlots itself (CH-11/K4: the key decides the partition).
 """
-
 from __future__ import annotations
 
 import hashlib
 import json
-from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime, timedelta
 
-from pulse.stream.kafka_io import (
-    DriverSlots,
-    TopicSpec,
-    driver_partition,
-)
-
-
-def test_driver_slots_dense_and_deterministic():
-    """Verifies that DriverSlots produces dense slots deterministically for a sorted seed."""
-    driver_ids = [44, 1, 16, 55, 63, 4, 81, 11, 14, 10, 18, 23, 22, 2, 20, 27, 77, 24, 31, 21]
-    slots1 = DriverSlots(driver_ids)
-    slots2 = DriverSlots(list(reversed(driver_ids)))
-
-    # Mappings must be identical regardless of input order because of deterministic seeding
-    map1 = slots1.mapping()
-    map2 = slots2.mapping()
-    assert map1 == map2
-    assert len(map1) == 20
-    # Values must be dense 0..19
-    assert sorted(map1.values()) == list(range(20))
+from pulse.contracts import EventEnvelope
+from pulse.routing import NORM_ROUTES, RACE_STATE_TRANSITIONS, flink_route_case, flink_state_case, norm_topic_for_event
+from pulse.stream.kafka_io import SequenceTracker, TopicSpec, build_topic_catalogue, replication_for
+from pulse.stream.normalizer import StreamNormalizer
+from pulse.topics import ALL_TOPICS, DLQ_TOPIC, DRIVER_KEYED_TOPICS, NORMALISED_TOPICS
 
 
-def test_driver_slots_late_driver_gets_next_slot():
-    """Verifies that a reserve/late driver takes the next available slot without shifting existing slots."""
-    driver_ids = [1, 44, 16, 55]
-    slots = DriverSlots(driver_ids)
-    initial_map = slots.mapping()
-
-    # Reserve driver arrives (e.g. #38 Ollie Bearman)
-    late_slot = slots.slot(38)
-    assert late_slot == 4
-
-    # Existing drivers must NOT have moved
-    for d, s in initial_map.items():
-        assert slots.slot(d) == s
+def test_catalogue_is_exactly_the_runtime_topics():
+    cat = build_topic_catalogue(driver_partitions=3)
+    names = [s.name for s in cat]
+    assert names == ALL_TOPICS and len(set(names)) == len(names)
+    assert DLQ_TOPIC in names
+    assert not [n for n in names if n.startswith(("calibre.", "pulse.features.", "pulse.ops."))]
+    for s in cat:
+        assert s.partitions == (3 if s.name in DRIVER_KEYED_TOPICS else 1)
 
 
-def test_driver_slots_thread_safety():
-    """Verifies that concurrent calls to slot() maintain dense assignment with zero race conditions."""
-    slots = DriverSlots()
-    drivers = [str(i) for i in range(100)]
-
-    def register(d):
-        return slots.slot(d)
-
-    with ThreadPoolExecutor(max_workers=10) as executor:
-        results = list(executor.map(register, drivers * 5))
-
-    assert len(results) == 500
-    assert set(results) == set(range(100))
-    final_map = slots.mapping()
-    assert len(final_map) == 100
-    assert sorted(final_map.values()) == list(range(100))
+def test_replication_follows_cluster_size():
+    assert replication_for(1) == (1, 1)
+    assert replication_for(2) == (2, 1)
+    assert replication_for(3) == (3, 2)
+    assert replication_for(5) == (3, 2)
+    cfg = TopicSpec("t", 3).configs(min_isr=2)
+    assert cfg["min.insync.replicas"] == "2" and cfg["retention.ms"] == str(7 * 86_400_000)
+    assert cfg["unclean.leader.election.enable"] == "false"
 
 
-def test_driver_partition_distribution():
-    """Verifies that 22 drivers with 11 partitions yields exactly 2 drivers per partition,
-    and 22 partitions yields exactly 1 driver per partition."""
-    # 22 active F1 drivers
-    f1_grid_22 = [1, 11, 16, 55, 63, 44, 4, 81, 14, 18, 10, 31, 23, 2, 22, 3, 77, 24, 20, 27, 21, 38]
-    slots = DriverSlots(f1_grid_22)
-
-    # 1. 11 Partitions -> Exactly 2 per partition
-    p11_counts: dict[int, int] = {p: 0 for p in range(11)}
-    for d in f1_grid_22:
-        part = driver_partition(slots, d, 11)
-        p11_counts[part] += 1
-
-    assert all(count == 2 for count in p11_counts.values()), f"Expected exactly 2 per partition: {p11_counts}"
-
-    # 2. 22 Partitions -> Exactly 1 per partition
-    p22_counts: dict[int, int] = {p: 0 for p in range(22)}
-    for d in f1_grid_22:
-        part = driver_partition(slots, d, 22)
-        p22_counts[part] += 1
-
-    assert all(count == 1 for count in p22_counts.values()), f"Expected exactly 1 per partition: {p22_counts}"
+def test_sequence_tracker_in_order_has_no_gaps():
+    t2 = SequenceTracker(reorder_window=4)
+    for n in range(1, 50):
+        v = t2.observe("s", n)
+        assert not v.lost and not v.duplicate
+    assert t2.gaps_total == 0
 
 
-def test_topic_spec_configs_delete_and_compact():
-    """Verifies TopicSpec.configs() outputs correct retention, min.isr, and cleanup policies."""
-    # 1. Delete topic with 7 days retention
-    t_delete = TopicSpec("calibre.evidence.vehicle", partitions=11, retention_ms=7 * 86400000)
-    cfg_del = t_delete.configs()
-    assert cfg_del["cleanup.policy"] == "delete"
-    assert cfg_del["min.insync.replicas"] == "2"
-    assert cfg_del["unclean.leader.election.enable"] == "false"
-    assert cfg_del["retention.ms"] == str(7 * 86400000)
-    assert cfg_del["segment.bytes"] == str(128 * 1024 * 1024)
+def test_sequence_tracker_drops_duplicates():
+    t = SequenceTracker()
+    t.observe("s", 1)
+    t.observe("s", 2)
+    assert t.observe("s", 2).duplicate and t.observe("s", 1).duplicate
+    assert t.duplicates_total == 2
 
-    # 2. Compact topic (contracts) with no retention limit
-    t_compact = TopicSpec(
-        "calibre.config.contracts",
-        partitions=1,
-        retention_ms=None,
-        cleanup_policy="compact",
-        extra={"min.cleanable.dirty.ratio": "0.1", "segment.ms": "3600000"},
-    )
-    cfg_cmp = t_compact.configs()
-    assert cfg_cmp["cleanup.policy"] == "compact"
-    assert "retention.ms" not in cfg_cmp
-    assert cfg_cmp["min.cleanable.dirty.ratio"] == "0.1"
-    assert cfg_cmp["segment.ms"] == "3600000"
+
+def test_sequence_tracker_tolerates_reordering_within_window():
+    t = SequenceTracker(reorder_window=4)
+    for n in (1, 3, 4, 2, 5, 6):
+        assert not t.observe("s", n).lost
+    assert t.gaps_total == 0
+
+
+def test_sequence_tracker_declares_loss_beyond_window_and_on_flush():
+    t = SequenceTracker(reorder_window=3)
+    for n in (1, 2, 4, 5, 6):
+        assert not t.observe("s", n).lost  # 3 may still be in flight
+    assert t.observe("s", 7).lost == [3]   # 3 is now 4 behind the newest arrival
+    assert t.gaps_total == 1 and t.lost_total == 1
+    t.observe("s", 10)
+    assert t.flush("s") == [8, 9]
+    assert t.lost_total == 3
+    assert t.observe("other", 1).lost == []  # streams are independent
 
 
 def test_producer_bytes_pass_through_hash_parity():
-    """Verifies that raw bytes pass through untouched without re-serialization,
-    guaranteeing bit-for-bit SHA-256 verdict-hash parity (Hard Rule 3)."""
-    raw_payload_bytes = b'{"driver_number":44,"lap":33,"verdict":"PIT_WINDOW_OPEN","time_utc":"2023-07-09T14:35:12Z"}'
-    expected_sha256 = hashlib.sha256(raw_payload_bytes).hexdigest()
+    """Raw bytes pass through untouched, preserving bit-for-bit verdict-hash parity."""
+    from pulse.stream.kafka_client import _encode
 
-    # Pass bytes to serializer logic
-    if isinstance(raw_payload_bytes, (bytes, bytearray)):
-        sent_bytes = bytes(raw_payload_bytes)
-    else:
-        sent_bytes = json.dumps(raw_payload_bytes).encode("utf-8")
+    raw = b'{"driver_number":44,"lap":33,"verdict":"PIT_WINDOW_OPEN","time_utc":"2023-07-09T14:35:12Z"}'
+    assert _encode(raw) == raw
+    assert hashlib.sha256(_encode(raw)).hexdigest() == hashlib.sha256(raw).hexdigest()
+    assert json.loads(_encode({"a": 1})) == {"a": 1}
 
-    assert sent_bytes == raw_payload_bytes
-    assert hashlib.sha256(sent_bytes).hexdigest() == expected_sha256
 
+def test_python_and_flink_route_every_event_type_alike():
+    case = flink_route_case()
+    for et, topic in NORM_ROUTES.items():
+        assert norm_topic_for_event(et) == topic
+        assert f"'{et}'" in case
+    assert f"ELSE '{NORMALISED_TOPICS['race_events']}'" in case
+    state_case = flink_state_case()
+    for et, state in RACE_STATE_TRANSITIONS.items():
+        assert f"'{et}'" in state_case and f"'{state}'" in state_case
+
+
+def _env(eid: str, etype: str, t_s: float, dn: int | None = None) -> EventEnvelope:
+    t = datetime(2023, 7, 9, 14, 0, tzinfo=UTC) + timedelta(seconds=t_s)
+    return EventEnvelope.model_validate({
+        "event_id": eid, "event_type": etype,
+        "source": {"provider": "OPENF1", "adapter": "a", "source_record_id": eid, "capture_id": "c"},
+        "run": {"run_id": "r1", "session_instance_id": "s", "mode": "REPLAY"},
+        "session": {"season": 2023, "meeting_id": "m", "session_id": "s"},
+        "time": {"event_time_utc": t.isoformat(), "session_elapsed_ms": int(t_s * 1000)},
+        "subject": {"driver_number": dn}, "payload": {}, "quality": {"interpretation": "OBSERVED"},
+    })
+
+
+def test_normalizer_stamps_race_state_valid_at_event_time():
+    n = StreamNormalizer()
+    seq = [
+        ("p0", "POSITION_UPDATE", 0.5, 1, "UNKNOWN"),     # before the start: no state known
+        ("start", "SESSION_STARTED", 1.0, None, "GREEN"),
+        ("l1", "LAP_COMPLETED", 5.0, 1, "GREEN"),
+        ("vsc", "VSC_DEPLOYED", 10.0, None, "VSC"),
+        ("l2", "LAP_COMPLETED", 10.0, 1, "VSC"),          # tie: the race-control change applies
+        ("sc", "SAFETY_CAR_DEPLOYED", 20.0, None, "SC"),
+        ("l3", "LAP_COMPLETED", 25.0, 4, "SC"),
+        ("grn", "TRACK_STATUS_GREEN", 30.0, None, "GREEN"),
+        ("l4", "LAP_COMPLETED", 31.0, 4, "GREEN"),
+    ]
+    for eid, et, t, dn, want in seq:
+        env, topic = n.process(_env(eid, et, t, dn))
+        assert env is not None and env.race_state == want, (eid, env.race_state if env else None)
+        assert topic == norm_topic_for_event(et)
+    # an event that arrives late is still stamped by its own event time
+    late, _ = n.process(_env("late", "LAP_COMPLETED", 22.0, 16))
+    assert late.race_state == "SC"
+
+
+def test_sequence_tracker_processes_a_record_that_arrives_after_being_declared_lost():
+    """A record declared lost (reordering beyond the window) that then arrives is LATE: processed, not
+    dropped as a duplicate. A second copy of it is a duplicate."""
+    t = SequenceTracker(reorder_window=3)
+    for n in (1, 2, 4, 5, 6, 7):
+        t.observe("s", n)
+    assert t.lost_total == 1
+    v = t.observe("s", 3)
+    assert v.late and not v.duplicate
+    assert t.late_total == 1 and t.lost_total == 0
+    assert t.observe("s", 3).duplicate

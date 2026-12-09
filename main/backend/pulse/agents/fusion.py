@@ -20,7 +20,9 @@ from pulse.contracts import (
     Impact,
     Interpretation,
     Subject,
+    mark_superseded,
 )
+from pulse.findings import typed_result
 from pulse.topics import INTELLIGENCE_TOPICS
 
 logger = logging.getLogger("pulse.agent.fusion")
@@ -29,6 +31,25 @@ logger = logging.getLogger("pulse.agent.fusion")
 _SIA_BLOCKING_PREFIXES = (
     "SIA_INTEGRITY_", "SIA_EVIDENCE_NOT_FINALIZED", "evidence_quarantined",
 )
+# Which data domain each finding type is evidence for (P-6: coverage is computed, not claimed).
+_DOMAIN_OF = {
+    "RACE_EVENT_LIFECYCLE": "event_context", "DRIVER_EVENT_EXPOSURE": "event_context",
+    "STEWARD_ACTION": "event_context", "DRIVER_RETIREMENT": "event_context", "INCIDENT_TRACK_HAZARD": "event_context",
+    "WEATHER_STATE": "track_state", "WEATHER_TRANSITION": "track_state", "TRACK_CONDITION_STATE": "track_state",
+    "DEGRADATION_ANALYSIS": "strategy", "PIT_WINDOW_OPPORTUNITY": "strategy",
+    "PACE_DEVIATION": "vehicle_response", "VEHICLE_ANOMALY": "vehicle_response",
+}
+# P-10: a revision cites its own evidence plus the revision it supersedes; the rest of the
+# lineage is reachable through `supersedes_assessment_id`, so refs never grow with the chain.
+MAX_EVIDENCE_REFS = 64
+
+
+def _bounded_refs(refs: list[str]) -> list[str]:
+    return list(dict.fromkeys(refs))[-MAX_EVIDENCE_REFS:]
+
+
+# Domains that describe the whole session; the others must arrive for this driver.
+_SESSION_DOMAINS = {"event_context", "track_state"}
 
 
 class ConsequenceFusionEngine(BaseAgent):
@@ -64,11 +85,32 @@ class ConsequenceFusionEngine(BaseAgent):
         self.closed_heads: dict[tuple[str, int], dict[str, Any]] = {}
         self._closed_head_sessions: OrderedDict[str, None] = OrderedDict()
         # (session, driver) -> the finding the current scoped assessment was built from; re-evaluated when SIA revises.
-        self._assessment_source: dict[tuple[str, int], Finding] = {}
+        self._assessment_source: dict[tuple[str, int, str], Finding] = {}
+        # Head revision of each (session, driver, chain). PACE and STRATEGY version independently (CH-02, P-1);
+        # `_scoped_assessments` keeps the latest revision of either chain per driver.
+        self._chain_heads: dict[tuple[str, int, str], Assessment] = {}
         # Latest assessments per driver (latest session) + scoped lookup
         self.latest_assessments: dict[int, Assessment] = {}
         self._scoped_assessments: dict[tuple[str, int], Assessment] = {}
         self.assessment_history: deque[Assessment] = deque(maxlen=max_history)
+        # Domains that have produced at least one finding: session-wide (-1) and per driver.
+        self._domains_seen: dict[tuple[str, int], set[str]] = {}
+
+    def _note_domain(self, finding: Finding) -> None:
+        domain = _DOMAIN_OF.get(finding.finding_type)
+        if domain is None:
+            return
+        dn = finding.subject.driver_number
+        key = (finding.session_id, -1 if domain in _SESSION_DOMAINS or not dn else dn)
+        self._domains_seen.setdefault(key, set()).add(domain)
+
+    def _coverage(self, session_id: str, driver_number: int) -> dict[str, Completeness | str]:
+        """COMPLETE for a domain that has produced a finding (session-wide or for this driver), else MISSING."""
+        seen = self._domains_seen.get((session_id, -1), set()) | self._domains_seen.get((session_id, driver_number), set())
+        return {
+            d: (Completeness.COMPLETE if d in seen else Completeness.MISSING)
+            for d in ("event_context", "strategy", "track_state", "vehicle_response")
+        }
 
     def reset(self) -> None:
         """Resets correlation buffer and assessment history on scenario restart."""
@@ -80,7 +122,9 @@ class ConsequenceFusionEngine(BaseAgent):
         self.latest_assessments.clear()
         self._scoped_assessments.clear()
         self._assessment_source.clear()
+        self._chain_heads.clear()
         self.closed_heads.clear()
+        self._domains_seen.clear()
         self._closed_head_sessions.clear()
         self.assessment_history.clear()
         self.reset_metrics()
@@ -230,6 +274,8 @@ class ConsequenceFusionEngine(BaseAgent):
             kept.extend(versions[-self.K_VERSIONS:])
         for key in [k for k in self._scoped_assessments if k[0] == session_id]:
             del self._scoped_assessments[key]
+        for key in [k for k in self._chain_heads if k[0] == session_id]:
+            del self._chain_heads[key]
         if per_driver:
             self._closed_head_sessions.pop(session_id, None)
             self._closed_head_sessions[session_id] = None
@@ -258,10 +304,10 @@ class ConsequenceFusionEngine(BaseAgent):
 
     @staticmethod
     def _finding_missing_telemetry(finding: Finding) -> bool:
-        res = finding.result or {}
+        res = typed_result(finding)
         unc = finding.uncertainty or {}
-        comp = str(res.get("completeness") or unc.get("completeness") or "").upper()
-        return res.get("missing_telemetry") is True or comp in {"MISSING", "UNAVAILABLE"}
+        comp = str(res.completeness or unc.get("completeness") or "").upper()
+        return res.missing_telemetry is True or comp in {"MISSING", "UNAVAILABLE"}
 
     def _detect_conflicts(self, session_id: str, driver_number: int, current_finding: Finding) -> list[str]:
         conflicts: list[str] = []
@@ -270,15 +316,15 @@ class ConsequenceFusionEngine(BaseAgent):
         # SIA states only for the contracts and covering scopes this assessment depends on
         conflicts.extend(self._integrity_reasons(self._dependency_for(session_id, driver_number, current_finding)))
 
-        res = current_finding.result or {}
+        res = typed_result(current_finding)
         if (
             current_finding.assessment_status == FindingStatus.REJECTED
-            or res.get("contradicts") is True
-            or res.get("unit_validation_failed") is True
+            or res.contradicts is True
+            or res.unit_validation_failed is True
         ):
             conflicts.append("CONTRADICTING_EVIDENCE_REJECTED")
 
-        if res.get("conflicting_evidence") is True:
+        if res.conflicting_evidence is True:
             conflicts.append("CONFLICTING_DOMAIN_EVIDENCE")
 
         if self._finding_missing_telemetry(current_finding):
@@ -286,36 +332,29 @@ class ConsequenceFusionEngine(BaseAgent):
 
         # Cross-agent strategic conflict: traffic/dirty-air risk vs open pit window recommendation
         if current_finding.finding_type == "PIT_WINDOW_OPPORTUNITY":
-            for prev in reversed(recent[-6:]):
-                prev_res = prev.result or {}
-                if prev.finding_type == "PACE_DEVIATION" and (
-                    prev_res.get("clean_air") is False
-                    or prev_res.get("clean_air_status") == CleanAirStatus.TRAFFIC_AFFECTED.value
+            recent_pace = [(p, typed_result(p)) for p in recent if p.finding_type == "PACE_DEVIATION"]
+            for prev, prev_res in reversed(recent_pace[-6:]):
+                if (
+                    prev_res.clean_air is False
+                    or prev_res.clean_air_status == CleanAirStatus.TRAFFIC_AFFECTED.value
                 ):
                     conflicts.append("TRAFFIC_REENTRY_VS_PIT_WINDOW_CONFLICT")
                     break
-            for prev in recent:
-                prev_res = prev.result or {}
-                if prev.finding_type == "PACE_DEVIATION" and self._finding_missing_telemetry(prev):
+            for prev, prev_res in recent_pace:
+                if self._finding_missing_telemetry(prev):
                     conflicts.append("MISSING_TELEMETRY_COVERAGE")
-                if prev.finding_type == "PACE_DEVIATION" and (
-                    prev_res.get("pace_delta_sec") is None
-                    or prev_res.get("baseline_status") == "INITIALIZING"
-                ):
+                if prev_res.pace_delta_sec is None or prev_res.baseline_status == "INITIALIZING":
                     conflicts.append("PACE_BASELINE_INITIALIZING")
 
             lap_states: dict[Any, set[bool]] = {}
-            for prev in recent:
-                if prev.finding_type == "PACE_DEVIATION":
-                    lp = (prev.result or {}).get("lap_number")
-                    ca = (prev.result or {}).get("clean_air")
-                    if lp is not None and isinstance(ca, bool):
-                        lap_states.setdefault(lp, set()).add(ca)
+            for _, prev_res in recent_pace:
+                if prev_res.lap_number is not None and isinstance(prev_res.clean_air, bool):
+                    lap_states.setdefault(prev_res.lap_number, set()).add(prev_res.clean_air)
             if any(len(vals) > 1 for vals in lap_states.values()):
                 conflicts.append("CONFLICTING_DOMAIN_EVIDENCE")
 
-            deg = res.get("degradation_estimate")
-            sc = res.get("sample_count")
+            deg = getattr(res, "degradation_estimate", None)
+            sc = res.sample_count
             if isinstance(sc, int) and sc < 5:
                 conflicts.append("INSUFFICIENT_SAMPLE_SIZE")
             elif isinstance(deg, dict) and isinstance(deg.get("sample_laps"), int):
@@ -325,26 +364,30 @@ class ConsequenceFusionEngine(BaseAgent):
                 }:
                     conflicts.append("INSUFFICIENT_SAMPLE_SIZE")
 
-            cal = str(res.get("calibration_status", "PRIOR_UNMEASURED"))
+            cal = str(res.calibration_status or "PRIOR_UNMEASURED")
             if "PRIOR_UNMEASURED" in cal and "EMPIRICAL" not in cal:
                 conflicts.append("UNCALIBRATED_PRIOR_BASELINE")
             if current_finding.assessment_status == FindingStatus.PROVISIONAL and "EMPIRICAL" not in cal:
                 conflicts.append("UPSTREAM_PROVISIONAL_EVIDENCE")
         elif current_finding.finding_type in {"PACE_DEVIATION", "VEHICLE_ANOMALY"}:
-            clean_air_status = res.get("clean_air_status")
-            clean_air_flag = res.get("clean_air")
+            clean_air_status = res.clean_air_status
+            clean_air_flag = res.clean_air
             if clean_air_status == CleanAirStatus.CLEAN_AIR_UNKNOWN.value or (
-                clean_air_status is None and clean_air_flag is None and not res.get("neutralisation_active")
+                clean_air_status is None and clean_air_flag is None and not res.neutralisation_active
             ):
                 conflicts.append("CLEAN_AIR_UNKNOWN_MISSING_INTERVAL")
-            bstatus = str(res.get("baseline_status", ""))
-            if res.get("pace_delta_sec") is None or bstatus == "INITIALIZING":
+            bstatus = str(res.baseline_status or "")
+            if res.pace_delta_sec is None or bstatus == "INITIALIZING":
                 conflicts.append("PACE_BASELINE_INITIALIZING")
-            sc = res.get("sample_count", res.get("baseline_sample_count"))
+            sc = res.sample_count if res.sample_count is not None else res.baseline_sample_count
             if isinstance(sc, int) and sc < 5:
                 conflicts.append("INSUFFICIENT_SAMPLE_SIZE")
 
         return list(dict.fromkeys(conflicts))
+
+    @staticmethod
+    def _lineage(finding: Finding) -> str:
+        return str(typed_result(finding).model_lineage or finding.agent_id)
 
     def _has_positive_corroboration(self, session_id: str, driver_number: int, current_finding: Finding) -> tuple[bool, bool]:
         """Returns (sia_healthy_finalized, independent_corroboration). Missing SIA is never positive evidence."""
@@ -354,26 +397,28 @@ class ConsequenceFusionEngine(BaseAgent):
         # Every dependency cell HEALTHY and finalized, and no other applicable alert (e.g. undeclared) non-HEALTHY.
         sia_healthy_finalized = total > 0 and final == total and all(str(a.get("verdict", "")).upper() == "HEALTHY" for a in alerts)
 
-        res = current_finding.result or {}
-        if res.get("independently_corroborated") is True:
+        if typed_result(current_finding).independently_corroborated is True:
             return sia_healthy_finalized, True
 
-        recent = list(self._buf(session_id, driver_number))
+        # Independence is counted by model lineage, not by agent (CH-10): two agents reading the
+        # same model are one source. Findings without a declared lineage fall back to their agent.
+        own = self._lineage(current_finding)
+        recent = [f for f in self._buf(session_id, driver_number) if self._lineage(f) != own]
+        pace = [(f, typed_result(f)) for f in recent if f.finding_type == "PACE_DEVIATION"]
         has_calibrated_pace = any(
-            f.finding_type == "PACE_DEVIATION"
-            and not self._finding_missing_telemetry(f)
-            and (f.result or {}).get("baseline_status") == "STINT_ROLLING_CALIBRATED"
-            and (f.result or {}).get("clean_air") is not None
-            and ((f.result or {}).get("baseline_sample_count") or (f.uncertainty or {}).get("sample_count") or 0) >= 2
-            for f in recent
+            not self._finding_missing_telemetry(f)
+            and r.baseline_status == "STINT_ROLLING_CALIBRATED"
+            and r.clean_air is not None
+            and (r.baseline_sample_count or (f.uncertainty or {}).get("sample_count") or 0) >= 2
+            for f, r in pace
         )
         distinct_calibrated_agents = len({
-            f.agent_id
+            self._lineage(f)
             for f in recent
             if f.assessment_status in {FindingStatus.CONFIRMED, FindingStatus.OBSERVED}
             and not self._finding_missing_telemetry(f)
         })
-        return sia_healthy_finalized, (has_calibrated_pace or distinct_calibrated_agents >= 2)
+        return sia_healthy_finalized, (has_calibrated_pace or distinct_calibrated_agents >= 1)
 
     def _integrity_summary(self, session_id: str, driver_number: int, finding: Finding, conflicts: list[str]) -> dict[str, Any]:
         dep = self._dependency_for(session_id, driver_number, finding)
@@ -403,7 +448,7 @@ class ConsequenceFusionEngine(BaseAgent):
             return FindingStatus.REJECTED, "REJECTED_INTEGRITY_BREACH", f"Blocked/rejected due to {reason}"
 
         blocking_integrity = any(c.startswith(_SIA_BLOCKING_PREFIXES) for c in conflicts)
-        cal_status = str((strat_finding.result or {}).get("calibration_status", "PRIOR_UNMEASURED"))
+        cal_status = str(typed_result(strat_finding).calibration_status or "PRIOR_UNMEASURED")
         cal_empirical = "EMPIRICAL" in cal_status and "PRIOR_UNMEASURED" not in cal_status
         sia_healthy_finalized, indep_corrob = self._has_positive_corroboration(session_id, driver_number, strat_finding)
 
@@ -428,6 +473,7 @@ class ConsequenceFusionEngine(BaseAgent):
         t0 = time.perf_counter()
         try:
             finding = finding_data if isinstance(finding_data, Finding) else Finding.model_validate(finding_data)
+            typed_result(finding)  # CH-20: a known field with the wrong type is a contract violation
         except Exception as e:
             raw_id = finding_data.get("finding_id") if isinstance(finding_data, dict) else None
             self.record_disposition(str(raw_id or "invalid-finding"), EventDisposition.REJECTED, "INVALID_PAYLOAD")
@@ -444,6 +490,7 @@ class ConsequenceFusionEngine(BaseAgent):
                 return
 
         self.record_input(finding.finding_id, eligible=True, run_id=finding.run_id)
+        self._note_domain(finding)
         session_id = finding.session_id
         driver_num = finding.subject.driver_number
 
@@ -507,29 +554,26 @@ class ConsequenceFusionEngine(BaseAgent):
                 return
 
             if finding.finding_type == "DRIVER_EVENT_EXPOSURE":
-                current = self._scoped_assessments.get((session_id, driver_num))
-                if current and current.assessment_version >= 2:
-                    v1_id = f"impact-{session_id}-{driver_num}-v1"
-                    if not any(a.assessment_id == v1_id for a in self.assessment_history):
-                        v1 = self._build_provisional_v1(driver_num, finding)
-                        self.assessment_history.appendleft(v1)
-                    current.supersedes_assessment_id = v1_id
-                    if finding.finding_id not in current.supporting_finding_refs:
-                        current.supporting_finding_refs.append(finding.finding_id)
-                    for ref in finding.evidence_refs:
-                        if ref not in current.evidence_refs:
-                            current.evidence_refs.append(ref)
-                elif not current:
+                current = self._chain_heads.get((session_id, driver_num, "STRATEGY"))
+                if current is None:
                     await self._publish_provisional_v1(driver_num, finding)
+                else:
+                    # Exposure after a strategy revision: a new revision with the extra evidence, same content.
+                    version = current.assessment_version + 1
+                    revision = current.model_copy(update={
+                        "assessment_id": self._revision_id(session_id, driver_num, "STRATEGY", version),
+                        "assessment_version": version,
+                        "supersedes_assessment_id": current.assessment_id,
+                        "supporting_finding_refs": list(dict.fromkeys([*current.supporting_finding_refs, finding.finding_id])),
+                        "evidence_refs": _bounded_refs([*current.evidence_refs, *finding.evidence_refs, current.assessment_id]),
+                    })
+                    await self._emit_assessment(revision, f"{session_id}:{driver_num}", chain="STRATEGY")
 
                 latency = (time.perf_counter() - t0) * 1000.0
                 self.record_outcome("FINDING_EMITTED", latency_ms=latency)
                 return
 
             if finding.finding_type == "PIT_WINDOW_OPPORTUNITY":
-                current = self._scoped_assessments.get((session_id, driver_num))
-                if not current:
-                    await self._publish_provisional_v1(driver_num, finding)
                 await self._publish_superseding_strategy_assessment(driver_num, finding)
 
                 latency = (time.perf_counter() - t0) * 1000.0
@@ -545,8 +589,16 @@ class ConsequenceFusionEngine(BaseAgent):
             logger.error("ConsequenceFusionEngine error fusing finding: %s", e, exc_info=True)
             raise
 
+    @staticmethod
+    def _chain_of(finding_type: str | None) -> str:
+        return "PACE" if finding_type in {"PACE_DEVIATION", "VEHICLE_ANOMALY"} else "STRATEGY"
+
+    @staticmethod
+    def _revision_id(session_id: str, driver_number: int, chain: str, version: int) -> str:
+        return f"impact-{session_id}-{driver_number}-{chain.lower()}-v{version}"
+
     def _build_provisional_v1(self, driver_number: int, finding: Finding) -> Assessment:
-        assessment_id = f"impact-{finding.session_id}-{driver_number}-v1"
+        assessment_id = self._revision_id(finding.session_id, driver_number, "STRATEGY", 1)
         return Assessment(
             assessment_id=assessment_id,
             assessment_version=1,
@@ -567,12 +619,7 @@ class ConsequenceFusionEngine(BaseAgent):
                 alternatives=["Awaiting specialist tyre degradation & integrity convergence"],
             ),
             supporting_finding_refs=[finding.finding_id],
-            data_coverage={
-                "event_context": Completeness.COMPLETE,
-                "strategy": Completeness.PARTIAL,
-                "track_state": Completeness.COMPLETE,
-                "vehicle_response": Completeness.UNAVAILABLE,
-            },
+            data_coverage=self._coverage(finding.session_id, driver_number),
             uncertainty={
                 "calibration_status": "PROVISIONAL_SINGLE_SOURCE",
                 "strategy_pending": True,
@@ -586,20 +633,16 @@ class ConsequenceFusionEngine(BaseAgent):
             evidence_refs=list(finding.evidence_refs),
         )
 
-    async def _emit_assessment(self, assessment: Assessment, routing_key: str) -> None:
+    async def _emit_assessment(self, assessment: Assessment, routing_key: str, chain: str | None = None) -> None:
         self.emitted_findings += 1
         if assessment.supersedes_assessment_id:
-            for prev in self.assessment_history:
-                if (
-                    prev.assessment_id == assessment.supersedes_assessment_id
-                    and prev.status not in {FindingStatus.REJECTED, FindingStatus.WITHDRAWN, FindingStatus.SUPERSEDED}
-                ):
-                    prev.status = FindingStatus.SUPERSEDED
+            mark_superseded(self.assessment_history, assessment.supersedes_assessment_id)
         self._record_output_finding_id(assessment.assessment_id)
         dn = assessment.subject.driver_number
         if dn is not None:
             self.latest_assessments[dn] = assessment
             self._scoped_assessments[(assessment.session_id, dn)] = assessment
+            self._chain_heads[(assessment.session_id, dn, chain or self._chain_of(assessment.trigger.get("type")))] = assessment
         if not any(a.assessment_id == assessment.assessment_id for a in self.assessment_history):
             self.assessment_history.append(assessment)
         await self.bus.publish(self.output_topic, routing_key, assessment)
@@ -615,7 +658,7 @@ class ConsequenceFusionEngine(BaseAgent):
         DEGRADED would never reject the card it invalidates."""
         drv = scope.get("driver_id")
         emitted = 0
-        for (sid, dn), src in list(self._assessment_source.items()):
+        for (sid, dn, _chain), src in list(self._assessment_source.items()):
             if sid != session_id or (drv is not None and str(dn) != str(drv)):
                 continue
             if src.finding_type == "PIT_WINDOW_OPPORTUNITY":
@@ -638,43 +681,50 @@ class ConsequenceFusionEngine(BaseAgent):
                 "as_of_event_time": as_of,
             })
         dn = assessment.subject.driver_number
+        chain = self._chain_of(source.finding_type)
         if dn is not None:
-            self._assessment_source[(source.session_id, dn)] = source
-        await self._emit_assessment(assessment, f"{source.session_id}:{dn}")
+            self._assessment_source[(source.session_id, dn, chain)] = source
+        await self._emit_assessment(assessment, f"{source.session_id}:{dn}", chain=chain)
         return 1
 
     async def _publish_provisional_v1(self, driver_number: int, finding: Finding) -> None:
-        self._assessment_source.pop((finding.session_id, driver_number), None)
+        self._assessment_source.pop((finding.session_id, driver_number, "STRATEGY"), None)
         assessment = self._build_provisional_v1(driver_number, finding)
-        await self._emit_assessment(assessment, f"{finding.session_id}:{driver_number}")
+        await self._emit_assessment(assessment, f"{finding.session_id}:{driver_number}", chain="STRATEGY")
 
     async def _publish_superseding_strategy_assessment(self, driver_number: int, strat_finding: Finding, reeval: Finding | None = None) -> int:
-        previous = self._scoped_assessments.get((strat_finding.session_id, driver_number))
-        version = previous.assessment_version + 1 if previous else 2
-        supersedes_id = previous.assessment_id if previous else f"impact-{strat_finding.session_id}-{driver_number}-v1"
-        assessment_id = f"impact-{strat_finding.session_id}-{driver_number}-v{version}"
+        previous = self._chain_heads.get((strat_finding.session_id, driver_number, "STRATEGY"))
+        version = previous.assessment_version + 1 if previous else 1
+        supersedes_id = previous.assessment_id if previous else None
+        assessment_id = self._revision_id(strat_finding.session_id, driver_number, "STRATEGY", version)
 
-        r = strat_finding.result
-        saving_raw = r.get("net_time_saving_sec")
-        saving = float(saving_raw) if isinstance(saving_raw, (int, float)) else 0.0
-        unc_raw = r.get("uncertainty_sec")
-        unc = float(unc_raw) if isinstance(unc_raw, (int, float)) else 3.0
-        stint_age = r.get("stint_age_current")
-        compound = str(r.get("target_compound", "H"))
-        reentry = str(r.get("reentry_window", "UNMEASURED"))
-        cal_status = str(r.get("calibration_status", "PRIOR_UNMEASURED"))
-        mode = str(r.get("neutralisation_mode", "VSC"))
+        r = typed_result(strat_finding)
+        saving = r.net_time_saving_sec
+        unc = r.uncertainty_sec
+        stint_age = r.stint_age_current
+        compound = r.target_compound or "UNKNOWN"
+        reentry = r.reentry_window or "UNMEASURED"
+        cal_status = r.calibration_status or "PRIOR_UNMEASURED"
+        mode = r.neutralisation_mode or "NEUTRALISATION"
         driver_label = self._driver_label(strat_finding.session_id, driver_number)
 
         conflicts = self._detect_conflicts(strat_finding.session_id, driver_number, strat_finding)
+        if saving is None or unc is None:
+            conflicts.append("UNCERTAINTY_UNKNOWN")
         resolved_status, recommendation, confirmation_basis = self._classify_v2_status(
             strat_finding.session_id, driver_number, strat_finding, conflicts
         )
 
         age_phrase = f"{stint_age} laps on {compound} target" if stint_age is not None else f"stint age unmeasured, target compound {compound}"
         headline = f"{driver_label} pit window opens under {mode} neutralisation"
+        if saving is None:
+            delta_phrase = "an unmeasured"
+        elif unc is None:
+            delta_phrase = f"{saving:.1f}s (uncertainty unknown)"
+        else:
+            delta_phrase = f"{saving:.1f}s (+/- {unc:.1f}s)"
         narrative = (
-            f"{mode} neutralisation yields {saving:.1f}s (+/- {unc:.1f}s) pit-stop delta ({cal_status}). "
+            f"{mode} neutralisation yields {delta_phrase} pit-stop delta ({cal_status}). "
             f"Current state: {age_phrase}; projected re-entry: {reentry}. Status: {resolved_status.value}."
         )
 
@@ -682,7 +732,7 @@ class ConsequenceFusionEngine(BaseAgent):
         if previous:
             all_evidence.append(previous.assessment_id)
 
-        gap_range = (round(saving - unc, 2), round(saving + unc, 2))
+        gap_range = (round(saving - unc, 2), round(saving + unc, 2)) if saving is not None and unc is not None else None
 
         assessment = Assessment(
             assessment_id=assessment_id,
@@ -696,7 +746,7 @@ class ConsequenceFusionEngine(BaseAgent):
                 summary=headline,
                 observed_changes=[
                     f"{mode} neutralisation active",
-                    f"{saving:.1f}s (+/- {unc:.1f}s) pit-stop delta evaluated ({cal_status})",
+                    f"{delta_phrase} pit-stop delta evaluated ({cal_status})",
                 ],
                 inferred_effects=[
                     narrative,
@@ -715,10 +765,8 @@ class ConsequenceFusionEngine(BaseAgent):
             ),
             supporting_finding_refs=[f.finding_id for f in self._buf(strat_finding.session_id, driver_number)],
             data_coverage={
-                "event_context": Completeness.COMPLETE,
+                **self._coverage(strat_finding.session_id, driver_number),
                 "strategy": Completeness.COMPLETE if "EMPIRICAL" in cal_status else Completeness.PARTIAL,
-                "track_state": Completeness.COMPLETE,
-                "vehicle_response": Completeness.PARTIAL if any(f.finding_type == "PACE_DEVIATION" for f in self._buf(strat_finding.session_id, driver_number)) else Completeness.UNAVAILABLE,
             },
             uncertainty={
                 "calibration_status": cal_status,
@@ -730,25 +778,25 @@ class ConsequenceFusionEngine(BaseAgent):
             },
             status=resolved_status,
             supersedes_assessment_id=supersedes_id,
-            evidence_refs=list(dict.fromkeys(all_evidence)),
+            evidence_refs=_bounded_refs(all_evidence),
         )
         return await self._emit_or_skip(assessment, previous, strat_finding, reeval)
 
     async def _publish_pace_consequence_assessment(self, driver_number: int, finding: Finding, reeval: Finding | None = None) -> int:
-        existing = self._scoped_assessments.get((finding.session_id, driver_number))
+        existing = self._chain_heads.get((finding.session_id, driver_number, "PACE"))
         version = 1 if not existing else existing.assessment_version + 1
-        assessment_id = f"impact-{finding.session_id}-{driver_number}-v{version}"
+        assessment_id = self._revision_id(finding.session_id, driver_number, "PACE", version)
 
-        r = finding.result
-        pace_delta = r.get("pace_delta_sec")
-        unc = float(r["baseline_uncertainty_sec"]) if isinstance(r.get("baseline_uncertainty_sec"), (int, float)) else 0.5
-        clean_air = r.get("clean_air")
+        r = typed_result(finding)
+        pace_delta = r.pace_delta_sec
+        unc = r.baseline_uncertainty_sec
+        clean_air = r.clean_air
         in_traffic = clean_air is False
         driver_label = self._driver_label(finding.session_id, driver_number)
-        bstatus = str(r.get("baseline_status", "UNKNOWN"))
-        classification = str(r.get("classification", "PACE_DEVIATION"))
+        bstatus = r.baseline_status or "UNKNOWN"
+        classification = r.classification or "PACE_DEVIATION"
         conflicts = self._detect_conflicts(finding.session_id, driver_number, finding)
-        clean_air_status = r.get("clean_air_status") or (
+        clean_air_status = r.clean_air_status or (
             CleanAirStatus.CLEAN_AIR_CONFIRMED.value
             if clean_air is True
             else (CleanAirStatus.TRAFFIC_AFFECTED.value if clean_air is False else CleanAirStatus.CLEAN_AIR_UNKNOWN.value)
@@ -777,7 +825,9 @@ class ConsequenceFusionEngine(BaseAgent):
 
         if isinstance(pace_delta, (int, float)):
             delta_str = f"{pace_delta:+.2f}s/lap vs causal baseline"
-            gap_range = (round(-abs(float(pace_delta)) - unc, 2), round(-abs(float(pace_delta)) + unc, 2))
+            # Signed (P-4): a slower lap (delta > 0) loses time, a faster one gains it.
+            gain = -float(pace_delta)
+            gap_range = (round(gain - unc, 2), round(gain + unc, 2)) if unc is not None else None
         else:
             delta_str = f"baseline {bstatus} (cold start)"
             gap_range = None
@@ -825,9 +875,7 @@ class ConsequenceFusionEngine(BaseAgent):
             ),
             supporting_finding_refs=[f.finding_id for f in self._buf(finding.session_id, driver_number)],
             data_coverage={
-                "event_context": Completeness.COMPLETE,
-                "strategy": Completeness.PARTIAL,
-                "track_state": Completeness.COMPLETE,
+                **self._coverage(finding.session_id, driver_number),
                 "vehicle_response": (
                     Completeness.MISSING
                     if self._finding_missing_telemetry(finding)
@@ -838,12 +886,14 @@ class ConsequenceFusionEngine(BaseAgent):
                 "calibration_status": bstatus,
                 "clean_air_status": clean_air_status,
                 "uncertainty_sec": unc,
+                # The observation stands; only the forecast interval is unknown without an uncertainty.
+                "forecast_interval": "KNOWN" if gap_range is not None else "UNKNOWN",
                 "tactical_recommendation": rec,
                 "conflicts": conflicts,
                 **self._integrity_summary(finding.session_id, driver_number, finding, conflicts),
             },
             status=pace_status,
             supersedes_assessment_id=existing.assessment_id if existing else None,
-            evidence_refs=list(dict.fromkeys(evidence)),
+            evidence_refs=_bounded_refs(evidence),
         )
         return await self._emit_or_skip(assessment, existing, finding, reeval)

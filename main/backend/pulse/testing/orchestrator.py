@@ -21,6 +21,7 @@ from pulse.agents.fusion import ConsequenceFusionEngine
 from pulse.agents.track_state import TrackStateAgent
 from pulse.agents.tyre_strategy import TyreStrategyAgent
 from pulse.agents.vehicle_response import VehicleResponseAgent
+from pulse.analytics.pace_tyre_model import PaceTyreModel
 from pulse.config import get_settings
 from pulse.contracts import (
     Assessment,
@@ -108,13 +109,9 @@ class VerticalSliceVerifier:
         self.bus = PulseEventBus(broker=self.broker)
         self.agent_ec = EventControlAgent(bus=self.bus)
         self.agent_ts = TrackStateAgent(bus=self.bus)
-        self.agent_vr = VehicleResponseAgent(bus=self.bus)
-        self.agent_ty = TyreStrategyAgent(
-            bus=self.bus,
-            pace_estimator=self.agent_vr.pace_estimator,
-            deg_model=self.agent_vr.deg_model,
-            owns_estimators=False,
-        )
+        shared_model = PaceTyreModel()
+        self.agent_vr = VehicleResponseAgent(bus=self.bus, model=shared_model)
+        self.agent_ty = TyreStrategyAgent(bus=self.bus, model=shared_model)
         self.agent_fu = ConsequenceFusionEngine(bus=self.bus)
 
         # Register in StateStore

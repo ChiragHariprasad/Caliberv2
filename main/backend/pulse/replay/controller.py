@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import time
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
@@ -12,11 +13,19 @@ from uuid import uuid4
 
 from pulse.contracts import EventEnvelope, RunMode
 from pulse.sessions.registry import get_session_by_id
+from pulse.replay.provenance import validate_capture_provenance
 from pulse.state.store import get_state_store
 from pulse.stream.bus import PulseEventBus, get_event_bus
 from pulse.topics import raw_topic_for_event, routing_key
 
 logger = logging.getLogger("pulse.replay.controller")
+
+
+
+def _capture_search_roots() -> list[Path]:
+    """Candidate captures/ directories (repo root, backend dir, test runners)."""
+    repo_root = Path(__file__).resolve().parents[4]
+    return [repo_root / "captures", Path("captures"), Path("../captures"), Path("../../captures")]
 
 
 class ReplayStatus(str, Enum):
@@ -39,6 +48,9 @@ class ReplayController:
     CHECKPOINT_INTERVAL: int = 2000
     MAX_CHECKPOINTS_PER_SESSION: int = 35
     MAX_CHECKPOINT_SESSIONS: int = 4
+    # P-12: gaps between consecutive events longer than this are compressed in wall time
+    # (long SC periods and red flags). None replays real event-time gaps. Reported in status.
+    MAX_GAP_MS: int | None = 2500
 
     def __init__(self, bus: PulseEventBus | None = None) -> None:
         self.bus = bus or get_event_bus()
@@ -53,6 +65,13 @@ class ReplayController:
         self.published_count: int = 0
         self.drop_count: int = 0
         self.elapsed_ms: int = 0
+        self.max_gap_ms: int | None = self.MAX_GAP_MS
+        # Per-run event clock for Flink watermarks (see _run_clock_ms).
+        self._clock_run: str | None = None
+        self._clock_offset_ms = 0
+        self._clock_high_ms = 0
+        self.compressed_gaps: int = 0
+        self.event_time_skipped_ms: int = 0
         self.last_event_time_utc: datetime | None = None
         self.envelopes: list[EventEnvelope] = []
         self._task: asyncio.Task[None] | None = None
@@ -93,6 +112,25 @@ class ReplayController:
         """Register a callback to be invoked whenever replay state is reset or seeked."""
         self._reset_hook = hook
 
+    def _run_clock_ms(self, envelope: EventEnvelope) -> int:
+        """The run's event time in epoch ms: event_time_utc shifted by a constant per-run offset.
+
+        Every replay re-sends the same historical timestamps, which would put a second run behind the
+        Flink watermark of the first. Shifting each run so it starts after the previous run's last
+        event keeps event time monotone across runs while gaps between events stay exactly the
+        event_time_utc gaps. Live data needs no shift (offset 0, set in main.publish_raw).
+        """
+        ev_ms = int(envelope.time.event_time_utc.timestamp() * 1000)
+        if self._clock_run != self.run_id:
+            from pulse.stream.kafka_client import get_kafka_broker
+
+            floor = get_kafka_broker().clock_floor_ms  # newest record already in Kafka (e.g. a previous process)
+            self._clock_run = self.run_id
+            self._clock_offset_ms = max(int(time.time() * 1000), self._clock_high_ms + 1000, floor + 1000) - ev_ms
+        clock = ev_ms + self._clock_offset_ms
+        self._clock_high_ms = max(self._clock_high_ms, clock)
+        return clock
+
     def _for_current_run(self, envelope: EventEnvelope) -> EventEnvelope:
         """Shallow-clone source envelope into the active replay-run namespace (avoids deepcopy overhead)."""
         new_run = envelope.run.model_copy(
@@ -106,6 +144,7 @@ class ReplayController:
             update={
                 "event_id": f"{envelope.event_id}-{self.run_id}",
                 "run": new_run,
+                "time": envelope.time.model_copy(update={"replay_clock_ms": self._run_clock_ms(envelope)}),
             }
         )
 
@@ -130,6 +169,8 @@ class ReplayController:
         self.published_count = 0
         self.drop_count = 0
         self.elapsed_ms = 0
+        self.compressed_gaps = 0
+        self.event_time_skipped_ms = 0
         self.last_event_time_utc = None
 
         if not meta or meta.availability_status == "NO_SESSION_DATA":
@@ -150,50 +191,22 @@ class ReplayController:
         self.capture_id = meta.capture_id or session_id
         self.mode = "REPLAY" if meta.availability_status == "AVAILABLE_HISTORICAL" else "SIMULATED"
 
-        # Search multiple candidate locations for the captures directory to support
-        # running from repo root, backend subdirectory, WSL mounts, or test runners.
-        repo_root = Path(__file__).resolve().parents[4]
-        candidate_dirs = [
-            repo_root / "captures" / self.capture_id,
-            repo_root / "captures" / self.session_id,
-            Path("captures") / self.capture_id,
-            Path("captures") / self.session_id,
-            Path("../captures") / self.capture_id,
-            Path("../captures") / self.session_id,
-            Path("../../captures") / self.capture_id,
-            Path("../../captures") / self.session_id,
-        ]
-
         env_file: Path | None = None
-        for cdir in candidate_dirs:
-            candidate_file = cdir / "envelopes.jsonl"
-            if candidate_file.exists():
-                env_file = candidate_file
+        for root in _capture_search_roots():
+            for name in (self.capture_id, self.session_id):
+                candidate_file = root / name / "envelopes.jsonl"
+                if candidate_file.exists():
+                    env_file = candidate_file
+                    break
+            if env_file is not None:
                 break
 
-        if env_file is not None and env_file.exists():
-            is_sim = meta.data_regime == "SYNTHETIC" or meta.availability_status == "AVAILABLE_SIMULATION"
-            resolved_provider = "PULSE_SYNTHETIC_SIM" if is_sim else "LAB_COMPOSED_ARCHIVE"
-            resolved_licence = meta.licence_reference
+        if env_file is not None:
             with open(env_file, "r", encoding="utf-8") as f:
-                for line in f:
-                    if line.strip():
-                        raw = json.loads(line)
-                        src = raw.get("source")
-                        if isinstance(src, dict):
-                            raw_provider = str(src.get("provider", ""))
-                            raw_lic = str(src.get("licence_reference") or "")
-                            if raw_provider in {
-                                "FIA_OFFICIAL_TIMING",
-                                "FIA_OFFICIAL_TIMING_AND_TELEMETRY",
-                                "JOLPICA_F1_AND_FIA_OFFICIAL",
-                            } or raw_lic == "FIA-F1-DATA-ACQUISITION-V1":
-                                payload = raw.setdefault("payload", {})
-                                if isinstance(payload, dict) and "_legacy_source_claim" not in payload:
-                                    payload["_legacy_source_claim"] = raw_provider
-                                src["provider"] = resolved_provider
-                                src["licence_reference"] = resolved_licence
-                        self.envelopes.append(EventEnvelope.model_validate(raw))
+                raw_rows = [json.loads(line) for line in f if line.strip()]
+            # CH-01: refuse dishonest provenance instead of silently relabelling it.
+            validate_capture_provenance(raw_rows, data_regime=meta.data_regime)
+            self.envelopes.extend(EventEnvelope.model_validate(r) for r in raw_rows)
         elif meta.availability_status == "AVAILABLE_SIMULATION":
             from pulse.simulator.scenarios import build_vsc_scenario
             self.envelopes = build_vsc_scenario()
@@ -207,6 +220,15 @@ class ReplayController:
             str(env_file) if env_file else "none",
         )
         return len(self.envelopes) > 0
+
+    def _paced_delay_ms(self, t_cur: int, t_nxt: int) -> int:
+        """Event-time gap to wait before the next event; counts any compression it applies (P-12)."""
+        gap = max(0, t_nxt - t_cur)
+        if self.max_gap_ms is not None and gap > self.max_gap_ms:
+            self.compressed_gaps += 1
+            self.event_time_skipped_ms += gap - self.max_gap_ms
+            return self.max_gap_ms
+        return gap
 
     def get_status(self) -> dict[str, Any]:
         """Provides current playback state and progress metrics."""
@@ -236,6 +258,11 @@ class ReplayController:
             "totalEvents": total_events,
             "publishedCount": published_count,
             "dropCount": self.drop_count,
+            "timeCompression": {
+                "maxGapMs": self.max_gap_ms,
+                "compressedGaps": self.compressed_gaps,
+                "eventTimeSkippedMs": self.event_time_skipped_ms,
+            },
             "currentLap": cur_lap,
             "totalLaps": tot_laps,
             "elapsed": elapsed_str,
@@ -301,6 +328,8 @@ class ReplayController:
         self.elapsed_ms = 0
         self.last_event_time_utc = None
         self.drop_count = 0
+        self.compressed_gaps = 0
+        self.event_time_skipped_ms = 0
         old_run_id = self.run_id
         self.run_id = f"run-{uuid4().hex[:8]}"
 
@@ -594,7 +623,7 @@ class ReplayController:
                     next_env = self.envelopes[self.current_index]
                     t_cur = env.time.session_elapsed_ms or 0
                     t_nxt = next_env.time.session_elapsed_ms or t_cur
-                    delta_ms = min(2500, max(0, t_nxt - t_cur))
+                    delta_ms = self._paced_delay_ms(t_cur, t_nxt)
                     if delta_ms > 0:
                         wall_clock_sec = (delta_ms / 1000.0) / max(0.1, self.speed)
                         # Chunked responsive sleep to allow immediate pause/reset/seek reaction
@@ -605,9 +634,10 @@ class ReplayController:
                             rem = end_sleep - asyncio.get_running_loop().time()
                             await asyncio.sleep(min(0.025, max(0.001, rem)))
                     else:
-                        # Prevent microsecond bursts if two events share the same millisecond timestamp
-                        min_paced = max(0.002, 0.010 / max(0.1, self.speed))
-                        await asyncio.sleep(min_paced)
+                        # Same timestamp as the previous event: no wait, just yield to the event loop.
+                        # (A 2 ms sleep here took ~15 ms on Windows' timer and, with ~20 events per
+                        # instant, capped a requested 5x replay at a real-time factor of ~3.2.)
+                        await asyncio.sleep(0)
 
             if self.status == ReplayStatus.STOPPED:
                 return

@@ -95,9 +95,13 @@ async def test_fusion_duplicate_invalid_and_session_level() -> None:
 async def test_integrity_no_role_mapping_and_heartbeat_policy() -> None:
     ia = IntegrityAgent(bus=_bus(), wal_path=None, session_id="sim-2026-monaco")
     await ia.on_event("t", "k", create_envelope("acc-pit", "PIT_ENTRY", 1000, driver_number=16))
+    # CH-30/S-3: 1 Hz POSITION_UPDATE samples are no longer evidence (position is judged per driver-lap);
+    # the heartbeat throttle still applies to repeated healthy speed samples.
     for i, ms in enumerate((2000, 3000)):
-        await ia.on_event("t", "k", create_envelope(f"acc-pos-{i}", "POSITION_UPDATE", ms, driver_number=16,
-                                                    payload={"position": 3, "lap_number": 2}))
+        spd = create_envelope(f"acc-spd-{i}", "CAR_TELEMETRY", ms, driver_number=16,
+                              payload={"speed_kph": 80.0, "lap_number": 2})
+        # Only healthy (observed) heartbeats are throttled; the helper defaults to SIMULATED.
+        await ia.on_event("t", "k", spd.model_copy(update={"quality": spd.quality.model_copy(update={"interpretation": "OBSERVED"})}))
     acc = ia.get_accounting()
     assert acc["dispositions"]["FILTERED_AS_IRRELEVANT"] == {"NO_ROLE_MAPPING": 1}
     assert acc["dispositions"]["IGNORED_BY_POLICY"] == {"HEARTBEAT_THROTTLED": 1}

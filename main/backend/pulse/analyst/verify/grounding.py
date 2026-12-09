@@ -1,4 +1,4 @@
-x`"""Deterministic answer validator V1–V10 (Phase 6.4). Not an LLM. Any failure means the answer is not delivered as is."""
+"""Deterministic answer validator V1–V10 (Phase 6.4). Not an LLM. Any failure means the answer is not delivered as is."""
 from __future__ import annotations
 
 import re

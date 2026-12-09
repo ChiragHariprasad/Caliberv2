@@ -44,6 +44,7 @@ from pulse.contracts import (
     Finding,
     FindingStatus,
     Interpretation,
+    Subject,
 )
 from pulse.integrity.bridge import (
     DEFAULT_ORIGINS,
@@ -589,21 +590,27 @@ class IntegrityAgent(BaseAgent):
             self._last_emitted_sigs[did] = sig
         d = sia_assessment_to_dict(assessment)
         state = d.get("integrity_state", "UNKNOWN")
+        # A tick re-evaluates every open decision, so the subject comes from the decision's scope,
+        # never from the event that happened to trigger the tick (CH-05).
+        scope = d.get("scope") or {}
+        drv, lap = str(scope.get("driver_id", "")), str(scope.get("lap_number", ""))
+        subject = Subject(driver_number=int(drv) if drv.isdigit() else None)
 
         finding = Finding(
             finding_id=f"integrity-{uuid4().hex[:12]}",
             finding_version=assessment.revision_number,
             agent_id=self.agent_id,
             finding_type="INTEGRITY_ASSESSMENT",
-            session_id=trigger_event.session.session_id or trigger_event.run.session_instance_id,
+            session_id=scope.get("session_id") or trigger_event.session.session_id or trigger_event.run.session_instance_id,
             run_id=trigger_event.run.run_id,
-            subject=trigger_event.subject,
+            subject=subject,
             trigger_event_id=trigger_event.event_id,
             as_of_event_time=trigger_event.time.event_time_utc,
             interpretation=Interpretation.DERIVED,
             result={
                 "integrity_state": state,
                 "decision_instance_id": d.get("decision_instance_id"),
+                "lap_number": int(lap) if lap.isdigit() else None,
                 "contract_id": (d.get("contract") or {}).get("id"),
                 "resolution_maturity": d.get("resolution_maturity"),
                 "finality_status": d.get("finality_status"),

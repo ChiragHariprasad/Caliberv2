@@ -77,7 +77,9 @@ async def test_fusion_engine_provisional_v1_and_superseding_v2():
     # Strictly prohibit promoting uncalibrated PRIOR_UNMEASURED findings to CONFIRMED without positive calibration & corroboration
     assert v2.status == FindingStatus.PROVISIONAL
     assert "UNCALIBRATED_PRIOR_BASELINE" in v2.uncertainty["conflicts"]
-    assert v1.status == FindingStatus.SUPERSEDED
+    # Assessments are frozen (CH-03): the superseded revision is a new copy in history, the old object is unchanged.
+    assert next(a for a in fusion.assessment_history if a.assessment_id == v1.assessment_id).status == FindingStatus.SUPERSEDED
+    assert v1.status == FindingStatus.PROVISIONAL
     assert v2.supersedes_assessment_id == v1.assessment_id
     assert len(fusion.assessment_history) == 2
 
@@ -364,7 +366,9 @@ async def test_fusion_historical_revision_marks_superseded():
     strat = _make_strat_finding("s6", 81)
     await fusion.on_finding("pulse.agent.tyre_strategy.findings.v1", "s6:81", strat)
     v2 = fusion._scoped_assessments[("s6", 81)]
-    assert v1.status == FindingStatus.SUPERSEDED
+    # Assessments are frozen (CH-03): the superseded revision is a new copy in history, the old object is unchanged.
+    assert next(a for a in fusion.assessment_history if a.assessment_id == v1.assessment_id).status == FindingStatus.SUPERSEDED
+    assert v1.status == FindingStatus.PROVISIONAL
     assert v2.status == FindingStatus.CONFIRMED
     assert v2.supersedes_assessment_id == v1.assessment_id
 
@@ -505,7 +509,7 @@ async def test_strategy_assessments_advance_and_deduplicate_repeated_evidence():
     )
     await fusion.on_finding("pulse.agent.tyre_strategy.findings.v1", "s11:16", initial)
     v2 = fusion._scoped_assessments[("s11", 16)]
-    assert v2.assessment_version == 2
+    assert v2.assessment_version == 1  # per-chain versioning (CH-02): the first STRATEGY revision is v1
     assert v2.status == FindingStatus.PROVISIONAL
 
     updated_result = dict(initial.result)
@@ -526,7 +530,7 @@ async def test_strategy_assessments_advance_and_deduplicate_repeated_evidence():
     )
     await fusion.on_finding("pulse.agent.tyre_strategy.findings.v1", "s11:16", updated)
     v3 = fusion._scoped_assessments[("s11", 16)]
-    assert v3.assessment_version == 3
+    assert v3.assessment_version == 2
     assert v3.supersedes_assessment_id == v2.assessment_id
     assert v3.status == FindingStatus.CONFIRMED
 
@@ -534,7 +538,7 @@ async def test_strategy_assessments_advance_and_deduplicate_repeated_evidence():
     await fusion.on_finding("pulse.agent.tyre_strategy.findings.v1", "s11:16", semantic_duplicate)
     assert fusion._scoped_assessments[("s11", 16)].assessment_id == v3.assessment_id
     assert sum(f.finding_type == "PIT_WINDOW_OPPORTUNITY" for f in fusion._buf("s11", 16)) == 2
-    assert len(fusion.assessment_history) == 3
+    assert len(fusion.assessment_history) == 2
 
 
 def test_driver_label_handles_dict_registry_and_models(monkeypatch):

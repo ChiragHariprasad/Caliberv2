@@ -118,14 +118,14 @@ async def test_vehicle_response_p1_parity_and_calibrated_emission_transition(mon
             quality=Quality(interpretation=Interpretation.OBSERVED, completeness=Completeness.COMPLETE),
         )
 
-    # Run 22 laps: lap 2..4 in P2 with tight interval (0.8s), then take P1 with interval=None.
-    for lap in range(2, 25):
+    # Laps 2..4 in P2 with tight interval (0.8s), then P1 with interval=None; 19 scored clean laps are needed to calibrate.
+    for lap in range(2, 30):
         pos = 2 if lap <= 4 else 1
         iv = 0.8 if lap <= 4 else None
         await vr.on_event("t", "k", _lap_evt(lap, pos, iv, sec=90.0 + (lap % 3) * 0.1))
 
     # P1 must NOT remain poisoned by stale driver_intervals=0.8, and CALIBRATED transition must emit immediately.
-    assert 44 not in vr.driver_intervals
+    assert all(dn != 44 for (_, dn) in vr.model._intervals)  # shared PaceTyreModel holds intervals now
     calibrated_findings = [f for f in store.findings if (f.result or {}).get("interval_status") == "CALIBRATED"]
     assert calibrated_findings, "VehicleResponseAgent must emit when interval_status becomes CALIBRATED"
     latest_u = calibrated_findings[-1].uncertainty
@@ -144,9 +144,16 @@ async def test_vehicle_response_p1_parity_and_calibrated_emission_transition(mon
         def session_id(self): return "s-p1"
         def run_id(self): return "r1"
         def session(self): return {"total_laps": 50, "current_lap": 25}
-        def drivers(self): return {44: {"driver_number": 44, "display_name": "Hamilton"}}
+        def drivers(self): return [{"number": 44, "name": "Hamilton"}]
         def findings(self): return [f.model_dump(mode="json") for f in self._f]
         def assessments(self): return []
+        def assessment_history(self): return []
+        def verdicts(self): return []
+        def verdict_as_of(self, instance_id, knowledge_time): return None
+        def integrity_summary(self): return {}
+        def verify_chains(self): return {}
+        def sequence(self): return 0
+        def session_metadata(self): return None
         def timeline(self): return []
         def notices(self): return []
         def sia_summary(self): return {}

@@ -161,6 +161,10 @@ export interface Assessment {
   driverRadio?: string | null;
   version?: number;
   supersedesId?: string | null;
+  /** Per-domain completeness computed by the backend from findings that actually arrived. */
+  dataCoverage?: Record<string, string>;
+  supportingFindingRefs?: string[];
+  conflicts?: string[];
 }
 
 export interface StrategyOption {
@@ -220,7 +224,7 @@ export interface AgentFinding {
   };
   trigger_event_id?: string;
   as_of_event_time: string;
-  interpretation: 'OBSERVED' | 'DERIVED' | 'INFERRED' | 'PREDICTED';
+  interpretation: 'OBSERVED' | 'DERIVED' | 'INFERRED' | 'PREDICTED' | 'SIMULATED';
   result: Record<string, any>;
   uncertainty: Record<string, any>;
   evidence_refs: string[];
@@ -288,6 +292,8 @@ export interface LineageTraceEvent {
 
 export interface PulseSnapshot {
   mode: DataMode;
+  /** 'DEMO' = built-in demo data because the backend is unreachable; otherwise from the backend. */
+  dataMode?: 'DEMO' | 'LIVE_BACKEND' | string;
   pipelineStatus: PipelineStatus;
   circuitId?: string;
   sessionName: string;

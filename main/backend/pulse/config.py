@@ -39,28 +39,29 @@ class Settings(BaseSettings):
         validation_alias=AliasChoices("PULSE_TRANSPORT_MODE", "TRANSPORT_MODE"),
     )
     kafka_bootstrap_servers: str = Field(
-        default="localhost:19092,localhost:19093,localhost:19094",
+        # 1-broker demo (docker-compose.kafka.yml default). Resilience profile: localhost:19092,localhost:19093,localhost:19094
+        default="localhost:9092",
         validation_alias=AliasChoices("CALIBRE_KAFKA_BOOTSTRAP", "PULSE_KAFKA_BOOTSTRAP_SERVERS", "KAFKA_BOOTSTRAP_SERVERS")
     )
     kafka_group_id: str = "pulse-api-v1"
     kafka_required: bool = True
     kafka_auto_create_topics: bool = False
     driver_partitions: int = Field(
-        default=11,
+        default=3,  # justified from measured throughput in docs/REMEDIATION_LOG.md (Phase 3)
         validation_alias=AliasChoices("CALIBRE_DRIVER_PARTITIONS", "DRIVER_PARTITIONS")
     )
-    kafka_eos: int = Field(
-        default=1,
-        validation_alias=AliasChoices("CALIBRE_KAFKA_EOS", "KAFKA_EOS")
-    )
-    instance_id: str = Field(
-        default="calibre-core-1",
-        validation_alias=AliasChoices("CALIBRE_INSTANCE_ID", "INSTANCE_ID")
+    flink_kafka_bootstrap: str = Field(
+        default="kafka:29092",  # as seen from inside the Flink containers
+        validation_alias=AliasChoices("PULSE_FLINK_KAFKA_BOOTSTRAP", "FLINK_KAFKA_BOOTSTRAP"),
     )
     flink_rest_url: str = Field(
         default="http://127.0.0.1:8081",
         validation_alias=AliasChoices("PULSE_FLINK_REST_URL", "FLINK_REST_URL"),
     )
+    container_prefix: str = Field(
+        default="", validation_alias="CALIBRE_CONTAINER_PREFIX", pattern=r"^(?:[a-zA-Z0-9][a-zA-Z0-9_.-]*)?$"
+    )
+    flink_enabled: bool = True
     flink_required: bool = Field(
         default=False,
         description="Whether a running Flink cluster is strictly required in KAFKA mode",

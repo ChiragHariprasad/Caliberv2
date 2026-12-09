@@ -57,7 +57,8 @@ async def _scenario(tmp: Path, enabled: bool, probe) -> tuple[str, dict]:
     async with lifespan(app):
         rc, store = get_replay_controller(), get_state_store()
         await rc.switch_session(SESSION)
-        envs = rc.envelopes[:N_EVENTS]
+        from analyst_fixtures import lab_las_vegas_envelopes  # labelled-synthetic LV prefix, see analyst_fixtures
+        envs = lab_las_vegas_envelopes()[:N_EVENTS]
         for env in envs[: N_EVENTS // 2]:
             await rc._process(rc._for_current_run(env), publish=True)
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as c:

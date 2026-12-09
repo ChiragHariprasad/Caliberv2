@@ -879,6 +879,8 @@ async def _ablate_sia_and_fusion_gating() -> dict[str, Any]:
                     "calibration_status": cal,
                     "sample_count": samp,
                     "net_time_saving_sec": 10.0,
+                    # Explicit, as agent 04 always emits it; fusion no longer assumes 3.0 s (P-5).
+                    "uncertainty_sec": 3.0,
                     "degradation_estimate": {"sample_laps": samp, "calibration_status": "DRIVER_STINT_CALIBRATED" if samp >= 5 else "INSUFFICIENT_SAMPLES"},
                 },
             ),

@@ -7,6 +7,23 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+# The analyst tests and the frozen agentic benchmark were written against the first 9 000 events of the
+# old LAB (synthetic) Las Vegas capture. Captures are now rebuilt from the real race, where e.g. Norris
+# crashes on lap 2, so the analyst harness is tested on that labelled-synthetic prefix instead.
+LV_SESSION = "f1-2023-las-vegas"
+LV_FIXTURE_EVENTS = 9000
+_LV_FIXTURE = Path(__file__).parent / "fixtures" / "lv2023_lab_prefix9000.jsonl.gz"
+
+
+def lab_las_vegas_envelopes() -> list:
+    import gzip
+    import json
+
+    from pulse.contracts import EventEnvelope
+
+    with gzip.open(_LV_FIXTURE, "rt", encoding="utf-8") as f:
+        return [EventEnvelope.model_validate(json.loads(line)) for line in f if line.strip()]
+
 
 async def _replay_snapshots(session_id: str, n_events: int | None, pins: tuple[int, ...]) -> dict[str, Any]:
     tmp = tempfile.mkdtemp(prefix="analyst-fx-")
@@ -25,6 +42,8 @@ async def _replay_snapshots(session_id: str, n_events: int | None, pins: tuple[i
         rc = get_replay_controller()
         store = get_state_store()
         await rc.switch_session(session_id)
+        if session_id == LV_SESSION and n_events is not None and n_events <= LV_FIXTURE_EVENTS:
+            rc.envelopes[:] = lab_las_vegas_envelopes()
         envs = rc.envelopes if n_events is None else rc.envelopes[:n_events]
         for env in envs:
             await rc._process(rc._for_current_run(env), publish=True)

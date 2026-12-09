@@ -1,0 +1,265 @@
+{
+  "$defs": {
+    "Completeness": {
+      "enum": [
+        "COMPLETE",
+        "PARTIAL",
+        "MISSING",
+        "UNKNOWN",
+        "UNAVAILABLE"
+      ],
+      "title": "Completeness",
+      "type": "string"
+    },
+    "FindingStatus": {
+      "enum": [
+        "OBSERVED",
+        "PROVISIONAL",
+        "CONFIRMED",
+        "REJECTED",
+        "SUPERSEDED",
+        "UNRESOLVED",
+        "WITHDRAWN"
+      ],
+      "title": "FindingStatus",
+      "type": "string"
+    },
+    "Forecast": {
+      "properties": {
+        "gap_delta_seconds_range": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gap Delta Seconds Range"
+        },
+        "horizon_laps": {
+          "default": 2,
+          "maximum": 3,
+          "minimum": 1,
+          "title": "Horizon Laps",
+          "type": "integer"
+        },
+        "position_delta_range": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Position Delta Range"
+        },
+        "status": {
+          "$ref": "#/$defs/FindingStatus",
+          "default": "PROVISIONAL"
+        }
+      },
+      "title": "Forecast",
+      "type": "object"
+    },
+    "Impact": {
+      "properties": {
+        "affected_segments": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Affected Segments",
+          "type": "array"
+        },
+        "alternatives": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Alternatives",
+          "type": "array"
+        },
+        "forecast": {
+          "$ref": "#/$defs/Forecast"
+        },
+        "inferred_effects": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Inferred Effects",
+          "type": "array"
+        },
+        "observed_changes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Observed Changes",
+          "type": "array"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        }
+      },
+      "required": [
+        "summary",
+        "forecast"
+      ],
+      "title": "Impact",
+      "type": "object"
+    },
+    "Subject": {
+      "properties": {
+        "driver_number": {
+          "anyOf": [
+            {
+              "maximum": 99,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Driver Number"
+        },
+        "segment_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Segment Id"
+        }
+      },
+      "title": "Subject",
+      "type": "object"
+    }
+  },
+  "$id": "https://calibre.local/schemas/assessment.v1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Immutable: a change is a new revision (version + 1) that supersedes the previous one.",
+  "properties": {
+    "as_of_event_time": {
+      "format": "date-time",
+      "title": "As Of Event Time",
+      "type": "string"
+    },
+    "assessment_id": {
+      "title": "Assessment Id",
+      "type": "string"
+    },
+    "assessment_version": {
+      "default": 1,
+      "minimum": 1,
+      "title": "Assessment Version",
+      "type": "integer"
+    },
+    "data_coverage": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Completeness"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "title": "Data Coverage",
+      "type": "object"
+    },
+    "evidence_refs": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Evidence Refs",
+      "type": "array"
+    },
+    "impact": {
+      "$ref": "#/$defs/Impact"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "session_id": {
+      "title": "Session Id",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/FindingStatus",
+      "default": "PROVISIONAL"
+    },
+    "subject": {
+      "$ref": "#/$defs/Subject"
+    },
+    "supersedes_assessment_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Supersedes Assessment Id"
+    },
+    "supporting_finding_refs": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Supporting Finding Refs",
+      "type": "array"
+    },
+    "trigger": {
+      "additionalProperties": true,
+      "title": "Trigger",
+      "type": "object"
+    },
+    "uncertainty": {
+      "additionalProperties": true,
+      "title": "Uncertainty",
+      "type": "object"
+    }
+  },
+  "required": [
+    "assessment_id",
+    "session_id",
+    "run_id",
+    "as_of_event_time",
+    "trigger",
+    "subject",
+    "impact"
+  ],
+  "title": "Assessment",
+  "type": "object"
+}
