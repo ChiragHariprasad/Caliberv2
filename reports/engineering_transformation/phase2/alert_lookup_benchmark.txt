@@ -1,0 +1,5 @@
+Lookup cost, lap-scoped dependency (2 laps), after lap index. Old = linear scan over all alerts (pre-Phase-2 code path).
+alerts_total  per_driver  new_us  old_linear_us
+       1000          50     3.7          85.4
+      10000         500     3.9        1063.9
+     100000        5000     4.1       13832.1
