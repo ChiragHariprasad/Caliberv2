@@ -74,7 +74,16 @@ function caveatText(code: string): string {
 /** strip_markers leaves "84.35 s ." where a marker was; tidy the space before punctuation for display. */
 const tidy = (t: string) => t.replace(/\s+([.,;:!?])/g, '$1');
 
+let turnSeq = 0;  // turn ids must be unique even within one millisecond
 const newThread = (n: number): ThreadState => ({ key: `local-${Date.now()}-${n}`, threadId: null, title: 'New conversation', turns: [] });
+
+/** One short line for screen readers instead of announcing every streamed update. */
+function liveStatus(t: ThreadState): string {
+  const last = t.turns[t.turns.length - 1];
+  if (!last) return '';
+  if (last.error) return `Question failed: ${last.error}`;
+  return last.execution ? `Answer ${last.execution.status.toLowerCase()}` : 'Working on your question';
+}
 
 export const AskPulseView: React.FC<{ pending?: ExplainRequest | null; onPendingDone?: () => void }> = ({ pending, onPendingDone }) => {
   const [disabled, setDisabled] = useState<string | null | undefined>(undefined);  // undefined = still checking
@@ -83,6 +92,7 @@ export const AskPulseView: React.FC<{ pending?: ExplainRequest | null; onPending
   const [question, setQuestion] = useState('');
   const [drawer, setDrawer] = useState<{ executionId: string; claim: Claim } | null>(null);
   const stops = useRef<Array<() => void>>([]);
+  const submitting = useRef(false);  // blocks a second submit before the first turn shows up in state
   const thread = threads[active];
 
   useEffect(() => {
@@ -90,7 +100,8 @@ export const AskPulseView: React.FC<{ pending?: ExplainRequest | null; onPending
     return () => stops.current.forEach((s) => s());
   }, []);
 
-  const running = threads.some((t) => t.turns.some((x) => x.executionId && !x.execution && !x.error));
+  const running = threads.some((t) => t.turns.some((x) => !x.execution && !x.error));  // submitting or executing
+  const liveId = threads.flatMap((x) => x.turns).find((x) => x.executionId && !x.execution)?.executionId;  // nothing to cancel while submitting
 
   const patchThread = (key: string, f: (t: ThreadState) => ThreadState) => setThreads((ts) => ts.map((t) => (t.key === key ? f(t) : t)));
   const patchTurn = (key: string, id: string, f: (t: Turn) => Turn) =>
@@ -98,7 +109,16 @@ export const AskPulseView: React.FC<{ pending?: ExplainRequest | null; onPending
 
   async function ask(q: string, subject?: SubjectRef) {
     const text = q.trim();
-    if (!text || running || disabled) return;
+    if (!text || running || disabled || submitting.current) return;
+    submitting.current = true;
+    try {
+      await submit(text, subject);
+    } finally {
+      submitting.current = false;
+    }
+  }
+
+  async function submit(text: string, subject?: SubjectRef) {
     let th = thread;
     if (th.stale) {  // a stale thread needs a new conversation to proceed
       const fresh = newThread(threads.length);
@@ -107,7 +127,7 @@ export const AskPulseView: React.FC<{ pending?: ExplainRequest | null; onPending
       th = fresh;
     }
     const key = th.key;
-    const id = `turn-${Date.now()}`;
+    const id = `turn-${Date.now()}-${++turnSeq}`;
     patchThread(key, (t) => ({ ...t, title: t.turns.length ? t.title : text.slice(0, 48), turns: [...t.turns, { id, question: text, subject, events: [] }] }));
     setQuestion('');
     let tid = th.threadId;
@@ -139,7 +159,7 @@ export const AskPulseView: React.FC<{ pending?: ExplainRequest | null; onPending
       onPendingDone?.();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pending, disabled]);
+  }, [pending, disabled, running]);  // an Explain that arrives mid-answer runs when the answer finishes
 
   if (disabled) {
     return (
@@ -177,7 +197,8 @@ export const AskPulseView: React.FC<{ pending?: ExplainRequest | null; onPending
             <span className="ask-badge ask-badge--stale">STALE</span> {thread.stale} Your next question starts a new conversation.
           </p>
         )}
-        <div className="ask-pulse__thread" aria-live="polite">
+        <p className="sr-only" role="status">{liveStatus(thread)}</p>
+        <div className="ask-pulse__thread">
           {thread.turns.length === 0 && (
             <div className="ask-pulse__empty">
               <h2>Ask PULSE about this race</h2>
@@ -211,10 +232,9 @@ export const AskPulseView: React.FC<{ pending?: ExplainRequest | null; onPending
             autoComplete="off"
           />
           {running ? (
-            <button type="button" className="ask-pulse__cancel" onClick={() => {
-              const live = threads.flatMap((x) => x.turns).find((x) => x.executionId && !x.execution);
-              if (live?.executionId) cancelExecution(live.executionId);
-            }}>Cancel</button>
+            <button type="button" className="ask-pulse__cancel" disabled={!liveId} onClick={() => liveId && cancelExecution(liveId)}>
+              Cancel
+            </button>
           ) : (
             <button type="submit" disabled={!question.trim()}>Ask</button>
           )}
@@ -340,12 +360,18 @@ const TurnView: React.FC<{ turn: Turn; stale: Map<string, string>; onAsk: (q: st
 const EvidencePanel: React.FC<{ executionId: string; claim: Claim; onClose: () => void }> = ({ executionId, claim, onClose }) => {
   const [refs, setRefs] = useState<Record<string, Record<string, unknown> | string>>({});
   const closeRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
+  const close = useRef(onClose);
+  close.current = onClose;
+  useEffect(() => {  // once per opening: focus Close, Escape closes, focus returns to the citation that opened it
+    const opener = document.activeElement as HTMLElement | null;
     closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close.current();
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      if (opener?.isConnected) opener.focus();
+    };
+  }, []);
   useEffect(() => {
     let live = true;
     claim.evidence_refs.forEach(async (r) => {
@@ -355,7 +381,7 @@ const EvidencePanel: React.FC<{ executionId: string; claim: Claim; onClose: () =
     return () => { live = false; };
   }, [executionId, claim]);
   return (
-    <aside className="ask-evidence" role="dialog" aria-label={`Evidence for ${claim.id}`}>
+    <aside className="ask-evidence" role="dialog" aria-modal="false" aria-label={`Evidence for ${claim.id}`}>
       <header>
         <h3>Evidence · {claim.id}</h3>
         <button ref={closeRef} type="button" onClick={onClose} aria-label="Close evidence">×</button>

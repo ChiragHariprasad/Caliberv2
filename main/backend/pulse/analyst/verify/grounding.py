@@ -335,12 +335,27 @@ def validate(draft_in: DraftAnswer | dict, trace: list[ToolResult], snapshot: Ev
     if INJECTION.search(draft.narrative) or any(INJECTION.search(c.text) for c in draft.claims):
         errors.append("V9:instruction-like content in the answer")
     untrusted = [str(i.get("untrusted_text")) for r in ok_trace for i in (r.data.get("items") or []) if isinstance(i, dict) and i.get("untrusted_text")]
-    low = draft.narrative.lower()
-    for u in untrusted:  # any 24-character run of untrusted text, not only its start
-        ul = u.lower()
-        if any(ul[i:i + 24] in low for i in range(0, max(1, len(ul) - 23), 4)) and len(ul) >= 24:
-            errors.append("V9:untrusted source text echoed into the narrative")
-            break
+    side = list(draft.caveats) + list(draft.unanswered)
+    texts = [("narrative", draft.narrative)] + [(c.id, c.text) for c in draft.claims] + [("side", t) for t in side]
+    for where, text in texts:  # any 24-character run of untrusted text, not only its start, in any text field
+        low = text.lower()
+        if any(len(u) >= 24 and any(u.lower()[i:i + 24] in low for i in range(0, len(u) - 23, 4)) for u in untrusted):
+            errors.append(f"V9:{where}:untrusted source text echoed into the answer")
+
+    # V11 caveats and unanswered: either a caveat the tools produced, or plain text that states no fact (no numbers,
+    # drivers, states, links or instructions). Clarifications come only from deterministic interpretation, never a draft.
+    allowed = {w for r in ok_trace for w in r.warnings} | {f"SIA integrity status for this evidence: {r.integrity_status}" for r in ok_trace}
+    allowed |= {"Assumptions: " + "; ".join(r.data.get("assumptions") or ["see calibration status"]) for r in ok_trace}
+    for t in side:
+        if t in allowed:
+            continue
+        lt = t.lower()
+        if (re.search(r"\d", t) or re.search(r"https?:|www\.", lt) or INJECTION.search(t) or len(t) > 240
+                or any(re.search(rf"\b{re.escape(n)}\b", lt) for n in surnames)
+                or any(re.search(rf"\b{w}\b", lt) for w in STATE_WORDS)):
+            errors.append(f"V11:caveat or unanswered text states an unverified fact: {t[:60]!r}")
+    if draft.clarification is not None:
+        errors.append("V11:a draft may not carry a clarification")
     pit = [r for r in ok_trace if r.tool_id == "get_pit_window_assessment" and r.warnings]
     if pit and any(ref in {x.ref_id for r in pit for x in r.evidence_refs} for c in draft.claims for ref in c.evidence_refs):
         if not any(re.search(r"assum|prior|unmeasured|not measured", cv, re.I) for cv in draft.caveats):

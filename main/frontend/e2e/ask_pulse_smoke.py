@@ -20,7 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 BACKEND, FRONTEND = ROOT / "main" / "backend", ROOT / "main" / "frontend"
-SHOTS = ROOT / "reports" / "agentic_transformation" / "ui"
+SHOTS = Path(os.environ.get("PULSE_E2E_SHOTS") or ROOT / "reports" / "agentic_transformation" / "ui")  # reruns: point elsewhere
 API_PORT, UI_PORT = 8765, 5199
 API = f"http://127.0.0.1:{API_PORT}/api"
 

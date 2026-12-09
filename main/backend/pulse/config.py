@@ -90,7 +90,7 @@ class Settings(BaseSettings):
     llm_model: str = "openai/gpt-oss-120b"
     llm_daily_spend_cap_usd: float | None = Field(default=None, ge=0)
     groq_api_key: str = Field(
-        default="",
+        default="", repr=False,  # never in repr/log lines of the settings object
         validation_alias=AliasChoices("PULSE_GROQ_API_KEY", "GROQ_API_KEY")
     )
     analyst_enabled: bool = False

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import math
 import random
 import re
 import time
@@ -42,7 +43,7 @@ class LLMError(Exception):
         return self.cls in RETRYABLE
 
 
-_TRY_AGAIN = re.compile(r"try again in\s+(?:(\d+)m)?([\d.]+)(ms|s)\b", re.I)
+_TRY_AGAIN = re.compile(r"try again in\s+(?:(\d+)h)?(?:(\d+)m)?([\d.]+)(ms|s)\b", re.I)
 
 
 def _retry_after(exc: BaseException) -> float | None:
@@ -57,7 +58,7 @@ def _retry_after(exc: BaseException) -> float | None:
             if headers is not None:
                 try:
                     v = headers.get("retry-after") or headers.get("Retry-After")
-                    if v is not None:
+                    if v is not None and math.isfinite(float(v)) and float(v) >= 0:  # "nan" would disable the cooldown
                         return float(v)
                 except (TypeError, ValueError):
                     pass
@@ -67,7 +68,7 @@ def _retry_after(exc: BaseException) -> float | None:
                 return float(body["retry_after"])
             m = _TRY_AGAIN.search(json.dumps(body, default=str))
             if m:
-                return int(m.group(1) or 0) * 60 + float(m.group(2)) / (1000 if m.group(3) == "ms" else 1)
+                return int(m.group(1) or 0) * 3600 + int(m.group(2) or 0) * 60 + float(m.group(3)) / (1000 if m.group(4) == "ms" else 1)
         e = e.__cause__ or e.__context__
     return None
 
@@ -125,8 +126,8 @@ async def with_retries(fn: Callable[[], Awaitable[T]], *, deadline: float, max_r
             if not err.retryable or attempt >= max_retries:
                 raise err from exc
             delay = err.retry_after if err.retry_after is not None else rand() * min(cap_s, base_s * 2 ** attempt)
-            if now() + delay >= deadline:
-                raise LLMError(ErrorClass.DEADLINE, f"retry after {delay:.2f}s would pass the deadline ({err.cls.value})") from exc
+            if now() + delay >= deadline:  # keep the provider's class and Retry-After: the router cools the pool, failover can run
+                raise err from exc
             attempt += 1
             if on_retry:
                 on_retry(err, delay)

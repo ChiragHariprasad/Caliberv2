@@ -49,6 +49,7 @@ class AnalystService:
         self.cancels: dict[str, asyncio.Event] = {}
         self._hits: dict[str, deque[float]] = {}
         self._store_provider = store_provider
+        self.streams: dict[object, float] = {}  # open SSE streams -> start time (api.MAX_SSE_STREAMS)
 
     # ---- state access -------------------------------------------------------------------------------------
     def access(self) -> AnalystDataAccess:

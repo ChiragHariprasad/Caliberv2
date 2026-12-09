@@ -52,7 +52,9 @@ def plan_for(intent: IntentClass, e: Entities, snap: EvidenceSnapshot) -> list[P
         return [S(1, "get_vehicle_response", {"driver": d}), S(2, "get_driver_lap_history", lh)]
     if intent == IntentClass.STINT_COMPARE:
         (d,) = _need_driver(e, snap)
-        a, b = (e.stints + [1, 2])[:2] if len(e.stints) < 2 else e.stints[:2]
+        a, b = e.stints[:2] if len(e.stints) >= 2 else (e.stints[0], e.stints[0] + 1) if e.stints else (1, 2)
+        if a == b:  # comparing a stint with itself says nothing
+            b = a + 1
         return [S(1, "get_driver_stints", {"driver": d}), S(2, "compare_stint_performance", {"driver": d, "stint_a": a, "stint_b": b}, ["s1"])]
     if intent == IntentClass.DEGRADATION:
         (d,) = _need_driver(e, snap)
@@ -337,6 +339,8 @@ def plan_for_compound(intent: IntentClass, request: AnalystRequest, e: Entities,
         for st in plan_for(h, e, snap):
             steps.append(st.model_copy(update={"step_id": f"s{len(steps) + 1}",
                                                "depends_on": [f"s{len(steps)}"] if st.depends_on else []}))
+    if not steps:  # nothing in this message names the parts: ask, never build an empty plan
+        raise NeedClarification({"reason": "NEEDS_CLARIFICATION", "question": "I can answer questions like these:", "options": EXAMPLES})
     return steps[:8]
 
 

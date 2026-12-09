@@ -171,10 +171,17 @@ class LLMEngine:
         lc.to(State.INTERPRETING)
         intent, entities = interpret(request, snapshot)
         record.intent, record.entities = intent.value, entities.as_dict()
-        if intent == IntentClass.OUT_OF_SCOPE:
-            return _abstain(record, lc, snapshot, "OUT_OF_SCOPE", "That is outside what I can answer about this session.", None)
-        if entities.clarification:
-            return _clarify(record, lc, snapshot, entities.clarification, None)
+        clarification = entities.clarification
+        if intent != IntentClass.OUT_OF_SCOPE and not clarification:
+            try:  # same gate as the deterministic engine: a model never picks drivers or stints the user did not name
+                plan_for_compound(intent, request, entities, snapshot)
+            except NeedClarification as nc:
+                clarification = nc.c
+        if intent == IntentClass.OUT_OF_SCOPE or clarification:
+            record.analysis_mode = AnalysisMode.DETERMINISTIC  # decided before any model call: not an LLM answer
+            if intent == IntentClass.OUT_OF_SCOPE:
+                return _abstain(record, lc, snapshot, "OUT_OF_SCOPE", "That is outside what I can answer about this session.", None)
+            return _clarify(record, lc, snapshot, clarification, None)
         toolset = toolset_for(intent, request.question)
         runner = PlanRunner(snapshot, policy, cancel, record)
         deps = AnalystDeps(snapshot=snapshot, runner=runner, toolset=toolset, policy=policy)
@@ -201,14 +208,12 @@ class LLMEngine:
         record.validation_errors = errors
         if errors or checked is None:
             raise _Fallback("VALIDATION_FAILED")
+        if checked.status == "ABSTAIN":  # the review found usable evidence: a model refusal is not a verified answer
+            raise _Fallback("MODEL_ABSTAINED")
         if verdict == "partial" and checked.status == "ANSWERED":
             checked = checked.model_copy(update={"status": "PARTIAL", "unanswered": checked.unanswered + [f"Some evidence was unavailable ({why})."]})
         record.answer = finalize(checked, runner.trace, snapshot, AnalysisMode.LLM_VERIFIED, record.execution_id)
-        if checked.status == "ABSTAIN":
-            record.abstain_reason = "INSUFFICIENT_EVIDENCE"
-            lc.to(State.ABSTAINED)
-        else:
-            lc.to(State.COMPLETED)
+        lc.to(State.COMPLETED)
         _finish(record, lc, lc.state, None)
 
     # ---- planner ---------------------------------------------------------------------------------------------
@@ -250,7 +255,7 @@ class LLMEngine:
         def _grounded(ctx: RunContext[AnalystDeps], draft: DraftAnswer) -> DraftAnswer:
             _, errors = validate(draft, ctx.deps.runner.trace, ctx.deps.snapshot)
             if errors:  # one bounded repair, carrying the validator's own error list
-                record.emit("repair", {"errors": errors[:12]})
+                record.emit("repair" if ctx.retry == 0 else "repair_failed", {"errors": errors[:12]})
                 raise ModelRetry("The answer failed validation. Fix exactly these problems: " + "; ".join(errors[:12]))
             return draft
 

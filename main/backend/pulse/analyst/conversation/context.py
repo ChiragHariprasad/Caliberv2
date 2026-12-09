@@ -19,14 +19,16 @@ from pulse.analyst.snapshot import EvidenceSnapshot
 
 MAX_CONTEXT_CHARS = 6000  # ~1500 tokens of prior claims for the LLM engine; refs are kept, text is cut first
 FOLLOW_UP = re.compile(r"^\s*(and|what about|how about|same for|now|also|then)\b|\b(instead|as well|too)\??\s*$", re.I)
-PRONOUN = re.compile(r"\b(he|his|him|they|their|them|that driver|same driver|this|it|that)\b", re.I)
+# "this/it/that" are not here: on a new topic they silently narrowed the answer to the last turn's driver and laps
+PRONOUN = re.compile(r"\b(he|his|him|they|their|them|that driver|same driver)\b", re.I)
 SUBJECT_WORDS = re.compile(r"\b(this|it|that|this card|this cell|this one)\b", re.I)
 
 # Places other than the bound session. Cross-race questions are out of scope in v1 (ADR: one thread = one run).
 VENUES = ("monaco", "las vegas", "silverstone", "monza", "spa", "suzuka", "bahrain", "jeddah", "melbourne", "imola", "miami",
           "barcelona", "montreal", "austria", "red bull ring", "hungaroring", "zandvoort", "singapore", "austin", "mexico",
           "interlagos", "sao paulo", "qatar", "lusail", "abu dhabi", "yas marina", "baku", "shanghai")
-CROSS_RACE = re.compile(r"\b(last race|previous race|next race|other races?|previous grand prix|last grand prix|every race|all races)\b", re.I)
+CROSS_RACE = re.compile(r"\b((last|previous|next) race(?!\s+control)|other races?|previous grand prix|last grand prix|every race|all races)\b", re.I)
+YEAR = re.compile(r"\b(19[5-9]\d|20\d\d)\b")
 
 
 def other_race(question: str, snapshot: EvidenceSnapshot) -> bool:
@@ -35,6 +37,8 @@ def other_race(question: str, snapshot: EvidenceSnapshot) -> bool:
         return True
     here = " ".join(str(snapshot.session.get(k) or "") for k in ("sessionName", "circuitId", "sessionId")).lower().replace("_", " ").replace("-", " ")
     here += " " + snapshot.session_id.lower().replace("-", " ")
+    if any(y not in here for y in YEAR.findall(q)):  # "the 2019 Monaco GP" is another race even when bound to Monaco
+        return True
     return any(re.search(rf"\b{v}\b", q) and v not in here for v in VENUES)
 
 
@@ -104,7 +108,8 @@ def build_context(turns: list[TurnState], question: str, snapshot: EvidenceSnaps
     if carry is not None:
         carry.resolved_from = {"carry_turn": str(at)}
         ctx.carry = carry
-        if FOLLOW_UP.search(question) or PRONOUN.search(question) or re.search(r"\b(previous|next) stint\b", question, re.I):
+        if (FOLLOW_UP.search(question) or PRONOUN.search(question) or re.search(r"\b(previous|next) stint\b", question, re.I)) \
+                and intent != "COMPOUND":  # a two-part question cannot be re-asked part by part: re-interpret instead
             ctx.carry_intent = intent
     if subject is None:  # a pinned subject stays pinned for "this/it" follow-ups
         pinned = next((t.subject for t in reversed(turns) if t.subject is not None), None)
@@ -152,6 +157,9 @@ def apply_followup(question: str, entities: Entities, ctx: TurnContext) -> None:
         if s >= 1:
             entities.stints = [s]
             entities.resolved_from["stints"] = f"{m.group(1)} of stint {c.stints[-1]} (turn {c.resolved_from.get('carry_turn')})"
+        else:  # never silently fall back to the default stint 1 vs 2 comparison
+            entities.clarification = {"reason": "NO_SUCH_STINT", "question": f"There is no stint before stint {c.stints[-1]}. Which stint do you mean?",
+                                      "options": [f"Compare stint {c.stints[-1]} and stint {c.stints[-1] + 1}"]}
     elif not entities.stints and c.stints:
         entities.stints = list(c.stints)
         entities.resolved_from["stints"] = f"carried from turn {c.resolved_from.get('carry_turn')}"

@@ -32,7 +32,8 @@ TOOLSETS: MappingProxyType[str, tuple[str, ...]] = MappingProxyType({
     "EVIDENCE_LOOKUP": ("get_evidence_references", "get_provenance_chain", "get_sia_verdict", "get_fusion_findings"),
 })
 
-assert all(len(v) <= 10 and set(v) <= set(TOOLS) for v in TOOLSETS.values()), "toolset references an unknown tool or exceeds 10"
+if not all(len(v) <= 10 and set(v) <= set(TOOLS) for v in TOOLSETS.values()):  # not an assert: must hold under python -O
+    raise RuntimeError("toolset references an unknown tool or exceeds 10")
 
 
 async def call(tool_id: str, snapshot: EvidenceSnapshot, args: dict[str, Any]) -> ToolResult:

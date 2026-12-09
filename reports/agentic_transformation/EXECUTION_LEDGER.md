@@ -206,3 +206,54 @@ Recorded, not fixed:
   - a suggestion repeating the question just asked (filtered in the service);
   - the drawer left open after navigating;
   - "1 agent findings".
+
+## Phase 12 — Security review: PASSED with BLOCKED scanners (commit phase-12)
+
+- Report: `SECURITY_REVIEW.md`.
+- New tests: `test_analyst_security.py`, **10 passed**. They cover:
+  - every `StateStore` and `IntegrityAgent` mutator is unreachable through the analyst's handles at runtime;
+  - live collections are returned as tuples;
+  - hostile race-control text and driver/team names;
+  - a "sabotaged" model obeying an injection is rejected (V3/V5/V9 → `DETERMINISTIC_FALLBACK`);
+  - SIA is unchanged by analyst runs;
+  - the API key is absent from settings repr, logs and audit;
+  - the SSE stream cap releases its slots.
+- Fixes:
+  - `ReadOnlyView` in `access.py`;
+  - feed-name sanitising in `snapshot.py`;
+  - SSE cap of 64 with leak-proof slots;
+  - `groq_api_key` set to `repr=False`;
+  - the registry assert replaced by `raise`.
+- Scanners:
+  - `npm audit`: **0 vulnerabilities** (119 dependencies).
+  - **pip-audit BLOCKED** (`No module named pip_audit`).
+  - **bandit BLOCKED** (`No module named bandit`). Neither was installed by this run.
+  - Ruff `S` rules ran as a partial substitute: 1 analyst finding, fixed; 32 package-wide findings triaged in the report and not changed.
+
+## Independent review of Phases 9–11 ("Hydrogen", read-only, probes in the scratchpad): reconciliation
+
+| Finding | Disposition | Evidence |
+|---|---|---|
+| H1: caveats, unanswered and clarification were not validated, yet labelled LLM_VERIFIED | FIXED (V11) | `test_analyst_review_fixes_911.py` (5 tests) |
+| H2: feed text in claim text or caveats reached the next prompt | FIXED (V9 widened to every text field) | `test_feed_text_echo_rejected_in_claims_and_caveats` |
+| M1: follow-up after a COMPOUND question → INTERNAL ValidationError | FIXED (COMPOUND intent is not carried; an empty compound plan becomes a clarification) | `test_followup_after_compound_does_not_crash` |
+| M2: long Retry-After relabelled DEADLINE: no cooldown, no failover | FIXED (keeps the RateLimit class and retry_after). The infrastructure test that encoded the old behaviour was updated, with the reason | `test_long_retry_after_is_rate_limit_not_deadline` |
+| M3: "last race control" counted as cross-race | FIXED (negative lookahead). Also found while authoring the benchmark: "the 2019 Monaco GP" asked in the 2026 Monaco session was answered about 2026. Now out of scope when the year differs | `test_cross_race_detection` |
+| M4: "it/this/that" carried the last turn's drivers and laps into a new topic | FIXED (only person pronouns and explicit follow-up phrases carry) | `test_pronoun_it_does_not_carry_entities` |
+| M5: an Explain click during a running answer was lost, then fired later | FIXED (the effect re-runs when `running` changes) | tsc; Playwright 13/13 |
+| M6: a model ABSTAIN on good evidence was accepted as LLM_VERIFIED | FIXED (falls back with `MODEL_ABSTAINED`) | `test_llm_abstain_with_good_evidence_falls_back_and_labels` |
+| L1: fallback gets a fresh tool-call budget; up to 0.5 s overrun | NOT FIXED, by design | The fallback is local, deterministic reads. The total bound is 2× policy and is documented. A budget the model burned (for example a tool loop) must not prevent the deterministic answer |
+| L2: pre-model abstains labelled LLM_VERIFIED | FIXED (labelled DETERMINISTIC) | same test |
+| L3: one repair logged twice | FIXED (`repair` then `repair_failed`) | `test_one_repair_is_logged_once` |
+| L4: previous-of-stint-1 defaulted; stint compared with itself | FIXED (clarification `NO_SUCH_STINT`; a ≠ b) | 2 tests |
+| L5: "7h12m3s" not parsed; `nan` header disabled the cooldown | FIXED | `test_retry_after_parsing_edge_cases` |
+| L6: tokens after failover costed at the failover model's price | NOT FIXED | Recorded: needs per-attempt usage split; cost stays approximate after failover |
+| L7: `state:` refs checked by lap only | NOT FIXED | Live state is never cited as a FINAL fact (LIVE_STATE caveat); recorded |
+| L8: double submit; turn-id collisions | FIXED (synchronous submit guard, sequence in ids, Cancel disabled until there is an execution id) | Playwright 13/13 |
+| L9: Explain on an SIA cell is broader than the cell | NOT FIXED | Decision-id pinning needs a decision-scoped tool; recorded for a later phase |
+| L10: drawer aria and live region | FIXED (`aria-modal="false"` for the side panel, focus returns to the citation, a single `role=status` line instead of announcing the whole thread). Also fixed: Close stole focus on every parent render | tsc; Playwright |
+| L11: e2e cancel accepts COMPLETED | NOT FIXED | Already stated in the Phase 11 entry. Cancel itself is proven by backend tests |
+| Trivia: unreachable CANCELLED branch; /health builds a client | NOT FIXED | Harmless |
+
+- Suite after the fixes: **934 passed, 18 skipped** (`python -m pytest`, all three packages).
+- Playwright: phase 11 **13/13**, flag-off **1/1**. Screenshots from this rerun went to the scratchpad; the committed phase-11 screenshots were not overwritten.

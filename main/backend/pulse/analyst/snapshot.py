@@ -5,6 +5,7 @@ recorded after the first evidence of a later lap (no future leakage).
 """
 from __future__ import annotations
 
+import re
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -133,6 +134,13 @@ class EvidenceSnapshot:
 
 
 _DRIVER_STATIC = ("number", "name", "initials", "team", "teamColor")
+# Names come from the external entry-list feed but are quoted by tools as trusted strings, so they are reduced to what
+# a real name or team needs (letters, digits, space, . ' & -; 40 chars). Anything else cannot reach a prompt as markup.
+_NAME_JUNK = re.compile(r"[^\w .'&-]+")
+
+
+def _clean_name(v: Any) -> Any:
+    return " ".join(_NAME_JUNK.sub(" ", v).split())[:40] if isinstance(v, str) else v
 _SESSION_STATIC = ("sessionId", "sessionName", "sessionType", "circuitId", "totalLaps", "sourceProvenance",
                    "datasetClassification", "dataRegime", "isSynthetic", "licenceReference", "timingBaseline")
 
@@ -167,7 +175,8 @@ def build_snapshot(access: AnalystDataAccess, as_of_lap: int | None = None) -> E
     history = access.assessment_history()
     verdicts = [{k: v.get(k) for k in _VERDICT_KEYS if k in v} for v in access.verdicts()]
     notices = list(access.notices())
-    drivers = [{k: v for k, v in d.items() if k not in ("history", "momentumHistory")} for d in access.drivers()]
+    drivers = [{k: _clean_name(v) if k in ("name", "initials", "team") else v for k, v in d.items()
+                if k not in ("history", "momentumHistory")} for d in access.drivers()]
     integrity_summary = access.integrity_summary()
     laps = lap_index(findings, verdicts)
     cutoff: str | None = None

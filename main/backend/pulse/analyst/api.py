@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import time
 import uuid
 from typing import Any
 
@@ -19,6 +20,7 @@ from pulse.analyst.service import TERMINAL_STATUS, AnalystError, AnalystService
 from pulse.api.security import require_control_api_key
 
 MAX_BODY_BYTES = 8_192
+MAX_SSE_STREAMS = 64  # open event streams across all clients; each is a polling coroutine
 
 
 
@@ -153,20 +155,35 @@ async def cancel_execution(execution_id: str, svc: AnalystService = Depends(serv
 async def execution_events(execution_id: str, request: Request, svc: AnalystService = Depends(service)) -> StreamingResponse:
     rec = svc.execution(execution_id)
     limit_s = 600.0  # a queued execution may wait behind others; the stream ends when it finishes or the client leaves
+    now = time.monotonic()
+    for k in [k for k, t0 in svc.streams.items() if now - t0 > limit_s + 5]:
+        del svc.streams[k]  # a stream whose generator never ran (client gone before the first byte) cannot leak a slot
+    if len(svc.streams) >= MAX_SSE_STREAMS:
+        raise AnalystError(429, "TOO_MANY_STREAMS", f"at most {MAX_SSE_STREAMS} open event streams; poll the execution instead")
+    token = object()
+    svc.streams[token] = now
 
     async def gen():
-        sent, waited = 0, 0.0
-        while True:
-            while sent < len(rec.events):  # events appended while suspended at a yield go out next round
-                ev = rec.events[sent]
-                sent += 1
-                yield f"id: {ev['seq']}\nevent: {ev['type']}\ndata: {json.dumps(ev, default=str)}\n\n"
-            if rec.status in TERMINAL_STATUS:  # the answer only after validation, as one final event
-                yield f"event: result\ndata: {json.dumps(rec.public(), default=str)}\n\n"
-                return
-            if waited > limit_s or await request.is_disconnected():
-                return
-            await asyncio.sleep(0.1)
-            waited += 0.1
+        try:
+            async for chunk in _events(rec, request, limit_s):
+                yield chunk
+        finally:
+            svc.streams.pop(token, None)
 
     return StreamingResponse(gen(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+async def _events(rec, request: Request, limit_s: float):
+    sent, waited = 0, 0.0
+    while True:
+        while sent < len(rec.events):  # events appended while suspended at a yield go out next round
+            ev = rec.events[sent]
+            sent += 1
+            yield f"id: {ev['seq']}\nevent: {ev['type']}\ndata: {json.dumps(ev, default=str)}\n\n"
+        if rec.status in TERMINAL_STATUS:  # the answer only after validation, as one final event
+            yield f"event: result\ndata: {json.dumps(rec.public(), default=str)}\n\n"
+            return
+        if waited > limit_s or await request.is_disconnected():
+            return
+        await asyncio.sleep(0.1)
+        waited += 0.1

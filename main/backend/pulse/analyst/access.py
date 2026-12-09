@@ -9,12 +9,39 @@ import copy
 from typing import Any
 
 
+STORE_READS = frozenset({"current_session_id", "current_run_id", "processed_events_count", "get_session", "get_drivers",
+                         "get_driver_telemetry", "get_official_notices", "findings", "assessment_history"})
+INTEGRITY_READS = frozenset({"get_all_verdicts", "get_verdict_as_of", "explain_verdict", "get_summary", "verify_chains",
+                             "get_contracts"})
+
+
+class ReadOnlyView:
+    """Exposes only allowlisted read attributes of a PULSE/SIA object; collections come back as tuples, so even code
+    inside pulse.analyst that reaches past AnalystDataAccess cannot call a mutator or append to live state."""
+    __slots__ = ("_target", "_allowed")
+
+    def __init__(self, target: Any, allowed: frozenset[str]) -> None:
+        object.__setattr__(self, "_target", target)
+        object.__setattr__(self, "_allowed", allowed)
+
+    def __getattr__(self, name: str) -> Any:
+        if name not in object.__getattribute__(self, "_allowed"):
+            raise AttributeError(f"read-only analyst view: {name!r} is not readable")
+        value = getattr(object.__getattribute__(self, "_target"), name)
+        return tuple(value) if isinstance(value, (list, set)) or type(value).__name__ == "deque" else value
+
+    def __setattr__(self, name: str, value: Any) -> None:
+        raise AttributeError("read-only analyst view")
+
+    __delattr__ = __setattr__
+
+
 class AnalystDataAccess:
     __slots__ = ("_store", "_integrity")
 
     def __init__(self, store: Any, integrity_agent: Any | None) -> None:
-        self._store = store
-        self._integrity = integrity_agent
+        self._store = ReadOnlyView(store, STORE_READS)
+        self._integrity = ReadOnlyView(integrity_agent, INTEGRITY_READS) if integrity_agent is not None else None
 
     # --- run / session -------------------------------------------------
     def session_id(self) -> str:

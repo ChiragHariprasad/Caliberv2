@@ -109,7 +109,9 @@ def test_backoff_never_sleeps_past_the_deadline_and_honours_retry_after():
     fn, calls = _failing([_HTTP(429, {"retry-after": "10"})])
     with pytest.raises(LLMError) as e:
         asyncio.run(with_retries(fn, deadline=5, sleep=c.sleep, now=c.now))
-    assert e.value.cls == ErrorClass.DEADLINE and c.sleeps == [] and calls["n"] == 1
+    # no sleep past the deadline; the error keeps its class and Retry-After so the router cools the pool and failover
+    # can run (review 9-11 M2: re-labelling it DEADLINE left the pool hot and blocked failover)
+    assert e.value.cls == ErrorClass.RATE_LIMIT and e.value.retry_after == 10 and c.sleeps == [] and calls["n"] == 1
     c2 = _Clock()
     fn, _ = _failing([_HTTP(429, {"retry-after": "2"})])
     assert asyncio.run(with_retries(fn, deadline=5, sleep=c2.sleep, now=c2.now)) == "ok" and c2.sleeps == [2.0]
