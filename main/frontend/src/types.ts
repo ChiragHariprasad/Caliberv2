@@ -195,6 +195,9 @@ export interface AgentTelemetry {
   last_event_timestamp?: string | null;
   model_version: string;
   output_finding_ids?: string[];
+  /** disposition -> reason code -> count; sums to events_received when accounting_gap is 0 */
+  dispositions?: Record<string, Record<string, number>>;
+  accounting_gap?: number;
 }
 
 export interface AgentFinding {

@@ -8,7 +8,7 @@ from collections import deque
 from collections.abc import Mapping
 from typing import Any
 
-from pulse.agents.base import BaseAgent
+from pulse.agents.base import BaseAgent, EventDisposition
 from pulse.contracts import (
     Assessment,
     CleanAirStatus,
@@ -321,15 +321,18 @@ class ConsequenceFusionEngine(BaseAgent):
         try:
             finding = finding_data if isinstance(finding_data, Finding) else Finding.model_validate(finding_data)
         except Exception as e:
-            self.record_outcome("FAILED", latency_ms=0.0)
+            raw_id = finding_data.get("finding_id") if isinstance(finding_data, dict) else None
+            self.record_disposition(str(raw_id or "invalid-finding"), EventDisposition.REJECTED, "INVALID_PAYLOAD")
             logger.warning("Fusion rejected invalid finding payload: %s", e)
             return
 
         if not self._remember_input_once(f"finding:{finding.finding_id}"):
+            self.record_disposition(finding.finding_id, EventDisposition.DUPLICATE, "DUPLICATE_INPUT", run_id=finding.run_id)
             return
         if finding.finding_type == "PIT_WINDOW_OPPORTUNITY":
             fingerprint = self._semantic_finding_fingerprint(finding)
             if not self._remember_input_once(f"strategy:{fingerprint}"):
+                self.record_disposition(finding.finding_id, EventDisposition.DUPLICATE, "DUPLICATE_EVIDENCE", run_id=finding.run_id)
                 return
 
         self.record_input(finding.finding_id, eligible=True, run_id=finding.run_id)
@@ -360,7 +363,7 @@ class ConsequenceFusionEngine(BaseAgent):
             previous = self._integrity_alerts.get(target_key)
             if previous and finding.finding_version <= previous["revision"]:
                 latency = (time.perf_counter() - t0) * 1000.0
-                self.record_outcome("NO_FINDING", latency_ms=latency)
+                self.record_outcome("DUPLICATE", latency_ms=latency, reason="STALE_REVISION")
                 return
             self._integrity_alerts[target_key] = {
                 "verdict": verdict,
@@ -378,7 +381,7 @@ class ConsequenceFusionEngine(BaseAgent):
         if not driver_num:
             self._session_findings.append(finding)
             latency = (time.perf_counter() - t0) * 1000.0
-            self.record_outcome("NO_FINDING", latency_ms=latency)
+            self.record_outcome("NO_FINDING", latency_ms=latency, reason="SESSION_LEVEL_CONTEXT")
             return
 
         self._buf(session_id, driver_num).append(finding)

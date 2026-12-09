@@ -460,7 +460,8 @@ class IntegrityAgent(BaseAgent):
             # Map event to roles
             roles = map_event_to_roles(event.event_type)
             if not roles:
-                self.record_outcome("FILTERED", (time.perf_counter() - t0) * 1000)
+                # Session/race-control/pit events are outside every integrity contract.
+                self.record_outcome("FILTERED", (time.perf_counter() - t0) * 1000, reason="NO_ROLE_MAPPING")
                 return
 
             kt = self._event_knowledge_time(event)
@@ -496,24 +497,37 @@ class IntegrityAgent(BaseAgent):
                         and prev_state[1] == status_val
                         and (kt_us - prev_state[2]) < 12_000_000
                     ):
-                        self.record_outcome("NO_FINDING", (time.perf_counter() - t0) * 1000)
+                        self.record_outcome("IGNORED", (time.perf_counter() - t0) * 1000, reason="HEARTBEAT_THROTTLED")
                         return
                     self._last_pos_state[state_key] = (pos_val, status_val, kt_us)
 
             atoms_admitted = 0
+            atoms_built = 0
+            admission_codes: list[str] = []
 
             for role_id in roles:
                 atom = envelope_to_atom(event, role_id)
                 if atom is None:
                     continue
+                atoms_built += 1
 
                 # Admit the atom
                 adm = self._engine.admit_atom(atom, kt)
                 if adm.accepted:
                     atoms_admitted += 1
+                else:
+                    admission_codes.append(f"{adm.status}:{adm.code}")
 
             if atoms_admitted == 0:
-                self.record_outcome("NO_FINDING", (time.perf_counter() - t0) * 1000)
+                latency = (time.perf_counter() - t0) * 1000
+                if atoms_built == 0:
+                    self.record_outcome("INSUFFICIENT_DATA", latency, reason="NO_EXTRACTABLE_VALUE")
+                elif all(c.startswith("DUPLICATE:") for c in admission_codes):
+                    self.record_outcome("DUPLICATE", latency, reason="DUPLICATE_ATOM")
+                elif any(c.startswith("QUARANTINED:") for c in admission_codes):
+                    self.record_outcome("INSUFFICIENT_DATA", latency, reason="ATOM_QUARANTINED")
+                else:
+                    self.record_outcome("INSUFFICIENT_DATA", latency, reason="ATOM_ADMISSION_REJECTED")
                 return
 
             # Evaluate all open decisions (tick)

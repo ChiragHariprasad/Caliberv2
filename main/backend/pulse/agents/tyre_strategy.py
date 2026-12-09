@@ -145,12 +145,12 @@ class TyreStrategyAgent(BaseAgent):
                 tl = payload.get("total_laps")
                 if isinstance(tl, (int, float)) and int(tl) >= 15:
                     self.session_total_laps[session_id] = int(tl)
-                self.record_outcome("NO_FINDING", (time.perf_counter_ns() - t0) / 1_000_000.0)
+                self.record_outcome("NO_FINDING", (time.perf_counter_ns() - t0) / 1_000_000.0, reason="SESSION_METADATA")
                 return
 
             if et in {"VSC_ENDED", "SC_ENDED", "SAFETY_CAR_ENDED", "GREEN_FLAG", "GREEN_FLAG_RESUMED", "TRACK_STATUS_GREEN"}:
                 self.active_neutralisation = None
-                self.record_outcome("NO_FINDING", (time.perf_counter_ns() - t0) / 1_000_000.0)
+                self.record_outcome("NO_FINDING", (time.perf_counter_ns() - t0) / 1_000_000.0, reason="NEUTRALISATION_STATE_UPDATE")
                 return
 
             if et == "PIT_ENTRY" and dn is not None:
@@ -161,7 +161,7 @@ class TyreStrategyAgent(BaseAgent):
                     is_exit=False,
                     lap_number=int(lap_num) if isinstance(lap_num, (int, float)) else None,
                 )
-                self.record_outcome("NO_FINDING", (time.perf_counter_ns() - t0) / 1_000_000.0)
+                self.record_outcome("NO_FINDING", (time.perf_counter_ns() - t0) / 1_000_000.0, reason="PIT_STATE_UPDATE")
                 return
 
             if et in {"PIT_EXIT", "TYRE_FITTED"} and dn is not None:
@@ -179,7 +179,7 @@ class TyreStrategyAgent(BaseAgent):
                     "stint_age": 0,
                     "position": payload.get("position"),
                 }
-                self.record_outcome("NO_FINDING", (time.perf_counter_ns() - t0) / 1_000_000.0)
+                self.record_outcome("NO_FINDING", (time.perf_counter_ns() - t0) / 1_000_000.0, reason="PIT_STATE_UPDATE")
                 return
 
             if et == "LAP_COMPLETED" and dn is not None:
@@ -434,7 +434,8 @@ class TyreStrategyAgent(BaseAgent):
                 self.record_outcome("FINDING_EMITTED", (time.perf_counter_ns() - t0) / 1_000_000.0)
                 return
 
-            self.record_outcome("NO_FINDING", (time.perf_counter_ns() - t0) / 1_000_000.0)
+            # Declared-relevant shapes with no handler (e.g. PIT_STOP without driver) are explicit policy no-ops.
+            self.record_outcome("IGNORED", (time.perf_counter_ns() - t0) / 1_000_000.0, reason="NO_HANDLER_FOR_EVENT_SHAPE")
 
         except Exception as e:
             logger.error("TyreStrategyAgent error: %s", e, exc_info=True)

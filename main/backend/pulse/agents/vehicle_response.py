@@ -142,20 +142,20 @@ class VehicleResponseAgent(BaseAgent):
                 tl = payload.get("total_laps")
                 if isinstance(tl, (int, float)) and int(tl) >= 15:
                     self.session_total_laps[session_id] = int(tl)
-                self.record_outcome("NO_FINDING", (time.perf_counter_ns() - t0) / 1_000_000.0)
+                self.record_outcome("NO_FINDING", (time.perf_counter_ns() - t0) / 1_000_000.0, reason="SESSION_METADATA")
                 return
 
             if et in {"VSC_DEPLOYED", "SC_DEPLOYED", "SAFETY_CAR_DEPLOYED", "RED_FLAG"}:
                 self.vsc_active = True
-                self.record_outcome("NO_FINDING", (time.perf_counter_ns() - t0) / 1_000_000.0)
+                self.record_outcome("NO_FINDING", (time.perf_counter_ns() - t0) / 1_000_000.0, reason="NEUTRALISATION_STATE_UPDATE")
                 return
             if et in {"VSC_ENDED", "SC_ENDED", "SAFETY_CAR_ENDED", "GREEN_FLAG", "GREEN_FLAG_RESUMED", "TRACK_STATUS_GREEN"}:
                 self.vsc_active = False
-                self.record_outcome("NO_FINDING", (time.perf_counter_ns() - t0) / 1_000_000.0)
+                self.record_outcome("NO_FINDING", (time.perf_counter_ns() - t0) / 1_000_000.0, reason="NEUTRALISATION_STATE_UPDATE")
                 return
 
             if dn is None:
-                self.record_outcome("NO_FINDING", (time.perf_counter_ns() - t0) / 1_000_000.0)
+                self.record_outcome("INSUFFICIENT_DATA", (time.perf_counter_ns() - t0) / 1_000_000.0, reason="NO_DRIVER_SUBJECT")
                 return
 
             interval_val = self._parse_interval(payload.get("interval") or payload.get("interval_sec"))
@@ -170,9 +170,9 @@ class VehicleResponseAgent(BaseAgent):
             lap_seconds = self._parse_lap_seconds(payload)
             if lap_seconds is None:
                 if et == "CAR_TELEMETRY":
-                    self.record_outcome("NO_FINDING", (time.perf_counter_ns() - t0) / 1_000_000.0)
+                    self.record_outcome("NO_FINDING", (time.perf_counter_ns() - t0) / 1_000_000.0, reason="TELEMETRY_CONTEXT_UPDATE")
                 else:
-                    self.record_outcome("INSUFFICIENT_DATA", (time.perf_counter_ns() - t0) / 1_000_000.0)
+                    self.record_outcome("INSUFFICIENT_DATA", (time.perf_counter_ns() - t0) / 1_000_000.0, reason="MISSING_LAP_TIME")
                 return
 
             lap_num_raw = payload.get("lap") or payload.get("lap_number") or getattr(event.subject, "lap_number", None)

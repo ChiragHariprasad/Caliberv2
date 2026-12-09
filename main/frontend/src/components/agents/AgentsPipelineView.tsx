@@ -742,6 +742,32 @@ export const AgentsPipelineView: React.FC<{ decisionCount?: number }> = ({ decis
                 </div>
               </div>
 
+              {/* Event disposition breakdown: received == sum(dispositions) */}
+              {selectedAgentMetric?.dispositions && (
+                <div
+                  data-testid="disposition-breakdown"
+                  style={{ background: '#090e16', padding: '8px', borderRadius: '4px', border: '1px solid #1c2738' }}
+                >
+                  <span style={{ fontSize: '0.62rem', color: '#64748b', textTransform: 'uppercase' }}>
+                    Input dispositions ({selectedAgentMetric.events_received} received
+                    {selectedAgentMetric.accounting_gap ? `, ACCOUNTING GAP ${selectedAgentMetric.accounting_gap}` : ', fully accounted'})
+                  </span>
+                  <ul style={{ listStyle: 'none', margin: '4px 0 0', padding: 0, display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                    {Object.entries(selectedAgentMetric.dispositions).flatMap(([disposition, reasons]) =>
+                      Object.entries(reasons).map(([reason, count]) => (
+                        <li
+                          key={`${disposition}:${reason}`}
+                          title={`${disposition}: ${reason.replace(/_/g, ' ').toLowerCase()}`}
+                          style={{ fontSize: '0.66rem', fontFamily: 'var(--font-mono)', color: disposition === 'FAILED' ? '#f87171' : '#cbd5e1', background: '#0f1724', padding: '2px 5px', borderRadius: '3px' }}
+                        >
+                          {disposition} · {reason} · {count}
+                        </li>
+                      )),
+                    )}
+                  </ul>
+                </div>
+              )}
+
               {/* Recent Findings Stream */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '4px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>

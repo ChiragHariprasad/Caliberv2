@@ -129,6 +129,24 @@ class StateStore:
             if hasattr(a, "get_metrics")
         }
 
+    def get_accounting(self) -> dict[str, Any]:
+        """Per-agent disposition accounting plus canonical-event dedup counts at the store boundary."""
+        agents = {
+            aid: a.get_accounting()
+            for aid, a in self.agents.items()
+            if hasattr(a, "get_accounting")
+        }
+        return {
+            "run_id": self.current_run_id,
+            "session_id": self.current_session_id,
+            "store": {
+                "canonical_events_applied": self.processed_events_count,
+                "canonical_duplicates_dropped": self.duplicate_events_count,
+            },
+            "agents": agents,
+            "total_gap": sum(a["gap"] for a in agents.values()),
+        }
+
     def switch_session(self, session_id: str, *, preserve_wal: bool = False) -> None:
         """Configures state and driver grid for the chosen session."""
         self.current_session_id = session_id

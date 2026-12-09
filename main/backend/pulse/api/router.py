@@ -160,6 +160,15 @@ async def get_run(run_id: str) -> dict[str, Any]:
     return runs[0]
 
 
+@api_router.get("/runs/{run_id}/accounting")
+async def get_run_accounting(run_id: str) -> dict[str, Any]:
+    """received == sum(dispositions) per agent, with (disposition, reason) counts."""
+    store = get_state_store()
+    if store.current_run_id != run_id:
+        raise HTTPException(status_code=404, detail=f"Run not found: {run_id}")
+    return store.get_accounting()
+
+
 def _require_registered_session(session_id: str) -> Any:
     from pulse.sessions.registry import get_session_by_id as lookup_session
     meta = lookup_session(session_id)

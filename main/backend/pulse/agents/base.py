@@ -3,7 +3,8 @@ from __future__ import annotations
 import logging
 import math
 from abc import ABC, abstractmethod
-from collections import deque
+from collections import Counter, deque
+from enum import Enum
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -11,6 +12,44 @@ from pulse.contracts import EventEnvelope, Finding
 from pulse.stream.bus import PulseEventBus, get_event_bus
 
 logger = logging.getLogger("pulse.agent")
+
+
+class EventDisposition(str, Enum):
+    """Terminal disposition of one input received by an agent. Exactly one per input."""
+    PROCESSED = "PROCESSED"
+    IGNORED_BY_POLICY = "IGNORED_BY_POLICY"
+    FILTERED_AS_IRRELEVANT = "FILTERED_AS_IRRELEVANT"
+    DUPLICATE = "DUPLICATE"
+    DEFERRED = "DEFERRED"
+    REJECTED = "REJECTED"
+    FAILED = "FAILED"
+
+
+class AccountingGapError(AssertionError):
+    """ACCOUNTING_GAP: an agent's received count differs from the sum of its dispositions."""
+
+
+# Legacy outcome strings -> (disposition, default reason). Reasons are refined per call site.
+_OUTCOME_DISPOSITION: dict[str, tuple[EventDisposition, str]] = {
+    "FINDING_EMITTED": (EventDisposition.PROCESSED, "FINDING_EMITTED"),
+    "NO_FINDING": (EventDisposition.PROCESSED, "NO_STATE_CHANGE"),
+    "INSUFFICIENT_DATA": (EventDisposition.REJECTED, "INSUFFICIENT_DATA"),
+    "FILTERED": (EventDisposition.FILTERED_AS_IRRELEVANT, "OUT_OF_CONTRACT_TOPIC"),
+    "IGNORED": (EventDisposition.IGNORED_BY_POLICY, "POLICY"),
+    "DUPLICATE": (EventDisposition.DUPLICATE, "DUPLICATE_INPUT"),
+    "FAILED": (EventDisposition.FAILED, "EXCEPTION"),
+    "ERROR": (EventDisposition.FAILED, "EXCEPTION"),
+}
+
+# Closed reason vocabulary shared by all agents; an agent may narrow it via ALLOWED_REASONS.
+BASE_REASONS: frozenset[str] = frozenset({
+    "FINDING_EMITTED", "NO_STATE_CHANGE", "INSUFFICIENT_DATA", "OUT_OF_CONTRACT_TOPIC", "EXCEPTION",
+    "INVALID_PAYLOAD", "DUPLICATE_INPUT", "STALE_REVISION", "SESSION_LEVEL_CONTEXT",
+    "MISSING_DRIVER", "MISSING_LAP_TIME", "NEUTRALISATION_STATE_UPDATE",
+    "NO_ROLE_MAPPING", "HEARTBEAT_THROTTLED", "NO_EXTRACTABLE_VALUE", "DUPLICATE_ATOM",
+    "ATOM_QUARANTINED", "ATOM_ADMISSION_REJECTED", "POLICY", "SESSION_METADATA", "PIT_STATE_UPDATE",
+    "NO_DRIVER_SUBJECT", "TELEMETRY_CONTEXT_UPDATE", "NO_HANDLER_FOR_EVENT_SHAPE", "DUPLICATE_EVIDENCE",
+})
 
 
 class AgentExecutionMetrics(BaseModel):
@@ -39,6 +78,8 @@ class AgentExecutionMetrics(BaseModel):
     last_processed_event_id: str | None = None
     last_outcome: str = "INITIALIZED"
     output_finding_ids: list[str] = Field(default_factory=list)
+    dispositions: dict[str, dict[str, int]] = Field(default_factory=dict)
+    accounting_gap: int = 0
 
 
 class BaseAgent(ABC):
@@ -75,6 +116,12 @@ class BaseAgent(ABC):
         self.last_processed_event_id: str | None = None
         self.last_outcome: str = "INITIALIZED"
         self.output_finding_ids: list[str] = []
+        # (disposition, reason) -> count. Invariant: inputs_received == sum(values).
+        self._dispositions: Counter[tuple[str, str]] = Counter()
+        self._input_open = False
+        self.unpaired_outcomes = 0
+
+    ALLOWED_REASONS: frozenset[str] = BASE_REASONS
 
     @property
     def processed_events(self) -> int:
@@ -87,6 +134,9 @@ class BaseAgent(ABC):
 
     def record_input(self, event_id: str, eligible: bool = True, filtered: bool = False, run_id: str | None = None) -> None:
         """Records an incoming event into transparency metrics."""
+        if self._input_open:
+            logger.error("ACCOUNTING_GAP: agent %s received a new input before the previous one had a disposition", self.agent_id)
+        self._input_open = True
         self.inputs_received += 1
         self.last_processed_event_id = event_id
         if run_id:
@@ -96,8 +146,19 @@ class BaseAgent(ABC):
         elif eligible:
             self.eligible_inputs += 1
 
-    def record_outcome(self, outcome: str, latency_ms: float = 0.0) -> None:
-        """Records the terminal execution outcome for the current event."""
+    def record_outcome(self, outcome: str, latency_ms: float = 0.0, reason: str | None = None) -> None:
+        """Records the terminal execution outcome for the current event, with its disposition and reason."""
+        disposition, default_reason = _OUTCOME_DISPOSITION.get(outcome, (EventDisposition.FAILED, "EXCEPTION"))
+        reason = reason or default_reason
+        if reason not in self.ALLOWED_REASONS:
+            logger.error("Agent %s used undeclared disposition reason %s", self.agent_id, reason)
+            reason = f"UNDECLARED:{reason}"
+        if self._input_open:
+            self._input_open = False
+            self._dispositions[(disposition.value, reason)] += 1
+        else:
+            # An outcome with no matching record_input (e.g. invalid payload before input accounting).
+            self.unpaired_outcomes += 1
         self.last_outcome = outcome
         self.last_latency_ms = latency_ms
         if latency_ms > 0:
@@ -133,6 +194,39 @@ class BaseAgent(ABC):
             finding.finding_type,
         )
 
+    def record_disposition(self, event_id: str, disposition: EventDisposition, reason: str, run_id: str | None = None) -> None:
+        """Account an input that is dropped before domain processing (e.g. duplicate, invalid payload)."""
+        self.record_input(event_id, eligible=False, filtered=disposition == EventDisposition.FILTERED_AS_IRRELEVANT, run_id=run_id)
+        outcome = {EventDisposition.FAILED: "FAILED", EventDisposition.FILTERED_AS_IRRELEVANT: "FILTERED"}.get(disposition)
+        if outcome is not None:
+            self.record_outcome(outcome, reason=reason)
+            return
+        if reason not in self.ALLOWED_REASONS:
+            reason = f"UNDECLARED:{reason}"
+        self._input_open = False
+        self._dispositions[(disposition.value, reason)] += 1
+        self.last_outcome = disposition.value
+
+    def get_accounting(self) -> dict:
+        """(disposition -> reason -> count) plus the received/accounted invariant."""
+        out: dict[str, dict[str, int]] = {}
+        for (disp, reason), n in sorted(self._dispositions.items()):
+            out.setdefault(disp, {})[reason] = n
+        accounted = sum(self._dispositions.values())
+        return {
+            "agent_id": self.agent_id,
+            "received": self.inputs_received,
+            "accounted": accounted,
+            "gap": self.inputs_received - accounted,
+            "unpaired_outcomes": self.unpaired_outcomes,
+            "dispositions": out,
+        }
+
+    def assert_accounting(self) -> None:
+        acc = self.get_accounting()
+        if acc["gap"] != 0 or self.unpaired_outcomes or any(r.startswith("UNDECLARED:") for d in acc["dispositions"].values() for r in d):
+            raise AccountingGapError(f"ACCOUNTING_GAP {acc}")
+
     def get_metrics(self) -> AgentExecutionMetrics:
         """Returns run-scoped execution transparency metrics with empirical latency percentiles."""
         lat = round(self.last_latency_ms, 2)
@@ -167,6 +261,8 @@ class BaseAgent(ABC):
             last_processed_event_id=self.last_processed_event_id,
             last_outcome=self.last_outcome,
             output_finding_ids=list(self.output_finding_ids),
+            dispositions=self.get_accounting()["dispositions"],
+            accounting_gap=self.inputs_received - sum(self._dispositions.values()),
         )
 
     def reset(self) -> None:
@@ -189,6 +285,9 @@ class BaseAgent(ABC):
         self.last_processed_event_id = None
         self.last_outcome = "RESET"
         self.output_finding_ids.clear()
+        self._dispositions.clear()
+        self._input_open = False
+        self.unpaired_outcomes = 0
 
     @abstractmethod
     async def on_event(self, topic: str, key: str, event: EventEnvelope) -> None:
