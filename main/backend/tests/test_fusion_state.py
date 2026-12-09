@@ -163,3 +163,11 @@ def test_lap_scoped_lookup_independent_of_driver_history() -> None:
             idx.applicable(dep)
         timings[laps] = time.perf_counter() - t0
     assert timings[10_000] < timings[100] * 5, timings
+
+
+def test_undeclared_contract_alert_fails_closed_for_contract_dependent_assessments() -> None:
+    idx = AlertIndex()
+    idx.upsert("s", "undeclared:x", _scope("s", 7), 1, {"verdict": "DEGRADED"})
+    assert len(idx.applicable(Dependency("s", "7", frozenset({"lap_time"})))) == 1
+    assert idx.applicable(Dependency("s", "7", frozenset())) == []  # no-contract dependency stays unaffected
+    assert idx.applicable(Dependency("s", "8", frozenset({"lap_time"}))) == []  # other driver

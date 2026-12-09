@@ -17,6 +17,8 @@ class SessionMetadata(BaseModel):
     total_laps: int = 0
     source_provenance: str
     availability_status: str  # "AVAILABLE_HISTORICAL", "AVAILABLE_SIMULATION", "NO_SESSION_DATA"
+    # Independent upstream source origins declared for this session. Empty/one => SINGLE_ORIGIN_CAPTURE profile.
+    declared_source_origins: list[str] = Field(default_factory=list)
     dataset_classification: str = "SYNTHETIC_SIMULATOR"
     data_regime: str = "SYNTHETIC"  # "SYNTHETIC", "LAB", "PUBLIC", "PREVIEW", "INSTITUTIONAL"
     is_synthetic: bool = True

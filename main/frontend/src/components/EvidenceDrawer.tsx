@@ -58,7 +58,17 @@ export function EvidenceDrawer({ assessment, driver, onClose }: EvidenceDrawerPr
             <div className="confidence-meter-card">
               <div className="meter-left">
                 <span className="meter-score">{assessment.calibrationStatus ?? 'DETERMINISTIC HEURISTIC'}</span>
-                <span className="meter-sub">Uncalibrated · Strictly zero hallucinated probability</span>
+                <span className="meter-sub" data-testid="assessment-confidence">
+                  Confidence:{' '}
+                  {assessment.confidence == null ? 'n/a — insufficient calibrated evidence' : assessment.confidence}
+                </span>
+                <span className="meter-sub" data-testid="assessment-coverage">
+                  Evidence coverage:{' '}
+                  {assessment.evidenceCoverage == null ? 'n/a' : `${Math.round(assessment.evidenceCoverage * 100)}% of dependency cells HEALTHY`}
+                </span>
+                {assessment.integrityReasons && assessment.integrityReasons.length > 0 && (
+                  <span className="meter-sub">Integrity: {assessment.integrityReasons.join('; ')}</span>
+                )}
               </div>
               <div className="meter-right">
                 <span className="provenance-pill">Agent 5 Consequence Fusion</span>

@@ -148,6 +148,11 @@ export interface Assessment {
   impact: ImpactTone;
   status: FindingState;
   confidence?: number | null;
+  /** "unavailable" when no calibrated confidence exists; confidence is then null, never synthesised */
+  confidenceBasis?: string;
+  /** deterministic fraction of dependency evidence cells that are HEALTHY in SIA */
+  evidenceCoverage?: number | null;
+  integrityReasons?: string[];
   calibrationStatus?: string;
   forecast: string;
   alternative: string;

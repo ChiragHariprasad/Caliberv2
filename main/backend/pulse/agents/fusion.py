@@ -9,7 +9,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from pulse.agents.base import BaseAgent, EventDisposition
-from pulse.agents.fusion_state import AlertIndex
+from pulse.agents.fusion_state import AlertIndex, Dependency
 from pulse.contracts import (
     Assessment,
     CleanAirStatus,
@@ -24,6 +24,11 @@ from pulse.contracts import (
 from pulse.topics import INTELLIGENCE_TOPICS
 
 logger = logging.getLogger("pulse.agent.fusion")
+
+# Reasons that keep an assessment PROVISIONAL (DEGRADED additionally rejects).
+_SIA_BLOCKING_PREFIXES = (
+    "SIA_INTEGRITY_", "SIA_EVIDENCE_NOT_FINALIZED", "evidence_quarantined",
+)
 
 
 class ConsequenceFusionEngine(BaseAgent):
@@ -134,6 +139,57 @@ class ConsequenceFusionEngine(BaseAgent):
         dep = Dependency(session_id=session_id, driver_id=str(driver_number), contracts=contracts)
         return [e.latest for e in self._integrity_alerts.applicable(dep)]
 
+    @staticmethod
+    def _dependency_for(session_id: str, driver_number: int, finding: Finding) -> Dependency:
+        """Which SIA contracts and laps an assessment built from this finding depends on."""
+        res = finding.result or {}
+        drv = str(driver_number)
+        if finding.finding_type in ("PACE_DEVIATION", "VEHICLE_ANOMALY"):
+            lap = res.get("lap_number")
+            return Dependency(session_id, drv, frozenset({"lap_time"}), frozenset({str(lap)}) if lap is not None else None)
+        if finding.finding_type == "PIT_WINDOW_OPPORTUNITY":
+            rng = res.get("evidence_lap_range")
+            laps = None
+            if isinstance(rng, (list, tuple)) and len(rng) == 2 and all(isinstance(x, int) for x in rng):
+                laps = frozenset(str(lap) for lap in range(rng[0], rng[1] + 1))
+            return Dependency(session_id, drv, frozenset({"lap_time", "driver_position"}), laps)
+        return Dependency(session_id, drv, frozenset())  # race-control exposure: no integrity contract
+
+    def _integrity_reasons(self, dep: Dependency) -> list[str]:
+        """Map the applicable SIA states to Fusion reasons (FUSION_AND_SIA_FINAL.md, semantics table)."""
+        reasons: list[str] = []
+        for e in sorted(self._integrity_alerts.applicable(dep), key=lambda x: x.key):
+            a = e.latest
+            verdict = str(a.get("verdict", "UNKNOWN")).upper()
+            where = f"{e.contract_id}@lap{e.scope.get('lap_number', '*')}"
+            why = str(a.get("reason") or verdict).split(":")[0]
+            if verdict == "DEGRADED":
+                reasons.append(f"SIA_INTEGRITY_DEGRADED:{where}:{why}")
+            elif verdict == "SUSPECT":
+                reasons.append(f"SIA_INTEGRITY_SUSPECT:{where}:{why}")
+            elif verdict in {"QUARANTINED", "VOID"}:
+                reasons.append(f"evidence_quarantined:{where}")
+            elif verdict == "HEALTHY":
+                if not a.get("finalized", False):
+                    reasons.append("SIA_EVIDENCE_NOT_FINALIZED")
+            else:
+                reasons.append(f"SIA_INTEGRITY_UNKNOWN:insufficient_evidence:{where}:{why}")
+        return list(dict.fromkeys(reasons))
+
+    def _evidence_coverage(self, dep: Dependency) -> float | None:
+        """Deterministic share of dependency cells (contract x lap) whose SIA verdict is HEALTHY."""
+        if not dep.contracts:
+            return None
+        healthy: set[tuple[str, str]] = set()
+        seen: set[tuple[str, str]] = set()
+        for e in self._integrity_alerts.applicable(dep):
+            cell = (e.contract_id, e.scope.get("lap_number", "*"))
+            seen.add(cell)
+            if str(e.latest.get("verdict", "")).upper() == "HEALTHY":
+                healthy.add(cell)
+        total = len(dep.contracts) * len(dep.laps) if dep.laps is not None else len(seen)
+        return round(len(healthy) / total, 4) if total else 0.0
+
     def close_session(self, session_id: str) -> dict[str, int]:
         """Close a session: alerts -> CLOSED (evicted beyond retention), correlation buffers released,
         in-memory assessment versions trimmed to K_VERSIONS per driver. StateStore keeps the full history."""
@@ -186,13 +242,8 @@ class ConsequenceFusionEngine(BaseAgent):
         conflicts: list[str] = []
         recent = list(self._buf(session_id, driver_number))
 
-        # Check SIA integrity blocks on driver or session level
-        for alert in self._integrity_alerts_for(session_id, driver_number):
-            verdict = str(alert.get("verdict", "UNKNOWN")).upper()
-            if verdict in {"SUSPECT", "DEGRADED", "UNKNOWN", "QUARANTINED", "VOID"}:
-                conflicts.append(f"SIA_INTEGRITY_{verdict}: {alert.get('reason', 'evidence_conflict')}")
-            elif verdict == "HEALTHY" and not alert.get("finalized", False):
-                conflicts.append("SIA_EVIDENCE_NOT_FINALIZED")
+        # SIA states only for the contracts and covering scopes this assessment depends on
+        conflicts.extend(self._integrity_reasons(self._dependency_for(session_id, driver_number, current_finding)))
 
         res = current_finding.result or {}
         if (
@@ -272,7 +323,8 @@ class ConsequenceFusionEngine(BaseAgent):
 
     def _has_positive_corroboration(self, session_id: str, driver_number: int, current_finding: Finding) -> tuple[bool, bool]:
         """Returns (sia_healthy_finalized, independent_corroboration). Missing SIA is never positive evidence."""
-        alerts = self._integrity_alerts_for(session_id, driver_number)
+        dep = self._dependency_for(session_id, driver_number, current_finding)
+        alerts = [e.latest for e in self._integrity_alerts.applicable(dep)]
         if any(str(a.get("verdict", "")).upper() != "HEALTHY" for a in alerts):
             sia_healthy_finalized = False
         else:
@@ -302,6 +354,16 @@ class ConsequenceFusionEngine(BaseAgent):
         })
         return sia_healthy_finalized, (has_calibrated_pace or distinct_calibrated_agents >= 2)
 
+    def _integrity_summary(self, session_id: str, driver_number: int, finding: Finding, conflicts: list[str]) -> dict[str, Any]:
+        dep = self._dependency_for(session_id, driver_number, finding)
+        return {
+            "integrity_reasons": [c for c in conflicts if c.startswith(_SIA_BLOCKING_PREFIXES)],
+            "evidence_coverage": self._evidence_coverage(dep),
+            # No calibrated confidence model exists for assessments: report that, never a number.
+            "confidence_basis": "unavailable",
+            "dependency": {"contracts": sorted(dep.contracts), "laps": sorted(dep.laps, key=int) if dep.laps else None},
+        }
+
     def _classify_v2_status(
         self,
         session_id: str,
@@ -310,18 +372,14 @@ class ConsequenceFusionEngine(BaseAgent):
         conflicts: list[str],
     ) -> tuple[FindingStatus, str, str]:
         """Strict epistemic status policy: missing SIA alert never grants confirmation."""
-        if any(
-            c.startswith(("SIA_INTEGRITY_DEGRADED", "SIA_INTEGRITY_VOID", "SIA_INTEGRITY_QUARANTINED"))
-            or c == "CONTRADICTING_EVIDENCE_REJECTED"
-            for c in conflicts
-        ):
+        if any(c.startswith("SIA_INTEGRITY_DEGRADED") or c == "CONTRADICTING_EVIDENCE_REJECTED" for c in conflicts):
             reason = next(
                 (c for c in conflicts if c.startswith("SIA_INTEGRITY_") or c == "CONTRADICTING_EVIDENCE_REJECTED"),
                 "INTEGRITY_OR_CONTRADICTION",
             )
             return FindingStatus.REJECTED, "REJECTED_INTEGRITY_BREACH", f"Blocked/rejected due to {reason}"
 
-        blocking_integrity = any(c.startswith(("SIA_INTEGRITY_", "SIA_EVIDENCE_NOT_FINALIZED")) for c in conflicts)
+        blocking_integrity = any(c.startswith(_SIA_BLOCKING_PREFIXES) for c in conflicts)
         cal_status = str((strat_finding.result or {}).get("calibration_status", "PRIOR_UNMEASURED"))
         cal_empirical = "EMPIRICAL" in cal_status and "PRIOR_UNMEASURED" not in cal_status
         sia_healthy_finalized, indep_corrob = self._has_positive_corroboration(session_id, driver_number, strat_finding)
@@ -489,6 +547,9 @@ class ConsequenceFusionEngine(BaseAgent):
             uncertainty={
                 "calibration_status": "PROVISIONAL_SINGLE_SOURCE",
                 "strategy_pending": True,
+                "confidence_basis": "unavailable",
+                "evidence_coverage": None,
+                "integrity_reasons": [],
                 "conflicts": self._detect_conflicts(finding.session_id, driver_number, finding),
             },
             status=FindingStatus.PROVISIONAL,
@@ -603,6 +664,7 @@ class ConsequenceFusionEngine(BaseAgent):
                 "uncertainty_sec": unc,
                 "tactical_recommendation": recommendation,
                 "conflicts": conflicts,
+                **self._integrity_summary(strat_finding.session_id, driver_number, strat_finding, conflicts),
             },
             status=resolved_status,
             supersedes_assessment_id=supersedes_id,
@@ -631,11 +693,7 @@ class ConsequenceFusionEngine(BaseAgent):
             else (CleanAirStatus.TRAFFIC_AFFECTED.value if clean_air is False else CleanAirStatus.CLEAN_AIR_UNKNOWN.value)
         )
 
-        if any(
-            c.startswith(("SIA_INTEGRITY_DEGRADED", "SIA_INTEGRITY_VOID", "SIA_INTEGRITY_QUARANTINED"))
-            or c == "CONTRADICTING_EVIDENCE_REJECTED"
-            for c in conflicts
-        ):
+        if any(c.startswith("SIA_INTEGRITY_DEGRADED") or c == "CONTRADICTING_EVIDENCE_REJECTED" for c in conflicts):
             pace_status = FindingStatus.REJECTED
             rec = "REJECTED_INTEGRITY_BREACH"
         elif (
@@ -654,7 +712,7 @@ class ConsequenceFusionEngine(BaseAgent):
             rec = "CONFIRMED_MONITOR_GAP"
         else:
             pace_status = FindingStatus.PROVISIONAL
-            rec = "HOLD_VERIFY_INTEGRITY" if any(c.startswith("SIA_") for c in conflicts) else "MONITOR_GAP"
+            rec = "HOLD_VERIFY_INTEGRITY" if any(c.startswith(_SIA_BLOCKING_PREFIXES) for c in conflicts) else "MONITOR_GAP"
 
         if isinstance(pace_delta, (int, float)):
             delta_str = f"{pace_delta:+.2f}s/lap vs causal baseline"
@@ -722,6 +780,7 @@ class ConsequenceFusionEngine(BaseAgent):
                 "uncertainty_sec": unc,
                 "tactical_recommendation": rec,
                 "conflicts": conflicts,
+                **self._integrity_summary(finding.session_id, driver_number, finding, conflicts),
             },
             status=pace_status,
             supersedes_assessment_id=existing.assessment_id if existing else None,

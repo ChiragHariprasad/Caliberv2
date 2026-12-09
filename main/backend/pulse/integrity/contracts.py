@@ -19,6 +19,15 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
+# FRESHNESS note (Phase 3, reports/engineering_transformation/FUSION_AND_SIA_FINAL.md): every evidence role here
+# is a one-shot record of its own decision scope (one lap time per driver-lap, one reading per slot). A record
+# does not decay; its timeliness is governed by the slot deadline/lateness (absent -> DEGRADED, late ->
+# LATE_EVIDENCE_ADMITTED). With hard_age < (slot cutoff - observation), freshness turned every finalised
+# decision DEGRADED regardless of evidence quality, so no freshness ages are declared.
+
+SINGLE_ORIGIN_CAPTURE = "SINGLE_ORIGIN_CAPTURE"
+MULTI_ORIGIN = "MULTI_ORIGIN"
+
 _VERSION = "1.0.0"
 _EPOCH = 1
 _WINDOW_S = 2.0
@@ -51,7 +60,7 @@ def _lap_time_contract() -> dict[str, Any]:
                     "SYNTHETIC_SIM",
                 ],
                 "agreement": {"metric": "abs_diff", "unit": "s", "tolerance": 0.15},
-                "freshness": {"soft_age_s": 10, "hard_age_s": 30},
+                "freshness": {},  # one-shot record: see FRESHNESS note
                 "slot": {"deadline_s": 15, "allowed_lateness_s": 60},
                 "corroboration": {"mode": "INFORMATIONAL", "min_source_depth": 0, "min_processing_depth": 0},
             },
@@ -109,7 +118,7 @@ def _pit_speed_contract() -> dict[str, Any]:
                     "SYNTHETIC_SIM",
                 ],
                 "agreement": {"metric": "abs_diff", "unit": "kph", "tolerance": 0.5},
-                "freshness": {"soft_age_s": 5, "hard_age_s": 15},
+                "freshness": {},  # one-shot record: see FRESHNESS note
                 "slot": {"deadline_s": 10, "allowed_lateness_s": 30},
                 "corroboration": {"mode": "MANDATORY", "min_source_depth": 1, "min_processing_depth": 0},
             },
@@ -119,7 +128,7 @@ def _pit_speed_contract() -> dict[str, Any]:
                 "time_class_required": "ABSOLUTE_UTC",
                 "admissible_source_origins": ["CAR_SENSOR", "SYNTHETIC_SIM"],
                 "agreement": {"metric": "abs_diff", "unit": "kph", "tolerance": 0.5},
-                "freshness": {"soft_age_s": 5, "hard_age_s": 15},
+                "freshness": {},  # one-shot record: see FRESHNESS note
                 "slot": {"deadline_s": 10, "allowed_lateness_s": 30},
                 "corroboration": {"mode": "MANDATORY", "min_source_depth": 1, "min_processing_depth": 0},
             },
@@ -190,7 +199,7 @@ def _sector_time_contract() -> dict[str, Any]:
                     "SYNTHETIC_SIM",
                 ],
                 "agreement": {"metric": "abs_diff", "unit": "s", "tolerance": 0.1},
-                "freshness": {"soft_age_s": 10, "hard_age_s": 30},
+                "freshness": {},  # one-shot record: see FRESHNESS note
                 "slot": {"deadline_s": 15, "allowed_lateness_s": 45},
                 "corroboration": {"mode": "INFORMATIONAL"},
             },
@@ -228,7 +237,7 @@ def _driver_position_contract() -> dict[str, Any]:
                     "SYNTHETIC_SIM",
                 ],
                 "agreement": {"metric": "discrete_equality", "unit": "enum"},
-                "freshness": {"soft_age_s": 15, "hard_age_s": 45},
+                "freshness": {},  # one-shot record: see FRESHNESS note
                 "slot": {"deadline_s": 20, "allowed_lateness_s": 60},
                 "corroboration": {"mode": "INFORMATIONAL"},
             },
@@ -264,7 +273,7 @@ def _weather_contract() -> dict[str, Any]:
                     "SYNTHETIC_SIM",
                 ],
                 "agreement": {"metric": "abs_diff", "unit": "celsius", "tolerance": 1.0},
-                "freshness": {"soft_age_s": 60, "hard_age_s": 120},
+                "freshness": {},  # one-shot record: see FRESHNESS note
                 "slot": {"deadline_s": 30, "allowed_lateness_s": 120},
                 "corroboration": {"mode": "INFORMATIONAL"},
             },
@@ -302,11 +311,35 @@ def get_default_contracts() -> list[dict[str, Any]]:
     return [fn() for fn in _ALL_CONTRACTS.values()]
 
 
-def load_contracts_for_session(session_type: str = "RACE") -> list[dict[str, Any]]:
-    """Return contracts applicable to the given session type."""
+def apply_evaluation_profile(contract: dict[str, Any], profile: str) -> dict[str, Any]:
+    """SINGLE_ORIGIN_CAPTURE: identical quantitative checks; independence is reported as not established
+    (limitation) instead of failed, because one origin cannot demonstrate it. MULTI_ORIGIN keeps full strictness."""
+    if profile != SINGLE_ORIGIN_CAPTURE:
+        return contract
+    demands = any(
+        (r.get("corroboration") or {}).get("mode") == "MANDATORY" for r in contract["roles"].values()
+    ) or contract["fault_model"].get("resilience_requirement", 0) > 0
+    if not demands:
+        return contract
+    for role in contract["roles"].values():
+        if (role.get("corroboration") or {}).get("mode") == "MANDATORY":
+            role["corroboration"] = {"mode": "INFORMATIONAL", "min_source_depth": 0, "min_processing_depth": 0}
+    contract["fault_model"] = {**contract["fault_model"], "resilience_requirement": 0}
+    contract["limitations"] = [*contract.get("limitations", []),
+                               "INDEPENDENCE_NOT_ESTABLISHED: SINGLE_ORIGIN_CAPTURE profile; corroboration and resilience cannot be demonstrated"]
+    return contract
+
+
+def evaluation_profile_for_origins(declared_source_origins: list[str] | None) -> str:
+    """Profile comes from the declared source registry, never from observed data quality."""
+    return MULTI_ORIGIN if len(set(declared_source_origins or [])) >= 2 else SINGLE_ORIGIN_CAPTURE
+
+
+def load_contracts_for_session(session_type: str = "RACE", profile: str = MULTI_ORIGIN) -> list[dict[str, Any]]:
+    """Return contracts applicable to the given session type under an evaluation profile."""
     key = session_type.upper()
     ids = _SESSION_CONTRACTS.get(key, _SESSION_CONTRACTS["RACE"])
-    return [_ALL_CONTRACTS[cid]() for cid in ids if cid in _ALL_CONTRACTS]
+    return [apply_evaluation_profile(_ALL_CONTRACTS[cid](), profile) for cid in ids if cid in _ALL_CONTRACTS]
 
 
 def get_contract_by_id(contract_id: str) -> dict[str, Any] | None:

@@ -105,6 +105,13 @@ class TyreStrategyAgent(BaseAgent):
             return float(ms) / 1000.0
         return None
 
+    def _stint_lap_range(self, session_id: str, driver_number: int | None) -> list[int] | None:
+        cur = self.session_current_lap.get(session_id)
+        age = (self.driver_stints.get(driver_number) or {}).get("stint_age") if driver_number is not None else None
+        if not isinstance(cur, int) or not isinstance(age, int) or age <= 0:
+            return None  # unknown: Fusion falls back to every lap of the driver (fails closed)
+        return [max(1, cur - age + 1), cur]
+
     async def on_event(self, topic: str, key: str, event: EventEnvelope) -> None:
         t0 = time.perf_counter_ns()
         et = event.event_type.upper()
@@ -398,6 +405,8 @@ class TyreStrategyAgent(BaseAgent):
                             "model_limitations": strat["model_limitations"],
                         },
                         result={
+                            # Laps of the current stint the strategy was built from (for scoped integrity checks).
+                            "evidence_lap_range": self._stint_lap_range(session_id, target_dn),
                             "driver_number": target_dn,
                             "neutralisation_mode": mode,
                             **strat,

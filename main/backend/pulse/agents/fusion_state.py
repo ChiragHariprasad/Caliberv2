@@ -10,6 +10,8 @@ same key with a strictly later revision.
 """
 from __future__ import annotations
 
+import functools
+
 from collections import OrderedDict, deque
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
@@ -64,6 +66,13 @@ class Dependency:
         if lap is not None and self.laps is not None and lap not in self.laps:
             return False
         return True
+
+
+@functools.lru_cache(maxsize=1)
+def _runtime_contract_ids() -> frozenset[str]:
+    from pulse.integrity.contracts import get_default_contracts
+
+    return frozenset(c["contract_id"] for c in get_default_contracts())
 
 
 class AlertIndex:
@@ -123,7 +132,10 @@ class AlertIndex:
         out = []
         for key in keys:
             entry = self._entries[key]
-            if entry.contract_id in dep.contracts and dep.covered_by(entry.scope):
+            # An alert whose contract Fusion has no dependency mapping for (undeclared, or not a runtime contract)
+            # cannot be shown irrelevant: fail closed for any contract-dependent assessment.
+            relevant = entry.contract_id in dep.contracts or (bool(dep.contracts) and entry.contract_id not in _runtime_contract_ids())
+            if relevant and dep.covered_by(entry.scope):
                 out.append(entry)
         return out
 

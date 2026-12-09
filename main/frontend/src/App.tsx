@@ -270,7 +270,10 @@ export default function App() {
             driverRadio: null,
             impact: computedImpact,
             status: assessment.status || 'PROVISIONAL',
-            confidence: assessment.uncertainty?.confidence_score,
+            confidence: assessment.uncertainty?.confidence_score ?? null,
+            confidenceBasis: assessment.uncertainty?.confidence_basis,
+            evidenceCoverage: assessment.uncertainty?.evidence_coverage ?? null,
+            integrityReasons: assessment.uncertainty?.integrity_reasons,
             calibrationStatus: assessment.uncertainty?.calibration_status || 'UNCALIBRATED',
             forecast: (() => {
               const rng = assessment.impact?.forecast?.position_delta_range;

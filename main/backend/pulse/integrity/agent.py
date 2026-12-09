@@ -118,6 +118,7 @@ class IntegrityAgent(BaseAgent):
         self._cached_chain_verified: bool = True
         self._verified_chain_lengths: dict[str, int] = {}
         self._last_pos_state: dict[tuple[str, int, int], tuple[Any, str | None, int]] = {}
+        self._lap_start_admitted: set[tuple[str, str, str]] = set()
 
         # Register default contracts
         self._register_contracts(session_type)
@@ -128,7 +129,7 @@ class IntegrityAgent(BaseAgent):
 
     def _register_contracts(self, session_type: str) -> None:
         """Register all contracts for the given session type."""
-        contracts = load_contracts_for_session(session_type)
+        contracts = load_contracts_for_session(session_type, self._evaluation_profile())
         self._contract_ids.clear()
         for cdata in contracts:
             try:
@@ -139,6 +140,13 @@ class IntegrityAgent(BaseAgent):
                 logger.error("Contract rejected: %s — %s", cdata.get("contract_id"), exc)
             except Exception as exc:
                 logger.error("Failed to register contract %s: %s", cdata.get("contract_id"), exc)
+
+    def _evaluation_profile(self) -> str:
+        from pulse.integrity.contracts import evaluation_profile_for_origins
+        from pulse.sessions.registry import get_session_by_id
+
+        meta = get_session_by_id(self._session_id) if getattr(self, "_session_id", None) else None
+        return evaluation_profile_for_origins(meta.declared_source_origins if meta else None)
 
     # ------------------------------------------------------------------
     # Session lifecycle
@@ -173,6 +181,7 @@ class IntegrityAgent(BaseAgent):
         self._cached_chain_verified = True
         self._verified_chain_lengths.clear()
         self._last_pos_state.clear()
+        self._lap_start_admitted.clear()
         self._register_contracts(self._session_type)
         self.reset_metrics()
         logger.info("IntegrityAgent reset for new session.")
@@ -209,6 +218,10 @@ class IntegrityAgent(BaseAgent):
             self._cached_chain_rev_sig = (-1, -1, -1)
             self._verified_chain_lengths.clear()
             self._last_pos_state.clear()
+            self._lap_start_admitted = {
+                (dict(r.fact.scope).get("session_id"), dict(r.fact.scope).get("driver_id"), dict(r.fact.scope).get("lap_number"))
+                for r in self._engine.ledger._facts.get("lap_start", [])
+            }
             return True
         return False
 
@@ -393,6 +406,11 @@ class IntegrityAgent(BaseAgent):
         scope = extract_scope(envelope)
         if "lap_number" not in scope or "driver_id" not in scope or "session_id" not in scope:
             return
+        # One derived lap_start per lap: a second source reporting the same lap must not create a conflicting
+        # PULSE_PIPELINE fact (diagnosis would then blame the pipeline and fail every multi-origin lap).
+        lap_key = (scope["session_id"], scope["driver_id"], scope["lap_number"])
+        if lap_key in self._lap_start_admitted:
+            return
 
         # lap_start time = event_time (start of the lap that just completed)
         p = envelope.payload
@@ -439,7 +457,8 @@ class IntegrityAgent(BaseAgent):
                 origins=["PULSE_PIPELINE"],
                 unit="us",
             )
-            self._engine.admit_fact(fact, kt)
+            if self._engine.admit_fact(fact, kt).accepted:
+                self._lap_start_admitted.add(lap_key)
         except Exception as exc:
             logger.debug("Failed to admit lap_start fact: %s", exc)
 
