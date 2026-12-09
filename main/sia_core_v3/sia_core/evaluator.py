@@ -24,10 +24,14 @@ from .algebra import (FULL, IntegrityState as S, Timeline, envelope, set_and, se
 from .canon import NEG_INF, fmt_instant, sec_to_us, us_to_sec
 from .contract import ConstraintSpec, Contract, RoleSpec, fold
 from .ledger import AtomRec, FactRec, Ledger
-from .model import DecisionInstance, OriginRegistry, scope_covers, scope_in
+from .model import DecisionInstance, OriginRegistry, ScopeClass, scope_in
 from .timeclass import TimeClass, TypedTime, resolve_time
 
 Witness = Tuple[str, str, str]  # (code, role, detail)
+_TIME_REFERENCE_SCOPE = {
+    "lap_start": ScopeClass.DRIVER_LAP,
+    "session_t0": ScopeClass.SESSION,
+}
 
 
 @dataclass(frozen=True)
@@ -252,7 +256,14 @@ class _Ctx:
 
     def lookup_fact(self, ftype: str, scope: Dict[str, str], horizon: int):
         keep = []
-        recs = [r for r in self.ledger.facts(ftype) if r.kt <= horizon and scope_covers(r.fact.scope, scope) and not r.fact.rejection_reason]
+        required_scope = _TIME_REFERENCE_SCOPE.get(ftype)
+        recs = [
+            r
+            for r in self.ledger.facts(ftype)
+            if r.kt <= horizon
+            and scope_in(r.fact.scope, scope, required_scope)
+            and not r.fact.rejection_reason
+        ] if required_scope is not None else []
         for r in _supersede_facts(recs):
             d = self.reg.deps(r.fact.origins, ())
             if not (d & self.removed) and r.fact.fact_id not in self.excl_ids:
@@ -500,6 +511,7 @@ def _eval_constraint(ctx: _Ctx, cs: ConstraintSpec, roles: Dict[str, RoleResult]
     p, k = cs.params, cs.kind
     horizon = min(ctx.K, ctx.inst.opens_at + ctx.c.cutoff_us)
     ok, detail = True, ""
+    within_uncertainty = False
     if k == "interval":
         st_r, en_r = ops[1], ops[2]
         dur_rep = reps[0]
@@ -537,6 +549,7 @@ def _eval_constraint(ctx: _Ctx, cs: ConstraintSpec, roles: Dict[str, RoleResult]
             unc = p.get("uncertainty")
             if unc is not None and unc > 0:
                 if (lo is not None and abs(v - lo) <= unc) or (hi is not None and abs(v - hi) <= unc):
+                    within_uncertainty = True
                     thresh = lo if (lo is not None and abs(v - lo) <= unc) else hi
                     wit.append(("WITHIN_UNCERTAINTY", cs.id, f"value {v} is within uncertainty ±{unc} of threshold {thresh}"))
         elif k == "abs_diff":
@@ -552,7 +565,7 @@ def _eval_constraint(ctx: _Ctx, cs: ConstraintSpec, roles: Dict[str, RoleResult]
         else:  # linear
             tot = sum(cf * v for cf, v in zip(p["coeffs"], nums))
             ok, detail = abs(tot) <= p["tolerance"], f"sum(coeff*value) = {tot} (tol {p['tolerance']})"
-    state = S.HEALTHY if ok else S.SUSPECT
+    state = S.SUSPECT if (not ok or within_uncertainty) else S.HEALTHY
     edges: List[Edge] = []
     if not ok:
         wit.append(("CONSTRAINT_VIOLATION", cs.id, f"{k}: {detail}"))

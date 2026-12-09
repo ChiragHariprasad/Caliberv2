@@ -85,6 +85,8 @@ def test_api_snapshot():
 
 
 def test_api_replay_controls():
+    start_res = client.post("/api/replay/start")
+    assert start_res.status_code == 200
     pause_res = client.post("/api/replay/pause")
     assert pause_res.status_code == 200
     assert pause_res.json()["runner_status"] == "PAUSED"
@@ -107,12 +109,26 @@ def test_api_replay_controls():
     assert action_seek_res.status_code == 200
 
     # Run controls seek endpoint test
-    run_seek_res = client.post("/api/runs/test-run-123/controls", json={"action": "seek", "target_index": 3})
+    run_id = client.get("/api/replay/status").json()["runId"]
+    assert client.post("/api/runs/test-run-123/controls", json={"action": "seek", "target_index": 3}).status_code == 404
+    run_seek_res = client.post(f"/api/runs/{run_id}/controls", json={"action": "seek", "target_index": 3})
     assert run_seek_res.status_code == 200
     assert run_seek_res.json()["status"] == "success"
 
     cleanup_res = client.post("/api/replay/reset")
     assert cleanup_res.status_code == 200
+
+
+def test_run_endpoints_expose_current_replay_and_reject_unknown_run():
+    replay = client.get("/api/replay/status").json()
+    runs = client.get("/api/runs").json()
+    assert len(runs) == 1
+    assert runs[0]["run_id"] == replay["runId"]
+    assert runs[0]["session_instance_id"] == replay["sessionId"]
+    assert runs[0]["current_index"] == replay["currentIndex"]
+    assert client.get(f"/api/runs/{replay['runId']}").json() == runs[0]
+    assert client.get("/api/runs/not-a-run").status_code == 404
+    assert client.post("/api/runs/not-a-run/controls", json={"action": "pause"}).status_code == 404
 
 
 def test_api_findings_and_agents_transparency():

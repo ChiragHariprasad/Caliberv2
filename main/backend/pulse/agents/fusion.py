@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import logging
+import hashlib
+import json
 import time
 from collections import deque
 from collections.abc import Mapping
@@ -42,11 +44,14 @@ class ConsequenceFusionEngine(BaseAgent):
             model_version="3.0.0",
         )
         self._max_history = max_history
+        self._dedupe_limit = max(100, max_history * 2)
+        self._seen_input_ids: set[str] = set()
+        self._seen_input_order: deque[str] = deque()
         # Bounded correlation buffers keyed by (session_id, driver_number)
         self._correlation_buffer: dict[tuple[str, int], deque[Finding]] = {}
         self._session_findings: deque[Finding] = deque(maxlen=250)
-        # Integrity flags keyed by (session_id, driver_number) or (session_id, -1)
-        self._integrity_alerts: dict[tuple[str, int], dict[str, Any]] = {}
+        # Integrity alerts retain contract and decision-scope identity.
+        self._integrity_alerts: dict[tuple[str, int, str, str, tuple[tuple[str, str], ...]], dict[str, Any]] = {}
         # Latest assessments per driver (latest session) + scoped lookup
         self.latest_assessments: dict[int, Assessment] = {}
         self._scoped_assessments: dict[tuple[str, int], Assessment] = {}
@@ -57,6 +62,8 @@ class ConsequenceFusionEngine(BaseAgent):
         self._correlation_buffer.clear()
         self._session_findings.clear()
         self._integrity_alerts.clear()
+        self._seen_input_ids.clear()
+        self._seen_input_order.clear()
         self.latest_assessments.clear()
         self._scoped_assessments.clear()
         self.assessment_history.clear()
@@ -93,6 +100,56 @@ class ConsequenceFusionEngine(BaseAgent):
             self._correlation_buffer[key] = deque(maxlen=25)
         return self._correlation_buffer[key]
 
+    def _remember_input_once(self, identity: str) -> bool:
+        if identity in self._seen_input_ids:
+            return False
+        if len(self._seen_input_order) >= self._dedupe_limit:
+            self._seen_input_ids.discard(self._seen_input_order.popleft())
+        self._seen_input_order.append(identity)
+        self._seen_input_ids.add(identity)
+        return True
+
+    def _integrity_alert_key(
+        self,
+        finding: Finding,
+    ) -> tuple[str, int, str, str, tuple[tuple[str, str], ...]]:
+        result = finding.result or {}
+        contract_id = str(result.get("contract_id") or "")
+        decision_id = str(result.get("decision_instance_id") or "")
+        scope = result.get("scope")
+        scope_key = tuple(
+            sorted((str(key), str(value)) for key, value in scope.items() if value is not None)
+        ) if isinstance(scope, Mapping) else ()
+        return (
+            finding.session_id,
+            finding.subject.driver_number if finding.subject.driver_number is not None else -1,
+            contract_id,
+            decision_id or finding.finding_id,
+            scope_key,
+        )
+
+    def _integrity_alerts_for(self, session_id: str, driver_number: int) -> list[dict[str, Any]]:
+        return [
+            alert
+            for (sid, driver, _contract_id, _decision_id, _scope), alert in self._integrity_alerts.items()
+            if sid == session_id and driver in {driver_number, -1}
+        ]
+
+    @staticmethod
+    def _semantic_finding_fingerprint(finding: Finding) -> str:
+        payload = {
+            "session_id": finding.session_id,
+            "driver_number": finding.subject.driver_number,
+            "finding_type": finding.finding_type,
+            "trigger_event_id": finding.trigger_event_id,
+            "evidence_refs": sorted(set(finding.evidence_refs)),
+            "result": finding.result,
+            "uncertainty": finding.uncertainty,
+            "assessment_status": getattr(finding.assessment_status, "value", finding.assessment_status),
+        }
+        encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
+        return hashlib.sha256(encoded).hexdigest()
+
     @staticmethod
     def _finding_missing_telemetry(finding: Finding) -> bool:
         res = finding.result or {}
@@ -105,11 +162,7 @@ class ConsequenceFusionEngine(BaseAgent):
         recent = list(self._buf(session_id, driver_number))
 
         # Check SIA integrity blocks on driver or session level
-        drv_alert = self._integrity_alerts.get((session_id, driver_number))
-        sess_alert = self._integrity_alerts.get((session_id, -1))
-        for alert in (drv_alert, sess_alert):
-            if not alert:
-                continue
+        for alert in self._integrity_alerts_for(session_id, driver_number):
             verdict = str(alert.get("verdict", "UNKNOWN")).upper()
             if verdict in {"SUSPECT", "DEGRADED", "UNKNOWN", "QUARANTINED", "VOID"}:
                 conflicts.append(f"SIA_INTEGRITY_{verdict}: {alert.get('reason', 'evidence_conflict')}")
@@ -194,13 +247,14 @@ class ConsequenceFusionEngine(BaseAgent):
 
     def _has_positive_corroboration(self, session_id: str, driver_number: int, current_finding: Finding) -> tuple[bool, bool]:
         """Returns (sia_healthy_finalized, independent_corroboration). Missing SIA is never positive evidence."""
-        drv_alert = self._integrity_alerts.get((session_id, driver_number))
-        sess_alert = self._integrity_alerts.get((session_id, -1))
-        alerts = [a for a in (drv_alert, sess_alert) if a is not None]
+        alerts = self._integrity_alerts_for(session_id, driver_number)
         if any(str(a.get("verdict", "")).upper() != "HEALTHY" for a in alerts):
             sia_healthy_finalized = False
         else:
-            sia_healthy_finalized = any(a.get("verdict") == "HEALTHY" and bool(a.get("finalized", False)) for a in alerts)
+            sia_healthy_finalized = any(
+                str(a.get("verdict", "")).upper() == "HEALTHY" and bool(a.get("finalized", False))
+                for a in alerts
+            )
 
         res = current_finding.result or {}
         if res.get("independently_corroborated") is True:
@@ -271,6 +325,13 @@ class ConsequenceFusionEngine(BaseAgent):
             logger.warning("Fusion rejected invalid finding payload: %s", e)
             return
 
+        if not self._remember_input_once(f"finding:{finding.finding_id}"):
+            return
+        if finding.finding_type == "PIT_WINDOW_OPPORTUNITY":
+            fingerprint = self._semantic_finding_fingerprint(finding)
+            if not self._remember_input_once(f"strategy:{fingerprint}"):
+                return
+
         self.record_input(finding.finding_id, eligible=True, run_id=finding.run_id)
         session_id = finding.session_id
         driver_num = finding.subject.driver_number
@@ -295,10 +356,16 @@ class ConsequenceFusionEngine(BaseAgent):
                 is_finalized = str(finality_status).upper() in {"FINAL", "FINALIZED", "CLOSED"}
             else:
                 is_finalized = verdict == "HEALTHY"
-            target_key = (session_id, driver_num if driver_num is not None else -1)
+            target_key = self._integrity_alert_key(finding)
+            previous = self._integrity_alerts.get(target_key)
+            if previous and finding.finding_version <= previous["revision"]:
+                latency = (time.perf_counter() - t0) * 1000.0
+                self.record_outcome("NO_FINDING", latency_ms=latency)
+                return
             self._integrity_alerts[target_key] = {
                 "verdict": verdict,
                 "finalized": is_finalized,
+                "revision": finding.finding_version,
                 "reason": str(
                     finding.result.get("reason")
                     or finding.result.get("diagnosis")
@@ -346,14 +413,8 @@ class ConsequenceFusionEngine(BaseAgent):
             if finding.finding_type == "PIT_WINDOW_OPPORTUNITY":
                 current = self._scoped_assessments.get((session_id, driver_num))
                 if not current:
-                    v1 = self._build_provisional_v1(driver_num, finding)
-                    self.latest_assessments[driver_num] = v1
-                    self._scoped_assessments[(session_id, driver_num)] = v1
-                    self.assessment_history.append(v1)
-                    await self.bus.publish(self.output_topic, f"{session_id}:{driver_num}", v1)
-
-                if not current or current.assessment_version < 2:
-                    await self._publish_superseding_v2(driver_num, finding)
+                    await self._publish_provisional_v1(driver_num, finding)
+                await self._publish_superseding_strategy_assessment(driver_num, finding)
 
                 latency = (time.perf_counter() - t0) * 1000.0
                 self.record_outcome("FINDING_EMITTED", latency_ms=latency)
@@ -434,10 +495,11 @@ class ConsequenceFusionEngine(BaseAgent):
         assessment = self._build_provisional_v1(driver_number, finding)
         await self._emit_assessment(assessment, f"{finding.session_id}:{driver_number}")
 
-    async def _publish_superseding_v2(self, driver_number: int, strat_finding: Finding) -> None:
-        v1 = self._scoped_assessments.get((strat_finding.session_id, driver_number))
-        v1_id = v1.assessment_id if v1 else f"impact-{strat_finding.session_id}-{driver_number}-v1"
-        assessment_id = f"impact-{strat_finding.session_id}-{driver_number}-v2"
+    async def _publish_superseding_strategy_assessment(self, driver_number: int, strat_finding: Finding) -> None:
+        previous = self._scoped_assessments.get((strat_finding.session_id, driver_number))
+        version = previous.assessment_version + 1 if previous else 2
+        supersedes_id = previous.assessment_id if previous else f"impact-{strat_finding.session_id}-{driver_number}-v1"
+        assessment_id = f"impact-{strat_finding.session_id}-{driver_number}-v{version}"
 
         r = strat_finding.result
         saving_raw = r.get("net_time_saving_sec")
@@ -464,15 +526,15 @@ class ConsequenceFusionEngine(BaseAgent):
         )
 
         all_evidence = list(strat_finding.evidence_refs)
-        if v1:
-            all_evidence.extend(v1.evidence_refs)
-            all_evidence.append(v1.assessment_id)
+        if previous:
+            all_evidence.extend(previous.evidence_refs)
+            all_evidence.append(previous.assessment_id)
 
         gap_range = (round(saving - unc, 2), round(saving + unc, 2))
 
         assessment = Assessment(
             assessment_id=assessment_id,
-            assessment_version=2,
+            assessment_version=version,
             session_id=strat_finding.session_id,
             run_id=strat_finding.run_id,
             as_of_event_time=strat_finding.as_of_event_time,
@@ -514,7 +576,7 @@ class ConsequenceFusionEngine(BaseAgent):
                 "conflicts": conflicts,
             },
             status=resolved_status,
-            supersedes_assessment_id=v1_id,
+            supersedes_assessment_id=supersedes_id,
             evidence_refs=list(dict.fromkeys(all_evidence)),
         )
 

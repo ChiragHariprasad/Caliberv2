@@ -76,6 +76,29 @@ def test_clean_air_tristate_never_assumes_missing_is_clean():
     assert summary["CLEAN_AIR_CONFIRMED"] == 0
 
 
+def test_target_lap_prediction_excludes_already_observed_target_lap():
+    est = RollingCleanAirPaceEstimator()
+    est.observe_lap(
+        "causal-test",
+        1,
+        2,
+        90.0,
+        compound="M",
+        stint_id=1,
+        clean_air=True,
+        total_laps=58,
+    )
+
+    same_lap = est.predict_baseline("causal-test", 1, target_lap=2, compound="M", stint_id=1)
+    next_lap = est.predict_baseline("causal-test", 1, target_lap=3, compound="M", stint_id=1)
+
+    assert same_lap.status == "INITIALIZING"
+    assert same_lap.sample_count == 0
+    assert next_lap.status == "SINGLE_LAP_INIT"
+    assert next_lap.sample_count == 1
+    assert next_lap.baseline_sec is not None and next_lap.baseline_sec < 90.0
+
+
 @pytest.mark.asyncio
 async def test_vehicle_response_and_tyre_agent_preserve_clean_air_unknown():
     vr = VehicleResponseAgent()

@@ -290,12 +290,12 @@ class StateStore:
             self.notify_session_state()
             self.notify_driver_state()
 
-    def record_canonical_event(self, envelope: EventEnvelope) -> None:
-        """Applies canonical event to projector, updates telemetry stats, and pushes SSE notifications."""
+    def record_canonical_event(self, envelope: EventEnvelope) -> bool:
+        """Apply a new canonical event; return False when its ID was already applied."""
         eid = envelope.event_id
         if eid in self._seen_event_ids:
             self.duplicate_events_count += 1
-            return
+            return False
         if len(self._seen_event_order) == self._seen_event_order.maxlen:
             evicted = self._seen_event_order.popleft()
             self._seen_event_ids.discard(evicted)
@@ -336,9 +336,11 @@ class StateStore:
 
         if et in {
             "RACE_CONTROL_MESSAGE", "RACE_CONTROL_NOTICE", "VSC_DEPLOYED", "VSC_ENDED",
-            "SAFETY_CAR_DEPLOYED", "SAFETY_CAR_ENDING", "STEWARD_DECISION", "SESSION_CHEQUERED",
+            "SAFETY_CAR_DEPLOYED", "SAFETY_CAR_ENDING", "SAFETY_CAR_ENDED", "STEWARD_DECISION", "SESSION_CHEQUERED",
         }:
             self.notify_race_control()
+
+        return True
 
     def load_session_entry_list(self, entries: list[dict[str, Any]]) -> None:
         """Dynamically loads session entry list into the projector and notifies listeners."""

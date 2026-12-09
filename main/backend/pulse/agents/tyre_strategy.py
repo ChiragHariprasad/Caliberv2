@@ -38,7 +38,14 @@ class TyreStrategyAgent(BaseAgent):
     - Field-gap re-entry rank projection & explicit calibration/uncertainty metadata.
     """
 
-    def __init__(self, bus: Any = None) -> None:
+    def __init__(
+        self,
+        bus: Any = None,
+        *,
+        pace_estimator: RollingCleanAirPaceEstimator | None = None,
+        deg_model: FuelCompensatedDegradationModel | None = None,
+        owns_estimators: bool | None = None,
+    ) -> None:
         super().__init__(
             agent_id="agent-04-tyre-strategy",
             name="Tyre Strategy & Degradation",
@@ -46,9 +53,16 @@ class TyreStrategyAgent(BaseAgent):
             bus=bus,
             model_version="2.0.0",
         )
-        self.deg_model = FuelCompensatedDegradationModel()
+        # Injected estimators are read-only unless one agent is explicitly designated owner.
+        self._owns_estimators = (
+            pace_estimator is None and deg_model is None
+            if owns_estimators is None
+            else owns_estimators
+        )
+        self.deg_model = deg_model or FuelCompensatedDegradationModel()
         self.pit_sim = PitWindowStrategySimulator()
-        self.pace_tracker = RollingCleanAirPaceEstimator()
+        self.pace_tracker = pace_estimator or RollingCleanAirPaceEstimator()
+        self.pace_estimator = self.pace_tracker
         # Dynamically populated observed driver stint summary (never pre-seeded)
         self.driver_stints: dict[int, dict[str, Any]] = {}
         self.session_total_laps: dict[str, int] = {}
@@ -58,9 +72,10 @@ class TyreStrategyAgent(BaseAgent):
 
     def reset(self) -> None:
         super().reset()
-        self.deg_model.reset()
         self.pit_sim.reset()
-        self.pace_tracker.reset()
+        if self._owns_estimators:
+            self.deg_model.reset()
+            self.pace_tracker.reset()
         self.driver_stints.clear()
         self.session_total_laps.clear()
         self.session_current_lap.clear()
@@ -105,6 +120,7 @@ class TyreStrategyAgent(BaseAgent):
             "SAFETY_CAR_DEPLOYED",
             "VSC_ENDED",
             "SC_ENDED",
+            "SAFETY_CAR_ENDED",
             "GREEN_FLAG",
             "GREEN_FLAG_RESUMED",
             "TRACK_STATUS_GREEN",
@@ -132,7 +148,7 @@ class TyreStrategyAgent(BaseAgent):
                 self.record_outcome("NO_FINDING", (time.perf_counter_ns() - t0) / 1_000_000.0)
                 return
 
-            if et in {"VSC_ENDED", "SC_ENDED", "GREEN_FLAG", "GREEN_FLAG_RESUMED", "TRACK_STATUS_GREEN"}:
+            if et in {"VSC_ENDED", "SC_ENDED", "SAFETY_CAR_ENDED", "GREEN_FLAG", "GREEN_FLAG_RESUMED", "TRACK_STATUS_GREEN"}:
                 self.active_neutralisation = None
                 self.record_outcome("NO_FINDING", (time.perf_counter_ns() - t0) / 1_000_000.0)
                 return
@@ -224,33 +240,34 @@ class TyreStrategyAgent(BaseAgent):
                     interval_sec=interval_val,
                     is_pit=is_pit,
                 )
-                self.pace_tracker.observe_lap(
-                    session_id,
-                    dn,
-                    lap_num,
-                    lap_sec,
-                    stint_id=stint_id,
-                    compound=comp,
-                    clean_air=(clean_air_status == CleanAirStatus.CLEAN_AIR_CONFIRMED) and (not is_pit),
-                    clean_air_status=clean_air_status,
-                    position=pos,
-                    interval_sec=interval_val,
-                    neutralised=neut,
-                    total_laps=total_laps,
-                    prior_prediction=pred,
-                )
-                self.deg_model.observe_lap(
-                    session_id,
-                    dn,
-                    lap_num,
-                    lap_sec,
-                    compound=comp,
-                    tyre_age=tyre_age,
-                    stint_id=stint_id,
-                    neutralised=neut,
-                    pit_lap=is_pit,
-                    total_laps=total_laps,
-                )
+                if self._owns_estimators:
+                    self.pace_tracker.observe_lap(
+                        session_id,
+                        dn,
+                        lap_num,
+                        lap_sec,
+                        stint_id=stint_id,
+                        compound=comp,
+                        clean_air=(clean_air_status == CleanAirStatus.CLEAN_AIR_CONFIRMED) and (not is_pit),
+                        clean_air_status=clean_air_status,
+                        position=pos,
+                        interval_sec=interval_val,
+                        neutralised=neut,
+                        total_laps=total_laps,
+                        prior_prediction=pred,
+                    )
+                    self.deg_model.observe_lap(
+                        session_id,
+                        dn,
+                        lap_num,
+                        lap_sec,
+                        compound=comp,
+                        tyre_age=tyre_age,
+                        stint_id=stint_id,
+                        neutralised=neut,
+                        pit_lap=is_pit,
+                        total_laps=total_laps,
+                    )
 
                 active_stint = self.deg_model.get_active_stint(session_id, dn)
                 self.driver_stints[dn] = {

@@ -16,7 +16,7 @@ from __future__ import annotations
 import time
 from typing import Any, Mapping, Optional, Sequence
 
-from sia_core import EvidenceAtom, GuardFact, TimeClass, TypedTime, make_guard, parse_instant
+from sia_core import EvidenceAtom, GuardFact, TimeClass, TypedTime, make_guard
 from calibre_core.agents.base import AgentArchetype, RawSpanReference
 
 
@@ -30,6 +30,7 @@ class FeedSupervisorAgent(AgentArchetype):
         source_origin: str = "FEED_SUPERVISOR_TAP",
         processing_origin: str = "A5_SUPERVISOR_v1",
         expected_cadence_us: int = 1_000_000,  # 1 Hz default expected heartbeat
+        buffer_capacity: int = 10000,
     ) -> None:
         super().__init__(
             agent_id=agent_id,
@@ -37,6 +38,7 @@ class FeedSupervisorAgent(AgentArchetype):
             version=version,
             source_origin=source_origin,
             processing_origin=processing_origin,
+            buffer_capacity=buffer_capacity,
         )
         self.expected_cadence_us = expected_cadence_us
         self._last_receipt_by_stream: dict[str, int] = {}
@@ -51,6 +53,9 @@ class FeedSupervisorAgent(AgentArchetype):
             "CLOCK_ANOMALY",
             "TAP_LAG",
             "FEED_STALLED",
+            "UNPARSEABLE_TIME",
+            "SCOPE_UNRESOLVED",
+            "BUFFER_OVERFLOW",
         )
 
     def advance_clock_tick(self, delta_us: int) -> int:
@@ -71,7 +76,7 @@ class FeedSupervisorAgent(AgentArchetype):
         # Check stall condition
         if last_t is not None and (current_time_us - last_t) > (self.expected_cadence_us * 3):
             if current_status != "STALLED":
-                self._stream_status[stream_name] = "STALLED"
+                self.remember_bounded(self._stream_status, stream_name, "STALLED", "Supervisor stream status")
                 self.record_diagnostic("FEED_STALLED", f"Stream {stream_name} stalled (silent for {(current_time_us - last_t) / 1e6:.1f}s)")
                 return make_guard(
                     origin=stream_name,
@@ -81,7 +86,7 @@ class FeedSupervisorAgent(AgentArchetype):
                 )
         else:
             if current_status == "STALLED":
-                self._stream_status[stream_name] = "LIVE"
+                self.remember_bounded(self._stream_status, stream_name, "LIVE", "Supervisor stream status")
                 return make_guard(
                     origin=stream_name,
                     status="RESUMED",
@@ -96,11 +101,17 @@ class FeedSupervisorAgent(AgentArchetype):
         raw_record: Mapping[str, Any],
         raw_ref: Optional[RawSpanReference] = None,
     ) -> Sequence[EvidenceAtom]:
-        stream_name = str(raw_record.get("stream", raw_record.get("topic", "default_stream")))
-        obs_time = raw_record.get("receipt_time", raw_record.get("timestamp", "2021-12-12T13:00:00Z"))
-        obs_us = parse_instant(obs_time)
+        stream_name = self.require_scope_value(raw_record, "stream", "topic")
+        if stream_name is None:
+            return ()
+        observation_time = self.parse_observation_time(raw_record, "receipt_time", "timestamp")
+        if observation_time is None:
+            return ()
+        obs_time, obs_us = observation_time
 
-        self._last_receipt_by_stream[stream_name] = obs_us
+        self.remember_bounded(
+            self._last_receipt_by_stream, stream_name, obs_us, "Supervisor receipt-time state"
+        )
 
         # Emit feed health observation atom
         scope = {"stream_name": stream_name}

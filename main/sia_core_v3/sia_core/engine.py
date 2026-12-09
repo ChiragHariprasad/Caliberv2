@@ -183,7 +183,11 @@ class IntegrityEngine:
             inst = self.instances[iid]
             c = self.contracts[inst.contract_id]
             for r in c.roles.values():
-                if r.kind == "reference" and r.fact_type == fact.fact_type:
+                if (
+                    r.kind == "reference"
+                    and r.fact_type == fact.fact_type
+                    and scope_in(sc_items, inst.scope_dict, r.scope_class)
+                ):
                     return True
         # Global SESSION facts may also apply to future auto-opened decisions
         if self.cfg.auto_open and dict(fact.scope):

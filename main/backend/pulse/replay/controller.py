@@ -24,6 +24,7 @@ class ReplayStatus(str, Enum):
     RUNNING = "RUNNING"
     PAUSED = "PAUSED"
     COMPLETED = "COMPLETED"
+    STOPPED = "STOPPED"
     RESETTING = "RESETTING"
     FAILED = "FAILED"
 
@@ -344,6 +345,8 @@ class ReplayController:
 
     def pause(self) -> dict[str, Any]:
         """Pauses replay event scheduling while preserving cursor."""
+        if self.status != ReplayStatus.RUNNING:
+            return self.get_status()
         if self.mode == "LIVE":
             from pulse.stream.live_service import get_live_timing_service
             live_svc = get_live_timing_service()
@@ -362,6 +365,8 @@ class ReplayController:
     def resume(self) -> dict[str, Any]:
         """Resumes playback from the current cursor."""
         if self.status in {ReplayStatus.PAUSED, ReplayStatus.READY}:
+            if self.mode != "LIVE" and not self.envelopes:
+                return self.get_status()
             self.status = ReplayStatus.RUNNING
             if self.mode == "LIVE":
                 from pulse.stream.live_service import get_live_timing_service
@@ -378,6 +383,21 @@ class ReplayController:
             logger.info("Replay resumed from index %d", self.current_index)
             return status_payload
         return self.get_status()
+
+    async def stop(self) -> dict[str, Any]:
+        """Finish any in-flight event and stop without marking the run completed."""
+        async with self._lock:
+            if self.status not in {ReplayStatus.RUNNING, ReplayStatus.PAUSED}:
+                return self.get_status()
+            if self.mode == "LIVE":
+                from pulse.stream.live_service import get_live_timing_service
+                await get_live_timing_service().stop()
+            self.status = ReplayStatus.STOPPED
+            if self._task and not self._task.done():
+                await self._task
+            state = self.get_status()
+            get_state_store().notify_replay_status(state)
+            return state
 
     def set_speed(self, speed: float) -> dict[str, Any]:
         """Adjusts playback acceleration factor."""
@@ -521,7 +541,7 @@ class ReplayController:
                     await asyncio.sleep(0.1)
                     continue
 
-                if self.status in {ReplayStatus.RESETTING, ReplayStatus.FAILED, ReplayStatus.COMPLETED}:
+                if self.status in {ReplayStatus.RESETTING, ReplayStatus.FAILED, ReplayStatus.COMPLETED, ReplayStatus.STOPPED}:
                     break
 
                 env = self._for_current_run(self.envelopes[self.current_index])
@@ -566,6 +586,8 @@ class ReplayController:
                         min_paced = max(0.002, 0.010 / max(0.1, self.speed))
                         await asyncio.sleep(min_paced)
 
+            if self.status == ReplayStatus.STOPPED:
+                return
             self.status = ReplayStatus.COMPLETED
             store.notify_replay_status(self.get_status())
             logger.info("Replay completed for session [%s] (published: %d events)", self.session_id, self.published_count)

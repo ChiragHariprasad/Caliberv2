@@ -187,7 +187,7 @@ export interface AgentTelemetry {
   no_finding_count: number;
   insufficient_data_outcomes: number;
   filtered_count: number;
-  failed_count: number;
+  failures: number;
   retry_pending_count: number;
   kafka_consumer_lag: number;
   p50_latency_ms: number;

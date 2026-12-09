@@ -13,7 +13,6 @@ from pydantic import BaseModel, Field
 from pulse.api.security import require_control_api_key
 from pulse.circuits import get_circuit, list_circuits
 from pulse.config import get_settings
-from pulse.simulator.runner import get_scenario_runner
 from pulse.state.store import get_state_store
 
 logger = logging.getLogger("pulse.api")
@@ -128,14 +127,37 @@ async def get_assessment_by_id(assessment_id: str) -> dict[str, Any]:
 
 @api_router.get("/runs")
 async def get_runs() -> list[dict[str, Any]]:
-    runner = get_scenario_runner()
-    return [runner.run_record.model_dump(mode="json")]
+    from pulse.replay.controller import get_replay_controller
+    controller = get_replay_controller()
+    if not controller.envelopes and controller.mode != "LIVE":
+        return []
+    return [_replay_run_record(controller)]
+
+
+def _replay_run_record(controller: Any) -> dict[str, Any]:
+    state = controller.get_status()
+    return {
+        "run_id": state["runId"],
+        "session_instance_id": state["sessionId"],
+        "mode": state["mode"],
+        "status": "CREATED" if state["status"] == "READY" else state["status"],
+        "replay_speed": state["speed"],
+        "scenario": None,
+        "last_event_time_utc": state["lastEventTimeUtc"],
+        "source_summary": {"capture_id": state["captureId"]},
+        "current_index": state["currentIndex"],
+        "total_events": state["totalEvents"],
+        "published_count": state["publishedCount"],
+        "drop_count": state["dropCount"],
+    }
 
 
 @api_router.get("/runs/{run_id}")
 async def get_run(run_id: str) -> dict[str, Any]:
-    runner = get_scenario_runner()
-    return runner.run_record.model_dump(mode="json")
+    runs = await get_runs()
+    if not runs or runs[0]["run_id"] != run_id:
+        raise HTTPException(status_code=404, detail=f"Run not found: {run_id}")
+    return runs[0]
 
 
 def _require_registered_session(session_id: str) -> Any:
@@ -226,17 +248,18 @@ async def get_track() -> list[dict[str, Any]]:
 
 @api_router.get("/operations")
 async def get_operations() -> dict[str, Any]:
+    from pulse.replay.controller import get_replay_controller
     store = get_state_store()
-    runner = get_scenario_runner()
+    replay = get_replay_controller().get_status()
     health = store.get_health()
     return {
         "pipeline": health,
         "runner": {
-            "status": runner.status.value if hasattr(runner.status, "value") else str(runner.status),
-            "current_index": runner.current_index,
-            "total_events": len(runner.events),
-            "speed": runner.speed,
-            "scenario": runner.scenario_name,
+            "status": replay["status"],
+            "current_index": replay["currentIndex"],
+            "total_events": replay["totalEvents"],
+            "speed": replay["speed"],
+            "scenario": None,
         },
         "findings_count": len(store.findings),
         "assessments_count": len(store.assessment_history),
@@ -500,7 +523,10 @@ async def get_replay_status() -> dict[str, Any]:
 async def replay_start(payload: ControlPayload | None = None) -> dict[str, Any]:
     from pulse.replay.controller import get_replay_controller
     controller = get_replay_controller()
-    return await controller.start(speed=payload.speed if payload else None)
+    result = await controller.start(speed=payload.speed if payload else None)
+    if result.get("status") != "RUNNING":
+        raise HTTPException(status_code=409, detail="Replay did not start; no playable session is available")
+    return result
 
 
 @api_router.post("/replay/pause", dependencies=[Depends(require_control_api_key)])
@@ -512,7 +538,10 @@ async def replay_pause() -> dict[str, Any]:
 @api_router.post("/replay/resume", dependencies=[Depends(require_control_api_key)])
 async def replay_resume() -> dict[str, Any]:
     from pulse.replay.controller import get_replay_controller
-    return get_replay_controller().resume()
+    result = get_replay_controller().resume()
+    if result.get("status") != "RUNNING":
+        raise HTTPException(status_code=409, detail="Replay cannot resume in its current state")
+    return result
 
 
 @api_router.post("/replay/reset", dependencies=[Depends(require_control_api_key)])
@@ -549,6 +578,8 @@ async def handle_replay_action(action: str, payload: ControlPayload | None = Non
         res = controller.pause()
     elif act == "resume":
         res = controller.resume()
+    elif act == "stop":
+        res = await controller.stop()
     elif act in {"reset", "restart"}:
         res = await controller.reset()
     elif act in {"speed", "set_speed"}:
@@ -563,6 +594,9 @@ async def handle_replay_action(action: str, payload: ControlPayload | None = Non
     else:
         raise HTTPException(status_code=400, detail=f"Unsupported replay action: {action}")
 
+    if act in {"start", "resume"} and res.get("status") != "RUNNING":
+        raise HTTPException(status_code=409, detail="Replay could not start or resume")
+
     return {
         "status": "success",
         "action": act,
@@ -575,6 +609,7 @@ async def handle_replay_action(action: str, payload: ControlPayload | None = Non
 
 @api_router.post("/runs/{run_id}/controls", dependencies=[Depends(require_control_api_key)])
 async def handle_run_controls(run_id: str, payload: ControlPayload) -> dict[str, Any]:
+    await get_run(run_id)
     action = (payload.action or "").lower()
     return await handle_replay_action(action, payload)
 

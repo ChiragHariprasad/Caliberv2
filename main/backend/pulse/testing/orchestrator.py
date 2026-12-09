@@ -109,7 +109,12 @@ class VerticalSliceVerifier:
         self.agent_ec = EventControlAgent(bus=self.bus)
         self.agent_ts = TrackStateAgent(bus=self.bus)
         self.agent_vr = VehicleResponseAgent(bus=self.bus)
-        self.agent_ty = TyreStrategyAgent(bus=self.bus)
+        self.agent_ty = TyreStrategyAgent(
+            bus=self.bus,
+            pace_estimator=self.agent_vr.pace_estimator,
+            deg_model=self.agent_vr.deg_model,
+            owns_estimators=False,
+        )
         self.agent_fu = ConsequenceFusionEngine(bus=self.bus)
 
         # Register in StateStore

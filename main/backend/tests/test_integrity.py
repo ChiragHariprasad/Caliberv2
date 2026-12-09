@@ -162,6 +162,23 @@ def test_bridge_envelope_to_atom():
     assert len(atom.atom_id) == 64  # SHA-256
 
 
+@pytest.mark.parametrize("event_type", ["PIT_SPEED", "SPEED_TRAP"])
+def test_speed_event_raw_and_normalized_routing_agree(event_type):
+    from pulse.stream.normalizer import StreamNormalizer
+    from pulse.topics import NORMALISED_TOPICS, RAW_TOPICS, raw_topic_for_event
+
+    event = make_test_envelope(
+        event_id=f"evt-{event_type}",
+        event_type=event_type,
+        payload={"speed_kph": 60.0, "lap_number": 12},
+        driver_number=44,
+    )
+    normalized, topic = StreamNormalizer().process(event)
+    assert raw_topic_for_event(event_type) == RAW_TOPICS["timing_positions"]
+    assert normalized is not None and normalized.event_type == event_type
+    assert topic == NORMALISED_TOPICS["driver_state"]
+
+
 def test_bridge_quality_to_grade():
     """Ensure PULSE quality interpretation maps correctly to IntegrityState."""
     from sia_core import IntegrityState

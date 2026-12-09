@@ -300,6 +300,7 @@ class TestScenarioTypedTimeAndReferences:
         e = engine(self.aligned())
         iid = e.open_decision("aligned_lap", SC, T0, known_at=T0)
         e.admit_atom(self.sample(TypedTime(sec_to_us(30), TimeClass.LAP_RELATIVE)), ts(6))
+        e.admit_fact(lap_start_fact(3500.0, scope={"session_id": "S1", "driver_id": "44"}), ts(7))  # missing lap scope
         e.admit_fact(lap_start_fact(3500.0, scope={**SC, "lap_number": 11}), ts(7))         # wrong lap
         r1 = e.evaluate(iid, ts(35))
         assert r1.integrity_state == S.DEGRADED and "MISSING_REFERENCE_FACT" in codes(r1)
@@ -329,6 +330,26 @@ class TestScenarioTypedTimeAndReferences:
         e.admit_atom(self.sample(TypedTime(sec_to_us(30), TimeClass.LAP_RELATIVE)), ts(6))
         r = e.evaluate(iid, ts(7))
         assert r.integrity_state == S.SUSPECT and "TIME_BASIS_MISMATCH" in codes(r)
+
+    def test_open_reference_on_another_lap_does_not_prevent_finality_quarantine(self):
+        c = contract(
+            "lap_reference",
+            "lap_start_ref",
+            {"lap_start_ref": {"kind": "reference", "fact_type": "lap_start", "scope_class": "DRIVER_LAP"}},
+        )
+        e = engine(c)
+        sealed_id = e.open_decision("lap_reference", SC, T0)
+        sealed = e.evaluate(sealed_id, ts(100))
+        assert sealed.finality_status == "FINAL"
+
+        e.open_decision("lap_reference", {**SC, "lap_number": 13}, ts(100))
+        late_fact = lap_start_fact(3600.0, scope=SC)
+        facts_before = e.ledger.counts()["facts"]
+
+        admission = e.admit_fact(late_fact, ts(101))
+
+        assert admission.status == "QUARANTINED"
+        assert e.ledger.counts()["facts"] == facts_before
 
 
 class TestScenarioCorroborationAndCommonCause:
@@ -527,6 +548,22 @@ class TestScenarioLocalityGuardsAndBounds:
         e.admit_atom(atom("v", 1000.0, 5, ["PITWALL"], unit="kph"), ts(6))
         r = e.evaluate(iid, ts(7))
         assert r.integrity_state == S.SUSPECT and "CONSTRAINT_VIOLATION" in codes(r)
+
+    def test_value_within_threshold_uncertainty_is_not_healthy(self):
+        c = contract(
+            "guard_band",
+            "v",
+            {"v": role(agreement={"metric": "abs_diff", "unit": "kph", "tolerance": 1})},
+            constraints=[{"id": "speed_limit", "kind": "bounds", "operands": ["v"], "lo": 0, "hi": 100, "uncertainty": 2}],
+        )
+        e = engine(c)
+        iid = e.open_decision("guard_band", SC, T0)
+        e.admit_atom(atom("v", 99.5, 5, ["PITWALL"], unit="kph"), ts(6))
+
+        result = e.evaluate(iid, ts(7))
+
+        assert result.integrity_state == S.SUSPECT
+        assert "WITHIN_UNCERTAINTY" in codes(result)
 
     def test_k_of_n_and_or_formulas_follow_lattice_semantics(self):
         c = contract("k", "K_OF_N(2, a, b, c)", {n: role() for n in "abc"})

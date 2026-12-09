@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from typing import Any, Mapping, Optional, Sequence
 
-from sia_core import EvidenceAtom, IntegrityState, TimeClass, TypedTime, parse_instant
+from sia_core import EvidenceAtom, IntegrityState, TimeClass, TypedTime
 from calibre_core.agents.base import AgentArchetype, RawSpanReference
 
 
@@ -27,6 +27,7 @@ class VehicleTelemetryAgent(AgentArchetype):
         version: str = "1.0.0",
         source_origin: str = "CAR_ECU",
         processing_origin: str = "A2_TELEMETRY_PARSER_v1",
+        buffer_capacity: int = 10000,
     ) -> None:
         super().__init__(
             agent_id=agent_id,
@@ -34,6 +35,7 @@ class VehicleTelemetryAgent(AgentArchetype):
             version=version,
             source_origin=source_origin,
             processing_origin=processing_origin,
+            buffer_capacity=buffer_capacity,
         )
         self._last_sample_time_by_driver: dict[str, int] = {}
         self._last_speed_by_driver: dict[str, float] = {}
@@ -46,6 +48,9 @@ class VehicleTelemetryAgent(AgentArchetype):
             "CHANNEL_MISSING",
             "MAPPING_UNRESOLVED",
             "KINEMATIC_ANOMALY",
+            "UNPARSEABLE_TIME",
+            "SCOPE_UNRESOLVED",
+            "BUFFER_OVERFLOW",
         )
 
     def process_record(
@@ -54,32 +59,40 @@ class VehicleTelemetryAgent(AgentArchetype):
         raw_ref: Optional[RawSpanReference] = None,
     ) -> Sequence[EvidenceAtom]:
         raw_refs = [raw_ref] if raw_ref else []
-        session_id = str(raw_record.get("session_id", "session_01"))
         driver_id = str(raw_record.get("driver_number", raw_record.get("driver_id", "")))
         if not driver_id:
             self.record_diagnostic("MAPPING_UNRESOLVED", "Telemetry sample lacks driver identification")
             return ()
-
-        obs_time = raw_record.get("utc_timestamp", raw_record.get("observed_at", raw_record.get("timestamp")))
-        if not obs_time:
-            self.record_diagnostic("CHANNEL_MISSING", f"Telemetry for driver {driver_id} lacks timestamp")
+        session_id = self.require_scope_value(raw_record, "session_id")
+        lap_number = self.require_scope_value(raw_record, "lap_number")
+        if session_id is None or lap_number is None:
             return ()
-        obs_us = parse_instant(obs_time)
+
+        observation_time = self.parse_observation_time(
+            raw_record, "utc_timestamp", "observed_at", "timestamp"
+        )
+        if observation_time is None:
+            return ()
+        obs_time, obs_us = observation_time
 
         # Check sampling gap (> 1.0 second between samples indicates a gap)
         last_t = self._last_sample_time_by_driver.get(driver_id)
         if last_t is not None and (obs_us - last_t) > 1_000_000:
             gap_s = (obs_us - last_t) / 1_000_000
             self.record_diagnostic("SAMPLING_GAP", f"Driver {driver_id} telemetry gap of {gap_s:.2f}s")
-        self._last_sample_time_by_driver[driver_id] = obs_us
+        self.remember_bounded(
+            self._last_sample_time_by_driver, driver_id, obs_us, "Telemetry sample-time state"
+        )
 
         atoms: list[EvidenceAtom] = []
         scope = {
             "session_id": session_id,
             "driver_id": driver_id,
-            "lap_number": str(raw_record.get("lap_number", 1)),
-            "sector_number": str(raw_record.get("sector_number", 1)),
+            "lap_number": lap_number,
         }
+        sector_number = raw_record.get("sector_number")
+        if sector_number is not None and str(sector_number).strip():
+            scope["sector_number"] = str(sector_number)
 
         # 1. Speed Evaluation
         raw_speed = raw_record.get("speed_kph", raw_record.get("speed", raw_record.get("car_speed")))
@@ -102,7 +115,7 @@ class VehicleTelemetryAgent(AgentArchetype):
                         "KINEMATIC_ANOMALY",
                         f"Driver {driver_id} severe deceleration {g_force:.2f}g (speed {last_speed:.1f} -> {speed:.1f} kph in {dt_s:.3f}s)",
                     )
-            self._last_speed_by_driver[driver_id] = speed
+            self.remember_bounded(self._last_speed_by_driver, driver_id, speed, "Telemetry speed state")
 
             atoms.append(
                 self.emit_atom(

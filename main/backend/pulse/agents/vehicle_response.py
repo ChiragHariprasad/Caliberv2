@@ -37,7 +37,14 @@ class VehicleResponseAgent(BaseAgent):
       genuine thermal degradation, and neutralised/outlier laps honestly.
     """
 
-    def __init__(self, bus: Any = None) -> None:
+    def __init__(
+        self,
+        bus: Any = None,
+        *,
+        pace_estimator: RollingCleanAirPaceEstimator | None = None,
+        deg_model: FuelCompensatedDegradationModel | None = None,
+        owns_estimators: bool | None = None,
+    ) -> None:
         super().__init__(
             agent_id="agent-03-vehicle-response",
             name="Vehicle-Response Intelligence",
@@ -45,8 +52,14 @@ class VehicleResponseAgent(BaseAgent):
             bus=bus,
             model_version="2.0.0",
         )
-        self.pace_estimator = RollingCleanAirPaceEstimator()
-        self.deg_model = FuelCompensatedDegradationModel()
+        # Injected estimators are read-only unless one agent is explicitly designated owner.
+        self._owns_estimators = (
+            pace_estimator is None and deg_model is None
+            if owns_estimators is None
+            else owns_estimators
+        )
+        self.pace_estimator = pace_estimator or RollingCleanAirPaceEstimator()
+        self.deg_model = deg_model or FuelCompensatedDegradationModel()
         # Live dynamically populated baseline cache (never pre-seeded with constants)
         self.driver_baselines: dict[int, float] = {}
         self.driver_intervals: dict[int, float] = {}
@@ -58,8 +71,9 @@ class VehicleResponseAgent(BaseAgent):
 
     def reset(self) -> None:
         super().reset()
-        self.pace_estimator.reset()
-        self.deg_model.reset()
+        if self._owns_estimators:
+            self.pace_estimator.reset()
+            self.deg_model.reset()
         self.driver_baselines.clear()
         self.driver_intervals.clear()
         self.driver_stint_laps.clear()
@@ -107,6 +121,7 @@ class VehicleResponseAgent(BaseAgent):
             "RED_FLAG",
             "VSC_ENDED",
             "SC_ENDED",
+            "SAFETY_CAR_ENDED",
             "GREEN_FLAG",
             "GREEN_FLAG_RESUMED",
             "TRACK_STATUS_GREEN",
@@ -134,7 +149,7 @@ class VehicleResponseAgent(BaseAgent):
                 self.vsc_active = True
                 self.record_outcome("NO_FINDING", (time.perf_counter_ns() - t0) / 1_000_000.0)
                 return
-            if et in {"VSC_ENDED", "SC_ENDED", "GREEN_FLAG", "GREEN_FLAG_RESUMED", "TRACK_STATUS_GREEN"}:
+            if et in {"VSC_ENDED", "SC_ENDED", "SAFETY_CAR_ENDED", "GREEN_FLAG", "GREEN_FLAG_RESUMED", "TRACK_STATUS_GREEN"}:
                 self.vsc_active = False
                 self.record_outcome("NO_FINDING", (time.perf_counter_ns() - t0) / 1_000_000.0)
                 return
@@ -226,33 +241,34 @@ class VehicleResponseAgent(BaseAgent):
                 reason = "NOMINAL_AERO_STABILITY"
                 interpretation = Interpretation.OBSERVED
 
-            self.pace_estimator.observe_lap(
-                session_id=session_id,
-                driver_number=dn,
-                lap_number=lap_num,
-                lap_sec=lap_seconds,
-                stint_id=stint_id,
-                compound=compound,
-                clean_air=(clean_air_status == CleanAirStatus.CLEAN_AIR_CONFIRMED) and (not is_pit),
-                clean_air_status=clean_air_status,
-                position=pos,
-                interval_sec=observed_interval,
-                neutralised=self.vsc_active,
-                total_laps=total_laps,
-                prior_prediction=pred,
-            )
-            self.deg_model.observe_lap(
-                session_id=session_id,
-                driver_number=dn,
-                lap_number=lap_num,
-                lap_sec=lap_seconds,
-                compound=compound,
-                tyre_age=tyre_age,
-                stint_id=stint_id,
-                neutralised=self.vsc_active,
-                pit_lap=is_pit,
-                total_laps=total_laps,
-            )
+            if self._owns_estimators:
+                self.pace_estimator.observe_lap(
+                    session_id=session_id,
+                    driver_number=dn,
+                    lap_number=lap_num,
+                    lap_sec=lap_seconds,
+                    stint_id=stint_id,
+                    compound=compound,
+                    clean_air=(clean_air_status == CleanAirStatus.CLEAN_AIR_CONFIRMED) and (not is_pit),
+                    clean_air_status=clean_air_status,
+                    position=pos,
+                    interval_sec=observed_interval,
+                    neutralised=self.vsc_active,
+                    total_laps=total_laps,
+                    prior_prediction=pred,
+                )
+                self.deg_model.observe_lap(
+                    session_id=session_id,
+                    driver_number=dn,
+                    lap_number=lap_num,
+                    lap_sec=lap_seconds,
+                    compound=compound,
+                    tyre_age=tyre_age,
+                    stint_id=stint_id,
+                    neutralised=self.vsc_active,
+                    pit_lap=is_pit,
+                    total_laps=total_laps,
+                )
 
             prev_class = self._driver_last_classification.get(dn)
             evt_cnt = self._driver_event_count.get(dn, 0) + 1

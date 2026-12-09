@@ -69,6 +69,8 @@ class AgentArchetype(ABC):
         processing_origin: str,
         buffer_capacity: int = 10000,
     ) -> None:
+        if isinstance(buffer_capacity, bool) or not isinstance(buffer_capacity, int) or buffer_capacity < 1:
+            raise ValueError("buffer_capacity must be a positive integer")
         self.agent_id = agent_id
         self.processor_id = processor_id
         self.version = version
@@ -89,10 +91,88 @@ class AgentArchetype(ABC):
     def record_diagnostic(self, code: str, detail: str) -> None:
         """Records an explicit diagnostic (AR-4, AR-9)."""
         if code not in self.failure_catalogue and code != "BUFFER_OVERFLOW":
-            logger.warning(f"Diagnostic {code} not in declared failure catalogue {self.failure_catalogue}")
+            raise ValueError(f"Undeclared diagnostic code {code!r} for {self.agent_id}")
         diag = Diagnostic(code, detail)
-        self.diagnostics.append(diag)
+        if len(self.diagnostics) < self.buffer_capacity:
+            self.diagnostics.append(diag)
+        elif self.buffer_capacity == 1:
+            self.diagnostics[0] = Diagnostic(
+                "BUFFER_OVERFLOW",
+                f"Diagnostic capacity reached; dropped {diag.code}: {diag.detail}",
+            )
+        else:
+            self.diagnostics.pop(0)
+            self.diagnostics.append(
+                Diagnostic("BUFFER_OVERFLOW", "Diagnostic history reached capacity; oldest entry evicted")
+            )
+            if code != "BUFFER_OVERFLOW":
+                self.diagnostics.pop(0)
+                self.diagnostics.append(diag)
         logger.info(f"[{self.agent_id}] Diagnostic: {code} - {detail}")
+
+    def parse_observation_time(
+        self,
+        raw_record: Mapping[str, Any],
+        *fields: str,
+    ) -> tuple[Any, int] | None:
+        """Return the source time and parsed instant; never fill missing time from wall clock."""
+        field_name = next(
+            (
+                name
+                for name in fields
+                if raw_record.get(name) is not None
+                and not (isinstance(raw_record.get(name), str) and not raw_record[name].strip())
+            ),
+            None,
+        )
+        if field_name is None:
+            self.record_diagnostic(
+                "UNPARSEABLE_TIME",
+                f"No trustworthy observation time in fields {fields}; evidence atom withheld",
+            )
+            return None
+        value = raw_record[field_name]
+        try:
+            return value, parse_instant(value)
+        except (TypeError, ValueError) as exc:
+            self.record_diagnostic("UNPARSEABLE_TIME", f"Invalid {field_name}: {exc}; evidence atom withheld")
+            return None
+
+    def require_scope_value(self, raw_record: Mapping[str, Any], *fields: str) -> str | None:
+        """Resolve a required scope value without substituting a synthetic identifier."""
+        field_name = next(
+            (
+                name
+                for name in fields
+                if raw_record.get(name) is not None
+                and not (isinstance(raw_record.get(name), str) and not raw_record[name].strip())
+            ),
+            None,
+        )
+        if field_name is None:
+            self.record_diagnostic(
+                "SCOPE_UNRESOLVED",
+                f"Missing required scope value in fields {fields}; evidence atom withheld",
+            )
+            return None
+        return str(raw_record[field_name])
+
+    def buffer_record(self, record: Any) -> None:
+        """Append to the bounded raw-record history, reporting every eviction."""
+        if len(self._buffer) >= self.buffer_capacity:
+            self._buffer.pop(0)
+            self.record_diagnostic("BUFFER_OVERFLOW", "Raw-record buffer reached capacity; oldest entry evicted")
+        self._buffer.append(record)
+
+    def remember_bounded(self, history: dict[Any, Any], key: Any, value: Any, name: str) -> None:
+        """Keep recent per-key state within the configured capacity and report evictions."""
+        if key in history:
+            del history[key]
+        elif len(history) >= self.buffer_capacity:
+            oldest_key = next(iter(history))
+            del history[oldest_key]
+            self.record_diagnostic("BUFFER_OVERFLOW", f"{name} reached capacity; oldest key evicted")
+        history[key] = value
 
     def emit_atom(
         self,
@@ -124,6 +204,9 @@ class AgentArchetype(ABC):
             quality_grade=quality_grade,
             supersedes=supersedes_atom_id,
         )
+        if len(self.emitted_atoms) >= self.buffer_capacity:
+            self.emitted_atoms.pop(0)
+            self.record_diagnostic("BUFFER_OVERFLOW", "Emitted-atom history reached capacity; oldest entry evicted")
         self.emitted_atoms.append(atom)
         return atom
 

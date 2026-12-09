@@ -119,7 +119,7 @@ const TARGET_ARCHETYPES = [
     rule: 'Rule AR-1: Pure observation; never evaluates integrity',
     scope: 'Session & Car Timing',
     contracts: ['C01_lap_time_consistency', 'C02_speed_trap_plausibility'],
-    testRef: 'main/calibre_core/tests/test_agents_and_contracts.py:test_a1_timing_emits_pure_observations',
+    testRef: 'main/calibre_core/tests/test_agents_and_contracts.py:test_a1_timing_agent_deterministic_atom_emission',
   },
   {
     id: 'A2_telemetry',
@@ -129,7 +129,7 @@ const TARGET_ARCHETYPES = [
     rule: 'Rule AR-1: Pure observation; never evaluates integrity',
     scope: 'ECU CAN-Bus & Sensor Bus',
     contracts: ['C03_pit_speed_integrity', 'C06_drs_activation_validity'],
-    testRef: 'main/calibre_core/tests/test_agents_and_contracts.py:test_a2_telemetry_observation_bounds',
+    testRef: 'main/calibre_core/tests/test_agents_and_contracts.py:test_a2_telemetry_agent_kinematic_plausibility',
   },
   {
     id: 'A3_spatial',
@@ -139,7 +139,7 @@ const TARGET_ARCHETYPES = [
     rule: 'Rule AR-1: Pure observation; never evaluates integrity',
     scope: 'Circuit Coordinates & Micro-Sectors',
     contracts: ['C03_pit_speed_integrity', 'C07_track_limits_baseline'],
-    testRef: 'main/calibre_core/tests/test_agents_and_contracts.py:test_a3_spatial_spline_interpolation',
+    testRef: 'main/calibre_core/tests/test_agents_and_contracts.py:test_a3_spatial_geometry_agent_effective_geometry',
   },
   {
     id: 'A4_context',
@@ -149,7 +149,7 @@ const TARGET_ARCHETYPES = [
     rule: 'Rule AR-1: Pure observation; never evaluates integrity',
     scope: 'Stewarding & Race Direction',
     contracts: ['C04_vsc_delta_compliance', 'C08_flag_adherence_check'],
-    testRef: 'main/calibre_core/tests/test_agents_and_contracts.py:test_a4_context_fsm_integrity',
+    testRef: 'main/calibre_core/tests/test_agents_and_contracts.py:test_a4_session_context_agent_neutralisation_and_flags',
   },
   {
     id: 'A5_supervisor',
@@ -159,7 +159,7 @@ const TARGET_ARCHETYPES = [
     rule: 'Independent Failure Domain: Separate hardware tap & unshared clock',
     scope: 'Streaming Pipeline Health',
     contracts: ['C09_ingestion_heartbeat_supervisor'],
-    testRef: 'main/calibre_core/tests/test_agents_and_contracts.py:test_a5_supervisor_stall_detection',
+    testRef: 'main/calibre_core/tests/test_agents_and_contracts.py:test_a5_feed_supervisor_monotonic_ticks_and_guards',
   },
 ];
 
@@ -182,9 +182,9 @@ export const AgentsPipelineView: React.FC<{ decisionCount?: number }> = ({ decis
       try {
         const [m, p] = await Promise.all([fetchAgentsMetrics(), fetchPipelineStatus()]);
         if (!active) return;
-        if (m) setMetrics(m);
-        if (p) setPipelineData(p);
-        setLoaded(true);
+        setMetrics(m ?? {});
+        setPipelineData(p);
+        setLoaded(m !== null);
       } finally {
         inFlight = false;
       }
@@ -217,8 +217,9 @@ export const AgentsPipelineView: React.FC<{ decisionCount?: number }> = ({ decis
   const agentEntries = Object.entries(metrics);
   const totalProcessedInputs = agentEntries.reduce((acc, [_, m]) => acc + (m.processed_inputs || 0), 0);
   const totalFindingsEmitted = agentEntries.reduce((acc, [_, m]) => acc + (m.findings_emitted || 0), 0);
-  const totalFailures = agentEntries.reduce((acc, [_, m]) => acc + (m.failed_count || 0), 0);
-  const errorRatePct = totalProcessedInputs > 0 ? ((totalFailures / totalProcessedInputs) * 100).toFixed(2) : '0.0';
+  const totalFailures = agentEntries.reduce((acc, [_, m]) => acc + (m.failures ?? 0), 0);
+  const totalAttempts = totalProcessedInputs + totalFailures;
+  const errorRatePct = totalAttempts > 0 ? ((totalFailures / totalAttempts) * 100).toFixed(2) : '0.0';
   const activeAgentCount = pipelineData?.agents?.total_registered ?? agentEntries.length;
   const latencies = agentEntries.map(([_, m]) => m.p95_latency_ms).filter(Boolean) as number[];
   const avgP95 = latencies.length > 0 ? latencies.reduce((a, b) => a + b, 0) / latencies.length : null;
@@ -584,11 +585,11 @@ export const AgentsPipelineView: React.FC<{ decisionCount?: number }> = ({ decis
                     Active Runtime Agents
                   </h3>
                 </div>
-                <span className="subtle-chip">6 Registered</span>
+                <span className="subtle-chip">{loaded ? `${agentEntries.length} Registered` : 'Metrics unavailable'}</span>
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                {Object.entries(AGENTS_METADATA).map(([agentId, meta]) => {
+                {Object.entries(AGENTS_METADATA).filter(([agentId]) => agentId in metrics).map(([agentId, meta]) => {
                   const m = metrics[agentId];
                   const isSelected = selectedAgentId === agentId;
 
@@ -623,7 +624,7 @@ export const AgentsPipelineView: React.FC<{ decisionCount?: number }> = ({ decis
                           </strong>
                         </div>
                         <span style={{ fontSize: '0.65rem', fontWeight: 700, color: '#10b981', background: 'rgba(16, 185, 129, 0.1)', padding: '2px 6px', borderRadius: '4px' }}>
-                          OPERATIONAL
+                          {m?.runtime_status ?? 'UNKNOWN'}
                         </span>
                       </div>
 
@@ -718,13 +719,13 @@ export const AgentsPipelineView: React.FC<{ decisionCount?: number }> = ({ decis
                 <div style={{ background: '#090e16', padding: '8px', borderRadius: '4px', border: '1px solid #1c2738' }}>
                   <span style={{ fontSize: '0.62rem', color: '#64748b' }}>PROCESSED</span>
                   <strong style={{ fontSize: '0.9rem', color: '#f8fafc', display: 'block', fontFamily: 'var(--font-mono)' }}>
-                    {selectedAgentMetric?.processed_inputs ?? 0}
+                    {selectedAgentMetric?.processed_inputs ?? '—'}
                   </strong>
                 </div>
                 <div style={{ background: '#090e16', padding: '8px', borderRadius: '4px', border: '1px solid #1c2738' }}>
                   <span style={{ fontSize: '0.62rem', color: '#64748b' }}>FINDINGS</span>
                   <strong style={{ fontSize: '0.9rem', color: '#f59e0b', display: 'block', fontFamily: 'var(--font-mono)' }}>
-                    {selectedAgentMetric?.findings_emitted ?? 0}
+                    {selectedAgentMetric?.findings_emitted ?? '—'}
                   </strong>
                 </div>
                 <div style={{ background: '#090e16', padding: '8px', borderRadius: '4px', border: '1px solid #1c2738' }}>
@@ -736,7 +737,7 @@ export const AgentsPipelineView: React.FC<{ decisionCount?: number }> = ({ decis
                 <div style={{ background: '#090e16', padding: '8px', borderRadius: '4px', border: '1px solid #1c2738' }}>
                   <span style={{ fontSize: '0.62rem', color: '#64748b' }}>FAILURES</span>
                   <strong style={{ fontSize: '0.9rem', color: '#10b981', display: 'block', fontFamily: 'var(--font-mono)' }}>
-                    {(selectedAgentMetric as any)?.failures ?? 0}
+                    {selectedAgentMetric?.failures ?? '—'}
                   </strong>
                 </div>
               </div>
@@ -868,7 +869,7 @@ export const AgentsPipelineView: React.FC<{ decisionCount?: number }> = ({ decis
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid #16202c', paddingTop: '8px', marginTop: '2px', fontSize: '0.72rem' }}>
                   <span style={{ color: '#f59e0b', fontWeight: 600 }}>{arch.rule}</span>
                   <span style={{ color: '#64748b' }}>
-                    Verified: <code>{arch.testRef}</code>
+                    Related test: <code>{arch.testRef}</code>
                   </span>
                 </div>
               </div>

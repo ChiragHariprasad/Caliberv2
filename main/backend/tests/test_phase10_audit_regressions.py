@@ -50,8 +50,8 @@ def test_statestore_deduplicates_event_ids_and_findings_without_double_sse() -> 
     queue = store.add_listener()
     try:
         e1 = _make_envelope("dup-ev-1", "LAP_COMPLETED", 10, {"lap": 2, "last_lap_seconds": 75})
-        store.record_canonical_event(e1)
-        store.record_canonical_event(e1)
+        assert store.record_canonical_event(e1) is True
+        assert store.record_canonical_event(e1) is False
         assert store.processed_events_count == 1
         assert store.duplicate_events_count == 1
 

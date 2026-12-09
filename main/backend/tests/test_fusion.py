@@ -415,6 +415,137 @@ async def test_fusion_sia_unknown_suspect_degraded_and_finalized():
     assert fusion._scoped_assessments[("s10b", 1)].status == FindingStatus.CONFIRMED
 
 
+@pytest.mark.asyncio
+async def test_unrelated_healthy_contract_does_not_overwrite_degraded_sia_alert():
+    fusion = ConsequenceFusionEngine(bus=AsyncMock())
+    now = datetime.now(UTC)
+
+    for finding_id, contract_id, decision_id, scope, state in (
+        ("sia-lap-degraded", "lap_integrity", "lap_integrity@S1|16|12", {"session_id": "S1", "driver_id": "16", "lap_number": 12}, "DEGRADED"),
+        ("sia-session-healthy", "race_integrity", "race_integrity@S1", {"session_id": "S1"}, "HEALTHY"),
+    ):
+        await fusion.on_finding(
+            "pulse.agent.integrity.findings.v1",
+            "S1:16",
+            Finding(
+                finding_id=finding_id,
+                finding_version=2,
+                agent_id="agent-06-integrity",
+                finding_type="INTEGRITY_ASSESSMENT",
+                session_id="S1",
+                run_id="run-S1",
+                subject=Subject(driver_number=16),
+                as_of_event_time=now,
+                interpretation=Interpretation.DERIVED,
+                result={
+                    "integrity_state": state,
+                    "finality_status": "FINAL",
+                    "contract_id": contract_id,
+                    "decision_instance_id": decision_id,
+                    "scope": scope,
+                },
+            ),
+        )
+
+    await fusion.on_finding(
+        "pulse.agent.tyre_strategy.findings.v1",
+        "S1:16",
+        _make_strat_finding("S1", 16),
+    )
+
+    assessment = fusion._scoped_assessments[("S1", 16)]
+    assert assessment.status == FindingStatus.REJECTED
+    assert any(conflict.startswith("SIA_INTEGRITY_DEGRADED") for conflict in assessment.uncertainty["conflicts"])
+
+    await fusion.on_finding(
+        "pulse.agent.integrity.findings.v1",
+        "S1:16",
+        Finding(
+            finding_id="sia-lap-healthy-revision3",
+            finding_version=3,
+            agent_id="agent-06-integrity",
+            finding_type="INTEGRITY_ASSESSMENT",
+            session_id="S1",
+            run_id="run-S1",
+            subject=Subject(driver_number=16),
+            as_of_event_time=now,
+            interpretation=Interpretation.DERIVED,
+            result={
+                "integrity_state": "HEALTHY",
+                "finality_status": "FINAL",
+                "contract_id": "lap_integrity",
+                "decision_instance_id": "lap_integrity@S1|16|12",
+                "scope": {"session_id": "S1", "driver_id": "16", "lap_number": 12},
+            },
+        ),
+    )
+    strategy_input = _make_strat_finding("S1", 16)
+    updated_strategy_result = {**strategy_input.result, "net_time_saving_sec": 11.3}
+    updated_strategy = strategy_input.model_copy(
+        update={"finding_id": "strategy-S1-revised", "result": updated_strategy_result}
+    )
+    await fusion.on_finding("pulse.agent.tyre_strategy.findings.v1", "S1:16", updated_strategy)
+    assert fusion._scoped_assessments[("S1", 16)].status == FindingStatus.CONFIRMED
+
+
+@pytest.mark.asyncio
+async def test_strategy_assessments_advance_and_deduplicate_repeated_evidence():
+    fusion = ConsequenceFusionEngine(bus=AsyncMock())
+    now = datetime.now(UTC)
+    await fusion.on_finding(
+        "pulse.agent.integrity.findings.v1",
+        "s11:16",
+        Finding(
+            finding_id="sia-final-s11",
+            agent_id="agent-06-integrity",
+            finding_type="INTEGRITY_ASSESSMENT",
+            session_id="s11",
+            run_id="run-s11",
+            subject=Subject(driver_number=16),
+            as_of_event_time=now,
+            interpretation=Interpretation.DERIVED,
+            result={"integrity_state": "HEALTHY", "finality_status": "FINAL"},
+        ),
+    )
+
+    initial = _make_strat_finding(
+        "s11", 16, cal_status="PRIOR_UNMEASURED", sample_laps=0,
+        deg_cal="PRIOR_UNMEASURED", assessment_status=FindingStatus.PROVISIONAL,
+    )
+    await fusion.on_finding("pulse.agent.tyre_strategy.findings.v1", "s11:16", initial)
+    v2 = fusion._scoped_assessments[("s11", 16)]
+    assert v2.assessment_version == 2
+    assert v2.status == FindingStatus.PROVISIONAL
+
+    updated_result = dict(initial.result)
+    updated_result["calibration_status"] = "EMPIRICAL_PIT_CALIBRATED+DRIVER_STINT_CALIBRATED"
+    updated_result["sample_count"] = 8
+    updated_result["degradation_estimate"] = {
+        **updated_result["degradation_estimate"],
+        "sample_laps": 8,
+        "calibration_status": "DRIVER_STINT_CALIBRATED",
+    }
+    updated = initial.model_copy(
+        update={
+            "finding_id": "strategy-s11-updated",
+            "finding_version": 2,
+            "result": updated_result,
+            "assessment_status": FindingStatus.CONFIRMED,
+        }
+    )
+    await fusion.on_finding("pulse.agent.tyre_strategy.findings.v1", "s11:16", updated)
+    v3 = fusion._scoped_assessments[("s11", 16)]
+    assert v3.assessment_version == 3
+    assert v3.supersedes_assessment_id == v2.assessment_id
+    assert v3.status == FindingStatus.CONFIRMED
+
+    semantic_duplicate = updated.model_copy(update={"finding_id": "strategy-s11-replayed"})
+    await fusion.on_finding("pulse.agent.tyre_strategy.findings.v1", "s11:16", semantic_duplicate)
+    assert fusion._scoped_assessments[("s11", 16)].assessment_id == v3.assessment_id
+    assert sum(f.finding_type == "PIT_WINDOW_OPPORTUNITY" for f in fusion._buf("s11", 16)) == 2
+    assert len(fusion.assessment_history) == 3
+
+
 def test_driver_label_handles_dict_registry_and_models(monkeypatch):
     """_driver_label reads projector dict entries ('name'/'initials') without AttributeError."""
     from types import SimpleNamespace

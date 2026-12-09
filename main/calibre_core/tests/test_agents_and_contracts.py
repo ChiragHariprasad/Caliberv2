@@ -100,12 +100,180 @@ def test_a1_timing_agent_diagnostic_on_out_of_order_numbering():
     assert "regressed from 5 to 3" in diag.detail
 
 
+@pytest.mark.parametrize(
+    "agent_type,record",
+    [
+        (TimingAgent, {"event_type": "LAP_COMPLETED", "session_id": "session-1", "driver_number": 44, "lap_number": 2, "lap_time_seconds": 88.1}),
+        (VehicleTelemetryAgent, {"session_id": "session-1", "driver_number": 44, "lap_number": 2, "speed_kph": 280.0}),
+        (SessionContextAgent, {"session_id": "session-1", "message": "GREEN FLAG"}),
+        (SpatialAgent, {"session_id": "session-1", "driver_number": 44, "lap_number": 2, "x": 10.0, "y": 20.0}),
+        (FeedSupervisorAgent, {"stream": "timing"}),
+    ],
+)
+def test_agents_withhold_atoms_when_observation_time_is_missing(agent_type, record):
+    agent = agent_type()
+
+    assert agent.process_record(record) == ()
+    assert agent.diagnostics[-1].code == "UNPARSEABLE_TIME"
+    assert "No trustworthy observation time" in agent.diagnostics[-1].detail
+
+
+def test_timing_agent_rejects_naive_timestamp_without_fabricating_time():
+    agent = TimingAgent()
+    atoms = agent.process_record(
+        {
+            "event_type": "LAP_COMPLETED",
+            "session_id": "session-1",
+            "driver_number": 44,
+            "lap_number": 2,
+            "lap_time_seconds": 88.1,
+            "utc_timestamp": "2021-12-12T13:02:26",
+        }
+    )
+
+    assert atoms == ()
+    assert agent.diagnostics[-1].code == "UNPARSEABLE_TIME"
+    assert "timezone" in agent.diagnostics[-1].detail
+    corrected = agent.process_record(
+        {
+            "event_type": "LAP_COMPLETED",
+            "session_id": "session-1",
+            "driver_number": 44,
+            "lap_number": 2,
+            "lap_time_seconds": 88.1,
+            "utc_timestamp": "2021-12-12T13:02:26Z",
+        }
+    )
+    assert len(corrected) == 1
+
+
+@pytest.mark.parametrize(
+    "record,correction",
+    [
+        (
+            {"event_type": "LAP_COMPLETED", "lap_number": 3},
+            {"lap_time_seconds": 88.1},
+        ),
+        (
+            {"event_type": "SECTOR_COMPLETED", "lap_number": 3, "sector_number": 2, "sector_time_seconds": "bad"},
+            {"sector_time_seconds": 31.2},
+        ),
+        (
+            {"event_type": "SPEED_TRAP", "lap_number": 3, "sector_number": 1},
+            {"speed_kph": 301.2},
+        ),
+    ],
+)
+def test_timing_agent_can_retry_corrected_invalid_measurements(record, correction):
+    agent = TimingAgent()
+    base = {
+        "session_id": "session-1",
+        "driver_number": 44,
+        "utc_timestamp": "2021-12-12T13:02:26Z",
+        **record,
+    }
+
+    assert agent.process_record(base) == ()
+    assert agent.process_record(base | correction)
+
+
+def test_agent_capacity_is_bounded_and_overflow_is_explicit():
+    agent = TimingAgent(buffer_capacity=2)
+    for lap_number in range(1, 4):
+        assert agent.process_record(
+            {
+                "event_type": "LAP_COMPLETED",
+                "session_id": "session-1",
+                "driver_number": 44,
+                "lap_number": lap_number,
+                "lap_time_seconds": 88.0,
+                "utc_timestamp": f"2021-12-12T13:0{lap_number}:00Z",
+            }
+        )
+
+    assert len(agent.emitted_atoms) == 2
+    assert len(agent._seen_records) == 2
+    agent.buffer_record({"record": 1})
+    agent.buffer_record({"record": 2})
+    agent.buffer_record({"record": 3})
+    for _ in range(3):
+        agent.record_diagnostic("SCHEMA_DRIFT", "test diagnostic")
+
+    assert len(agent._buffer) == 2
+    assert len(agent.diagnostics) <= 2
+    assert any(diagnostic.code == "BUFFER_OVERFLOW" for diagnostic in agent.diagnostics)
+
+    with pytest.raises(ValueError, match="Undeclared diagnostic code"):
+        agent.record_diagnostic("NOT_IN_CATALOGUE", "invalid code")
+    with pytest.raises(ValueError, match="positive integer"):
+        TimingAgent(buffer_capacity=0)
+
+
+def test_context_participant_state_respects_buffer_capacity():
+    agent = SessionContextAgent(buffer_capacity=2)
+    for driver_id in ("16", "44", "63"):
+        agent.process_record(
+            {
+                "message": f"CAR {driver_id} RETIRED",
+                "session_id": "session-1",
+                "utc_timestamp": "2021-12-12T13:02:26Z",
+            }
+        )
+
+    assert len(agent.participant_statuses) == 2
+    assert "16" not in agent.participant_statuses
+    assert "63" in agent.participant_statuses
+    assert any(diagnostic.code == "BUFFER_OVERFLOW" for diagnostic in agent.diagnostics)
+
+
+@pytest.mark.parametrize(
+    "agent_type,record",
+    [
+        (TimingAgent, {"event_type": "LAP_COMPLETED", "driver_number": 44, "lap_number": 2, "lap_time_seconds": 88.1, "utc_timestamp": "2021-12-12T13:02:26Z"}),
+        (VehicleTelemetryAgent, {"driver_number": 44, "speed_kph": 280.0, "utc_timestamp": "2021-12-12T13:02:26Z"}),
+        (SessionContextAgent, {"message": "GREEN FLAG", "utc_timestamp": "2021-12-12T13:02:26Z"}),
+        (SpatialAgent, {"driver_number": 44, "x": 10.0, "y": 20.0, "utc_timestamp": "2021-12-12T13:02:26Z"}),
+        (FeedSupervisorAgent, {"receipt_time": "2021-12-12T13:02:26Z"}),
+    ],
+)
+def test_agents_withhold_atoms_when_required_scope_is_missing(agent_type, record):
+    agent = agent_type()
+
+    assert agent.process_record(record) == ()
+    assert agent.diagnostics[-1].code == "SCOPE_UNRESOLVED"
+    assert "evidence atom withheld" in agent.diagnostics[-1].detail
+
+
+@pytest.mark.parametrize(
+    "agent_type,record",
+    [
+        (TimingAgent, {"event_type": "SECTOR_COMPLETED", "sector_time_seconds": 30.0}),
+        (TimingAgent, {"event_type": "SPEED_TRAP", "speed_kph": 280.0}),
+        (VehicleTelemetryAgent, {"speed_kph": 280.0}),
+        (SpatialAgent, {"x": 10.0, "y": 20.0}),
+    ],
+)
+def test_agents_do_not_invent_lap_or_sector_scope(agent_type, record):
+    agent = agent_type()
+    record = {"session_id": "s", "driver_number": 44, "utc_timestamp": "2021-12-12T13:02:26Z", **record}
+    assert agent.process_record(record) == ()
+    assert agent.diagnostics[-1].code == "SCOPE_UNRESOLVED"
+
+
+def test_context_ignores_unrelated_records_without_timestamps():
+    agent = SessionContextAgent()
+
+    assert agent.process_record({"event_type": "LAP_COMPLETED"}) == []
+    assert agent.diagnostics == []
+
+
 def test_a2_telemetry_agent_kinematic_plausibility():
     """A2 checks kinematic plausibility and deceleration anomalies."""
     agent = VehicleTelemetryAgent()
     rec1 = {
         "session_id": "jeddah_2021",
         "driver_number": "33",
+        "lap_number": 37,
         "speed_kph": 300.0,
         "utc_timestamp": "2021-12-05T18:30:00.000000Z",
         "throttle": 100.0,
@@ -114,6 +282,7 @@ def test_a2_telemetry_agent_kinematic_plausibility():
     rec2 = {
         "session_id": "jeddah_2021",
         "driver_number": "33",
+        "lap_number": 37,
         "speed_kph": 150.0,  # 150 km/h drop in 0.5s = ~300 km/h/s = ~8.5g deceleration!
         "utc_timestamp": "2021-12-05T18:30:00.500000Z",
         "throttle": 0.0,

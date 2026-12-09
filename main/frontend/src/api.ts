@@ -227,9 +227,8 @@ export async function fetchRaceControlNotices(): Promise<OfficialNotice[]> {
 /**
  * Agent Operations & Transparency Metrics
  */
-export async function fetchAgentsMetrics(): Promise<Record<string, AgentTelemetry>> {
-  const res = await fetchJson<Record<string, AgentTelemetry>>('/agents/metrics');
-  return res ?? {};
+export async function fetchAgentsMetrics(): Promise<Record<string, AgentTelemetry> | null> {
+  return await fetchJson<Record<string, AgentTelemetry>>('/agents/metrics');
 }
 
 export async function fetchFindings(agentId?: string): Promise<AgentFinding[]> {

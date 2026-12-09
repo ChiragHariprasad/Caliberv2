@@ -100,7 +100,12 @@ async def lifespan(app: FastAPI):
     agent_ec = EventControlAgent(bus=bus)
     agent_ts = TrackStateAgent(bus=bus)
     agent_vr = VehicleResponseAgent(bus=bus)
-    agent_ty = TyreStrategyAgent(bus=bus)
+    agent_ty = TyreStrategyAgent(
+        bus=bus,
+        pace_estimator=agent_vr.pace_estimator,
+        deg_model=agent_vr.deg_model,
+        owns_estimators=False,
+    )
     agent_fu = ConsequenceFusionEngine(bus=bus)
     agent_ia = IntegrityAgent(bus=bus, wal_path=wal_path, session_id=replay_controller.session_id)
 
@@ -125,9 +130,11 @@ async def lifespan(app: FastAPI):
     async def normalized_race_events_handler(topic: str, key: str, value: Any) -> None:
         try:
             env = value if isinstance(value, EventEnvelope) else EventEnvelope.model_validate(value)
-            store.record_canonical_event(env)
+            if not store.record_canonical_event(env):
+                return
             await agent_ec.on_event(topic, key, env)
             await agent_ts.on_event(topic, key, env)
+            await agent_vr.on_event(topic, key, env)
             await agent_ty.on_event(topic, key, env)
             await agent_ia.on_event(topic, key, env)
         except Exception as e:
@@ -136,8 +143,10 @@ async def lifespan(app: FastAPI):
     async def normalized_driver_laps_handler(topic: str, key: str, value: Any) -> None:
         try:
             env = value if isinstance(value, EventEnvelope) else EventEnvelope.model_validate(value)
-            store.record_canonical_event(env)
+            if not store.record_canonical_event(env):
+                return
             await agent_vr.on_event(topic, key, env)
+            await agent_ty.on_event(topic, key, env)
             await agent_ia.on_event(topic, key, env)
         except Exception as e:
             logger.error("Error in normalized driver laps pipeline: %s", e)
@@ -145,7 +154,8 @@ async def lifespan(app: FastAPI):
     async def normalized_driver_state_handler(topic: str, key: str, value: Any) -> None:
         try:
             env = value if isinstance(value, EventEnvelope) else EventEnvelope.model_validate(value)
-            store.record_canonical_event(env)
+            if not store.record_canonical_event(env):
+                return
             await agent_vr.on_event(topic, key, env)
             await agent_ty.on_event(topic, key, env)
             await agent_ia.on_event(topic, key, env)
@@ -155,7 +165,8 @@ async def lifespan(app: FastAPI):
     async def normalized_track_handler(topic: str, key: str, value: Any) -> None:
         try:
             env = value if isinstance(value, EventEnvelope) else EventEnvelope.model_validate(value)
-            store.record_canonical_event(env)
+            if not store.record_canonical_event(env):
+                return
             await agent_ts.on_event(topic, key, env)
             await agent_ia.on_event(topic, key, env)
         except Exception as e:
@@ -164,7 +175,8 @@ async def lifespan(app: FastAPI):
     async def normalized_tyre_stints_handler(topic: str, key: str, value: Any) -> None:
         try:
             env = value if isinstance(value, EventEnvelope) else EventEnvelope.model_validate(value)
-            store.record_canonical_event(env)
+            if not store.record_canonical_event(env):
+                return
             await agent_ty.on_event(topic, key, env)
             await agent_ia.on_event(topic, key, env)
         except Exception as e:

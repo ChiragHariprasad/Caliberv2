@@ -18,7 +18,7 @@ from __future__ import annotations
 import re
 from typing import Any, Mapping, Optional, Sequence
 
-from sia_core import EvidenceAtom, TimeClass, TypedTime, parse_instant
+from sia_core import EvidenceAtom, TimeClass, TypedTime
 from calibre_core.agents.base import AgentArchetype, RawSpanReference
 
 
@@ -31,6 +31,7 @@ class SessionContextAgent(AgentArchetype):
         version: str = "1.0.0",
         source_origin: str = "FIA_RACE_CONTROL",
         processing_origin: str = "A4_CONTEXT_PARSER_v1",
+        buffer_capacity: int = 10000,
     ) -> None:
         super().__init__(
             agent_id=agent_id,
@@ -38,6 +39,7 @@ class SessionContextAgent(AgentArchetype):
             version=version,
             source_origin=source_origin,
             processing_origin=processing_origin,
+            buffer_capacity=buffer_capacity,
         )
         self.active_flag_status = "TRACK_CLEAR"
         self.participant_statuses: dict[str, str] = {}  # driver_id -> RUNNING / RETIRED / IN_PIT
@@ -49,6 +51,8 @@ class SessionContextAgent(AgentArchetype):
             "SCOPE_UNRESOLVED",
             "RULE_MISMATCH",
             "PARSING_AMBIGUOUS",
+            "UNPARSEABLE_TIME",
+            "BUFFER_OVERFLOW",
         )
 
     def process_record(
@@ -57,14 +61,19 @@ class SessionContextAgent(AgentArchetype):
         raw_ref: Optional[RawSpanReference] = None,
     ) -> Sequence[EvidenceAtom]:
         raw_refs = [raw_ref] if raw_ref else []
-        session_id = str(raw_record.get("session_id", "session_01"))
         atoms: list[EvidenceAtom] = []
-
-        obs_time = raw_record.get("utc_timestamp", raw_record.get("observed_at", raw_record.get("Time", "2021-12-12T13:00:00Z")))
-        obs_us = parse_instant(obs_time)
 
         # 1. Race Control Message Processing
         if "Message" in raw_record or "message" in raw_record:
+            session_id = self.require_scope_value(raw_record, "session_id")
+            if session_id is None:
+                return ()
+            observation_time = self.parse_observation_time(
+                raw_record, "utc_timestamp", "observed_at", "Time"
+            )
+            if observation_time is None:
+                return ()
+            obs_time, obs_us = observation_time
             msg_text = str(raw_record.get("Message", raw_record.get("message", ""))).upper()
             flag = str(raw_record.get("Flag", raw_record.get("flag", ""))).upper()
 
@@ -90,7 +99,12 @@ class SessionContextAgent(AgentArchetype):
             # Detect retirements
             if "RETIRED" in msg_text or "STOPPED" in msg_text:
                 if driver_id:
-                    self.participant_statuses[driver_id] = "RETIRED"
+                    self.remember_bounded(
+                        self.participant_statuses,
+                        driver_id,
+                        "RETIRED",
+                        "Context participant status",
+                    )
 
             scope = {"session_id": session_id}
             if driver_id:
@@ -110,6 +124,15 @@ class SessionContextAgent(AgentArchetype):
 
         # 2. Weather Reading Processing
         elif "air_temp_c" in raw_record or "AirTemp" in raw_record:
+            session_id = self.require_scope_value(raw_record, "session_id")
+            if session_id is None:
+                return ()
+            observation_time = self.parse_observation_time(
+                raw_record, "utc_timestamp", "observed_at", "Time"
+            )
+            if observation_time is None:
+                return ()
+            obs_time, obs_us = observation_time
             air_temp = float(raw_record.get("air_temp_c", raw_record.get("AirTemp", 20.0)))
             scope = {"session_id": session_id}
             atoms.append(

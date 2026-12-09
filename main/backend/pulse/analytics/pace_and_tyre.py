@@ -204,7 +204,7 @@ class RollingCleanAirPaceEstimator:
         self.enable_compound_effects = enable_compound_effects
         self.fast_restart_recovery = fast_restart_recovery
         self._sessions: dict[str, dict[int, _DriverPaceMemory]] = {}
-        self._session_compound_laps: dict[str, dict[str, deque[float]]] = {}
+        self._session_compound_laps: dict[str, dict[str, deque[tuple[int, float]]]] = {}
         self._session_total_laps: dict[str, int] = {}
         # Causal track evolution (only updates on major regime shifts |delta| > 0.20s across >=4 cars)
         self._lap_driver_obs: dict[str, dict[int, dict[int, tuple[float, int]]]] = {}
@@ -305,7 +305,10 @@ class RollingCleanAirPaceEstimator:
             (stint_id is not None and mem.last_stint_id is not None and stint_id != mem.last_stint_id)
             or (self.enable_compound_effects and comp != "UNKNOWN" and mem.last_compound != "UNKNOWN" and comp != mem.last_compound)
         )
-        history = [] if stint_changed else list(mem.stint_laps)[-5:]
+        history = [] if stint_changed else list(mem.stint_laps)
+        if target_lap is not None:
+            history = [sample for sample in history if sample[0] < target_lap]
+        history = history[-5:]
 
         ref_lap = target_lap if target_lap is not None else ((history[-1][0] + 1) if history else 2)
         evo_target = self._get_evo(session_id, ref_lap) if self.enable_track_evo else 0.0
@@ -352,8 +355,12 @@ class RollingCleanAirPaceEstimator:
 
         # Fallback upon stint transition / cold-start on a known compound with session samples
         comp_pool = self._session_compound_laps.get(session_id, {}).get(comp)
-        if comp != "UNKNOWN" and comp_pool and len(comp_pool) >= 3:
-            pool_vals = list(comp_pool)[-30:]
+        pool_vals = (
+            [sec for lap, sec in comp_pool if target_lap is None or lap < target_lap][-30:]
+            if comp_pool
+            else []
+        )
+        if comp != "UNKNOWN" and len(pool_vals) >= 3:
             pred = statistics.median(pool_vals)
             mad = statistics.median([abs(v - pred) for v in pool_vals])
             half_w = max(2.6 * max(1.4826 * mad, 0.45), 1.25)
@@ -474,7 +481,7 @@ class RollingCleanAirPaceEstimator:
 
             if self.enable_compound_effects and comp != "UNKNOWN":
                 comp_hist = self._session_compound_laps.setdefault(session_id, {}).setdefault(comp, deque(maxlen=60))
-                comp_hist.append(lap_sec)
+                comp_hist.append((lap_number, lap_sec))
 
             if self.enable_track_evo:
                 by_lap = self._lap_driver_obs.setdefault(session_id, {}).setdefault(lap_number, {})
