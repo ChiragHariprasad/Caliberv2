@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import subprocess
 import time
 from typing import Any
@@ -28,10 +29,10 @@ class FlinkJobMetrics(BaseModel):
 class FlinkClient:
     """Production-grade client for Apache Flink JobManager REST API & SQL Job Deployment."""
 
-    def __init__(self, rest_url: str | None = None, container_name: str = "calibre-flink-jobmanager") -> None:
+    def __init__(self, rest_url: str | None = None, container_name: str | None = None) -> None:
         settings = get_settings()
         self.rest_url = (rest_url or settings.flink_rest_url).rstrip("/")
-        self.container_name = container_name
+        self.container_name = container_name or f"{os.getenv('CALIBRE_CONTAINER_PREFIX', '')}calibre-flink-jobmanager"
 
     def is_cluster_online(self) -> bool:
         """Verifies Flink JobManager is reachable and has active task slots."""

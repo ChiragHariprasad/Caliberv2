@@ -14,7 +14,7 @@ def _latest(s: EvidenceSnapshot, a: DriverInput) -> Partial:
         return Partial(data={"driver": a.driver}, evidence_class=EvidenceClass.UNAVAILABLE, warnings=["NO_LAP_FINDINGS"])
     r = rows[-1]
     status, _ = sia_status(s, a.driver, {r["lap"]}, {"lap_time"})
-    calibrated = r["baseline_status"] == "STINT_ROLLING_CALIBRATED"
+    calibrated = r["interval_status"] == "CALIBRATED"
     return Partial(data={"driver": a.driver, **{k: v for k, v in r.items() if k != "_f"},
                          "interval_status": "CALIBRATED" if calibrated else "UNCALIBRATED"},
                    refs=[ref_for_finding(r["_f"])], integrity_status=status,

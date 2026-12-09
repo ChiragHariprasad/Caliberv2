@@ -35,7 +35,7 @@ testpaths = ["tests"]
 asyncio_mode = "auto"
 
 [tool.pyright]
-extraPaths = ["../sia_core_v3"]
+extraPaths = ["../sia_core_v3", "benchmarks/agentic", "tests"]
 
 [tool.ruff]
 line-length = 100
@@ -45,7 +45,7 @@ target-version = "py312"
 python_version = "3.12"
 check_untyped_defs = true
 explicit_package_bases = true
-mypy_path = ["backend", ".", "sia_core_v3", "../sia_core_v3"]
+mypy_path = ["backend", ".", "sia_core_v3", "../sia_core_v3", "benchmarks/agentic", "tests"]
 
 [[tool.mypy.overrides]]
 module = ["aiokafka", "aiokafka.*", "fastf1", "fastf1.*", "psutil", "psutil.*", "yaml"]

@@ -637,8 +637,10 @@ class ConsequenceFusionEngine(BaseAgent):
                 "trigger": {"type": "SIA_REEVALUATION", "finding_id": reeval.finding_id, "source_finding_id": source.finding_id},
                 "as_of_event_time": as_of,
             })
-        self._assessment_source[(source.session_id, assessment.subject.driver_number)] = source
-        await self._emit_assessment(assessment, f"{source.session_id}:{assessment.subject.driver_number}")
+        dn = assessment.subject.driver_number
+        if dn is not None:
+            self._assessment_source[(source.session_id, dn)] = source
+        await self._emit_assessment(assessment, f"{source.session_id}:{dn}")
         return 1
 
     async def _publish_provisional_v1(self, driver_number: int, finding: Finding) -> None:

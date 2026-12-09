@@ -218,10 +218,12 @@ class IntegrityAgent(BaseAgent):
             self._cached_chain_rev_sig = (-1, -1, -1)
             self._verified_chain_lengths.clear()
             self._last_pos_state.clear()
-            self._lap_start_admitted = {
-                (dict(r.fact.scope).get("session_id"), dict(r.fact.scope).get("driver_id"), dict(r.fact.scope).get("lap_number"))
-                for r in self._engine.ledger._facts.get("lap_start", [])
-            }
+            lap_admitted: set[tuple[str, str, str]] = set()
+            for r in self._engine.ledger.facts("lap_start"):
+                sc = dict(r.fact.scope)
+                if "session_id" in sc and "driver_id" in sc and "lap_number" in sc:
+                    lap_admitted.add((sc["session_id"], sc["driver_id"], sc["lap_number"]))
+            self._lap_start_admitted = lap_admitted
             return True
         return False
 

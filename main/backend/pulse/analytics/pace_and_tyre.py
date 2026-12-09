@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import math
 import statistics
-from collections import deque
+from collections import OrderedDict, deque
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -154,6 +154,11 @@ class BaselinePrediction:
     status: str  # STINT_ROLLING_CALIBRATED | SESSION_COMPOUND_PRIOR | SINGLE_LAP_INIT | INITIALIZING
     fuel_burn_sec_per_lap: float
     fuel_source: str
+    interval_status: str = "UNCALIBRATED"
+    calibration_samples: int = 0
+    calibration_group: str | None = None
+    calibration_target: tuple[str, int, int] | None = None
+    tyre_age: int | None = None
 
 
 @dataclass
@@ -177,8 +182,22 @@ class _DriverPaceMemory:
     last_compound: str = "UNKNOWN"
     stint_laps: deque[tuple[int, float]] = field(default_factory=lambda: deque(maxlen=12))
     pending_shift_laps: deque[tuple[int, float]] = field(default_factory=lambda: deque(maxlen=3))
-    abs_errors: deque[float] = field(default_factory=lambda: deque(maxlen=40))
+    abs_errors: deque[tuple[int, float]] = field(default_factory=lambda: deque(maxlen=40))
     last_clean_lap: tuple[int, int, float] | None = None  # (lap_num, stint_id, lap_sec)
+
+
+MAX_SESSIONS = 32
+
+
+def _touch_session_lru(order: OrderedDict[str, None], session_id: str, reset_fn: Any, max_sessions: int = MAX_SESSIONS) -> None:
+    """Keep active/recent sessions bounded to `max_sessions` LRU entries."""
+    if session_id in order:
+        order.move_to_end(session_id)
+        return
+    while len(order) >= max_sessions:
+        old_sid, _ = order.popitem(last=False)
+        reset_fn(old_sid)
+    order[session_id] = None
 
 
 class RollingCleanAirPaceEstimator:
@@ -198,7 +217,16 @@ class RollingCleanAirPaceEstimator:
         enable_track_evo: bool = True,
         enable_compound_effects: bool = True,
         fast_restart_recovery: bool = True,
+        calibration_window: int = 80,
+        calibration_minimum: int = 19,
+        online_intervals: bool = True,
     ) -> None:
+        if not 19 <= calibration_minimum <= calibration_window:
+            raise ValueError("95% finite-sample intervals require 19 <= minimum <= window")
+        self.calibration_window = calibration_window
+        self.calibration_minimum = calibration_minimum
+        self.online_intervals = online_intervals
+        self._scores: dict[str, dict[tuple, deque[tuple[int, float]]]] = {}
         self.enable_fuel_comp = enable_fuel_comp
         self.enable_track_evo = enable_track_evo
         self.enable_compound_effects = enable_compound_effects
@@ -212,9 +240,12 @@ class RollingCleanAirPaceEstimator:
         self._cum_evo: dict[str, float] = {}
         self._evo_last_lap: dict[str, int] = {}
         self._clean_air_counts: dict[tuple[str, int], dict[str, int]] = {}
+        self._session_order: OrderedDict[str, None] = OrderedDict()
 
     def reset(self, session_id: str | None = None) -> None:
         if session_id is None:
+            self._session_order.clear()
+            self._scores.clear()
             self._sessions.clear()
             self._session_compound_laps.clear()
             self._session_total_laps.clear()
@@ -224,6 +255,8 @@ class RollingCleanAirPaceEstimator:
             self._evo_last_lap.clear()
             self._clean_air_counts.clear()
         else:
+            self._session_order.pop(session_id, None)
+            self._scores.pop(session_id, None)
             self._sessions.pop(session_id, None)
             self._session_compound_laps.pop(session_id, None)
             self._session_total_laps.pop(session_id, None)
@@ -245,6 +278,7 @@ class RollingCleanAirPaceEstimator:
         return dict(counts)
 
     def _get_driver(self, session_id: str, driver_number: int) -> _DriverPaceMemory:
+        _touch_session_lru(self._session_order, session_id, self.reset)
         sess = self._sessions.setdefault(session_id, {})
         return sess.setdefault(driver_number, _DriverPaceMemory())
 
@@ -252,7 +286,7 @@ class RollingCleanAirPaceEstimator:
         evo_map = self._track_evo_index.get(session_id, {})
         if lap_number in evo_map:
             return evo_map[lap_number]
-        return self._cum_evo.get(session_id, 0.0)
+        return self._cum_evo.get(session_id, 0.0) if lap_number > self._evo_last_lap.get(session_id, 1) else 0.0
 
     def _advance_track_evo(self, session_id: str, current_lap: int, fuel_burn: float) -> None:
         if not self.enable_track_evo:
@@ -262,6 +296,8 @@ class RollingCleanAirPaceEstimator:
         prev_processed = self._evo_last_lap.get(session_id, 1)
         if ready_lap <= prev_processed:
             return
+        if ready_lap - prev_processed > 300:
+            prev_processed = ready_lap - 300
         by_lap = self._lap_driver_obs.get(session_id, {})
         evo_map = self._track_evo_index.setdefault(session_id, {})
         cum = self._cum_evo.get(session_id, 0.0)
@@ -281,11 +317,55 @@ class RollingCleanAirPaceEstimator:
                 upper = 5.0 if self.fast_restart_recovery else 999.0
                 if 0.20 < abs(med) <= upper:
                     cum += max(-1.5, min(1.5, med))
-            by_lap.pop(ln - 3, None)
+            for stale_ln in [k for k in by_lap if k <= ln - 3]:
+                by_lap.pop(stale_ln, None)
+        if len(evo_map) > 300:
+            cutoff = ready_lap - 299
+            for old_ln in [k for k in evo_map if k < cutoff]:
+                evo_map.pop(old_ln, None)
         self._cum_evo[session_id] = cum
         self._evo_last_lap[session_id] = ready_lap
 
+    @staticmethod
+    def _groups(compound: str, tyre_age: int | None):
+        if tyre_age is not None and compound != "UNKNOWN":
+            yield (compound, "early" if tyre_age <= 10 else "late")
+        if compound != "UNKNOWN":
+            yield (compound,)
+        yield ()
+
     def predict_baseline(
+        self, session_id: str, driver_number: int, target_lap: int | None = None,
+        compound: Any = None, stint_id: int | None = None, tyre_age: int | None = None,
+    ) -> BaselinePrediction:
+        pred = self._predict_point(session_id, driver_number, target_lap, compound, stint_id)
+        baseline_sec = pred.baseline_sec
+        if (
+            target_lap is None
+            or not self.online_intervals
+            or pred.status != "STINT_ROLLING_CALIBRATED"
+            or baseline_sec is None
+        ):
+            return pred
+        pred.calibration_target = (session_id, driver_number, target_lap)
+        pred.tyre_age = tyre_age
+        comp = normalize_compound(compound) if self.enable_compound_effects else "UNKNOWN"
+        groups = self._scores.get(session_id, {})
+        for group in self._groups(comp, tyre_age):
+            scores = sorted(score for lap, score in groups.get(group, ()) if lap < target_lap)
+            if len(scores) >= self.calibration_minimum:
+                rank = math.ceil((len(scores) + 1) * 0.95)
+                radius = scores[rank - 1]
+                pred.ci95_low_sec = round(baseline_sec - radius, 6)
+                pred.ci95_high_sec = round(baseline_sec + radius, 6)
+                pred.uncertainty_sec = round(radius / 1.96, 3)
+                pred.interval_status = "CALIBRATED"
+                pred.calibration_group = "/".join(group) or "session"
+                pred.calibration_samples = len(scores)
+                break
+        return pred
+
+    def _predict_point(
         self,
         session_id: str,
         driver_number: int,
@@ -322,8 +402,9 @@ class RollingCleanAirPaceEstimator:
             mad = statistics.median([abs(v - pred) for v in adjusted]) if len(adjusted) >= 3 else abs(adjusted[-1] - adjusted[-2]) * 0.5
             sigma = max(1.4826 * mad, 0.25)
             n_w = len(adjusted)
-            if len(mem.abs_errors) >= 15:
-                q95 = _quantile(sorted(mem.abs_errors), 0.95)
+            errors = [err for lap, err in mem.abs_errors if lap < ref_lap]
+            if len(errors) >= 15:
+                q95 = _quantile(sorted(errors), 0.95)
                 half_w = max(q95, 2.2 * sigma)
             else:
                 half_w = 2.6 * sigma * math.sqrt(1.0 + 1.0 / n_w)
@@ -452,8 +533,16 @@ class RollingCleanAirPaceEstimator:
             and prior_prediction.status == "STINT_ROLLING_CALIBRATED"
         ):
             ae = abs(lap_sec - prior_prediction.baseline_sec)
-            if (not self.fast_restart_recovery) or ae <= 8.0:
-                mem.abs_errors.append(ae)
+            target = prior_prediction.calibration_target
+            if target is None or target == (session_id, driver_number, lap_number):
+                if (not self.fast_restart_recovery) or ae <= 8.0:
+                    mem.abs_errors.append((lap_number, ae))
+            if target == (session_id, driver_number, lap_number):
+                groups = self._scores.setdefault(session_id, {})
+                for group in self._groups(comp, prior_prediction.tyre_age):
+                    if group not in groups:
+                        groups[group] = deque(maxlen=self.calibration_window)
+                    groups[group].append((lap_number, ae))
 
         # Guard clean baseline window from single-lap anomalies while adapting cleanly on restarts / weather shifts
         if is_confirmed_clean_air and resolved_flag is True:
@@ -495,7 +584,7 @@ class _StintRecord:
     stint_id: int
     compound: str
     start_lap: int
-    observations: list[tuple[int, int, float]] = field(default_factory=list)  # (lap_num, tyre_age, lap_sec)
+    observations: deque[tuple[int, int, float]] = field(default_factory=lambda: deque(maxlen=200))  # (lap_num, tyre_age, lap_sec)
     current_tyre_age: int | None = None
     in_pit: bool = False
 
@@ -509,12 +598,15 @@ class FuelCompensatedDegradationModel:
     def __init__(self) -> None:
         self._stints: dict[str, dict[int, list[_StintRecord]]] = {}
         self._session_total_laps: dict[str, int] = {}
+        self._session_order: OrderedDict[str, None] = OrderedDict()
 
     def reset(self, session_id: str | None = None) -> None:
         if session_id is None:
+            self._session_order.clear()
             self._stints.clear()
             self._session_total_laps.clear()
         else:
+            self._session_order.pop(session_id, None)
             self._stints.pop(session_id, None)
             self._session_total_laps.pop(session_id, None)
 
@@ -531,6 +623,7 @@ class FuelCompensatedDegradationModel:
         }
 
     def record_pit_event(self, session_id: str, driver_number: int, is_exit: bool, compound: Any = None, lap_number: int | None = None) -> None:
+        _touch_session_lru(self._session_order, session_id, self.reset)
         drv_stints = self._stints.setdefault(session_id, {}).setdefault(driver_number, [])
         comp = normalize_compound(compound)
         if not is_exit:
@@ -547,6 +640,8 @@ class FuelCompensatedDegradationModel:
                 in_pit=False,
             )
         )
+        if len(drv_stints) > 16:
+            del drv_stints[:-16]
 
     def observe_lap(
         self,
@@ -565,6 +660,7 @@ class FuelCompensatedDegradationModel:
         if total_laps is not None and total_laps >= 15:
             self._session_total_laps[session_id] = total_laps
 
+        _touch_session_lru(self._session_order, session_id, self.reset)
         drv_stints = self._stints.setdefault(session_id, {}).setdefault(driver_number, [])
         comp = normalize_compound(compound)
 
@@ -591,6 +687,8 @@ class FuelCompensatedDegradationModel:
                         current_tyre_age=tyre_age,
                     )
                 )
+                if len(drv_stints) > 16:
+                    del drv_stints[:-16]
             else:
                 if comp != "UNKNOWN" and cur.compound == "UNKNOWN":
                     cur.compound = comp
@@ -740,18 +838,21 @@ class PitWindowStrategySimulator:
     """
 
     def __init__(self) -> None:
-        self._green_pit_losses: dict[str, list[float]] = {}
-        self._neutralised_pit_losses: dict[str, list[float]] = {}
+        self._green_pit_losses: dict[str, deque[float]] = {}
+        self._neutralised_pit_losses: dict[str, deque[float]] = {}
         self._pending_pit_in: dict[str, dict[int, tuple[int, float, bool]]] = {}  # drv -> (in_lap, in_sec, neutralised)
         self._field_state: dict[str, dict[int, dict[str, Any]]] = {}
+        self._session_order: OrderedDict[str, None] = OrderedDict()
 
     def reset(self, session_id: str | None = None) -> None:
         if session_id is None:
+            self._session_order.clear()
             self._green_pit_losses.clear()
             self._neutralised_pit_losses.clear()
             self._pending_pit_in.clear()
             self._field_state.clear()
         else:
+            self._session_order.pop(session_id, None)
             self._green_pit_losses.pop(session_id, None)
             self._neutralised_pit_losses.pop(session_id, None)
             self._pending_pit_in.pop(session_id, None)
@@ -766,6 +867,7 @@ class PitWindowStrategySimulator:
         gap_to_leader_sec: float | None = None,
         interval_sec: float | None = None,
     ) -> None:
+        _touch_session_lru(self._session_order, session_id, self.reset)
         drv_map = self._field_state.setdefault(session_id, {}).setdefault(driver_number, {})
         if position is not None and position > 0:
             drv_map["position"] = position
@@ -788,6 +890,7 @@ class PitWindowStrategySimulator:
     ) -> None:
         if lap_sec is None or clean_baseline_sec is None or not math.isfinite(lap_sec) or clean_baseline_sec <= 35.0:
             return
+        _touch_session_lru(self._session_order, session_id, self.reset)
         pending = self._pending_pit_in.setdefault(session_id, {})
         if is_pit_in:
             pending[driver_number] = (lap_number, float(lap_sec), neutralised)
@@ -798,7 +901,10 @@ class PitWindowStrategySimulator:
                 loss = (in_sec - clean_baseline_sec) + (float(lap_sec) - clean_baseline_sec)
                 if 10.0 <= loss <= 45.0:
                     target = self._neutralised_pit_losses if (neutralised or was_neut) else self._green_pit_losses
-                    target.setdefault(session_id, []).append(round(loss, 3))
+                    buf = target.get(session_id)
+                    if buf is None:
+                        buf = target[session_id] = deque(maxlen=200)
+                    buf.append(round(loss, 3))
 
     def get_pit_loss_calibration(self, session_id: str, neutralisation_mode: str) -> tuple[float, float, float, str]:
         """Returns (green_loss, active_loss, uncertainty_sec, calibration_status)."""

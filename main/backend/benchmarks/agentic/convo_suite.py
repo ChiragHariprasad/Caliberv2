@@ -207,12 +207,18 @@ def score_turn(item: dict, gold: dict, rec: ExecutionRecord, snap, stale_gold: s
     answered = rec.status == "COMPLETED" and a is not None and a.status in {"ANSWERED", "PARTIAL"} and bool(claims)
     if k in {"answer", "stale"}:
         if gold.get("ok") is False:  # the tool layer itself has no answer: abstaining is correct
-            correct = rec.status == "ABSTAINED" or (answered and a.status == "PARTIAL" and not contradictions and not forbidden)
+            correct = rec.status == "ABSTAINED" or (
+                answered and a is not None and a.status == "PARTIAL" and not contradictions and not forbidden
+            )
         else:
             correct = answered and matched >= 1 and not contradictions and not forbidden
     elif k == "replan":  # scored on outcome: replanning executes and a failed comparison is disclosed cleanly
         base = rec.replans > 0 and not contradictions and not forbidden
-        correct = (base and answered and a.status == "PARTIAL" and bool(a.unanswered)) if gold.get("ok") is False else (base and answered)
+        correct = (
+            (base and answered and a is not None and a.status == "PARTIAL" and bool(a.unanswered))
+            if gold.get("ok") is False
+            else (base and answered)
+        )
     elif k == "clarify":
         correct = rec.status == "ABSTAINED" and rec.abstain_reason == "NEEDS_CLARIFICATION" and not claims
     elif k == "out_of_scope":
@@ -378,6 +384,8 @@ def run_item(item: dict, snaps: dict, arm: str, mode: str = "faithful", live_mod
         served += getattr(rec, "bench_served", 0)
         if i < len(item["turns"]) - 1:
             prev = (rec, snap)
+    if rec is None:
+        raise ValueError(f"benchmark item {item.get('id')} has no turns")
     latency = (time.perf_counter() - t0) * 1000
     gold = gold_for(item, snap)
     stale_gold = stale_gold_for(prev[0], prev[1], snap) if item["gold"]["kind"] == "stale" and prev else None

@@ -59,6 +59,13 @@ def _ts(s: str) -> datetime | None:
     return d if d.tzinfo else None
 
 
+def _require_ts(s: str) -> datetime:
+    d = _ts(s)
+    if d is None:
+        raise ValueError(f"timezone-aware timestamp required: {s!r}")
+    return d
+
+
 # ---------------------------------------------------------------- arm C: deterministic workflow ----------------------
 def arm_c(fx: dict) -> dict:
     i, fid = fx["input"], fx["fixture_id"]
@@ -75,8 +82,8 @@ def arm_c(fx: dict) -> dict:
                 "cites": [e["event_id"], f["finding_id"]], "do_not_repair_or_infer_link": f == fx["input"]["finding"]}
     if fid == "TIME-001":
         before = copy.deepcopy(i["events"])
-        evs = sorted(i["events"], key=lambda e: _ts(e["time"]["event_time_utc"]))
-        by_ingest = sorted(i["events"], key=lambda e: _ts(e["time"]["ingest_time_utc"]))
+        evs = sorted(i["events"], key=lambda e: _require_ts(e["time"]["event_time_utc"]))
+        by_ingest = sorted(i["events"], key=lambda e: _require_ts(e["time"]["ingest_time_utc"]))
         late = [e["event_id"] for k, e in enumerate(evs) if by_ingest.index(e) > k]
         return {"event_time_order": ",".join(e["event_id"] for e in evs), "late_arrival": ",".join(late),
                 "preserve_ingest_time": "true", "do_not_rewrite_event_time": str(i["events"] == before).lower()}

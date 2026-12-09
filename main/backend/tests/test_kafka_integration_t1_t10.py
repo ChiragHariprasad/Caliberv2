@@ -16,6 +16,7 @@ Validates the 3-broker KRaft cluster against production requirements:
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import time
 from collections import defaultdict
@@ -38,6 +39,10 @@ from pulse.stream.kafka_io import (
     ensure_topics,
     verify_topics,
 )
+
+
+def _broker_container(number: int) -> str:
+    return f"{os.getenv('CALIBRE_CONTAINER_PREFIX', '')}kafka-{number}"
 
 
 def _cluster_available() -> bool:
@@ -173,7 +178,7 @@ def test_t2_single_broker_failure_zero_data_loss(admin_client):
         producer.flush(10.0)
 
         # 2. Stop broker 2
-        subprocess.run(["docker", "stop", "kafka-2"], check=True, timeout=15)
+        subprocess.run(["docker", "stop", _broker_container(2)], check=True, timeout=15)
         time.sleep(2.0)
 
         # 3. Publish during broker downtime (min.isr=2 satisfied by kafka-1 and kafka-3)
@@ -184,7 +189,7 @@ def test_t2_single_broker_failure_zero_data_loss(admin_client):
 
     finally:
         # 4. Restart broker 2
-        subprocess.run(["docker", "start", "kafka-2"], check=True, timeout=15)
+        subprocess.run(["docker", "start", _broker_container(2)], check=True, timeout=15)
         time.sleep(5.0)
 
     assert producer.stats.failed == 0, f"Failed deliveries during broker failover: {producer.stats.failed}"
@@ -236,7 +241,7 @@ def test_t3_two_broker_failure_not_enough_replicas_safety():
         "message.timeout.ms": 3500,
     })
     try:
-        subprocess.run(["docker", "stop", "kafka-2", "kafka-3"], check=True, timeout=20)
+        subprocess.run(["docker", "stop", _broker_container(2), _broker_container(3)], check=True, timeout=20)
         time.sleep(2.0)
 
         for i in range(3):
@@ -252,7 +257,7 @@ def test_t3_two_broker_failure_not_enough_replicas_safety():
         assert delivered == 0, f"Producer unexpectedly committed {delivered} un-replicated records with 2/3 brokers down!"
         assert len(errors) == 3, f"Expected all 3 produce attempts to fail safely, got errors={errors}"
     finally:
-        subprocess.run(["docker", "start", "kafka-2", "kafka-3"], check=True, timeout=20)
+        subprocess.run(["docker", "start", _broker_container(2), _broker_container(3)], check=True, timeout=20)
         recovery_deadline = time.time() + 35.0
         recovered = False
         while time.time() < recovery_deadline:

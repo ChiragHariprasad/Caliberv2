@@ -207,8 +207,10 @@ class TyreStrategyAgent(BaseAgent):
                 stint_id = int(stint_raw) if isinstance(stint_raw, (int, float)) else None
                 pos_raw = payload.get("position")
                 pos = int(pos_raw) if isinstance(pos_raw, (int, float)) and int(pos_raw) > 0 else None
-                gap_leader = self._parse_float(payload.get("gap_to_leader") or payload.get("gap_sec"))
-                interval_val = self._parse_float(payload.get("interval") or payload.get("interval_sec"))
+                gap_raw = payload["gap_to_leader"] if payload.get("gap_to_leader") is not None else payload.get("gap_sec")
+                iv_raw = payload["interval"] if payload.get("interval") is not None else payload.get("interval_sec")
+                gap_leader = self._parse_float(gap_raw)
+                interval_val = self._parse_float(iv_raw)
 
                 self.pit_sim.update_driver_state(
                     session_id,
@@ -228,6 +230,7 @@ class TyreStrategyAgent(BaseAgent):
                     dn,
                     target_lap=lap_num,
                     compound=comp,
+                    tyre_age=tyre_age,
                     stint_id=stint_id,
                 )
                 if is_pit_in or is_pit_out:

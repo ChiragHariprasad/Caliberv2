@@ -48,3 +48,9 @@ yarn-error.log*
 .DS_Store
 Thumbs.db
 
+# Reports & Tooling Artifacts
+reports/
+.serena/
+.playwright-mcp/
+
+

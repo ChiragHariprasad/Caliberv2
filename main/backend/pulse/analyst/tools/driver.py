@@ -33,6 +33,7 @@ def pace_rows(s: EvidenceSnapshot, driver: int, lap_from: int | None = None, lap
         if not isinstance(lap, int) or (lap_from and lap < lap_from) or (lap_to and lap > lap_to):
             continue
         out.append({"lap": lap, "lap_time_sec": r.get("lap_time_sec"), "baseline_sec": r.get("baseline_sec"),
+                    "interval_status": r.get("interval_status", "UNCALIBRATED"),
                     "pace_delta_sec": r.get("pace_delta_sec"), "baseline_status": r.get("baseline_status"),
                     "clean_air_status": r.get("clean_air_status"), "classification": r.get("classification"),
                     "neutralised": r.get("neutralisation_active"), "ref": f["finding_id"], "_f": f})
@@ -117,7 +118,7 @@ def _get_compare_driver_pace(s: EvidenceSnapshot, a: CompareInput) -> Partial:
     for key, drv in (("a", a.driver_a), ("b", a.driver_b)):
         rows = [green[drv][lap] for lap in laps]
         times = [r["lap_time_sec"] for r in rows]
-        calibrated = rows[-1]["baseline_status"] == "STINT_ROLLING_CALIBRATED"
+        calibrated = rows[-1]["interval_status"] == "CALIBRATED"
         out[key] = {"driver": drv, "mean_lap_time_sec": round(sum(times) / len(times), 3),
                     "last_pace_delta_sec": rows[-1]["pace_delta_sec"],
                     "interval_status": "CALIBRATED" if calibrated else "UNCALIBRATED"}

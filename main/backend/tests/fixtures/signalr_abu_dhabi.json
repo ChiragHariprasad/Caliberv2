@@ -1,0 +1,17 @@
+[
+  {
+    "stream": "TrackStatus",
+    "source": "https://livetiming-mirror.fastf1.dev/static/2021/2021-12-12_Abu_Dhabi_Grand_Prix/2021-12-12_Race/TrackStatus.jsonStream",
+    "record": "00:00:00.000{\"Status\":\"1\",\"Message\":\"AllClear\"}"
+  },
+  {
+    "stream": "WeatherData",
+    "source": "https://livetiming-mirror.fastf1.dev/static/2021/2021-12-12_Abu_Dhabi_Grand_Prix/2021-12-12_Race/WeatherData.jsonStream",
+    "record": "00:00:03.778{\"AirTemp\":\"25.6\",\"Humidity\":\"53.5\",\"Pressure\":\"1017.3\",\"Rainfall\":\"0\",\"TrackTemp\":\"33.0\",\"WindDirection\":\"274\",\"WindSpeed\":\"0.7\"}"
+  },
+  {
+    "stream": "CarData.z",
+    "source": "https://livetiming-mirror.fastf1.dev/static/2021/2021-12-12_Abu_Dhabi_Grand_Prix/2021-12-12_Race/CarData.z.jsonStream",
+    "record": "00:00:04.188\"7ZfBasMwDIbfxeeuWLZk2b6WvcF22dihjMIGI4eut5B3X+JdBvGK0JYUgiHIweTHivzri9Ob++5yfj99mvzcm8fLq8nGWQd34MbrAVy2kK3fI3PARE9mZw7H8/h0b/wUDm/Hrjt9lAlrst0ZV6IvEUuk7/tpGIYyOdMxhpkSLBZtGSc1TGpSrhoqOrLor0vLkqxcMil1YLVC0ApreyIS1so6F9a3EuIfxM4pU/baInm14WvVxehJ4D2smQ9tkviW1L1Se1P0KEmYqwlHJ0k46TpmlF5DFwMH8Glb6MKUYkNXQ9dN0JUQ1egCL/Htf6MLRM1SS5ggzvt7LXQlYmLmraGLJRVt6GroWgBd7PSnLp/WR5eT/aJUEw7888QGK6IL95CYEDZ26iIbJBZo6GroWgBdTuK9X9DFfAt0ib7zdXRFXBJdL8MX\""
+  }
+]

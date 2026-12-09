@@ -361,8 +361,8 @@ def evaluate_all_baselines_on_race(
     reg_stint_hist: dict[tuple[int, int], list[tuple[int, int, float]]] = {}
     reg_abs_err: dict[int, deque[float]] = {}
 
-    existing_est = RollingCleanAirPaceEstimator(fast_restart_recovery=False)
-    revised_est = RollingCleanAirPaceEstimator(fast_restart_recovery=True)
+    existing_est = RollingCleanAirPaceEstimator(online_intervals=False, fast_restart_recovery=False)
+    revised_est = RollingCleanAirPaceEstimator(online_intervals=False, fast_restart_recovery=True)
     revised_err_pool: deque[float] = deque(maxlen=60)
     revised_stint_errs: dict[tuple[int, int], deque[float]] = {}
 
@@ -650,6 +650,7 @@ def _run_ablation_variant_on_race(
     """Run genuine RollingCleanAirPaceEstimator with individual Priority-B ablation switches."""
     records: list[CausalLapRecord] = race["records"]
     est = RollingCleanAirPaceEstimator(
+        online_intervals=False,
         enable_fuel_comp=fuel_comp,
         enable_track_evo=track_evo,
         enable_compound_effects=compound_reset,

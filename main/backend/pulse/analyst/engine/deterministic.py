@@ -3,7 +3,7 @@ validated answer. analysis_mode=DETERMINISTIC (or DETERMINISTIC_FALLBACK when st
 from __future__ import annotations
 
 import asyncio
-from typing import Any, Callable
+from typing import Any, Callable, Literal
 
 from pulse.analyst.domain.answer import AnalysisMode, Clarification, DraftAnswer
 from pulse.analyst.domain.claims import Claim, ClaimValue
@@ -123,7 +123,7 @@ class Builder:
                 self.caveats.append(msg)
         return cid
 
-    def draft(self, status: str = "ANSWERED") -> DraftAnswer:
+    def draft(self, status: Literal["ANSWERED", "PARTIAL", "ABSTAIN"] = "ANSWERED") -> DraftAnswer:
         if not self.claims:
             return DraftAnswer(status="ABSTAIN", narrative="I can't establish that from the available evidence.",
                                caveats=self.caveats, unanswered=self.unanswered)

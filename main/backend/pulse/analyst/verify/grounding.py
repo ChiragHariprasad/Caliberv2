@@ -237,8 +237,8 @@ def validate(draft_in: DraftAnswer | dict, trace: list[ToolResult], snapshot: Ev
             tok = m.group(0)
             if not matches(tok, cited_pool(cids, seconds=bool(SECONDS.match(norm, m.end())))):
                 errors.append(f"V3:{where}:number {tok} not grounded in the cited evidence")
-        if SPELLED.search(body):
-            errors.append(f"V3:{where}:numbers must be written as digits ({SPELLED.search(body).group(0)!r})")
+        if (sp := SPELLED.search(body)) is not None:
+            errors.append(f"V3:{where}:numbers must be written as digits ({sp.group(0)!r})")
     surnames = _surnames(snapshot)
     names = {**_given_names(snapshot), **surnames}
     for sent in _sentences(draft.narrative):
@@ -248,7 +248,7 @@ def validate(draft_in: DraftAnswer | dict, trace: list[ToolResult], snapshot: Ev
         cl = [by_claim[i] for i in cids]
         # every driver named in a sentence must be named by, or be the subject of, a cited claim
         claim_drivers = {n for c in cl for _, n in _mentions(c.text, names)}
-        claim_drivers |= {int(v.value) for c in cl for v in c.values if v.name.split(".")[-1] in DRIVER_KEYS
+        claim_drivers |= {v.value for c in cl for v in c.values if v.name.split(".")[-1] in DRIVER_KEYS
                           and isinstance(v.value, int) and not isinstance(v.value, bool)}
         mentioned = _mentions(strip_markers(sent), names)
         for _, num in mentioned:
@@ -258,7 +258,8 @@ def validate(draft_in: DraftAnswer | dict, trace: list[ToolResult], snapshot: Ev
         fast, slow = FASTER_WORDS.search(body), SLOWER_WORDS.search(body)
         if (fast or slow) and NEGATION.search(body):
             errors.append(f"V3:{cids[0]}:negated comparison; state the comparison positively")
-        faster = {int(v.value) for c in cl for v in c.values if v.name.split(".")[-1] == "faster" and isinstance(v.value, int)}
+        faster = {v.value for c in cl for v in c.values if v.name.split(".")[-1] == "faster"
+                  and isinstance(v.value, int) and not isinstance(v.value, bool)}
         if not faster:
             faster = {x for c in cl for ref in c.evidence_refs for r in owners.get(ref, []) for x in _at(r.data, "faster")
                       if isinstance(x, int) and not isinstance(x, bool)}
@@ -290,7 +291,7 @@ def validate(draft_in: DraftAnswer | dict, trace: list[ToolResult], snapshot: Ev
 
     # V6 state labels must have been returned by a tool
     trace_states = _states_in_trace(ok_trace)
-    rule_prose = [str(r.data["rule"]) for r in ok_trace if isinstance(r.data, dict) and isinstance(r.data.get("rule"), str)]
+    rule_prose = [rule for r in ok_trace if isinstance(r.data, dict) and isinstance((rule := r.data.get("rule")), str)]
     for where, text in [("narrative", draft.narrative)] + [(c.id, c.text) for c in draft.claims]:
         checked_text = text
         for rp in rule_prose:
@@ -300,10 +301,10 @@ def validate(draft_in: DraftAnswer | dict, trace: list[ToolResult], snapshot: Ev
                 errors.append(f"V6:{where}:state '{w.upper()}' was not returned by any tool")
 
     for text, cids in units:
-        if POSITIVE_INTEGRITY.search(strip_markers(text)) and not any(
+        if (m := POSITIVE_INTEGRITY.search(strip_markers(text))) is not None and not any(
                 i in by_claim and by_claim[i].evidence_class.value == "INTEGRITY_VERIFIED" for i in cids):
             errors.append(f"V6:{cids[0] if cids else 'narrative'}:integrity wording "
-                          f"'{POSITIVE_INTEGRITY.search(text).group(0)}' needs an INTEGRITY_VERIFIED claim")
+                          f"'{m.group(0)}' needs an INTEGRITY_VERIFIED claim")
 
     # V7 no future laps, no cross-session ids
     for where, text in [("narrative", draft.narrative)] + [(c.id, c.text) for c in draft.claims]:

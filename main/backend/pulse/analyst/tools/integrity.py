@@ -152,27 +152,31 @@ class FindingRefInput(ToolInput):
 
 
 def _get_uncertainty_details(s: EvidenceSnapshot, a: FindingRefInput) -> Partial:
-    pace = s.findings_of({"PACE_DEVIATION"}, a.driver)
+    pace = sorted(s.findings_of({"PACE_DEVIATION"}, a.driver), key=lambda f: (f.get("result") or {}).get("lap_number") or 0)
     pit = s.findings_of({"PIT_WINDOW_OPPORTUNITY"}, a.driver)
     items = []
     refs = []
+    warnings: list[str] = []
     if pace:
         u = pace[-1].get("uncertainty") or {}
-        items.append({"source": "pace_baseline", "interval_status": _interval_status(u.get("baseline_status")),
+        ist = u.get("interval_status", "UNCALIBRATED")
+        items.append({"source": "pace_baseline", "interval_status": ist,
                       "baseline_status": u.get("baseline_status"), "ci95_low_sec": u.get("ci95_low_sec"),
-                      "ci95_high_sec": u.get("ci95_high_sec"), "sample_count": u.get("sample_count")})
+                      "ci95_high_sec": u.get("ci95_high_sec"), "uncertainty_sec": u.get("uncertainty_sec"),
+                      "sample_count": u.get("sample_count")})
         refs.append(ref_for_finding(pace[-1]))
+        if ist != "CALIBRATED":
+            warnings.append("UNCALIBRATED_INTERVAL")
     if pit:
         u = pit[-1].get("uncertainty") or {}
         items.append({"source": "pit_window", "calibration_status": u.get("calibration_status"), "uncertainty_sec": u.get("uncertainty_sec")})
         refs.append(ref_for_finding(pit[-1]))
+    if not items:
+        warnings.append("NO_UNCERTAINTY_RECORDED")
     return Partial(data={"driver": a.driver, "items": items}, refs=refs,
                    evidence_class=EvidenceClass.DETERMINISTIC_CALCULATION if items else EvidenceClass.UNAVAILABLE,
-                   warnings=[] if items else ["NO_UNCERTAINTY_RECORDED"])
+                   warnings=warnings)
 
-
-def _interval_status(baseline_status: str | None) -> str:
-    return "CALIBRATED" if baseline_status == "STINT_ROLLING_CALIBRATED" else "UNCALIBRATED"
 
 
 def _get_evidence_references(s: EvidenceSnapshot, a: FindingRefInput) -> Partial:

@@ -177,10 +177,11 @@ class LLMEngine:
                 plan_for_compound(intent, request, entities, snapshot)
             except NeedClarification as nc:
                 clarification = nc.c
-        if intent == IntentClass.OUT_OF_SCOPE or clarification:
+        if intent == IntentClass.OUT_OF_SCOPE:
             record.analysis_mode = AnalysisMode.DETERMINISTIC  # decided before any model call: not an LLM answer
-            if intent == IntentClass.OUT_OF_SCOPE:
-                return _abstain(record, lc, snapshot, "OUT_OF_SCOPE", "That is outside what I can answer about this session.", None)
+            return _abstain(record, lc, snapshot, "OUT_OF_SCOPE", "That is outside what I can answer about this session.", None)
+        if clarification:
+            record.analysis_mode = AnalysisMode.DETERMINISTIC  # decided before any model call: not an LLM answer
             return _clarify(record, lc, snapshot, clarification, None)
         toolset = toolset_for(intent, request.question)
         runner = PlanRunner(snapshot, policy, cancel, record)
@@ -332,6 +333,8 @@ class LLMEngine:
             raise _Fallback(f"{err.cls.value}") from err
         if "e" in held:
             raise held["e"]
+        if res is None:
+            raise _Fallback(f"EMPTY_RESULT:{task}")
         if self.router and self.route:
             self.router.report_success(self.route)
             self.router.record_request(self.route, usage.input_tokens + usage.output_tokens - before)

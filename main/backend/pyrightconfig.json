@@ -1,6 +1,8 @@
 {
   "extraPaths": [
-    "../sia_core_v3"
+    "../sia_core_v3",
+    "benchmarks/agentic",
+    "tests"
   ]
 }
 

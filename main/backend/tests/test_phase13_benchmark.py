@@ -144,8 +144,12 @@ def test_sabotage_modes_reach_validator_and_live_gate(monkeypatch):
     with pytest.raises(ConnectionError):
         asyncio.run(bm.request([], {}, ModelRequestParameters()))
     assert budget.spent > 0 and budget.stopped is not None
+    async def _attempt_stream() -> None:
+        async with bm.request_stream([], {}, ModelRequestParameters()):
+            pass
+
     with pytest.raises(RuntimeError, match="streaming is disabled"):
-        asyncio.run(bm.request_stream([], {}, ModelRequestParameters()))
+        asyncio.run(_attempt_stream())
 
 
 @pytest.mark.asyncio

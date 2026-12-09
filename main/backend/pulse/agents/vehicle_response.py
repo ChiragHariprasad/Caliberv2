@@ -67,6 +67,7 @@ class VehicleResponseAgent(BaseAgent):
         self.session_total_laps: dict[str, int] = {}
         self.vsc_active = False
         self._driver_last_classification: dict[int, str] = {}
+        self._driver_last_interval_status: dict[int, str] = {}
         self._driver_event_count: dict[int, int] = {}
 
     def reset(self) -> None:
@@ -80,6 +81,7 @@ class VehicleResponseAgent(BaseAgent):
         self.session_total_laps.clear()
         self.vsc_active = False
         self._driver_last_classification.clear()
+        self._driver_last_interval_status.clear()
         self._driver_event_count.clear()
 
     def _parse_interval(self, raw_interval: Any) -> float | None:
@@ -158,8 +160,13 @@ class VehicleResponseAgent(BaseAgent):
                 self.record_outcome("INSUFFICIENT_DATA", (time.perf_counter_ns() - t0) / 1_000_000.0, reason="NO_DRIVER_SUBJECT")
                 return
 
-            interval_val = self._parse_interval(payload.get("interval") or payload.get("interval_sec"))
-            if interval_val is not None:
+            raw_interval = payload["interval"] if payload.get("interval") is not None else payload.get("interval_sec")
+            interval_val = self._parse_interval(raw_interval)
+            pos_raw = payload.get("position")
+            pos = int(pos_raw) if isinstance(pos_raw, (int, float)) and int(pos_raw) > 0 else None
+            if pos == 1:
+                self.driver_intervals.pop(dn, None)
+            elif interval_val is not None:
                 self.driver_intervals[dn] = interval_val
 
             tyre_age_raw = payload.get("tyre_age")
@@ -182,14 +189,28 @@ class VehicleResponseAgent(BaseAgent):
                 self.session_total_laps[session_id] = int(total_laps_raw)
             total_laps = self.session_total_laps.get(session_id)
 
-            stint_raw = payload.get("stint") or payload.get("stint_id")
+            stint_raw = payload.get("stint") if payload.get("stint") is not None else payload.get("stint_id")
             stint_id = int(stint_raw) if isinstance(stint_raw, (int, float)) else None
             compound = normalize_compound(payload.get("compound") or payload.get("tyre_compound"))
-            pos_raw = payload.get("position")
-            pos = int(pos_raw) if isinstance(pos_raw, (int, float)) and int(pos_raw) > 0 else None
 
-            observed_interval = interval_val if interval_val is not None else self.driver_intervals.get(dn)
-            is_pit = bool(payload.get("in_pit") or payload.get("pit_in_time") or payload.get("pit_out_time"))
+            if pos == 1:
+                observed_interval = None
+            elif interval_val is not None:
+                observed_interval = interval_val
+            elif "interval" in payload or "interval_sec" in payload:
+                self.driver_intervals.pop(dn, None)
+                observed_interval = None
+            else:
+                observed_interval = self.driver_intervals.get(dn)
+            is_pit = bool(
+                payload.get("in_pit")
+                or payload.get("pit_in_time")
+                or payload.get("pit_out_time")
+                or payload.get("pit_entry")
+                or payload.get("in_pit_in")
+                or payload.get("pit_exit")
+                or payload.get("in_pit_out")
+            )
             clean_air_status, clean_air = resolve_clean_air_status(
                 position=pos,
                 interval_sec=observed_interval,
@@ -202,6 +223,7 @@ class VehicleResponseAgent(BaseAgent):
                 driver_number=dn,
                 target_lap=lap_num,
                 compound=compound,
+                tyre_age=tyre_age,
                 stint_id=stint_id,
             )
             if pred.baseline_sec is not None:
@@ -212,7 +234,7 @@ class VehicleResponseAgent(BaseAgent):
             is_slow_outlier = False
             if pred.baseline_sec is not None:
                 pace_delta = round(lap_seconds - pred.baseline_sec, 3)
-                unc = max(pred.uncertainty_sec or 0.45, 0.25)
+                unc = max(pred.uncertainty_sec if pred.uncertainty_sec is not None else 0.45, 0.25)
                 z_score = round(pace_delta / unc, 2)
                 is_slow_outlier = pace_delta > max(0.35, 1.5 * unc)
 
@@ -242,21 +264,22 @@ class VehicleResponseAgent(BaseAgent):
                 interpretation = Interpretation.OBSERVED
 
             if self._owns_estimators:
-                self.pace_estimator.observe_lap(
-                    session_id=session_id,
-                    driver_number=dn,
-                    lap_number=lap_num,
-                    lap_sec=lap_seconds,
-                    stint_id=stint_id,
-                    compound=compound,
-                    clean_air=(clean_air_status == CleanAirStatus.CLEAN_AIR_CONFIRMED) and (not is_pit),
-                    clean_air_status=clean_air_status,
-                    position=pos,
-                    interval_sec=observed_interval,
-                    neutralised=self.vsc_active,
-                    total_laps=total_laps,
-                    prior_prediction=pred,
-                )
+                if not is_pit:
+                    self.pace_estimator.observe_lap(
+                        session_id=session_id,
+                        driver_number=dn,
+                        lap_number=lap_num,
+                        lap_sec=lap_seconds,
+                        stint_id=stint_id,
+                        compound=compound,
+                        clean_air=(clean_air_status == CleanAirStatus.CLEAN_AIR_CONFIRMED),
+                        clean_air_status=clean_air_status,
+                        position=pos,
+                        interval_sec=observed_interval,
+                        neutralised=self.vsc_active,
+                        total_laps=total_laps,
+                        prior_prediction=pred,
+                    )
                 self.deg_model.observe_lap(
                     session_id=session_id,
                     driver_number=dn,
@@ -271,11 +294,13 @@ class VehicleResponseAgent(BaseAgent):
                 )
 
             prev_class = self._driver_last_classification.get(dn)
+            prev_interval_status = self._driver_last_interval_status.get(dn)
             evt_cnt = self._driver_event_count.get(dn, 0) + 1
             self._driver_event_count[dn] = evt_cnt
 
-            if classification != prev_class or evt_cnt == 1 or evt_cnt % 15 == 0:
+            if classification != prev_class or pred.interval_status != prev_interval_status or evt_cnt == 1 or evt_cnt % 15 == 0:
                 self._driver_last_classification[dn] = classification
+                self._driver_last_interval_status[dn] = pred.interval_status
                 can_confirm = (
                     pred.baseline_sec is not None
                     and pred.status == "STINT_ROLLING_CALIBRATED"
@@ -301,6 +326,7 @@ class VehicleResponseAgent(BaseAgent):
                     interpretation=interpretation,
                     uncertainty={
                         "baseline_status": pred.status,
+                        "interval_status": pred.interval_status,
                         "clean_air_status": clean_air_status.value,
                         "ci95_low_sec": pred.ci95_low_sec,
                         "ci95_high_sec": pred.ci95_high_sec,
@@ -316,6 +342,7 @@ class VehicleResponseAgent(BaseAgent):
                         "baseline_ci95_high_sec": pred.ci95_high_sec,
                         "baseline_uncertainty_sec": pred.uncertainty_sec,
                         "baseline_status": pred.status,
+                        "interval_status": pred.interval_status,
                         "baseline_sample_count": pred.sample_count,
                         "fuel_burn_sec_per_lap": pred.fuel_burn_sec_per_lap,
                         "pace_delta_sec": pace_delta,
