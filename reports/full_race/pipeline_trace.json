@@ -1,6 +1,6 @@
 [
   {
-    "timestamp": "2026-11-29T15:49:54.050692+00:00",
+    "timestamp": "2026-12-09T15:57:42.459469+00:00",
     "stage": "MANIFEST_VALIDATION",
     "event": "CAPTURE_VERIFIED",
     "payload": {
@@ -13,36 +13,36 @@
     }
   },
   {
-    "timestamp": "2026-11-29T15:49:55.074746+00:00",
+    "timestamp": "2026-12-09T15:58:15.805140+00:00",
     "stage": "PREFLIGHT",
     "event": "CLUSTER_ONLINE",
     "payload": {
       "kafka_broker": "localhost:19092,localhost:19093,localhost:19094",
-      "flink_job_id": "7a8d209f2e3bbaa5faff6e9656654096",
+      "flink_job_id": "a57b48b5c98ff9c0fe006f33c3a527e9",
       "flink_job_name": "pulse-canonical-normalizer-v3",
       "flink_job_state": "RUNNING",
-      "checkpoints_completed": 18115
+      "checkpoints_completed": 0
     }
   },
   {
-    "timestamp": "2026-11-29T15:51:34.639009+00:00",
+    "timestamp": "2026-12-09T16:00:17.913370+00:00",
     "stage": "HISTORICAL_INGEST",
     "event": "ALL_ENVELOPES_PUBLISHED",
     "payload": {
       "events_published_count": 72642,
       "topics_used": [
-        "pulse.raw.pit.events.v1",
-        "pulse.raw.tyres.stints.v1",
         "pulse.raw.weather.v1",
-        "pulse.raw.timing.laps.v1",
+        "pulse.raw.timing.positions.v1",
         "pulse.raw.race_control.v1",
-        "pulse.raw.timing.positions.v1"
+        "pulse.raw.timing.laps.v1",
+        "pulse.raw.pit.events.v1",
+        "pulse.raw.tyres.stints.v1"
       ],
       "historical_capture_id": "pulse-capture-f1-2023-silverstone-race-v1"
     }
   },
   {
-    "timestamp": "2026-11-29T15:51:38.056634+00:00",
+    "timestamp": "2026-12-09T16:00:29.778592+00:00",
     "stage": "FLINK_NORMALIZATION",
     "event": "ALL_CANONICAL_CONFIRMED",
     "payload": {
@@ -50,9 +50,9 @@
       "expected_events": 72642,
       "missing_events": 0,
       "flink_job_name": "pulse-canonical-normalizer-v3",
-      "flink_read_records": 1020483,
-      "flink_write_records": 1020483,
-      "flink_checkpoints": 18135,
+      "flink_read_records": 0,
+      "flink_write_records": 0,
+      "flink_checkpoints": 27,
       "verified_from_kafka_topics": [
         "pulse.norm.race_events.v1",
         "pulse.norm.driver_laps.v1",
@@ -63,22 +63,22 @@
     }
   },
   {
-    "timestamp": "2026-11-29T15:51:38.336875+00:00",
+    "timestamp": "2026-12-09T16:00:30.322240+00:00",
     "stage": "AGENT_1",
     "event": "HISTORICAL_FINDINGS_CONFIRMED",
     "payload": {
       "count": 17,
       "types": [
-        "INCIDENT_TRACK_HAZARD",
-        "DRIVER_RETIREMENT",
-        "STEWARD_ACTION",
         "RACE_EVENT_LIFECYCLE",
+        "STEWARD_ACTION",
+        "DRIVER_RETIREMENT",
+        "INCIDENT_TRACK_HAZARD",
         "DRIVER_EVENT_EXPOSURE"
       ]
     }
   },
   {
-    "timestamp": "2026-11-29T15:51:38.847336+00:00",
+    "timestamp": "2026-12-09T16:00:30.633375+00:00",
     "stage": "AGENT_2",
     "event": "FINDINGS_VERIFIED",
     "payload": {
@@ -86,55 +86,55 @@
     }
   },
   {
-    "timestamp": "2026-11-29T15:51:50.868406+00:00",
+    "timestamp": "2026-12-09T16:00:39.791053+00:00",
     "stage": "AGENT_3",
     "event": "LAP_INTELLIGENCE_PROCESSED",
     "payload": {
       "laps_processed": 600,
-      "findings_count": 258
+      "findings_count": 296
     }
   },
   {
-    "timestamp": "2026-11-29T15:51:54.025281+00:00",
+    "timestamp": "2026-12-09T16:00:40.277603+00:00",
     "stage": "AGENT_4",
     "event": "STRATEGY_FINDINGS_VERIFIED",
     "payload": {
-      "count": 68
+      "count": 8
     }
   },
   {
-    "timestamp": "2026-11-29T15:52:05.886533+00:00",
+    "timestamp": "2026-12-09T16:00:49.315291+00:00",
     "stage": "AGENT_5",
     "event": "REVISION_CHAIN_CONFIRMED",
     "payload": {
-      "assessments_produced": 262,
+      "assessments_produced": 308,
       "drivers_evaluated": [
         16,
         4,
         1,
         44,
-        22,
-        11,
         55,
-        18,
-        23,
         10,
-        31,
-        81,
-        77,
+        27,
+        14,
         24,
+        18,
+        31,
+        11,
+        20,
+        2,
+        23,
         63,
         21,
-        2,
-        14,
-        20,
-        27
+        22,
+        81,
+        77
       ],
-      "revision_history_depth": 262
+      "revision_history_depth": 308
     }
   },
   {
-    "timestamp": "2026-11-29T15:52:05.899475+00:00",
+    "timestamp": "2026-12-09T16:00:49.345718+00:00",
     "stage": "FAULT_HANDLING",
     "event": "QUALITY_SCENARIOS_VERIFIED",
     "payload": {
@@ -145,7 +145,7 @@
     }
   },
   {
-    "timestamp": "2026-11-29T15:52:05.901746+00:00",
+    "timestamp": "2026-12-09T16:00:49.350425+00:00",
     "stage": "EVALUATION",
     "event": "METRICS_COMPUTED",
     "payload": {
@@ -153,22 +153,22 @@
       "unique_trigger_events_detected": 13,
       "notice_coverage_ratio": 1.3,
       "pit_window_opportunities_count": 8,
-      "pit_window_median_saving_sec": 13.16,
+      "pit_window_median_saving_sec": 13.07,
       "pit_window_median_uncertainty_sec": 3.0,
       "calibration_statuses": [
-        "PRIOR_UNMEASURED+DRIVER_STINT_CALIBRATED"
+        "PRIOR_UNMEASURED+SESSION_POOL_CALIBRATED"
       ],
       "telemetry_policy_compliance": "VERIFIED_COMPLIANT"
     }
   },
   {
-    "timestamp": "2026-11-29T15:52:07.628820+00:00",
+    "timestamp": "2026-12-09T16:00:51.901601+00:00",
     "stage": "PERSISTENCE",
     "event": "LINEAGE_VERIFIED",
     "payload": {
-      "statestore_findings_count": 352,
-      "statestore_assessments_count": 263,
-      "agents_registered_count": 6,
+      "statestore_findings_count": 330,
+      "statestore_assessments_count": 309,
+      "agents_registered_count": 5,
       "api_endpoint_verified": false
     }
   }
