@@ -39,6 +39,12 @@ class ReplayHarness:
     def set_reset_hook(self, hook: Any) -> None:
         self.reset_hook = hook
 
+    def add_session_close_hook(self, hook: Any) -> None:
+        self.close_hook = hook
+
+    def remove_session_close_hook(self, hook: Any) -> None:
+        self.close_hook = None
+
 
 class LiveServiceHarness:
     def set_emitter(self, emitter: Any) -> None:

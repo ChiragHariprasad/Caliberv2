@@ -374,6 +374,7 @@ async def lifespan(app: FastAPI):
     live_svc.set_emitter(emit_live_envelope)
     replay_controller.set_event_processor(process_replay_event)
     replay_controller.set_reset_hook(normalizer.reset)
+    replay_controller.add_session_close_hook(agent_fu.close_session)
     store.switch_session(replay_controller.session_id, preserve_wal=bool(wal_path))
     logger.info("Backend ReplayController initialized in READY state (session: %s).", replay_controller.session_id)
 
@@ -385,6 +386,7 @@ async def lifespan(app: FastAPI):
     await live_svc.stop()
     replay_controller.set_event_processor(None)
     replay_controller.set_reset_hook(None)
+    replay_controller.remove_session_close_hook(agent_fu.close_session)
     if kafka_consumer_task:
         kafka_consumer_task.cancel()
         try:

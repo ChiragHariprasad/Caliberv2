@@ -43,6 +43,7 @@ class ReplayController:
         self.bus = bus or get_event_bus()
         self.session_id: str = "f1-2026-monaco-sim"
         self.capture_id: str = "pulse-sim-monaco-v1"
+        self._session_close_hooks: list[Callable[[str], Any]] = []
         self.run_id: str = f"run-sim-{uuid4().hex[:8]}"
         self.mode: str = "SIMULATED"
         self.status: ReplayStatus = ReplayStatus.READY
@@ -71,6 +72,21 @@ class ReplayController:
         on the transport.
         """
         self._event_processor = processor
+
+    def add_session_close_hook(self, hook: Callable[[str], Any]) -> None:
+        self._session_close_hooks.append(hook)
+
+    def remove_session_close_hook(self, hook: Callable[[str], Any]) -> None:
+        if hook in self._session_close_hooks:
+            self._session_close_hooks.remove(hook)
+
+    def close_session(self) -> None:
+        """Release per-session memory in subscribers (Fusion) when a session stops, finishes or is switched away."""
+        for hook in list(self._session_close_hooks):
+            try:
+                hook(self.session_id)
+            except Exception as e:  # a failing hook must not block stop/switch
+                logger.error("Session close hook failed for %s: %s", self.session_id, e)
 
     def set_reset_hook(self, hook: Callable[[], None] | None) -> None:
         """Register a callback to be invoked whenever replay state is reset or seeked."""
@@ -242,6 +258,7 @@ class ReplayController:
                 pass
 
         self.status = ReplayStatus.RESETTING
+        self.close_session()
         if self._reset_hook is not None:
             self._reset_hook()
         store = get_state_store()
@@ -395,6 +412,7 @@ class ReplayController:
             self.status = ReplayStatus.STOPPED
             if self._task and not self._task.done():
                 await self._task
+            self.close_session()
             state = self.get_status()
             get_state_store().notify_replay_status(state)
             return state
@@ -589,6 +607,7 @@ class ReplayController:
             if self.status == ReplayStatus.STOPPED:
                 return
             self.status = ReplayStatus.COMPLETED
+            self.close_session()
             store.notify_replay_status(self.get_status())
             logger.info("Replay completed for session [%s] (published: %d events)", self.session_id, self.published_count)
 

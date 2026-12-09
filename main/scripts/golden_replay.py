@@ -91,18 +91,26 @@ async def run(session_id: str) -> dict:
         out["sia_summary"] = summ
         by_contract = collections.defaultdict(collections.Counter)
         witness_codes = collections.Counter()
+        all_codes = collections.Counter()
+        samples = []
         for v in ia.get_all_verdicts():
             cid = (v.get("contract") or {}).get("id")
             st = v.get("integrity_state")
             by_contract[cid][st] += 1
             if st == "DEGRADED":
                 witness_codes[str(v.get("primary_binding_witness", {}).get("code") if isinstance(v.get("primary_binding_witness"), dict) else v.get("primary_binding_witness"))] += 1
+                codes = frozenset(w.get("code") for w in (v.get("witnesses") or []))
+                all_codes[",".join(sorted(codes)) or "NO_WITNESS"] += 1
+                if len(samples) < 25 or (cid != "lap_time" and len(samples) < 40):
+                    samples.append(v)
+        out["degraded_witness_sets"] = dict(all_codes)
+        out["degraded_samples"] = samples
         out["sia_by_contract"] = {k: dict(c) for k, c in by_contract.items()}
         out["degraded_primary_witness"] = dict(witness_codes)
         q = collections.Counter()
         for item in ia.engine.quarantined_items:
-            reason = getattr(item, "reason", None) or (item.get("reason") if isinstance(item, dict) else None)
-            q[str(reason)] += 1
+            iid = str(item.get("decision_instance_id", ""))
+            q[f"{item.get('code')}|{iid.split('@')[0]}"] += 1
         out["quarantine_reasons"] = dict(q)
 
         cards = store.get_assessments()

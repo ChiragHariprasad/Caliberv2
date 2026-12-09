@@ -514,6 +514,7 @@ async def stop_live_stream() -> dict[str, Any]:
     live_status = await svc.stop()
     controller = get_replay_controller()
     if controller.mode == "LIVE":
+        controller.close_session()
         controller.status = ReplayStatus.PAUSED
         get_state_store().notify_replay_status(controller.get_status())
     return {"status": "success", "live": live_status, "replay_status": controller.get_status()}

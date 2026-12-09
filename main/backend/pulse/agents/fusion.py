@@ -9,6 +9,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from pulse.agents.base import BaseAgent, EventDisposition
+from pulse.agents.fusion_state import AlertIndex
 from pulse.contracts import (
     Assessment,
     CleanAirStatus,
@@ -35,6 +36,8 @@ class ConsequenceFusionEngine(BaseAgent):
       uncalibrated priors, or SIA SUSPECT/QUARANTINED blocks) instead of rubber-stamping.
     """
 
+    K_VERSIONS = 8
+
     def __init__(self, bus: Any = None, max_history: int = 500) -> None:
         super().__init__(
             agent_id="agent-05-fusion",
@@ -50,8 +53,10 @@ class ConsequenceFusionEngine(BaseAgent):
         # Bounded correlation buffers keyed by (session_id, driver_number)
         self._correlation_buffer: dict[tuple[str, int], deque[Finding]] = {}
         self._session_findings: deque[Finding] = deque(maxlen=250)
-        # Integrity alerts retain contract and decision-scope identity.
-        self._integrity_alerts: dict[tuple[str, int, str, str, tuple[tuple[str, str], ...]], dict[str, Any]] = {}
+        # Integrity alerts keyed by (session, contract, canonical decision scope) with lifecycle.
+        self._integrity_alerts = AlertIndex()
+        # Closed-session assessment heads: (session, driver) -> {version_count, head_hash}
+        self.closed_heads: dict[tuple[str, int], dict[str, Any]] = {}
         # Latest assessments per driver (latest session) + scoped lookup
         self.latest_assessments: dict[int, Assessment] = {}
         self._scoped_assessments: dict[tuple[str, int], Assessment] = {}
@@ -109,31 +114,51 @@ class ConsequenceFusionEngine(BaseAgent):
         self._seen_input_ids.add(identity)
         return True
 
-    def _integrity_alert_key(
-        self,
-        finding: Finding,
-    ) -> tuple[str, int, str, str, tuple[tuple[str, str], ...]]:
+    @staticmethod
+    def _integrity_alert_identity(finding: Finding) -> tuple[str, dict[str, Any]]:
+        """(contract_id, scope) of the SIA decision. The decision scope, not the trigger event's subject,
+        identifies the driver: one tick can revise decisions of drivers other than the trigger's."""
         result = finding.result or {}
+        scope = dict(result.get("scope") or {}) if isinstance(result.get("scope"), Mapping) else {}
+        if "driver_id" not in scope and finding.subject.driver_number is not None:
+            scope["driver_id"] = str(finding.subject.driver_number)
         contract_id = str(result.get("contract_id") or "")
-        decision_id = str(result.get("decision_instance_id") or "")
-        scope = result.get("scope")
-        scope_key = tuple(
-            sorted((str(key), str(value)) for key, value in scope.items() if value is not None)
-        ) if isinstance(scope, Mapping) else ()
-        return (
-            finding.session_id,
-            finding.subject.driver_number if finding.subject.driver_number is not None else -1,
-            contract_id,
-            decision_id or finding.finding_id,
-            scope_key,
-        )
+        if not contract_id:
+            # No declared contract: keep each such alert distinct rather than merging unrelated evidence.
+            contract_id = f"undeclared:{result.get('decision_instance_id') or finding.finding_id}"
+        return contract_id, scope
 
     def _integrity_alerts_for(self, session_id: str, driver_number: int) -> list[dict[str, Any]]:
-        return [
-            alert
-            for (sid, driver, _contract_id, _decision_id, _scope), alert in self._integrity_alerts.items()
-            if sid == session_id and driver in {driver_number, -1}
-        ]
+        from pulse.agents.fusion_state import Dependency
+        contracts = frozenset(e.contract_id for e in self._integrity_alerts._entries.values())
+        dep = Dependency(session_id=session_id, driver_id=str(driver_number), contracts=contracts)
+        return [e.latest for e in self._integrity_alerts.applicable(dep)]
+
+    def close_session(self, session_id: str) -> dict[str, int]:
+        """Close a session: alerts -> CLOSED (evicted beyond retention), correlation buffers released,
+        in-memory assessment versions trimmed to K_VERSIONS per driver. StateStore keeps the full history."""
+        evicted = self._integrity_alerts.close_session(session_id)
+        released = 0
+        for key in [k for k in self._correlation_buffer if k[0] == session_id]:
+            released += len(self._correlation_buffer.pop(key))
+        kept: list[Assessment] = []
+        per_driver: dict[int, list[Assessment]] = {}
+        for a in self.assessment_history:
+            if a.session_id == session_id and a.subject.driver_number is not None:
+                per_driver.setdefault(a.subject.driver_number, []).append(a)
+            else:
+                kept.append(a)
+        trimmed = 0
+        for dn, versions in per_driver.items():
+            head = self._scoped_assessments.pop((session_id, dn), versions[-1])
+            self.closed_heads[(session_id, dn)] = {
+                "version_count": head.assessment_version,
+                "head_hash": hashlib.sha256(head.model_dump_json().encode("utf-8")).hexdigest(),
+            }
+            trimmed += max(0, len(versions) - self.K_VERSIONS)
+            kept.extend(versions[-self.K_VERSIONS:])
+        self.assessment_history = deque(kept, maxlen=self.assessment_history.maxlen)
+        return {"alerts_evicted": evicted, "buffered_findings_released": released, "versions_trimmed": trimmed}
 
     @staticmethod
     def _semantic_finding_fingerprint(finding: Finding) -> str:
@@ -359,16 +384,10 @@ class ConsequenceFusionEngine(BaseAgent):
                 is_finalized = str(finality_status).upper() in {"FINAL", "FINALIZED", "CLOSED"}
             else:
                 is_finalized = verdict == "HEALTHY"
-            target_key = self._integrity_alert_key(finding)
-            previous = self._integrity_alerts.get(target_key)
-            if previous and finding.finding_version <= previous["revision"]:
-                latency = (time.perf_counter() - t0) * 1000.0
-                self.record_outcome("DUPLICATE", latency_ms=latency, reason="STALE_REVISION")
-                return
-            self._integrity_alerts[target_key] = {
+            contract_id, alert_scope = self._integrity_alert_identity(finding)
+            upserted = self._integrity_alerts.upsert(session_id, contract_id, alert_scope, finding.finding_version, {
                 "verdict": verdict,
                 "finalized": is_finalized,
-                "revision": finding.finding_version,
                 "reason": str(
                     finding.result.get("reason")
                     or finding.result.get("diagnosis")
@@ -376,7 +395,14 @@ class ConsequenceFusionEngine(BaseAgent):
                     or verdict
                 ),
                 "finding_id": finding.finding_id,
-            }
+                "contract_id": contract_id,
+                "scope": alert_scope,
+                "witness_codes": list(finding.reason_codes or []),
+            })
+            if not upserted:
+                latency = (time.perf_counter() - t0) * 1000.0
+                self.record_outcome("DUPLICATE", latency_ms=latency, reason="STALE_REVISION")
+                return
 
         if not driver_num:
             self._session_findings.append(finding)
