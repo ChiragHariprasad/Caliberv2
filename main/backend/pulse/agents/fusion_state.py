@@ -27,7 +27,16 @@ N_CLOSED_SESSIONS = 3
 def canonical_scope(scope: Mapping[str, Any] | None) -> ScopeKey:
     if not isinstance(scope, Mapping):
         return ()
-    return tuple(sorted((str(k), str(v)) for k, v in scope.items() if v is not None))
+    return tuple(sorted((str(k), canonical_lap(v) if k == "lap_number" else str(v)) for k, v in scope.items() if v is not None))
+
+
+def canonical_lap(v: Any) -> str:
+    """12, 12.0 and "12.0" are the same lap; SIA serialises payload laps with str()."""
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return str(v)
+    return str(int(f)) if f.is_integer() else str(v)
 
 
 @dataclass

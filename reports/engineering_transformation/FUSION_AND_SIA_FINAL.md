@@ -49,7 +49,7 @@ So the DEGRADED states come from two defects, at two layers:
 2. **Kernel layer (explainability defect).** The kernel lowers a decision's state for freshness, and for "no evidence by deadline" (`_absent_timeline`),
    **without emitting a witness**. `binding_witness()` then reports the highest-precedence witness present,
    here the informational `COMMON_CAUSE_EXPOSURE`. A verdict whose state no witness explains breaks SIA's own explainability contract.
-   This is the "evidence proves a kernel defect" case, so the kernel gets a minimal fix with tests.
+   This was first read as a kernel defect. The attempted kernel change was reverted (see C.5): it broke kernel invariants, and no kernel defect was proven. *(Corrected after the independent review, section D.)*
 
 ## A3. Provenance, independence, scope, temporal, uncertainty, pit_speed
 
@@ -102,7 +102,7 @@ Race-control exposure depends on no integrity contract. An alert applies only if
 
 1. **Provenance (bridge.py)**: unchanged. Origins per envelope were verified honest (A3 of this report); no origin is invented.
 2. **Contracts (pulse/integrity/contracts.py)**:
-   - Freshness removed from all 6 runtime contracts. Capture records are one-shot final facts; ageing them produced 100% of the DEGRADED verdicts with no value or timing violation (A2).
+   - Freshness removed from the 5 runtime contracts (6 freshness declarations). *(Count corrected in section D.)* Capture records are one-shot final facts; ageing them produced 100% of the DEGRADED verdicts with no value or timing violation (A2).
    - Added declared evaluation profiles `SINGLE_ORIGIN_CAPTURE` / `MULTI_ORIGIN` (`apply_evaluation_profile`, `evaluation_profile_for_origins`). SINGLE_ORIGIN makes MANDATORY corroboration INFORMATIONAL and resilience 0, and records the limitation `INDEPENDENCE_NOT_ESTABLISHED`. Quantitative checks are unchanged.
    - The profile comes from the session registry's `declared_source_origins` (`IntegrityAgent._evaluation_profile`), never from data quality.
 3. **IntegrityAgent**: one derived `lap_start` fact per (session, driver, lap). This fixed conflicting derived reference facts in multi-origin input. The set is rebuilt on WAL restore.
@@ -138,3 +138,46 @@ Cause breakdown:
 - Monaco OBSERVED cards are direct pace observations. No card is REJECTED because of an unrelated scope or an unmet independence condition.
 
 Wall time dropped because ageing no longer mints SIA revisions; PI95 is identical. Full offline suite: `521 passed, 18 skipped` (`phase3/pytest_full.txt`).
+
+## D. Independent (Hydrogen) review of phases 1-3 and its reconciliation
+
+The review ran on `git diff 63ca62b..f789a11`. Its probes called the real code paths. Each finding was verified, then fixed or recorded below.
+Regression tests are in `main/backend/tests/test_fusion_review_fixes.py`, and the updated fixtures are in `test_fusion.py`, `test_multi_agent_pipeline.py` and `test_fusion_state.py`.
+
+| # | Finding | Verdict | Fix |
+|---|---|---|---|
+| 1 | A DEGRADED verdict arriving after a card was built never rejected it. Lap decisions seal 15+60 s after the lap; the card is built at LAP_COMPLETED. | Confirmed (probe) | A SIA revision re-evaluates every current card in its scope from the card's source finding. A superseding version (`trigger.type = SIA_REEVALUATION`) is emitted only when the status changes. Test: `test_late_degraded_rejects_the_card_built_before_it`. |
+| 2 | A pit-window card could be CONFIRMED with zero SIA evidence (independent corroboration alone). This contradicted row "UNKNOWN / insufficient" of section B. | Confirmed | CONFIRMED requires finalized HEALTHY SIA over the card's whole dependency. Otherwise the card is PROVISIONAL with basis `SIA_INTEGRITY_UNKNOWN:insufficient_evidence:dependency_not_fully_covered`. Corroboration only qualifies the basis (`..._CORROBORATED`). |
+| 3 | CONFIRMED with partial coverage: any one HEALTHY cell sufficed. | Confirmed (probe: 1/8 cells) | `_cells()` counts contract × lap cells. CONFIRMED needs every cell covered, HEALTHY and finalized. |
+| 4 | Accounting gap under concurrent dispatch: `_input_open` was a single flag. | Confirmed (probe: received 2, accounted 1) | The flag is now a counter of open inputs. Test: `test_concurrent_inputs_are_all_accounted`. |
+| 5 | `close_session` ran on stop/pause, but `start()` resumes the same session and run, which forked the version chain. | Confirmed (code) | Replay `stop()` and live stop no longer close. Reset, switch and completion still do. |
+| 6 | An undeclared session got the relaxed SINGLE_ORIGIN profile. | Confirmed | Undeclared (`None`) now gets MULTI_ORIGIN (strict). Every registry session with data declares its origins explicitly. Test added. |
+| 7 | A scope-less alert inherited the trigger event's driver. | Confirmed | The driver is never injected; a scope without a driver is session-wide. Test added. |
+| 8 | `evidence_coverage` could exceed 1, and with no laps it used cells seen as the denominator. | Confirmed | Coverage is HEALTHY cells / declared cells, in [0, 1], plus `sia_cells` counts. Test added. |
+| 9 | A lap serialised as "12.0" by SIA missed the integer lap index (fail-open). | Confirmed (latent) | `canonical_lap()` is used on both sides. Test added. The `vehicle_response` fallback to lap 2 for a missing lap is **not changed** and is recorded as remaining debt: every capture carries integer laps, and changing it alters baselines. |
+| 10 | Weak tests: alerts always arrived before the card; pit CONFIRMED rules were untested; a dead `probe_idx`. | Confirmed | Late-alert and coverage tests added; `probe_idx` removed. Fixtures now send contract-scoped SIA decisions, as IntegrityAgent emits them. |
+| 11 | Report claims: "6 contracts", "kernel gets a minimal fix", and a no-evidence row contradicted by #2. | Confirmed | Corrected in place, marked *(corrected)*. Row B now holds (fix #2). `Fusion.reset()` now also clears `closed_heads`. |
+
+**Deliberate test and fixture changes:**
+- `test_fusion_independently_corroborated_evidence_confirms` previously expected CONFIRMED with no SIA decision at all. That expectation is the defect in finding 2. The test now expects PROVISIONAL with the insufficient-evidence basis, then CONFIRMED once the SIA decisions arrive (after the card, which exercises finding 1).
+- The ablation harness `_ablate_sia_and_fusion_gating` previously sent one contract-less, scope-less SIA alert. It now sends one decision per pit-card contract scoped to the driver. The scenario `valid_multi_agent_clean` (no SIA) is relabelled not confirmable (`valid_multi_agent_no_sia`) per row B.
+- The thresholds (`fpr == 0`, `precision == 1.0`) are unchanged.
+
+### D.1 Re-run after the review fixes (`reports/engineering_transformation/phase3_review/*.json`)
+
+| | Monaco (Phase 3) | Monaco (now) | Las Vegas (Phase 3) | Las Vegas (now) |
+|---|---|---|---|---|
+| SIA decisions DEGRADED | 0 | 0 | 0 | 0 |
+| Cards | 11 OBSERVED / 9 PROVISIONAL | 20 PROVISIONAL | 20 PROVISIONAL | 20 PROVISIONAL |
+| Quarantines | 14 | 14 | 238 | 238 |
+| Accounting gap / unpaired outcomes | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| PI95 coverage | 86.91% | 86.91% | n/a | n/a |
+
+**Why Monaco's 11 OBSERVED cards are now PROVISIONAL:**
+- Each was built before any SIA decision on its lap existed, and absence was not a conflict for an OBSERVED pace card.
+- With re-evaluation, the provisional (not yet finalized) HEALTHY decision for the card's lap now reaches the card, which becomes PROVISIONAL with `SIA_EVIDENCE_NOT_FINALIZED`.
+- The final lap's decisions never seal: the capture has no later events to move the SIA clock past the 15+60 s deadline.
+- The other 9 cards were PROVISIONAL before the fix and still are; 6 of them cite `INSUFFICIENT_SAMPLE_SIZE`.
+- 187 historical versions come from re-evaluation: one per status change, never per alert.
+
+**Remaining limitation (not changed):** an OBSERVED pace card whose lap has no SIA decision yet stays OBSERVED until the first decision arrives. That is the pre-existing pace rule; re-evaluation corrects the card as soon as SIA speaks.

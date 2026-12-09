@@ -781,7 +781,8 @@ async def _ablate_sia_and_fusion_gating() -> dict[str, Any]:
     scenarios = [
         # (name, ground_truth_confirmable, cal_status, sia_state, finality, clean_air, sample_laps, missing)
         ("valid_corroborated_final", True, "EMPIRICAL_PIT_CALIBRATED+DRIVER_STINT_CALIBRATED", "HEALTHY", "FINAL", True, 10, False),
-        ("valid_multi_agent_clean", True, "EMPIRICAL_PIT_CALIBRATED+DRIVER_STINT_CALIBRATED", None, None, True, 8, False),
+        # No SIA decision on the card's dependency = insufficient evidence: never confirmable (Phase 3 semantics table).
+        ("valid_multi_agent_no_sia", False, "EMPIRICAL_PIT_CALIBRATED+DRIVER_STINT_CALIBRATED", None, None, True, 8, False),
         ("uncalibrated_prior_no_sia", False, "PRIOR_UNMEASURED", None, None, None, 0, False),
         ("uncalibrated_prior_open", False, "PRIOR_UNMEASURED", "HEALTHY", "FINAL", True, 6, False),
         ("sia_suspect_block", False, "EMPIRICAL_PIT_CALIBRATED", "SUSPECT", "FINAL", True, 8, False),
@@ -812,12 +813,13 @@ async def _ablate_sia_and_fusion_gating() -> dict[str, Any]:
         pre_phase_i_preds.append((truth, legacy_confirm))
 
         fusion = ConsequenceFusionEngine()
-        if sia_st is not None:
+        # One SIA decision per contract the pit card depends on, scoped to the driver, as IntegrityAgent emits them.
+        for contract in (("lap_time", "driver_position") if sia_st is not None else ()):
             await fusion.on_finding(
                 "pulse.agent.integrity.findings.v1",
                 f"{sid}:1",
                 Finding(
-                    finding_id=f"f-sia-{idx}",
+                    finding_id=f"f-sia-{idx}-{contract}",
                     agent_id="agent-06-integrity",
                     finding_type="INTEGRITY_ASSESSMENT",
                     session_id=sid,
@@ -825,7 +827,8 @@ async def _ablate_sia_and_fusion_gating() -> dict[str, Any]:
                     subject=Subject(driver_number=1),
                     as_of_event_time=now,
                     interpretation=Interpretation.DERIVED,
-                    result={"integrity_state": sia_st, "finality_status": fin},
+                    result={"integrity_state": sia_st, "finality_status": fin, "contract_id": contract,
+                            "scope": {"driver_id": "1"}},
                 ),
             )
         if ca is not None or missing:

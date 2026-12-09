@@ -5,6 +5,18 @@ from unittest.mock import AsyncMock
 from pulse.agents.fusion import ConsequenceFusionEngine
 from pulse.contracts import Finding, FindingStatus, Interpretation, Subject
 
+PIT_CONTRACTS = ("lap_time", "driver_position")
+
+
+async def _cover(fusion, sid, driver, state="HEALTHY", fin="FINAL", version=1, contracts=PIT_CONTRACTS):
+    """SIA decisions on every contract a pit card depends on, scoped to the driver, as IntegrityAgent emits them."""
+    for c in contracts:
+        await fusion.on_finding("pulse.agent.integrity.findings.v1", f"{sid}:{driver}", Finding(
+            finding_id=f"sia-{sid}-{driver}-{c}-v{version}", finding_version=version, agent_id="agent-06-integrity",
+            finding_type="INTEGRITY_ASSESSMENT", session_id=sid, run_id=f"run-{sid}", subject=Subject(driver_number=driver),
+            as_of_event_time=datetime.now(UTC), interpretation=Interpretation.DERIVED,
+            result={"integrity_state": state, "finality_status": fin, "contract_id": c, "scope": {"driver_id": str(driver)}}))
+
 
 @pytest.mark.asyncio
 async def test_fusion_engine_provisional_v1_and_superseding_v2():
@@ -286,7 +298,8 @@ async def test_fusion_conflicting_evidence_blocks_and_contradiction_rejects():
 
 @pytest.mark.asyncio
 async def test_fusion_independently_corroborated_evidence_confirms():
-    """5. Missing SIA alert alone does NOT confirm; calibrated empirical strategy + calibrated clean-air telemetry confirms."""
+    """5. Corroboration without SIA does NOT confirm (insufficient evidence); finalized HEALTHY SIA over the card's whole
+    dependency, even when it arrives after the card, does."""
     fusion = ConsequenceFusionEngine(bus=AsyncMock())
     # Empirical strategy alone with NO telemetry and NO SIA stays PROVISIONAL
     strat_only = _make_strat_finding("s5a", 4)
@@ -319,7 +332,13 @@ async def test_fusion_independently_corroborated_evidence_confirms():
     assert fusion._scoped_assessments[("s5b", 4)].status == FindingStatus.OBSERVED
     strat_corr = _make_strat_finding("s5b", 4)
     await fusion.on_finding("pulse.agent.tyre_strategy.findings.v1", "s5b:4", strat_corr)
-    assert fusion._scoped_assessments[("s5b", 4)].status == FindingStatus.CONFIRMED
+    held = fusion._scoped_assessments[("s5b", 4)]
+    assert held.status == FindingStatus.PROVISIONAL  # no SIA decision on its dependency: insufficient evidence
+    assert held.uncertainty["confirmation_basis"].startswith("SIA_INTEGRITY_UNKNOWN:insufficient_evidence")
+    await _cover(fusion, "s5b", 4)  # SIA decisions arrive after the card was built
+    a = fusion._scoped_assessments[("s5b", 4)]
+    assert a.status == FindingStatus.CONFIRMED and a.supersedes_assessment_id == held.assessment_id
+    assert a.trigger["type"] == "SIA_REEVALUATION" and a.uncertainty["evidence_coverage"] == 1.0
 
 
 @pytest.mark.asyncio
@@ -341,18 +360,7 @@ async def test_fusion_historical_revision_marks_superseded():
     v1 = fusion._scoped_assessments[("s6", 81)]
     assert v1.status == FindingStatus.PROVISIONAL
 
-    sia_ok = Finding(
-        finding_id="f-sia-ok-6",
-        agent_id="agent-06-integrity",
-        finding_type="INTEGRITY_ASSESSMENT",
-        session_id="s6",
-        run_id="run-6",
-        subject=Subject(driver_number=81),
-        as_of_event_time=datetime.now(UTC),
-        interpretation=Interpretation.DERIVED,
-        result={"integrity_state": "HEALTHY", "finality_status": "FINAL"},
-    )
-    await fusion.on_finding("pulse.agent.integrity.findings.v1", "s6:81", sia_ok)
+    await _cover(fusion, "s6", 81)
     strat = _make_strat_finding("s6", 81)
     await fusion.on_finding("pulse.agent.tyre_strategy.findings.v1", "s6:81", strat)
     v2 = fusion._scoped_assessments[("s6", 81)]
@@ -406,11 +414,7 @@ async def test_fusion_sia_unknown_suspect_degraded_and_finalized():
     assert fusion._scoped_assessments[("s10", 1)].status == FindingStatus.PROVISIONAL
     assert "SIA_EVIDENCE_NOT_FINALIZED" in fusion._scoped_assessments[("s10", 1)].uncertainty["conflicts"]
 
-    await fusion.on_finding(
-        "pulse.agent.integrity.findings.v1",
-        "s10b:1",
-        Finding(finding_id="sia-final", agent_id="agent-06-integrity", finding_type="INTEGRITY_ASSESSMENT", session_id="s10b", run_id="r10", subject=Subject(driver_number=1), as_of_event_time=now, interpretation=Interpretation.DERIVED, result={"integrity_state": "HEALTHY", "finality_status": "FINAL"}),
-    )
+    await _cover(fusion, "s10b", 1)
     await fusion.on_finding("pulse.agent.tyre_strategy.findings.v1", "s10b:1", _make_strat_finding("s10b", 1))
     assert fusion._scoped_assessments[("s10b", 1)].status == FindingStatus.CONFIRMED
 
@@ -479,6 +483,7 @@ async def test_unrelated_healthy_contract_does_not_overwrite_degraded_sia_alert(
             },
         ),
     )
+    await _cover(fusion, "S1", 16)  # the card's own dependency (lap_time, driver_position) must be covered to confirm
     strategy_input = _make_strat_finding("S1", 16)
     updated_strategy_result = {**strategy_input.result, "net_time_saving_sec": 11.3}
     updated_strategy = strategy_input.model_copy(
@@ -492,21 +497,7 @@ async def test_unrelated_healthy_contract_does_not_overwrite_degraded_sia_alert(
 async def test_strategy_assessments_advance_and_deduplicate_repeated_evidence():
     fusion = ConsequenceFusionEngine(bus=AsyncMock())
     now = datetime.now(UTC)
-    await fusion.on_finding(
-        "pulse.agent.integrity.findings.v1",
-        "s11:16",
-        Finding(
-            finding_id="sia-final-s11",
-            agent_id="agent-06-integrity",
-            finding_type="INTEGRITY_ASSESSMENT",
-            session_id="s11",
-            run_id="run-s11",
-            subject=Subject(driver_number=16),
-            as_of_event_time=now,
-            interpretation=Interpretation.DERIVED,
-            result={"integrity_state": "HEALTHY", "finality_status": "FINAL"},
-        ),
-    )
+    await _cover(fusion, "s11", 16)
 
     initial = _make_strat_finding(
         "s11", 16, cal_status="PRIOR_UNMEASURED", sample_laps=0,

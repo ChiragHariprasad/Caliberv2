@@ -331,8 +331,10 @@ def apply_evaluation_profile(contract: dict[str, Any], profile: str) -> dict[str
 
 
 def evaluation_profile_for_origins(declared_source_origins: list[str] | None) -> str:
-    """Profile comes from the declared source registry, never from observed data quality."""
-    return MULTI_ORIGIN if len(set(declared_source_origins or [])) >= 2 else SINGLE_ORIGIN_CAPTURE
+    """Profile comes from the declared source registry, never from observed data quality. Undeclared => strict."""
+    if declared_source_origins is None:
+        return MULTI_ORIGIN
+    return MULTI_ORIGIN if len(set(declared_source_origins)) >= 2 else SINGLE_ORIGIN_CAPTURE
 
 
 def load_contracts_for_session(session_type: str = "RACE", profile: str = MULTI_ORIGIN) -> list[dict[str, Any]]:

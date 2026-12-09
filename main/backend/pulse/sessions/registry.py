@@ -17,8 +17,9 @@ class SessionMetadata(BaseModel):
     total_laps: int = 0
     source_provenance: str
     availability_status: str  # "AVAILABLE_HISTORICAL", "AVAILABLE_SIMULATION", "NO_SESSION_DATA"
-    # Independent upstream source origins declared for this session. Empty/one => SINGLE_ORIGIN_CAPTURE profile.
-    declared_source_origins: list[str] = Field(default_factory=list)
+    # Independent upstream source origins declared for this session. One => SINGLE_ORIGIN_CAPTURE profile;
+    # None (undeclared) => the strict MULTI_ORIGIN profile, never a relaxed one by default.
+    declared_source_origins: list[str] | None = None
     dataset_classification: str = "SYNTHETIC_SIMULATOR"
     data_regime: str = "SYNTHETIC"  # "SYNTHETIC", "LAB", "PUBLIC", "PREVIEW", "INSTITUTIONAL"
     is_synthetic: bool = True
@@ -332,6 +333,7 @@ def _apply_honest_session_provenance() -> None:
             meta.is_synthetic = False
             meta.licence_reference = "F1-LIVETIMING-PUBLIC-SIGNALR"
             meta.timing_baseline = "Live F1 SignalR Public Streams (livetiming.formula1.com)"
+            meta.declared_source_origins = ["F1_FOM_TIMING"]  # one FOM timing lineage (integrity/bridge.py DEFAULT_ORIGINS)
             continue
         if sid in {"f1-2026-monaco-sim", "f1-2026-suzuka-race"}:
             meta.source_provenance = "PULSE_SYNTHETIC_SIMULATOR"
@@ -341,6 +343,7 @@ def _apply_honest_session_provenance() -> None:
             meta.is_synthetic = True
             meta.licence_reference = "PULSE-SYNTHETIC-SIM-INTERNAL"
             meta.timing_baseline = "Deterministic Synthetic Simulator (No Live Timing Loop)"
+            meta.declared_source_origins = ["PULSE_SIMULATOR"]
         elif sid == "f1-2023-silverstone-race":
             meta.source_provenance = "JOLPICA_OPEN_AND_SYNTHETIC_TELEMETRY"
             meta.availability_status = "AVAILABLE_HISTORICAL"
@@ -349,6 +352,7 @@ def _apply_honest_session_provenance() -> None:
             meta.is_synthetic = True
             meta.licence_reference = "CC-BY-NC-4.0 / PULSE-LAB"
             meta.timing_baseline = "Composed Jolpica Archive + Synthetic Telemetry Stream"
+            meta.declared_source_origins = ["JOLPICA_ARCHIVE"]  # synthetic telemetry is not an independent observation
         elif meta.availability_status == "NO_SESSION_DATA":
             meta.source_provenance = "PREVIEW_GEOMETRY_CATALOGUE"
             meta.dataset_classification = "GEOMETRY_PREVIEW"
@@ -356,6 +360,7 @@ def _apply_honest_session_provenance() -> None:
             meta.is_synthetic = False
             meta.licence_reference = "PULSE-GEOMETRY-CATALOGUE"
             meta.timing_baseline = "Homologated Circuit Geometry Preview (No Live Timing)"
+            meta.declared_source_origins = []
         else:
             meta.source_provenance = "PULSE_LAB_REPLAY_CAPTURE"
             meta.availability_status = "AVAILABLE_HISTORICAL"
@@ -364,6 +369,7 @@ def _apply_honest_session_provenance() -> None:
             meta.is_synthetic = True
             meta.licence_reference = "PULSE-LAB-REPLAY-INTERNAL"
             meta.timing_baseline = "Lab Windowed Replay Stream (Derived from FastF1/Ergast Metadata)"
+            meta.declared_source_origins = ["F1_FOM_TIMING"]  # FastF1 captures re-serve one FOM timing lineage
 
 
 _apply_honest_session_provenance()

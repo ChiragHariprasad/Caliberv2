@@ -80,6 +80,7 @@ class AgentExecutionMetrics(BaseModel):
     output_finding_ids: list[str] = Field(default_factory=list)
     dispositions: dict[str, dict[str, int]] = Field(default_factory=dict)
     accounting_gap: int = 0
+    unpaired_outcomes: int = 0
 
 
 class BaseAgent(ABC):
@@ -118,7 +119,8 @@ class BaseAgent(ABC):
         self.output_finding_ids: list[str] = []
         # (disposition, reason) -> count. Invariant: inputs_received == sum(values).
         self._dispositions: Counter[tuple[str, str]] = Counter()
-        self._input_open = False
+        # Inputs awaiting a disposition. A count, not a flag: async dispatch can interleave inputs of one agent.
+        self._open_inputs = 0
         self.unpaired_outcomes = 0
 
     ALLOWED_REASONS: frozenset[str] = BASE_REASONS
@@ -134,9 +136,7 @@ class BaseAgent(ABC):
 
     def record_input(self, event_id: str, eligible: bool = True, filtered: bool = False, run_id: str | None = None) -> None:
         """Records an incoming event into transparency metrics."""
-        if self._input_open:
-            logger.error("ACCOUNTING_GAP: agent %s received a new input before the previous one had a disposition", self.agent_id)
-        self._input_open = True
+        self._open_inputs += 1
         self.inputs_received += 1
         self.last_processed_event_id = event_id
         if run_id:
@@ -153,8 +153,8 @@ class BaseAgent(ABC):
         if reason not in self.ALLOWED_REASONS:
             logger.error("Agent %s used undeclared disposition reason %s", self.agent_id, reason)
             reason = f"UNDECLARED:{reason}"
-        if self._input_open:
-            self._input_open = False
+        if self._open_inputs > 0:
+            self._open_inputs -= 1
             self._dispositions[(disposition.value, reason)] += 1
         else:
             # An outcome with no matching record_input (e.g. invalid payload before input accounting).
@@ -203,7 +203,7 @@ class BaseAgent(ABC):
             return
         if reason not in self.ALLOWED_REASONS:
             reason = f"UNDECLARED:{reason}"
-        self._input_open = False
+        self._open_inputs -= 1
         self._dispositions[(disposition.value, reason)] += 1
         self.last_outcome = disposition.value
 
@@ -263,6 +263,7 @@ class BaseAgent(ABC):
             output_finding_ids=list(self.output_finding_ids),
             dispositions=self.get_accounting()["dispositions"],
             accounting_gap=self.inputs_received - sum(self._dispositions.values()),
+            unpaired_outcomes=self.unpaired_outcomes,
         )
 
     def reset(self) -> None:
@@ -286,7 +287,7 @@ class BaseAgent(ABC):
         self.last_outcome = "RESET"
         self.output_finding_ids.clear()
         self._dispositions.clear()
-        self._input_open = False
+        self._open_inputs = 0
         self.unpaired_outcomes = 0
 
     @abstractmethod

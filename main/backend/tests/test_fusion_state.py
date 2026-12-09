@@ -138,9 +138,6 @@ def test_lookup_cost_is_sublinear_in_total_alerts() -> None:
         for i in range(n):
             d = i % drivers
             idx.upsert("s", "lap_time", _scope("s", d, i // drivers), 1, {"verdict": "HEALTHY"})
-        probe_idx = AlertIndex()
-        for i in range(200):  # same per-driver load across sizes would be constant; here per-driver grows n/20
-            probe_idx.upsert("s", "lap_time", _scope("s", 0, i), 1, {"verdict": "HEALTHY"})
         dep = Dependency("s", "999", frozenset({"lap_time"}))  # driver with no alerts: must not scan others
         t0 = time.perf_counter()
         for _ in range(2_000):

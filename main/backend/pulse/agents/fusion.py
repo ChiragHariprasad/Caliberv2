@@ -9,7 +9,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from pulse.agents.base import BaseAgent, EventDisposition
-from pulse.agents.fusion_state import AlertIndex, Dependency
+from pulse.agents.fusion_state import AlertIndex, Dependency, canonical_lap
 from pulse.contracts import (
     Assessment,
     CleanAirStatus,
@@ -62,6 +62,8 @@ class ConsequenceFusionEngine(BaseAgent):
         self._integrity_alerts = AlertIndex()
         # Closed-session assessment heads: (session, driver) -> {version_count, head_hash}
         self.closed_heads: dict[tuple[str, int], dict[str, Any]] = {}
+        # (session, driver) -> the finding the current scoped assessment was built from; re-evaluated when SIA revises.
+        self._assessment_source: dict[tuple[str, int], Finding] = {}
         # Latest assessments per driver (latest session) + scoped lookup
         self.latest_assessments: dict[int, Assessment] = {}
         self._scoped_assessments: dict[tuple[str, int], Assessment] = {}
@@ -76,6 +78,8 @@ class ConsequenceFusionEngine(BaseAgent):
         self._seen_input_order.clear()
         self.latest_assessments.clear()
         self._scoped_assessments.clear()
+        self._assessment_source.clear()
+        self.closed_heads.clear()
         self.assessment_history.clear()
         self.reset_metrics()
         logger.info("ConsequenceFusionEngine state reset.")
@@ -125,8 +129,6 @@ class ConsequenceFusionEngine(BaseAgent):
         identifies the driver: one tick can revise decisions of drivers other than the trigger's."""
         result = finding.result or {}
         scope = dict(result.get("scope") or {}) if isinstance(result.get("scope"), Mapping) else {}
-        if "driver_id" not in scope and finding.subject.driver_number is not None:
-            scope["driver_id"] = str(finding.subject.driver_number)
         contract_id = str(result.get("contract_id") or "")
         if not contract_id:
             # No declared contract: keep each such alert distinct rather than merging unrelated evidence.
@@ -146,7 +148,7 @@ class ConsequenceFusionEngine(BaseAgent):
         drv = str(driver_number)
         if finding.finding_type in ("PACE_DEVIATION", "VEHICLE_ANOMALY"):
             lap = res.get("lap_number")
-            return Dependency(session_id, drv, frozenset({"lap_time"}), frozenset({str(lap)}) if lap is not None else None)
+            return Dependency(session_id, drv, frozenset({"lap_time"}), frozenset({canonical_lap(lap)}) if lap is not None else None)
         if finding.finding_type == "PIT_WINDOW_OPPORTUNITY":
             rng = res.get("evidence_lap_range")
             laps = None
@@ -176,19 +178,28 @@ class ConsequenceFusionEngine(BaseAgent):
                 reasons.append(f"SIA_INTEGRITY_UNKNOWN:insufficient_evidence:{where}:{why}")
         return list(dict.fromkeys(reasons))
 
-    def _evidence_coverage(self, dep: Dependency) -> float | None:
-        """Deterministic share of dependency cells (contract x lap) whose SIA verdict is HEALTHY."""
+    def _cells(self, dep: Dependency) -> tuple[int, int, int]:
+        """(dependency cells, cells all of whose covering alerts are HEALTHY, ... and finalized). Cells are the
+        declared contracts x laps (one cell per contract when no laps are known). A cell with no alert has not been
+        evaluated by SIA: insufficient evidence, never confirmation."""
         if not dep.contracts:
-            return None
-        healthy: set[tuple[str, str]] = set()
-        seen: set[tuple[str, str]] = set()
-        for e in self._integrity_alerts.applicable(dep):
-            cell = (e.contract_id, e.scope.get("lap_number", "*"))
-            seen.add(cell)
-            if str(e.latest.get("verdict", "")).upper() == "HEALTHY":
-                healthy.add(cell)
-        total = len(dep.contracts) * len(dep.laps) if dep.laps is not None else len(seen)
-        return round(len(healthy) / total, 4) if total else 0.0
+            return 0, 0, 0
+        laps = sorted(dep.laps) if dep.laps is not None else ["*"]
+        alerts = self._integrity_alerts.applicable(dep)
+        total = healthy = final = 0
+        for contract in sorted(dep.contracts):
+            for lap in laps:
+                total += 1
+                cover = [e.latest for e in alerts if e.contract_id == contract and (lap == "*" or e.scope.get("lap_number") in (None, lap))]
+                if cover and all(str(a.get("verdict", "")).upper() == "HEALTHY" for a in cover):
+                    healthy += 1
+                    final += all(bool(a.get("finalized")) for a in cover)
+        return total, healthy, final
+
+    def _evidence_coverage(self, dep: Dependency) -> float | None:
+        """Deterministic share of dependency cells (contract x lap) whose SIA verdict is HEALTHY; in [0, 1]."""
+        total, healthy, _ = self._cells(dep)
+        return round(healthy / total, 4) if total else None
 
     def close_session(self, session_id: str) -> dict[str, int]:
         """Close a session: alerts -> CLOSED (evicted beyond retention), correlation buffers released,
@@ -197,6 +208,8 @@ class ConsequenceFusionEngine(BaseAgent):
         released = 0
         for key in [k for k in self._correlation_buffer if k[0] == session_id]:
             released += len(self._correlation_buffer.pop(key))
+        for key in [k for k in self._assessment_source if k[0] == session_id]:
+            del self._assessment_source[key]
         kept: list[Assessment] = []
         per_driver: dict[int, list[Assessment]] = {}
         for a in self.assessment_history:
@@ -325,13 +338,9 @@ class ConsequenceFusionEngine(BaseAgent):
         """Returns (sia_healthy_finalized, independent_corroboration). Missing SIA is never positive evidence."""
         dep = self._dependency_for(session_id, driver_number, current_finding)
         alerts = [e.latest for e in self._integrity_alerts.applicable(dep)]
-        if any(str(a.get("verdict", "")).upper() != "HEALTHY" for a in alerts):
-            sia_healthy_finalized = False
-        else:
-            sia_healthy_finalized = any(
-                str(a.get("verdict", "")).upper() == "HEALTHY" and bool(a.get("finalized", False))
-                for a in alerts
-            )
+        total, _, final = self._cells(dep)
+        # Every dependency cell HEALTHY and finalized, and no other applicable alert (e.g. undeclared) non-HEALTHY.
+        sia_healthy_finalized = total > 0 and final == total and all(str(a.get("verdict", "")).upper() == "HEALTHY" for a in alerts)
 
         res = current_finding.result or {}
         if res.get("independently_corroborated") is True:
@@ -356,9 +365,11 @@ class ConsequenceFusionEngine(BaseAgent):
 
     def _integrity_summary(self, session_id: str, driver_number: int, finding: Finding, conflicts: list[str]) -> dict[str, Any]:
         dep = self._dependency_for(session_id, driver_number, finding)
+        total, healthy, final = self._cells(dep)
         return {
             "integrity_reasons": [c for c in conflicts if c.startswith(_SIA_BLOCKING_PREFIXES)],
             "evidence_coverage": self._evidence_coverage(dep),
+            "sia_cells": {"total": total, "healthy": healthy, "healthy_finalized": final},
             # No calibrated confidence model exists for assessments: report that, never a number.
             "confidence_basis": "unavailable",
             "dependency": {"contracts": sorted(dep.contracts), "laps": sorted(dep.laps, key=int) if dep.laps else None},
@@ -384,8 +395,8 @@ class ConsequenceFusionEngine(BaseAgent):
         cal_empirical = "EMPIRICAL" in cal_status and "PRIOR_UNMEASURED" not in cal_status
         sia_healthy_finalized, indep_corrob = self._has_positive_corroboration(session_id, driver_number, strat_finding)
 
-        if not conflicts and cal_empirical and (sia_healthy_finalized or indep_corrob):
-            basis = "FINALIZED_SIA_AND_EMPIRICAL" if sia_healthy_finalized else "EMPIRICAL_CORROBORATED"
+        if not conflicts and cal_empirical and sia_healthy_finalized:
+            basis = "FINALIZED_SIA_AND_EMPIRICAL" + ("_CORROBORATED" if indep_corrob else "")
             return FindingStatus.CONFIRMED, "PIT_WINDOW_FAVOURABLE", basis
 
         if blocking_integrity:
@@ -394,6 +405,8 @@ class ConsequenceFusionEngine(BaseAgent):
             return FindingStatus.PROVISIONAL, "EVALUATE_WITH_TRAFFIC_RISK", "CONFLICTING_DOMAIN_SIGNALS"
         if not cal_empirical:
             return FindingStatus.PROVISIONAL, "ADVISORY_PRIOR_UNMEASURED", "UNCALIBRATED_PRIOR_BASELINE"
+        if not sia_healthy_finalized:
+            return FindingStatus.PROVISIONAL, "HOLD_VERIFY_INTEGRITY", "SIA_INTEGRITY_UNKNOWN:insufficient_evidence:dependency_not_fully_covered"
         return FindingStatus.PROVISIONAL, "AWAITING_CORROBORATION", "MISSING_SIA_AND_TELEMETRY_CORROBORATION"
 
     async def on_event(self, topic: str, key: str, event: Any) -> None:
@@ -460,6 +473,10 @@ class ConsequenceFusionEngine(BaseAgent):
             if not upserted:
                 latency = (time.perf_counter() - t0) * 1000.0
                 self.record_outcome("DUPLICATE", latency_ms=latency, reason="STALE_REVISION")
+                return
+            if await self._reevaluate_after_alert(session_id, alert_scope, finding):
+                (self._buf(session_id, driver_num) if driver_num else self._session_findings).append(finding)
+                self.record_outcome("FINDING_EMITTED", latency_ms=(time.perf_counter() - t0) * 1000.0)
                 return
 
         if not driver_num:
@@ -581,11 +598,44 @@ class ConsequenceFusionEngine(BaseAgent):
         except Exception as e:
             logger.warning("Failed to record assessment %s in state store: %s", assessment.assessment_id, e)
 
+    async def _reevaluate_after_alert(self, session_id: str, scope: Mapping[str, Any], alert: Finding) -> int:
+        """Rebuild each current card in the alert's scope from its source finding; emit a superseding version only
+        when the status changes. Cards are built before their laps' SIA decisions seal, so without this a late
+        DEGRADED would never reject the card it invalidates."""
+        drv = scope.get("driver_id")
+        emitted = 0
+        for (sid, dn), src in list(self._assessment_source.items()):
+            if sid != session_id or (drv is not None and str(dn) != str(drv)):
+                continue
+            if src.finding_type == "PIT_WINDOW_OPPORTUNITY":
+                emitted += await self._publish_superseding_strategy_assessment(dn, src, reeval=alert)
+            else:
+                emitted += await self._publish_pace_consequence_assessment(dn, src, reeval=alert)
+        return emitted
+
+    async def _emit_or_skip(self, assessment: Assessment, previous: Assessment | None, source: Finding, reeval: Finding | None) -> int:
+        if reeval is not None:
+            if previous is None or assessment.status == previous.status:
+                return 0
+            as_of = assessment.as_of_event_time
+            try:
+                as_of = max(as_of, reeval.as_of_event_time)
+            except TypeError:
+                as_of = reeval.as_of_event_time
+            assessment = assessment.model_copy(update={
+                "trigger": {"type": "SIA_REEVALUATION", "finding_id": reeval.finding_id, "source_finding_id": source.finding_id},
+                "as_of_event_time": as_of,
+            })
+        self._assessment_source[(source.session_id, assessment.subject.driver_number)] = source
+        await self._emit_assessment(assessment, f"{source.session_id}:{assessment.subject.driver_number}")
+        return 1
+
     async def _publish_provisional_v1(self, driver_number: int, finding: Finding) -> None:
+        self._assessment_source.pop((finding.session_id, driver_number), None)
         assessment = self._build_provisional_v1(driver_number, finding)
         await self._emit_assessment(assessment, f"{finding.session_id}:{driver_number}")
 
-    async def _publish_superseding_strategy_assessment(self, driver_number: int, strat_finding: Finding) -> None:
+    async def _publish_superseding_strategy_assessment(self, driver_number: int, strat_finding: Finding, reeval: Finding | None = None) -> int:
         previous = self._scoped_assessments.get((strat_finding.session_id, driver_number))
         version = previous.assessment_version + 1 if previous else 2
         supersedes_id = previous.assessment_id if previous else f"impact-{strat_finding.session_id}-{driver_number}-v1"
@@ -670,10 +720,9 @@ class ConsequenceFusionEngine(BaseAgent):
             supersedes_assessment_id=supersedes_id,
             evidence_refs=list(dict.fromkeys(all_evidence)),
         )
+        return await self._emit_or_skip(assessment, previous, strat_finding, reeval)
 
-        await self._emit_assessment(assessment, f"{strat_finding.session_id}:{driver_number}")
-
-    async def _publish_pace_consequence_assessment(self, driver_number: int, finding: Finding) -> None:
+    async def _publish_pace_consequence_assessment(self, driver_number: int, finding: Finding, reeval: Finding | None = None) -> int:
         existing = self._scoped_assessments.get((finding.session_id, driver_number))
         version = 1 if not existing else existing.assessment_version + 1
         assessment_id = f"impact-{finding.session_id}-{driver_number}-v{version}"
@@ -786,4 +835,4 @@ class ConsequenceFusionEngine(BaseAgent):
             supersedes_assessment_id=existing.assessment_id if existing else None,
             evidence_refs=list(dict.fromkeys(evidence)),
         )
-        await self._emit_assessment(assessment, f"{finding.session_id}:{driver_number}")
+        return await self._emit_or_skip(assessment, existing, finding, reeval)

@@ -1,0 +1,382 @@
+{
+  "agents": {
+    "agent-01-event-control": {
+      "accounting": {
+        "accounted": 9,
+        "agent_id": "agent-01-event-control",
+        "dispositions": {
+          "PROCESSED": {
+            "FINDING_EMITTED": 8,
+            "NO_STATE_CHANGE": 1
+          }
+        },
+        "gap": 0,
+        "received": 9,
+        "unpaired_outcomes": 0
+      },
+      "accounting_gap": 0,
+      "agent_id": "agent-01-event-control",
+      "dispositions": {
+        "PROCESSED": {
+          "FINDING_EMITTED": 8,
+          "NO_STATE_CHANGE": 1
+        }
+      },
+      "eligible_inputs": 9,
+      "events_received": 9,
+      "failures": 0,
+      "filtered_inputs": 0,
+      "findings_emitted": 8,
+      "inputs_received": 9,
+      "insufficient_data_outcomes": 0,
+      "last_outcome": "FINDING_EMITTED",
+      "last_processed_event_id": "evt-las-0019945-run-f1-2023-las-vegas-2f70e6",
+      "model_version": "1.0.0",
+      "name": "Race Event & Control Intelligence",
+      "output_finding_ids_len": 8,
+      "p50_latency_ms": 0.26,
+      "p95_latency_ms": 0.32,
+      "processed_inputs": 9,
+      "processing_latency_ms": 0.24,
+      "retries": 0,
+      "run_id": "run-f1-2023-las-vegas-2f70e6",
+      "runtime_status": "OPERATIONAL",
+      "successfully_processed": 9,
+      "valid_no_finding_outcomes": 1
+    },
+    "agent-02-track-state": {
+      "accounting": {
+        "accounted": 20,
+        "agent_id": "agent-02-track-state",
+        "dispositions": {
+          "PROCESSED": {
+            "FINDING_EMITTED": 13,
+            "NO_STATE_CHANGE": 7
+          }
+        },
+        "gap": 0,
+        "received": 20,
+        "unpaired_outcomes": 0
+      },
+      "accounting_gap": 0,
+      "agent_id": "agent-02-track-state",
+      "dispositions": {
+        "PROCESSED": {
+          "FINDING_EMITTED": 13,
+          "NO_STATE_CHANGE": 7
+        }
+      },
+      "eligible_inputs": 20,
+      "events_received": 20,
+      "failures": 0,
+      "filtered_inputs": 0,
+      "findings_emitted": 13,
+      "inputs_received": 20,
+      "insufficient_data_outcomes": 0,
+      "last_outcome": "FINDING_EMITTED",
+      "last_processed_event_id": "evt-las-0021995-run-f1-2023-las-vegas-2f70e6",
+      "model_version": "1.0.0",
+      "name": "Track-State Intelligence",
+      "output_finding_ids_len": 13,
+      "p50_latency_ms": 0.22,
+      "p95_latency_ms": 0.25,
+      "processed_inputs": 20,
+      "processing_latency_ms": 0.25,
+      "retries": 0,
+      "run_id": "run-f1-2023-las-vegas-2f70e6",
+      "runtime_status": "OPERATIONAL",
+      "successfully_processed": 20,
+      "valid_no_finding_outcomes": 7
+    },
+    "agent-03-vehicle-response": {
+      "accounting": {
+        "accounted": 24434,
+        "agent_id": "agent-03-vehicle-response",
+        "dispositions": {
+          "FILTERED_AS_IRRELEVANT": {
+            "OUT_OF_CONTRACT_TOPIC": 24308
+          },
+          "PROCESSED": {
+            "FINDING_EMITTED": 20,
+            "NEUTRALISATION_STATE_UPDATE": 5,
+            "NO_STATE_CHANGE": 100,
+            "SESSION_METADATA": 1
+          }
+        },
+        "gap": 0,
+        "received": 24434,
+        "unpaired_outcomes": 0
+      },
+      "accounting_gap": 0,
+      "agent_id": "agent-03-vehicle-response",
+      "dispositions": {
+        "FILTERED_AS_IRRELEVANT": {
+          "OUT_OF_CONTRACT_TOPIC": 24308
+        },
+        "PROCESSED": {
+          "FINDING_EMITTED": 20,
+          "NEUTRALISATION_STATE_UPDATE": 5,
+          "NO_STATE_CHANGE": 100,
+          "SESSION_METADATA": 1
+        }
+      },
+      "eligible_inputs": 126,
+      "events_received": 24434,
+      "failures": 0,
+      "filtered_inputs": 24308,
+      "findings_emitted": 20,
+      "inputs_received": 24434,
+      "insufficient_data_outcomes": 0,
+      "last_outcome": "FILTERED",
+      "last_processed_event_id": "evt-las-0024445-run-f1-2023-las-vegas-2f70e6",
+      "model_version": "2.0.0",
+      "name": "Vehicle-Response Intelligence",
+      "output_finding_ids_len": 20,
+      "p50_latency_ms": 0.0,
+      "p95_latency_ms": 0.0,
+      "processed_inputs": 126,
+      "processing_latency_ms": 0.0,
+      "retries": 0,
+      "run_id": "run-f1-2023-las-vegas-2f70e6",
+      "runtime_status": "OPERATIONAL",
+      "successfully_processed": 126,
+      "valid_no_finding_outcomes": 106
+    },
+    "agent-04-tyre-strategy": {
+      "accounting": {
+        "accounted": 24434,
+        "agent_id": "agent-04-tyre-strategy",
+        "dispositions": {
+          "FILTERED_AS_IRRELEVANT": {
+            "OUT_OF_CONTRACT_TOPIC": 24308
+          },
+          "PROCESSED": {
+            "FINDING_EMITTED": 4,
+            "NEUTRALISATION_STATE_UPDATE": 3,
+            "NO_STATE_CHANGE": 118,
+            "SESSION_METADATA": 1
+          }
+        },
+        "gap": 0,
+        "received": 24434,
+        "unpaired_outcomes": 0
+      },
+      "accounting_gap": 0,
+      "agent_id": "agent-04-tyre-strategy",
+      "dispositions": {
+        "FILTERED_AS_IRRELEVANT": {
+          "OUT_OF_CONTRACT_TOPIC": 24308
+        },
+        "PROCESSED": {
+          "FINDING_EMITTED": 4,
+          "NEUTRALISATION_STATE_UPDATE": 3,
+          "NO_STATE_CHANGE": 118,
+          "SESSION_METADATA": 1
+        }
+      },
+      "eligible_inputs": 126,
+      "events_received": 24434,
+      "failures": 0,
+      "filtered_inputs": 24308,
+      "findings_emitted": 10,
+      "inputs_received": 24434,
+      "insufficient_data_outcomes": 0,
+      "last_outcome": "FILTERED",
+      "last_processed_event_id": "evt-las-0024445-run-f1-2023-las-vegas-2f70e6",
+      "model_version": "2.0.0",
+      "name": "Tyre Strategy & Degradation",
+      "output_finding_ids_len": 10,
+      "p50_latency_ms": 0.0,
+      "p95_latency_ms": 0.0,
+      "processed_inputs": 126,
+      "processing_latency_ms": 0.0,
+      "retries": 0,
+      "run_id": "run-f1-2023-las-vegas-2f70e6",
+      "runtime_status": "OPERATIONAL",
+      "successfully_processed": 126,
+      "valid_no_finding_outcomes": 122
+    },
+    "agent-05-fusion": {
+      "accounting": {
+        "accounted": 1865,
+        "agent_id": "agent-05-fusion",
+        "dispositions": {
+          "PROCESSED": {
+            "FINDING_EMITTED": 28,
+            "NO_STATE_CHANGE": 1813,
+            "SESSION_LEVEL_CONTEXT": 24
+          }
+        },
+        "gap": 0,
+        "received": 1865,
+        "unpaired_outcomes": 0
+      },
+      "accounting_gap": 0,
+      "agent_id": "agent-05-fusion",
+      "dispositions": {
+        "PROCESSED": {
+          "FINDING_EMITTED": 28,
+          "NO_STATE_CHANGE": 1813,
+          "SESSION_LEVEL_CONTEXT": 24
+        }
+      },
+      "eligible_inputs": 1865,
+      "events_received": 1865,
+      "failures": 0,
+      "filtered_inputs": 0,
+      "findings_emitted": 28,
+      "inputs_received": 1865,
+      "insufficient_data_outcomes": 0,
+      "last_outcome": "NO_FINDING",
+      "last_processed_event_id": "integrity-fc2954acbba4",
+      "model_version": "3.0.0",
+      "name": "Race Consequence & Forecast Intelligence",
+      "output_finding_ids_len": 28,
+      "p50_latency_ms": 0.09,
+      "p95_latency_ms": 0.25,
+      "processed_inputs": 1865,
+      "processing_latency_ms": 0.09,
+      "retries": 0,
+      "run_id": "run-f1-2023-las-vegas-2f70e6",
+      "runtime_status": "OPERATIONAL",
+      "successfully_processed": 1865,
+      "valid_no_finding_outcomes": 1837
+    },
+    "agent-06-integrity": {
+      "accounting": {
+        "accounted": 24445,
+        "agent_id": "agent-06-integrity",
+        "dispositions": {
+          "FILTERED_AS_IRRELEVANT": {
+            "NO_ROLE_MAPPING": 10
+          },
+          "IGNORED_BY_POLICY": {
+            "HEARTBEAT_THROTTLED": 22910
+          },
+          "PROCESSED": {
+            "FINDING_EMITTED": 1283,
+            "NO_STATE_CHANGE": 235
+          },
+          "REJECTED": {
+            "ATOM_QUARANTINED": 7
+          }
+        },
+        "gap": 0,
+        "received": 24445,
+        "unpaired_outcomes": 0
+      },
+      "accounting_gap": 0,
+      "agent_id": "agent-06-integrity",
+      "dispositions": {
+        "FILTERED_AS_IRRELEVANT": {
+          "NO_ROLE_MAPPING": 10
+        },
+        "IGNORED_BY_POLICY": {
+          "HEARTBEAT_THROTTLED": 22910
+        },
+        "PROCESSED": {
+          "FINDING_EMITTED": 1283,
+          "NO_STATE_CHANGE": 235
+        },
+        "REJECTED": {
+          "ATOM_QUARANTINED": 7
+        }
+      },
+      "eligible_inputs": 24445,
+      "events_received": 24445,
+      "failures": 0,
+      "filtered_inputs": 0,
+      "findings_emitted": 1814,
+      "inputs_received": 24445,
+      "insufficient_data_outcomes": 7,
+      "last_outcome": "IGNORED",
+      "last_processed_event_id": "evt-las-0024445-run-f1-2023-las-vegas-2f70e6",
+      "model_version": "3.0.0",
+      "name": "SIA Integrity Engine",
+      "output_finding_ids_len": 1814,
+      "p50_latency_ms": 0.02,
+      "p95_latency_ms": 1.64,
+      "processed_inputs": 1518,
+      "processing_latency_ms": 0.02,
+      "retries": 0,
+      "run_id": "run-f1-2023-las-vegas-2f70e6",
+      "runtime_status": "OPERATIONAL",
+      "successfully_processed": 1518,
+      "valid_no_finding_outcomes": 235
+    }
+  },
+  "card_status": {
+    "PROVISIONAL": 20
+  },
+  "card_status_by_driver": {
+    "1": "PROVISIONAL",
+    "10": "PROVISIONAL",
+    "11": "PROVISIONAL",
+    "14": "PROVISIONAL",
+    "16": "PROVISIONAL",
+    "18": "PROVISIONAL",
+    "2": "PROVISIONAL",
+    "20": "PROVISIONAL",
+    "21": "PROVISIONAL",
+    "22": "PROVISIONAL",
+    "23": "PROVISIONAL",
+    "24": "PROVISIONAL",
+    "27": "PROVISIONAL",
+    "31": "PROVISIONAL",
+    "4": "PROVISIONAL",
+    "44": "PROVISIONAL",
+    "55": "PROVISIONAL",
+    "63": "PROVISIONAL",
+    "77": "PROVISIONAL",
+    "81": "PROVISIONAL"
+  },
+  "degraded_primary_witness": {},
+  "degraded_samples": [],
+  "degraded_witness_sets": {},
+  "events": 24445,
+  "fusion_integrity_alerts_len": 495,
+  "peak_rss_mb": 591.0,
+  "pi95": {
+    "coverage": null
+  },
+  "quarantine_reasons": {
+    "POST_FINALITY_QUARANTINED|driver_position": 231,
+    "POST_FINALITY_QUARANTINED|weather_observation": 7
+  },
+  "session_id": "f1-2023-las-vegas",
+  "sia_by_contract": {
+    "driver_position": {
+      "HEALTHY": 139
+    },
+    "lap_time": {
+      "HEALTHY": 120
+    },
+    "sector_time": {
+      "HEALTHY": 235
+    },
+    "weather_observation": {
+      "HEALTHY": 1
+    }
+  },
+  "sia_summary": {
+    "chain_verified": true,
+    "contract_count": 5,
+    "decision_count": 495,
+    "finality_violations": 238,
+    "ledger": {
+      "atoms": 2357,
+      "facts": 121,
+      "guards": 0,
+      "rejections": 0
+    },
+    "overall_state": "HEALTHY",
+    "quarantined_count": 238,
+    "state_distribution": {
+      "DEGRADED": 0,
+      "HEALTHY": 495,
+      "SUSPECT": 0,
+      "UNKNOWN": 0
+    }
+  },
+  "wall_time_sec": 7.42
+}

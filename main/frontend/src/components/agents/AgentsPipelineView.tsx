@@ -750,7 +750,9 @@ export const AgentsPipelineView: React.FC<{ decisionCount?: number }> = ({ decis
                 >
                   <span style={{ fontSize: '0.62rem', color: '#64748b', textTransform: 'uppercase' }}>
                     Input dispositions ({selectedAgentMetric.events_received} received
-                    {selectedAgentMetric.accounting_gap ? `, ACCOUNTING GAP ${selectedAgentMetric.accounting_gap}` : ', fully accounted'})
+                    {selectedAgentMetric.accounting_gap || selectedAgentMetric.unpaired_outcomes
+                      ? `, ACCOUNTING GAP ${selectedAgentMetric.accounting_gap ?? 0}, UNPAIRED ${selectedAgentMetric.unpaired_outcomes ?? 0}`
+                      : ', fully accounted'})
                   </span>
                   <ul style={{ listStyle: 'none', margin: '4px 0 0', padding: 0, display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
                     {Object.entries(selectedAgentMetric.dispositions).flatMap(([disposition, reasons]) =>

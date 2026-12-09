@@ -203,6 +203,8 @@ export interface AgentTelemetry {
   /** disposition -> reason code -> count; sums to events_received when accounting_gap is 0 */
   dispositions?: Record<string, Record<string, number>>;
   accounting_gap?: number;
+  /** outcomes recorded with no open input; non-zero means the accounting is not trustworthy */
+  unpaired_outcomes?: number;
 }
 
 export interface AgentFinding {

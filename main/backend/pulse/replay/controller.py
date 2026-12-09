@@ -412,7 +412,7 @@ class ReplayController:
             self.status = ReplayStatus.STOPPED
             if self._task and not self._task.done():
                 await self._task
-            self.close_session()
+            # No close_session(): start() resumes a STOPPED run from its cursor. Reset, switch and completion close it.
             state = self.get_status()
             get_state_store().notify_replay_status(state)
             return state
