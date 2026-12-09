@@ -38,6 +38,7 @@ class ReplayController:
     ALLOWED_SPEEDS: list[float] = [0.25, 0.5, 1.0, 2.0, 5.0]
     CHECKPOINT_INTERVAL: int = 2000
     MAX_CHECKPOINTS_PER_SESSION: int = 35
+    MAX_CHECKPOINT_SESSIONS: int = 4
 
     def __init__(self, bus: PulseEventBus | None = None) -> None:
         self.bus = bus or get_event_bus()
@@ -477,6 +478,10 @@ class ReplayController:
             if self._reset_hook is not None:
                 self._reset_hook()
 
+            if self.session_id not in self._checkpoints:
+                while len(self._checkpoints) >= self.MAX_CHECKPOINT_SESSIONS:
+                    oldest_sid = next(iter(self._checkpoints))
+                    del self._checkpoints[oldest_sid]
             sess_ckpts = self._checkpoints.setdefault(self.session_id, {})
             start_idx = 0
             restored = False

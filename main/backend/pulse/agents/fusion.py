@@ -4,7 +4,7 @@ import logging
 import hashlib
 import json
 import time
-from collections import deque
+from collections import OrderedDict, deque
 from collections.abc import Mapping
 from typing import Any
 
@@ -62,6 +62,7 @@ class ConsequenceFusionEngine(BaseAgent):
         self._integrity_alerts = AlertIndex()
         # Closed-session assessment heads: (session, driver) -> {version_count, head_hash}
         self.closed_heads: dict[tuple[str, int], dict[str, Any]] = {}
+        self._closed_head_sessions: OrderedDict[str, None] = OrderedDict()
         # (session, driver) -> the finding the current scoped assessment was built from; re-evaluated when SIA revises.
         self._assessment_source: dict[tuple[str, int], Finding] = {}
         # Latest assessments per driver (latest session) + scoped lookup
@@ -80,6 +81,7 @@ class ConsequenceFusionEngine(BaseAgent):
         self._scoped_assessments.clear()
         self._assessment_source.clear()
         self.closed_heads.clear()
+        self._closed_head_sessions.clear()
         self.assessment_history.clear()
         self.reset_metrics()
         logger.info("ConsequenceFusionEngine state reset.")
@@ -226,6 +228,16 @@ class ConsequenceFusionEngine(BaseAgent):
             }
             trimmed += max(0, len(versions) - self.K_VERSIONS)
             kept.extend(versions[-self.K_VERSIONS:])
+        for key in [k for k in self._scoped_assessments if k[0] == session_id]:
+            del self._scoped_assessments[key]
+        if per_driver:
+            self._closed_head_sessions.pop(session_id, None)
+            self._closed_head_sessions[session_id] = None
+            keep_n = max(2, self._integrity_alerts.n_closed_sessions)
+            while len(self._closed_head_sessions) > keep_n:
+                evicted_sid, _ = self._closed_head_sessions.popitem(last=False)
+                for key in [k for k in self.closed_heads if k[0] == evicted_sid]:
+                    del self.closed_heads[key]
         self.assessment_history = deque(kept, maxlen=self.assessment_history.maxlen)
         return {"alerts_evicted": evicted, "buffered_findings_released": released, "versions_trimmed": trimmed}
 
@@ -583,8 +595,7 @@ class ConsequenceFusionEngine(BaseAgent):
                     and prev.status not in {FindingStatus.REJECTED, FindingStatus.WITHDRAWN, FindingStatus.SUPERSEDED}
                 ):
                     prev.status = FindingStatus.SUPERSEDED
-        if assessment.assessment_id not in self.output_finding_ids:
-            self.output_finding_ids.append(assessment.assessment_id)
+        self._record_output_finding_id(assessment.assessment_id)
         dn = assessment.subject.driver_number
         if dn is not None:
             self.latest_assessments[dn] = assessment
@@ -667,7 +678,6 @@ class ConsequenceFusionEngine(BaseAgent):
 
         all_evidence = list(strat_finding.evidence_refs)
         if previous:
-            all_evidence.extend(previous.evidence_refs)
             all_evidence.append(previous.assessment_id)
 
         gap_range = (round(saving - unc, 2), round(saving + unc, 2))
@@ -783,7 +793,6 @@ class ConsequenceFusionEngine(BaseAgent):
 
         evidence = list(finding.evidence_refs)
         if existing:
-            evidence.extend(existing.evidence_refs)
             evidence.append(existing.assessment_id)
 
         assessment = Assessment(

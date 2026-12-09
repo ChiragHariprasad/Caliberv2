@@ -37,9 +37,12 @@ class StateStore:
         self.current_run_id: str = f"run-init-{uuid4().hex[:8]}"
         self.latest_assessments: dict[int, Assessment] = {}
         self.assessment_history: list[Assessment] = []
+        self._assessments_by_id: dict[str, Assessment] = {}
         self.findings: list[Finding] = []
         self._finding_ids: set[str] = set()
         self._assessment_ids: set[str] = set()
+        self.MAX_FINDINGS = 20_000
+        self.MAX_ASSESSMENTS = 10_000
         self._seen_event_ids: set[str] = set()
         self._seen_event_order: deque[str] = deque(maxlen=20000)
         self._retired_run_ids: set[str] = set()
@@ -152,6 +155,7 @@ class StateStore:
         self.current_session_id = session_id
         self._finding_ids.clear()
         self._assessment_ids.clear()
+        self._assessments_by_id.clear()
         self._seen_event_ids.clear()
         self._seen_event_order.clear()
         self.processed_events_count = 0
@@ -159,6 +163,7 @@ class StateStore:
         self.last_event_time = None
         self.default_strategies = self._initial_strategy_templates()
         self.projector.reset_sectors()
+        self.projector._driver_last_lap_num.clear()
         meta = get_session_by_id(session_id)
 
         ia_restored = False
@@ -372,6 +377,11 @@ class StateStore:
             return
         self._finding_ids.add(finding.finding_id)
         self.findings.append(finding)
+        if len(self.findings) > self.MAX_FINDINGS:
+            drop = len(self.findings) - self.MAX_FINDINGS
+            for old_f in self.findings[:drop]:
+                self._finding_ids.discard(old_f.finding_id)
+            del self.findings[:drop]
         if finding.finding_type == "PIT_WINDOW_OPPORTUNITY" and "scenarios" in finding.result:
             self.default_strategies = finding.result["scenarios"]
         if finding.finding_type == "INTEGRITY_ASSESSMENT":
@@ -387,12 +397,10 @@ class StateStore:
             return
         self._assessment_ids.add(assessment.assessment_id)
         if assessment.supersedes_assessment_id:
-            for prev in self.assessment_history:
-                if (
-                    prev.assessment_id == assessment.supersedes_assessment_id
-                    and prev.status not in {FindingStatus.REJECTED, FindingStatus.WITHDRAWN, FindingStatus.SUPERSEDED}
-                ):
-                    prev.status = FindingStatus.SUPERSEDED
+            prev = self._assessments_by_id.get(assessment.supersedes_assessment_id)
+            if prev is not None and prev.status not in {FindingStatus.REJECTED, FindingStatus.WITHDRAWN, FindingStatus.SUPERSEDED}:
+                prev.status = FindingStatus.SUPERSEDED
+        self._assessments_by_id[assessment.assessment_id] = assessment
         dn = assessment.subject.driver_number
         if dn:
             self.latest_assessments[dn] = assessment
@@ -403,6 +411,12 @@ class StateStore:
                     "label": assessment.impact.summary[:30],
                 }
         self.assessment_history.append(assessment)
+        if len(self.assessment_history) > self.MAX_ASSESSMENTS:
+            drop = len(self.assessment_history) - self.MAX_ASSESSMENTS
+            for old_a in self.assessment_history[:drop]:
+                self._assessment_ids.discard(old_a.assessment_id)
+                self._assessments_by_id.pop(old_a.assessment_id, None)
+            del self.assessment_history[:drop]
 
         self._notify_listeners("assessment", assessment.model_dump(mode="json"))
         self._notify_listeners("IMPACT_ASSESSMENT_UPDATED", assessment.model_dump(mode="json"))
@@ -452,6 +466,8 @@ class StateStore:
     # --- SSE Subscription & Event Delivery ---
 
     def add_listener(self) -> asyncio.Queue[dict[str, Any]]:
+        if len(self._listeners) >= 256:
+            self._listeners.pop(0)
         queue: asyncio.Queue[dict[str, Any]] = asyncio.Queue(maxsize=2000)
         self._listeners.append(queue)
         return queue
@@ -652,6 +668,7 @@ class StateStore:
         self.projector = pickle.loads(payload["projector_blob"])
         self.latest_assessments = payload["latest_assessments"]
         self.assessment_history = payload["assessment_history"]
+        self._assessments_by_id = {a.assessment_id: a for a in self.assessment_history}
         self.findings = payload["findings"]
         self._finding_ids = payload["_finding_ids"]
         self._assessment_ids = payload["_assessment_ids"]

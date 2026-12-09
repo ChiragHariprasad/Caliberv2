@@ -54,6 +54,8 @@ class UsageLedger:
             self._known_cost += rec.cost_usd
             day = time.strftime("%Y-%m-%d", time.gmtime(rec.at))
             self._day_cost[day] = self._day_cost.get(day, 0.0) + rec.cost_usd
+            if len(self._day_cost) > 366:
+                del self._day_cost[min(self._day_cost)]
 
     def spent_today(self) -> float:
         return self._day_cost.get(time.strftime("%Y-%m-%d", time.gmtime()), 0.0)

@@ -116,7 +116,8 @@ class BaseAgent(ABC):
         self._latency_samples_ms: deque[float] = deque(maxlen=256)
         self.last_processed_event_id: str | None = None
         self.last_outcome: str = "INITIALIZED"
-        self.output_finding_ids: list[str] = []
+        self.output_finding_ids: deque[str] = deque(maxlen=5000)
+        self._output_finding_id_set: set[str] = set()
         # (disposition, reason) -> count. Invariant: inputs_received == sum(values).
         self._dispositions: Counter[tuple[str, str]] = Counter()
         # Inputs awaiting a disposition. A count, not a flag: async dispatch can interleave inputs of one agent.
@@ -175,11 +176,17 @@ class BaseAgent(ABC):
         elif outcome in {"FAILED", "ERROR"}:
             self.failures += 1
 
+    def _record_output_finding_id(self, finding_id: str) -> None:
+        if finding_id not in self._output_finding_id_set:
+            if len(self.output_finding_ids) == self.output_finding_ids.maxlen:
+                self._output_finding_id_set.discard(self.output_finding_ids[0])
+            self.output_finding_ids.append(finding_id)
+            self._output_finding_id_set.add(finding_id)
+
     async def emit_finding(self, finding: Finding) -> None:
         """Publishes finding to Kafka topic and bus with full lineage tracking."""
         self.emitted_findings += 1
-        if finding.finding_id not in self.output_finding_ids:
-            self.output_finding_ids.append(finding.finding_id)
+        self._record_output_finding_id(finding.finding_id)
         routing_key = f"{finding.session_id}:{finding.subject.driver_number or 'session'}"
         await self.bus.publish(self.output_topic, routing_key, finding)
         try:
@@ -286,6 +293,7 @@ class BaseAgent(ABC):
         self.last_processed_event_id = None
         self.last_outcome = "RESET"
         self.output_finding_ids.clear()
+        self._output_finding_id_set.clear()
         self._dispositions.clear()
         self._open_inputs = 0
         self.unpaired_outcomes = 0

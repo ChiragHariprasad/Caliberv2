@@ -278,3 +278,28 @@ Recorded, not fixed:
 | LOW-1..4: `.gitignore` on `reports/`; CRLF `human_rating_key.sealed.json` hash mismatch; rating sheet arm readability; docstrings | FIXED CRLF (`write_bytes`) & docstrings; rating sheet formatting & frozen fixture Q8/Q11 limitation preserved to avoid silent experiment edits; benchmark sources + reports explicitly staged | `key_sha_match: True` |
 
 - Suite after reconciliation fixes: **413 passed** (`test_phase13_benchmark.py`, `test_llm_infrastructure.py`, `test_analyst*.py`), `ruff check` clean (`All checks passed!`), offline `v1.1` benchmark regenerated (`1.000` correctness/groundedness across deterministic & offline arms, `0` unsupported claims accepted, `0` sabotaged items accepted, live comparison **NOT RUN**, human ratings **NOT COLLECTED**).
+
+## Phase 14 — Memory Bounds and 250K Soak
+
+- **Baseline disclosure:** `calibre-v2-pre-run-20261209` points to `09d6159` (Phase 12), NOT Phase 0 (`3d018b2` / `63ca62b`). `git diff 3d018b2 09d6159 -- main/backend/pulse/stream/normalizer.py` is empty (`StreamNormalizer` was still an unbounded `set[str]`), whereas Phases 1–12 prior to `09d6159` had already bounded `AlertIndex`, `Analyst` stores/rate-limiter/SSE limits, `ExecutionRecord.events`, and `UsageLedger.records`. Before/after comparisons in `normalizer_before.json` and `normalizer_after.json` compare HEAD against unmodified `09d6159` on the same `soak_normalizer.py` harness without artificial `reset()` or double-close workarounds.
+- **Bounds implemented/verified:**
+  - `pulse/stream/normalizer.py` + `pulse/main.py`: `(session_instance_id, run_id)` `OrderedDict` LRU `_live` (`4`) / `_closed` (`2`), 16-byte `blake2b` digests, `MAX_EVENTS_PER_SESSION = 250_000` raising `RuntimeError("DEDUP_CAPACITY_EXCEEDED")`, lifecycle close/reset hooks.
+  - `pulse/agents/base.py`: `output_finding_ids` bounded to `deque(maxlen=5000)` paired with `_output_finding_id_set` via shared `_record_output_finding_id()`.
+  - `pulse/agents/fusion.py`: `closed_heads` bounded to `max(2, n_closed_sessions)` sessions; orphaned `_scoped_assessments` purged on `close_session`; `evidence_refs` no longer copies transitive `previous.evidence_refs` quadratically.
+  - `pulse/state/store.py`: `MAX_FINDINGS = 20_000`, `MAX_ASSESSMENTS = 10_000`, O(1) `_assessments_by_id` superseding, bounded `add_listener` (`256`), and `projector._driver_last_lap_num.clear()` on `switch_session`.
+  - `pulse/replay/controller.py`: cross-session `_checkpoints` cap `MAX_CHECKPOINT_SESSIONS = 4` alongside `MAX_CHECKPOINTS_PER_SESSION = 35`.
+  - `pulse/llm/usage.py`: `_day_cost` pruned at 366 UTC days.
+- **250K soak (`main/scripts/soak_normalizer.py`, 252,510 events across 10 sessions incl. seek & post-close redelivery):**
+  - `09d6159` (`normalizer_before.json`): `initial_rss_mb=48.02` -> linear climb to `95.21 MB`; `closed_traced_kb` climbs `3,566 -> 22,480 KB` (`peak=22,483.2 KB`); **`false_duplicates=12,500`** on seek; `144,688 events/s` (`latency_us p50=1.5, p95=2.7, p99=4.2`).
+  - Phase 14 (`normalizer_after.json`): `initial_rss_mb=47.98` -> flat plateau at `66.38 MB` (sessions 7–9); `closed_traced_kb` plateaus at `6,506 KB` (`peak=10,010.7 KB`, 2.25x lower peak); `missed_duplicates=0`, **`false_duplicates=0`**; `111,393 events/s` under `tracemalloc` (`550,735 events/s` without `tracemalloc`, `latency_us p50=0.7, p95=1.4, p99=2.2`).
+- **Independent Hydrogen review (`7dbe2032-2409-4969-9891-8553c62b58ed`) reconciliation:**
+
+| Finding | Disposition | Evidence |
+|---|---|---|
+| HIGH-1: `IntegrityAgent.restore_checkpoint` assigned `list` over `deque` + unsynced `_lap_start_admitted` | FIXED (syncs via `_record_output_finding_id`, serializes `_lap_start_admitted`) | `test_integrity_checkpoint_restore_preserves_deque_and_store_bounds` (seek 6->3->78) |
+| HIGH-2: `StateStore` unbounded findings/assessments + linear superseding + `Fusion` O(N^2) `evidence_refs` | FIXED (`MAX_FINDINGS=20000`, `MAX_ASSESSMENTS=10000`, `_assessments_by_id`, non-cumulative `evidence_refs`) | `test_integrity_checkpoint_restore_preserves_deque_and_store_bounds`, `test_fusion*.py` |
+| MEDIUM-3: `StreamNormalizer._seen` reactivated closed keys on duplicate redelivery | FIXED (`_check_dedupe` keeps `_closed` duplicates in `_closed` & checks capacity before `_live` eviction) | `test_normalizer_closed_duplicate_stays_closed_and_bad_utf8_rejected` |
+| MEDIUM-4: `soak_normalizer.py` masked baseline (`reset()`) and double-closed `after`, lacked `initial_rss`/`tracemalloc` | FIXED (`soak_normalizer.py` updated & re-run against `09d6159` and HEAD) | `normalizer_before.json`, `normalizer_after.json` |
+| MEDIUM-5: `pace_and_tyre.py` intra-session/session caps (`_stints`, pit lists, `_lap_driver_obs`) | DEFERRED cleanly to Phase 15 (since `pace_and_tyre.py` holds uncommitted Phase 15 calibration work; `switch_session` currently calls `agent.reset()`) | Will land & be tested with Phase 15 |
+| MEDIUM-6: `switch_session` erased `closed_heads` & failed to clear `projector._driver_last_lap_num` | PARTIALLY FIXED (`projector._driver_last_lap_num.clear()` fixed in `switch_session`; full-reset semantics of `agent_fu.reset()` vs archival `closed_heads` retained) | `test_integrity_checkpoint_restore_preserves_deque_and_store_bounds` |
+| LOW-7..10: `Fusion` bypassed `_output_finding_id_set`; `_day_cost` unpruned; `encode` outside `try`; sparse tests | FIXED (LOW-7/8/9/10 resolved; real seek checkpoint, `MAX_CHECKPOINTS_PER_SESSION`, `closed_sessions=0`, lone surrogate tests added; Live `run_id` rotation deferred to Phase 16 `live_timing.py`) | **100 passed** across 11 suites, `ruff check` clean |

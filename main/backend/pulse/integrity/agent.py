@@ -261,6 +261,7 @@ class IntegrityAgent(BaseAgent):
             "cached_chain_verified": self._cached_chain_verified,
             "verified_chain_lengths": dict(self._verified_chain_lengths),
             "last_pos_state": dict(self._last_pos_state),
+            "lap_start_admitted": list(self._lap_start_admitted),
             "metrics": {
                 "run_id": self.run_id,
                 "inputs_received": self.inputs_received,
@@ -299,6 +300,7 @@ class IntegrityAgent(BaseAgent):
         self._cached_chain_verified = ckpt["cached_chain_verified"]
         self._verified_chain_lengths = dict(ckpt.get("verified_chain_lengths", {}))
         self._last_pos_state = dict(ckpt.get("last_pos_state", {}))
+        self._lap_start_admitted = {tuple(x) for x in ckpt.get("lap_start_admitted", ())}
         m = ckpt["metrics"]
         self.run_id = m["run_id"]
         self.inputs_received = m["inputs_received"]
@@ -312,7 +314,10 @@ class IntegrityAgent(BaseAgent):
         self.retries = m["retries"]
         self.last_processed_event_id = m["last_processed_event_id"]
         self.last_outcome = m["last_outcome"]
-        self.output_finding_ids = list(m["output_finding_ids"])
+        self.output_finding_ids.clear()
+        self._output_finding_id_set.clear()
+        for fid in m["output_finding_ids"]:
+            self._record_output_finding_id(fid)
 
     def set_session_type(self, session_type: str) -> None:
         """Change session type and re-register contracts."""
