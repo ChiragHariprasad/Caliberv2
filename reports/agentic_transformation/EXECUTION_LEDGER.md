@@ -41,7 +41,7 @@ Master ledger: [../engineering_transformation/EXECUTION_LEDGER.md](../engineerin
 
 **Hydrogen review:** joint review of phases 4–6, see Phase 6.
 
-## Phase 6 — Evidence and grounding: PASSED (commit `phase-6`)
+## Phase 6 — Evidence and grounding: PASSED (commit `356f2c8`); review findings open, see Phase 6 review
 **Files:** `pulse/analyst/domain/{claims,answer}.py`, `pulse/analyst/verify/{numeric,classes,grounding}.py`. Design: [EVIDENCE_AND_GROUNDING_ARCHITECTURE.md](EVIDENCE_AND_GROUNDING_ARCHITECTURE.md).
 
 The deterministic engine core (`domain/{lifecycle,plan,subject}.py`, `engine/{protocol,deterministic}.py`) is committed here because the Phase 6 golden valid answers come from it. Its API, store, UI and engine tests are Phase 8.
@@ -58,4 +58,19 @@ The deterministic engine core (`domain/{lifecycle,plan,subject}.py`, `engine/{pr
 - Markers sat after the full stop.
 - The INTEGRITY_VERIFIED class was not downgraded when the cited refs were not all HEALTHY.
 
-**Hydrogen review (phases 4–6):** running (general-purpose subagent); reconciliation will be recorded here.
+**Hydrogen review (phases 4–6):** completed after the commit. It found 5 HIGH, 4 MEDIUM and 3 LOW defects. They are fixed in a separate review-fix commit; see "Phase 4–6 review reconciliation" below.
+
+## Phase 7 — LLM infrastructure: PASSED (commit phase-7)
+- Framework: `pydantic-ai-slim[groq]==1.107.12` (latest 1.x; 2.x stable exists, see PROVIDER_INFRASTRUCTURE.md), under extra `llm`.
+  - Context7 API check against docs v1.107.11.
+  - Dry-run resolution: pydantic 2.9.1→2.14.4, inside the pins.
+  - Full suite after the upgrade: 650 passed, 18 skipped.
+- Groq model capabilities were read from Groq's own docs: [MODEL_SELECTION_REPORT.md](MODEL_SELECTION_REPORT.md).
+- Code: `pulse/llm/{registry,errors,router,usage,models,api}.py`.
+  - Config: `llm_enabled`/`analyst_enabled` default false, and the model is validated against the registry.
+  - Both `.env.example` files now agree with the defaults.
+  - Dockerfile `WITH_LLM` build arg.
+  - `pulse/intelligence/` deleted.
+- Tests: `test_llm_infrastructure.py` 29 passed. `test_analyst_boundary.py` now also checks startup with the SDK blocked (`create_app()`; health reports SDK_MISSING).
+- Full suite: **679 passed, 18 skipped**.
+- NOT RUN: the Docker build with `WITH_LLM=1` (no Docker engine; Phase 16). No live provider call (no key use authorised in tests).

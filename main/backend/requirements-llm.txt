@@ -1,0 +1,1 @@
+pydantic-ai-slim[groq]==1.107.12

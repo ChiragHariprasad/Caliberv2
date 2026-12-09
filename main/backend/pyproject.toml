@@ -19,6 +19,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# Race Analyst LLM engine (optional; the app and the deterministic analyst run without it)
+llm = [
+  "pydantic-ai-slim[groq]==1.107.12",
+]
 dev = [
   "pytest>=8.3,<9.0",
   "pytest-asyncio>=0.24,<1.0",

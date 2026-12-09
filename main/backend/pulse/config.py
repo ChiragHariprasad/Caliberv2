@@ -1,6 +1,6 @@
 from functools import lru_cache
 
-from pydantic import AliasChoices, Field
+from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -84,12 +84,26 @@ class Settings(BaseSettings):
     )
     max_sse_listeners: int = Field(default=64, ge=1, le=500)
     default_replay_speed: float = Field(default=1.0, gt=0, le=32)
-    groq_enabled: bool = True
+    # LLM / Race Analyst. Single source of truth: these defaults + pulse/llm/registry.py; `.env.example` must agree
+    # (tests/test_llm_infrastructure.py). The LLM is off by default and the app never needs it.
+    llm_enabled: bool = False
+    llm_model: str = "openai/gpt-oss-120b"
+    llm_daily_spend_cap_usd: float | None = Field(default=None, ge=0)
     groq_api_key: str = Field(
         default="",
         validation_alias=AliasChoices("PULSE_GROQ_API_KEY", "GROQ_API_KEY")
     )
-    groq_model: str = "openai/gpt-oss-120b"
+    analyst_enabled: bool = False
+    analyst_log_prompts: bool = False
+
+    @field_validator("llm_model")
+    @classmethod
+    def _registered_model(cls, v: str) -> str:
+        from pulse.llm.registry import entry_for_model_id
+
+        if entry_for_model_id(v) is None:
+            raise ValueError(f"PULSE_LLM_MODEL={v!r} is not in pulse/llm/registry.py")
+        return v
 
     @property
     def cors_origin_list(self) -> list[str]:

@@ -424,6 +424,9 @@ def create_app() -> FastAPI:
 
     app.include_router(api_router)
     app.include_router(integrity_router)
+    from pulse.llm.api import llm_router
+
+    app.include_router(llm_router)
 
     @app.get("/")
     async def root():

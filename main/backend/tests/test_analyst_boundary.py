@@ -6,8 +6,6 @@ from pathlib import Path
 
 PULSE = Path(__file__).resolve().parents[1] / "pulse"
 LLM_ALLOWED = {PULSE / "analyst" / "engine" / "llm.py"}
-# Legacy dead module (zero callers) deleted in Phase 7; this entry is removed in the same commit.
-LEGACY_PENDING_DELETION = {PULSE / "intelligence" / "groq_client.py"}
 # What pulse.analyst may import from PULSE itself: its own packages and read-only registries/config.
 PULSE_IMPORT_ALLOWLIST = ("pulse.analyst", "pulse.llm", "pulse.sessions.registry", "pulse.config", "pulse.api.security")
 FORBIDDEN_CALLS = {"record_finding", "record_assessment", "record_canonical_event", "admit_atom", "admit_fact", "publish",
@@ -36,7 +34,7 @@ def test_only_llm_modules_import_pydantic_ai_or_groq():
     for path in _files():
         in_llm_pkg = PULSE / "llm" in path.parents
         for mod in _imports(path):
-            if mod.split(".")[0] in {"pydantic_ai", "groq"} and not (in_llm_pkg or path in LLM_ALLOWED or path in LEGACY_PENDING_DELETION):
+            if mod.split(".")[0] in {"pydantic_ai", "groq"} and not (in_llm_pkg or path in LLM_ALLOWED):
                 offenders.append(f"{path.relative_to(PULSE)}: {mod}")
     assert offenders == []
 
@@ -90,7 +88,12 @@ def blocked(name, *a, **kw):
         raise ImportError('blocked ' + name)
     return real(name, *a, **kw)
 builtins.__import__ = blocked
+import os
+os.environ['PULSE_LLM_ENABLED'] = 'true'
 import pulse.main, pulse.analyst.tools.registry
+from pulse.llm.router import LLMRouter
+assert pulse.main.create_app() is not None
+assert LLMRouter(enabled=True, api_key_present=True).health()['status'] == 'SDK_MISSING'
 print('ok')
 """
     out = subprocess.run([sys.executable, "-c", code], cwd=PULSE.parent, capture_output=True, text=True, timeout=120)
