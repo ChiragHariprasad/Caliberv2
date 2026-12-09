@@ -255,7 +255,7 @@ class LLMEngine:
             return draft
 
         payload = [{"step": k, **r.model_dump(mode="json", exclude_none=True)} for k, r in results.items()]
-        prompt = prompts.executor_prompt(request.question, intent.value, record.entities, record.as_of, payload)
+        prompt = prompts.executor_prompt(request.question, intent.value, record.entities, record.as_of, payload, request.prior_claims)
         try:
             res = await self._call(agent, prompt, deps, usage, limits, deadline, record, retries, task="answer")
         except UnexpectedModelBehavior as e:

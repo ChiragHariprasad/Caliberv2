@@ -26,6 +26,8 @@ class AnalystRequest:
     thread_id: str | None = None
     subject: SubjectRef | None = None
     carry: Entities | None = None  # structured follow-up state from the thread (Phase 10)
+    carry_intent: str | None = None  # the previous turn's intent, for follow-ups with no intent words of their own
+    prior_claims: list = field(default_factory=list)  # non-stale validated claims of earlier turns (context, not evidence)
     request_id: str = field(default_factory=lambda: uuid.uuid4().hex[:12])
 
 
@@ -56,17 +58,26 @@ class ExecutionRecord:
     abstain_reason: str | None = None
     replans: int = 0
     answer: ValidatedAnswer | None = None
+    stale_claims: list[dict] = field(default_factory=list)  # earlier turns' claims whose evidence changed (Phase 10.3)
+    followups: list[dict] = field(default_factory=list)  # deterministic suggested next questions (Phase 10.5)
     events: list[dict] = field(default_factory=list)
     trace: list[ToolResult] = field(default_factory=list, repr=False)  # tool results of this execution (validator input)
 
+    @property
+    def live(self) -> bool:  # queued or running: never evicted from the store
+        return self.finished_at is None
+
     def emit(self, kind: str, data: Any) -> None:
+        if kind == "state":  # L5: GET /executions shows the current lifecycle state mid-run
+            self.status = data
         if len(self.events) < MAX_EVENTS:
             self.events.append({"seq": len(self.events), "type": kind, "data": data, "t": round(time.time() - self.started_at, 4)})
 
     def public(self, include_answer: bool = True) -> dict:
         out = {k: getattr(self, k) for k in ("execution_id", "request_id", "thread_id", "session_id", "run_id", "plan_id", "model", "provider",
                                               "prompt_version", "intent", "entities", "token_usage", "cost_usd", "as_of", "started_at",
-                                              "finished_at", "status", "lifecycle", "validation_errors", "abstain_reason", "replans")}
+                                              "finished_at", "status", "lifecycle", "validation_errors", "abstain_reason", "replans",
+                                              "stale_claims", "followups")}
         out["analysis_mode"] = self.analysis_mode.value
         out["tool_call_count"] = len(self.tool_calls)
         if include_answer:

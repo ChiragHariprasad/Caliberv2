@@ -227,13 +227,18 @@ def _env(path: Path) -> dict[str, str]:
 
 
 @pytest.mark.parametrize("env_file", [ROOT / ".env.example", ROOT / "main" / "backend" / ".env.example"])
-def test_config_defaults_and_env_example_agree(env_file):
+def test_config_defaults_and_env_example_agree(env_file, monkeypatch):
     from pulse.config import Settings
 
+    for k in ("PULSE_LLM_ENABLED", "PULSE_LLM_MODEL", "PULSE_ANALYST_ENABLED", "PULSE_ANALYST_LOG_PROMPTS", "PULSE_ANALYST_AUDIT_DIR",
+              "PULSE_LLM_DAILY_SPEND_CAP_USD"):
+        monkeypatch.delenv(k, raising=False)  # compare code defaults, not the developer's environment
     s = Settings(_env_file=None)
     env = _env(env_file)
     expect = {"PULSE_LLM_ENABLED": str(s.llm_enabled).lower(), "PULSE_LLM_MODEL": s.llm_model,
-              "PULSE_ANALYST_ENABLED": str(s.analyst_enabled).lower(), "PULSE_ANALYST_LOG_PROMPTS": str(s.analyst_log_prompts).lower()}
+              "PULSE_ANALYST_ENABLED": str(s.analyst_enabled).lower(), "PULSE_ANALYST_LOG_PROMPTS": str(s.analyst_log_prompts).lower(),
+              "PULSE_ANALYST_AUDIT_DIR": s.analyst_audit_dir, "PULSE_LLM_DAILY_SPEND_CAP_USD": ""}
+    assert s.llm_daily_spend_cap_usd is None
     assert {k: env.get(k) for k in expect} == expect
     assert not any(k in env for k in ("PULSE_GROQ_ENABLED", "PULSE_GROQ_MODEL"))  # the old conflicting keys are gone
     assert s.llm_enabled is False and s.analyst_enabled is False

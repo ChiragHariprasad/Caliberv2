@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import time
 from collections import deque
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Callable
 
 from pulse.llm.errors import ErrorClass, LLMError
@@ -31,8 +31,8 @@ class PoolState:
     sem: asyncio.Semaphore
     cooldown_until: float = 0.0
     cooldown_reason: str | None = None  # AUTH_FAILED | RATE_LIMITED | UNREACHABLE
-    request_times: deque[float] = field(default_factory=lambda: deque(maxlen=1000))
-    tokens: deque[tuple[float, int]] = field(default_factory=lambda: deque(maxlen=1000))
+    request_times: deque[float] = field(default_factory=deque)  # pruned to the last 60 s on every select
+    tokens: deque[tuple[float, int]] = field(default_factory=deque)
 
 
 @dataclass(frozen=True)
@@ -72,22 +72,27 @@ class LLMRouter:
     def select(self, purpose: str, *, needs_tools: bool = True, needs_structured: bool = True,
                exclude_billing_groups: frozenset[str] = frozenset(), prefer_model_id: str | None = None) -> Route:
         if self.health()["status"] in {"DISABLED", "SDK_MISSING"} or not self.api_key_present:
-            raise LLMError(ErrorClass.MODEL_UNAVAILABLE, self.health()["status"])
+            raise LLMError(ErrorClass.MODEL_UNAVAILABLE if self.api_key_present else ErrorClass.AUTH, self.health()["status"])
         if self.daily_spend_cap_usd is not None and self.usage.spent_today() >= self.daily_spend_cap_usd:
             raise LLMError(ErrorClass.BUDGET, "daily spend cap reached")
         t = self.now()
+        local_limit = False
         for st in self.pools.values():
+            if st.cooldown_reason and st.cooldown_until <= t:
+                st.cooldown_reason = None  # cooldown expired
             if st.cooldown_until > t or st.pool.billing_group in exclude_billing_groups:
                 continue
             if self._rate_exhausted(st, t):
+                local_limit = True
                 continue
             keys = sorted(st.pool.models, key=lambda k: MODELS[k].model_id != prefer_model_id if k in MODELS else True)
             for key in keys:  # the configured model first, if this pool serves it
                 entry = MODELS.get(key)
                 if entry and eligible(entry, purpose, needs_tools, needs_structured):
                     return Route(entry, st.pool)
-        raise LLMError(ErrorClass.RATE_LIMIT if any(s.cooldown_reason == "RATE_LIMITED" for s in self.pools.values())
-                       else ErrorClass.MODEL_UNAVAILABLE, f"no eligible model for {purpose}")
+        if local_limit or any(s.cooldown_reason == "RATE_LIMITED" and s.cooldown_until > t for s in self.pools.values()):
+            raise LLMError(ErrorClass.RATE_LIMIT, f"rate limit reached for {purpose}", retry_after=1.0)
+        raise LLMError(ErrorClass.MODEL_UNAVAILABLE, f"no eligible model for {purpose}")
 
     def failover(self, failed: Route, purpose: str, **caps: bool) -> Route | None:
         """Cross-pool failover only to a pool with a different billing group: two keys on one account share quota."""
@@ -128,6 +133,15 @@ class LLMRouter:
         st.cooldown_until, st.cooldown_reason = 0.0, None
 
 
+def pools_for(model_id: str) -> tuple[QuotaPool, ...]:
+    """The configured model is served by the default Groq pool (same key, same billing group)."""
+    entry = next((e for e in MODELS.values() if e.model_id == model_id), None)
+    if entry is None or any(entry.key in p.models for p in DEFAULT_POOLS):
+        return DEFAULT_POOLS
+    first = DEFAULT_POOLS[0]
+    return (replace(first, models=(entry.key, *first.models)), *DEFAULT_POOLS[1:])
+
+
 _ROUTER: LLMRouter | None = None
 
 
@@ -138,7 +152,7 @@ def get_llm_router() -> LLMRouter:
 
         s = get_settings()
         _ROUTER = LLMRouter(enabled=s.llm_enabled, api_key_present=bool(s.groq_api_key),
-                            daily_spend_cap_usd=s.llm_daily_spend_cap_usd)
+                            daily_spend_cap_usd=s.llm_daily_spend_cap_usd, pools=pools_for(s.llm_model))
     return _ROUTER
 
 

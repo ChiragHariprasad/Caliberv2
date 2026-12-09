@@ -18,7 +18,10 @@ def build_model(entry: ModelEntry, api_key: str) -> Any:
         raise LLMError(ErrorClass.MODEL_UNAVAILABLE, "SDK_MISSING") from exc
     if not api_key:
         raise LLMError(ErrorClass.AUTH, "no API key configured")
-    return GroqModel(entry.model_id, provider=GroqProvider(api_key=api_key))
+    from groq import AsyncGroq
+
+    # max_retries=0: the SDK would otherwise retry 429/5xx itself, outside our retry budget, deadline and cooldowns
+    return GroqModel(entry.model_id, provider=GroqProvider(groq_client=AsyncGroq(api_key=api_key, max_retries=0)))
 
 
 def model_settings(entry: ModelEntry, max_output_tokens: int, timeout_s: float) -> dict[str, Any]:

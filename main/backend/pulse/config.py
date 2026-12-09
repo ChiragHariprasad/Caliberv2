@@ -97,14 +97,22 @@ class Settings(BaseSettings):
     analyst_log_prompts: bool = False
     analyst_audit_dir: str = "data/analyst_audit"
 
-    @field_validator("llm_model")
+    @field_validator("llm_model", mode="before")
     @classmethod
-    def _registered_model(cls, v: str) -> str:
-        from pulse.llm.registry import entry_for_model_id
+    def _registered_model(cls, v: object) -> str:
+        from pulse.llm.registry import DEFAULT_MODEL, MODELS, entry_for_model_id
 
+        v = str(v or "").strip() or DEFAULT_MODEL
+        if v in MODELS:  # registry key form, e.g. groq:gpt-oss-120b
+            v = MODELS[v].model_id
         if entry_for_model_id(v) is None:
             raise ValueError(f"PULSE_LLM_MODEL={v!r} is not in pulse/llm/registry.py")
         return v
+
+    @field_validator("llm_daily_spend_cap_usd", mode="before")
+    @classmethod
+    def _blank_cap(cls, v: object) -> object:
+        return None if isinstance(v, str) and not v.strip() else v
 
     @property
     def cors_origin_list(self) -> list[str]:

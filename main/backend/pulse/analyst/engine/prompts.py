@@ -42,8 +42,10 @@ def planner_prompt(question: str, intent: str, entities: dict, as_of: dict, tool
         separators=(",", ":"), default=str))
 
 
-def executor_prompt(question: str, intent: str, entities: dict, as_of: dict, results: list[dict]) -> str:
+def executor_prompt(question: str, intent: str, entities: dict, as_of: dict, results: list[dict], prior: list[dict] | None = None) -> str:
     import json
 
     body = {"question": question, "intent": intent, "resolved_entities": entities, "as_of": as_of, "tool_results": results}
+    if prior:  # earlier turns' validated claims: context for follow-ups only; cite this turn's tool results, never these
+        body["earlier_turns_context_only"] = prior
     return EXECUTOR + "\n\n" + json.dumps(body, separators=(",", ":"), default=str)

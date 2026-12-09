@@ -29,6 +29,7 @@ class Thread:
     thread_id: str = field(default_factory=lambda: "thr-" + uuid.uuid4().hex[:12])
     created_at: float = field(default_factory=time.time)
     executions: list[str] = field(default_factory=list)
+    turns: list[Any] = field(default_factory=list)  # conversation.thread.TurnState, one per finished execution (≤ MAX_TURNS)
     stale_reason: str | None = None
 
     def public(self) -> dict[str, Any]:
@@ -58,9 +59,10 @@ class _Bounded(OrderedDict):
         for k in [k for k, t in self.born.items() if now - t > self.ttl_s]:
             self.pop(k, None)
             self.born.pop(k, None)
-        while len(self) > self.cap:
-            k, _ = self.popitem(last=False)
-            self.born.pop(k, None)
+        if len(self) > self.cap:  # oldest first, skipping entries that are still live (a running execution)
+            for k in [k for k, v in self.items() if not getattr(v, "live", False)][: len(self) - self.cap]:
+                self.pop(k, None)
+                self.born.pop(k, None)
 
 
 class ExecutionStore:

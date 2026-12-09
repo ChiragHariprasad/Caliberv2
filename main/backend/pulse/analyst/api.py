@@ -12,7 +12,7 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse, StreamingResponse
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from pulse.analyst.domain.subject import SubjectRef
 from pulse.analyst.service import TERMINAL_STATUS, AnalystError, AnalystService
@@ -20,7 +20,6 @@ from pulse.api.security import require_control_api_key
 
 MAX_BODY_BYTES = 8_192
 
-analyst_router = APIRouter(prefix="/api/analyst", tags=["analyst"])
 
 
 def _err(status: int, code: str, message: str) -> JSONResponse:
@@ -33,10 +32,37 @@ def service(request: Request) -> AnalystService:
     svc = getattr(request.app.state, "analyst", None)
     if not get_settings().analyst_enabled or svc is None:
         raise AnalystError(503, "ANALYST_DISABLED", "The Race Analyst is off. Set PULSE_ANALYST_ENABLED=true and restart.")
+    return svc
+
+
+analyst_router = APIRouter(prefix="/api/analyst", tags=["analyst"], dependencies=[Depends(service)])  # 503 first
+
+
+def control_key(request: Request) -> None:
+    """The app's control-key rule, with the analyst's structured error shape."""
+    from fastapi import HTTPException
+
+    try:
+        require_control_api_key(request)
+    except HTTPException as e:
+        raise AnalystError(e.status_code, "UNAUTHORIZED", str(e.detail)) from None
+
+
+async def read_body(request: Request, model: type[BaseModel]) -> Any:
+    """Read at most MAX_BODY_BYTES whatever Content-Length says (chunked bodies included), then validate."""
     cl = request.headers.get("content-length")
     if cl and cl.isdigit() and int(cl) > MAX_BODY_BYTES:
         raise AnalystError(413, "REQUEST_TOO_LARGE", f"request body over {MAX_BODY_BYTES} bytes")
-    return svc
+    buf = bytearray()
+    async for chunk in request.stream():
+        buf += chunk
+        if len(buf) > MAX_BODY_BYTES:
+            raise AnalystError(413, "REQUEST_TOO_LARGE", f"request body over {MAX_BODY_BYTES} bytes")
+    try:
+        return model.model_validate_json(bytes(buf) or b"{}")
+    except ValidationError as e:
+        errs = [{"loc": list(x["loc"]), "msg": x["msg"]} for x in e.errors(include_url=False, include_input=False)][:10]
+        raise AnalystError(422, "INVALID_REQUEST", json.dumps(errs)) from None
 
 
 async def analyst_error_handler(_: Request, exc: AnalystError) -> JSONResponse:
@@ -70,8 +96,9 @@ async def analyst_usage(svc: AnalystService = Depends(service)) -> dict[str, Any
     return {"executions": len(recs), "by_status": by_status, "llm": get_llm_router().usage.summary()}
 
 
-@analyst_router.post("/threads", dependencies=[Depends(require_control_api_key)])
-async def create_thread(svc: AnalystService = Depends(service)) -> dict[str, Any]:
+@analyst_router.post("/threads", dependencies=[Depends(control_key)])
+async def create_thread(request: Request, svc: AnalystService = Depends(service)) -> dict[str, Any]:
+    svc.check_rate(request.client.host if request.client else "unknown")
     return svc.create_thread().public()
 
 
@@ -80,8 +107,9 @@ async def get_thread(thread_id: str, svc: AnalystService = Depends(service)) -> 
     return svc.thread(thread_id).public()
 
 
-@analyst_router.post("/threads/{thread_id}/messages", dependencies=[Depends(require_control_api_key)], status_code=202)
-async def post_message(thread_id: str, body: MessageIn, request: Request, svc: AnalystService = Depends(service)) -> dict[str, Any]:
+@analyst_router.post("/threads/{thread_id}/messages", dependencies=[Depends(control_key)], status_code=202)
+async def post_message(thread_id: str, request: Request, svc: AnalystService = Depends(service)) -> dict[str, Any]:
+    body: MessageIn = await read_body(request, MessageIn)
     svc.check_rate(request.client.host if request.client else "unknown")
     rec = svc.submit(svc.thread(thread_id), body.question.strip(), body.as_of_lap, body.subject)
     return {"execution_id": rec.execution_id, "thread_id": thread_id, "status": rec.status}
@@ -115,7 +143,7 @@ async def get_evidence(execution_id: str, ref_id: str, svc: AnalystService = Dep
     raise AnalystError(404, "REF_NOT_IN_EXECUTION", "that evidence ref was not returned by any tool in this execution")
 
 
-@analyst_router.post("/executions/{execution_id}/cancel", dependencies=[Depends(require_control_api_key)])
+@analyst_router.post("/executions/{execution_id}/cancel", dependencies=[Depends(control_key)])
 async def cancel_execution(execution_id: str, svc: AnalystService = Depends(service)) -> dict[str, Any]:
     r = svc.cancel(execution_id)
     return {"execution_id": execution_id, "status": r.status, "cancel_requested": r.status not in TERMINAL_STATUS}
@@ -124,14 +152,15 @@ async def cancel_execution(execution_id: str, svc: AnalystService = Depends(serv
 @analyst_router.get("/executions/{execution_id}/events")
 async def execution_events(execution_id: str, request: Request, svc: AnalystService = Depends(service)) -> StreamingResponse:
     rec = svc.execution(execution_id)
-    limit_s = svc.policy.max_execution_s + 10
+    limit_s = 600.0  # a queued execution may wait behind others; the stream ends when it finishes or the client leaves
 
     async def gen():
         sent, waited = 0, 0.0
         while True:
-            for ev in rec.events[sent:]:
+            while sent < len(rec.events):  # events appended while suspended at a yield go out next round
+                ev = rec.events[sent]
+                sent += 1
                 yield f"id: {ev['seq']}\nevent: {ev['type']}\ndata: {json.dumps(ev, default=str)}\n\n"
-            sent = len(rec.events)
             if rec.status in TERMINAL_STATUS:  # the answer only after validation, as one final event
                 yield f"event: result\ndata: {json.dumps(rec.public(), default=str)}\n\n"
                 return

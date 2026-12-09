@@ -297,8 +297,16 @@ class DeterministicEngine:
 
 
 def interpret(request: AnalystRequest, snapshot: EvidenceSnapshot) -> tuple[IntentClass, Entities]:
+    from pulse.analyst.conversation.context import TurnContext, apply_followup, other_race
+
     intent, _hits = classify(request.question)
+    if intent != IntentClass.OUT_OF_SCOPE and other_race(request.question, snapshot):
+        intent = IntentClass.OUT_OF_SCOPE  # v1: a thread is bound to one session; no cross-race answers
     entities = resolve(request.question, snapshot, carry=request.carry)
+    if request.carry_intent and intent not in {IntentClass.OUT_OF_SCOPE}:  # a follow-up ("what about driver 4?")
+        if intent == IntentClass.UNKNOWN:
+            intent = IntentClass(request.carry_intent)
+        apply_followup(request.question, entities, TurnContext(carry=request.carry, carry_intent=request.carry_intent))
     sub = request.subject
     if sub is not None:  # a pinned subject pre-resolves entities; it never invents them
         if sub.driver is not None and sub.driver in snapshot.driver_numbers() and not entities.drivers:

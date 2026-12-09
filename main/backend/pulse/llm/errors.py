@@ -3,7 +3,9 @@ classified by type name and attributes so this module works when the `llm` extra
 from __future__ import annotations
 
 import asyncio
+import json
 import random
+import re
 import time
 from enum import Enum
 from typing import Any, Awaitable, Callable, TypeVar
@@ -40,18 +42,33 @@ class LLMError(Exception):
         return self.cls in RETRYABLE
 
 
+_TRY_AGAIN = re.compile(r"try again in\s+(?:(\d+)m)?([\d.]+)(ms|s)\b", re.I)
+
+
 def _retry_after(exc: BaseException) -> float | None:
-    for holder in (exc, getattr(exc, "response", None)):
-        headers = getattr(holder, "headers", None)
-        if headers is not None:
-            try:
-                v = headers.get("retry-after") or headers.get("Retry-After")
-                return float(v) if v is not None else None
-            except (TypeError, ValueError):
-                return None
-    body = getattr(exc, "body", None)
-    if isinstance(body, dict) and isinstance(body.get("retry_after"), (int, float)):
-        return float(body["retry_after"])
+    """Retry-After from the exception or anything it wraps (Pydantic AI's ModelHTTPError carries no headers; the SDK
+    error it wraps does): headers, then a numeric body field, then Groq's "Please try again in 1m2.5s" message."""
+    e: BaseException | None = exc
+    for _ in range(5):
+        if e is None:
+            break
+        for holder in (e, getattr(e, "response", None)):
+            headers = getattr(holder, "headers", None)
+            if headers is not None:
+                try:
+                    v = headers.get("retry-after") or headers.get("Retry-After")
+                    if v is not None:
+                        return float(v)
+                except (TypeError, ValueError):
+                    pass
+        body = getattr(e, "body", None)
+        if isinstance(body, dict):
+            if isinstance(body.get("retry_after"), (int, float)):
+                return float(body["retry_after"])
+            m = _TRY_AGAIN.search(json.dumps(body, default=str))
+            if m:
+                return int(m.group(1) or 0) * 60 + float(m.group(2)) / (1000 if m.group(3) == "ms" else 1)
+        e = e.__cause__ or e.__context__
     return None
 
 
@@ -101,7 +118,7 @@ async def with_retries(fn: Callable[[], Awaitable[T]], *, deadline: float, max_r
             raise LLMError(ErrorClass.DEADLINE, "deadline reached before attempt")
         try:
             return await fn()
-        except BaseException as exc:  # noqa: BLE001 - classified and re-raised
+        except (Exception, asyncio.CancelledError) as exc:  # KeyboardInterrupt/SystemExit propagate untouched
             err = classify(exc)
             if err.cls == ErrorClass.CANCELLED:
                 raise

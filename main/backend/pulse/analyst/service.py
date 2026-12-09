@@ -19,7 +19,12 @@ from pulse.analyst.domain.subject import SubjectRef
 from pulse.analyst.engine.deterministic import DeterministicEngine
 from pulse.analyst.engine.protocol import AnalystRequest, ExecutionRecord
 from pulse.analyst.snapshot import build_snapshot
+from pulse.analyst.conversation.context import build_context
+from pulse.analyst.conversation.followups import suggest
+from pulse.analyst.conversation.thread import turn_from_record
 from pulse.analyst.store import MAX_TURNS, AuditLog, ExecutionStore, Thread
+
+MAX_QUEUED = 32  # queued + running executions; each holds a snapshot
 
 logger = logging.getLogger("pulse.analyst")
 
@@ -60,12 +65,14 @@ class AnalystService:
         if len(q) >= self.rate_per_min:
             raise AnalystError(429, "RATE_LIMITED", f"at most {self.rate_per_min} questions per minute")
         q.append(now)
-        if len(self._hits) > 1000:  # bound the limiter itself
-            for k in [k for k, v in self._hits.items() if not v][:500]:
+        if len(self._hits) > 1000:  # bound the limiter: drop clients idle for a full window, then the oldest
+            for k in [k for k, v in self._hits.items() if not v or now - v[-1] > 60]:
                 del self._hits[k]
+            while len(self._hits) > 1000:
+                del self._hits[next(iter(self._hits))]
 
     # ---- threads and executions ----------------------------------------------------------------------------
-    def create_thread(self) -> Thread:
+    def create_thread(self) -> Thread:  # rate-limited by the API layer
         a = self.access()
         return self.store.new_thread(a.session_id(), a.run_id())
 
@@ -86,19 +93,24 @@ class AnalystService:
         if (a.session_id(), a.run_id()) != (thread.session_id, thread.run_id):
             thread.stale_reason = "RUN_CHANGED"
             raise AnalystError(409, "THREAD_STALE", "the replay or session changed since this thread started; start a new thread")
+        if len(self.tasks) >= MAX_QUEUED:
+            raise AnalystError(503, "ANALYST_BUSY", f"{MAX_QUEUED} questions are already queued or running; try again shortly")
         if len(thread.executions) >= MAX_TURNS:
             raise AnalystError(409, "THREAD_FULL", f"a thread holds at most {MAX_TURNS} questions")
-        req = AnalystRequest(question=question, thread_id=thread.thread_id, subject=subject)
-        rec = ExecutionRecord(request_id=req.request_id, thread_id=thread.thread_id, session_id=thread.session_id, run_id=thread.run_id)
-        rec.lifecycle = [State.RECEIVED.value]
-        rec.emit("state", State.RECEIVED.value)
         # The snapshot is cut here, on the event loop, so it is one consistent view of authoritative state.
         snapshot = build_snapshot(a, as_of_lap=as_of_lap)
+        ctx = build_context(thread.turns, question, snapshot, subject)  # structured thread state, re-validated at this as-of
+        req = AnalystRequest(question=question, thread_id=thread.thread_id, subject=subject or ctx.subject, carry=ctx.carry,
+                             carry_intent=ctx.carry_intent, prior_claims=ctx.prior_claims)
+        rec = ExecutionRecord(request_id=req.request_id, thread_id=thread.thread_id, session_id=thread.session_id, run_id=thread.run_id)
+        rec.stale_claims = ctx.stale_claims
+        rec.lifecycle = [State.RECEIVED.value]
+        rec.emit("state", State.RECEIVED.value)
         self.store.add(rec)
         thread.executions.append(rec.execution_id)
         cancel = asyncio.Event()
         self.cancels[rec.execution_id] = cancel
-        task = asyncio.create_task(self._run(req, rec, snapshot, cancel), name=f"analyst-{rec.execution_id}")
+        task = asyncio.create_task(self._run(req, rec, snapshot, cancel, thread), name=f"analyst-{rec.execution_id}")
         self.tasks[rec.execution_id] = task
         task.add_done_callback(lambda _t, eid=rec.execution_id: (self.tasks.pop(eid, None), self.cancels.pop(eid, None)))
         return rec
@@ -134,7 +146,7 @@ class AnalystService:
                          router=router, route=route, entry=route.entry, model_factory=factory,
                          model_settings=model_settings(route.entry, self.policy.max_output_tokens, route.entry.timeout_s)), None
 
-    async def _run(self, req: AnalystRequest, rec: ExecutionRecord, snapshot: Any, cancel: asyncio.Event) -> None:
+    async def _run(self, req: AnalystRequest, rec: ExecutionRecord, snapshot: Any, cancel: asyncio.Event, thread: Thread | None = None) -> None:
         try:
             async with self.sem:
                 engine, fallback = self.engine()
@@ -144,6 +156,12 @@ class AnalystService:
             rec.status, rec.abstain_reason = State.FAILED.value, f"INTERNAL:{type(exc).__name__}"
             rec.finished_at = time.time()
         finally:
+            try:
+                rec.followups = suggest(snapshot, list((rec.entities or {}).get("drivers") or []))
+            except Exception:  # suggestions are optional; never fail an execution over them
+                logger.exception("follow-up suggestions failed for %s", rec.execution_id)
+            if thread is not None:
+                thread.turns.append(turn_from_record(rec, req.subject, len(thread.turns)))
             try:
                 self.audit.write(rec, req.question)
             except OSError:

@@ -169,6 +169,23 @@ def test_cancellation_mid_run(snap):
     assert rec.status == "CANCELLED" and rec.answer is None
 
 
+def test_cancellation_while_a_tool_is_running(snap, monkeypatch):
+    """Cancel arrives mid-EXECUTING (not before the run): the execution ends CANCELLED with no answer, promptly."""
+    cancel = asyncio.Event()
+    real = protocol.call
+
+    async def slow(tool_id, snapshot, args):
+        cancel.set()  # the user presses Cancel while this tool is in flight
+        await asyncio.sleep(2)
+        return await real(tool_id, snapshot, args)
+
+    monkeypatch.setattr(protocol, "call", slow)
+    t0 = time.perf_counter()
+    rec = _ask(snap, "Compare Verstappen and Norris pace", cancel=cancel)
+    assert rec.status == "CANCELLED" and rec.answer is None and "EXECUTING" in rec.lifecycle
+    assert time.perf_counter() - t0 < 1.5
+
+
 def test_missing_data_abstains_with_reason(snap):
     rec = _ask(snap, "Compare the pace of car 1 and car 4 between laps 3 and 4")  # no common green lap there
     assert rec.status == "ABSTAINED" and rec.abstain_reason

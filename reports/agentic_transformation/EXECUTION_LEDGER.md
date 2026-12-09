@@ -126,3 +126,46 @@ Full suite: **710 passed, 18 skipped**. The analyst and LLM subset: 183 passed, 
 - Found while testing: the first version drafted the answer before the deterministic review. A replan therefore wasted a model call, and `test_replan_path` failed (replans=0). Now the review runs on the plan's evidence before drafting.
 - Not implemented, by decision: the optional LLM intent classifier. The rules cover every benchmark intent, and each extra call costs scarce RPM/TPM.
 - Full backend suite: **881 passed, 18 skipped**.
+
+## Phase 7–8 independent review (Hydrogen) — reconciliation
+
+The reviewer worked read-only and ran probes against a `git archive HEAD` copy (scripts in the session scratchpad `hydrogen3/`). Regression tests are in `tests/test_analyst_review_fixes_78.py` (15) plus changes to existing tests.
+
+| Finding | Fix | Evidence |
+|---|---|---|
+| H1: the Groq SDK retried 429/5xx itself (default max_retries=2), outside our budget, deadline and cooldowns | `build_model` passes `AsyncGroq(max_retries=0)` via `GroqProvider(groq_client=…)` | `test_groq_client_has_no_internal_retries` |
+| M1: Retry-After lost behind Pydantic AI's `ModelHTTPError` | `_retry_after` walks `__cause__`/`__context__` and checks headers, a numeric body field, then Groq's "try again in 1m2.5s" text | `test_retry_after_found_through_cause_and_message` |
+| M2: live executions evicted from the store (then 404 / uncancellable); queue unbounded | store eviction skips live records; `MAX_QUEUED=32` → 503 `ANALYST_BUSY` | updated `test_store_and_audit_are_bounded`, `test_queue_is_bounded` |
+| M3: size limit enforced only on Content-Length, after FastAPI had read the body | the messages endpoint reads the stream itself with an 8 KB cap (chunked bodies included), then validates | `test_errors_are_structured_and_body_is_bounded` (chunked 200 KB → 413) |
+| M4: rate-limiter dict never shrank | prunes idle clients, hard cap 1000 | `test_rate_limiter_is_bounded` |
+| M5: SSE could skip events appended during a yield | the cursor advances per sent event | `test_sse_does_not_drop_events` |
+| M6: `PULSE_LLM_MODEL` validated but never served | `pools_for(model)` adds the configured model to the default Groq pool, and `select(prefer_model_id=…)` picks it. Structured or tool tasks are still never routed to a model without those capabilities | `test_configured_model_is_served` |
+| M7: with the flag off, malformed JSON gave 422 and a missing key gave 401, both unstructured | the flag check is a router-level dependency and runs first; auth and body errors use `{error, message, trace_id}` | `test_flag_off_is_503_before_body_and_auth` |
+| M8a: fingerprint too narrow; questions never interleaved with processing | fingerprint adds projector race state, drivers, notices, latest assessment bodies and the UI feed. Three questions run *while* 2000 events are processed. Run-derived ids are normalised (they differ between two flag-off runs too, shown by a probe) | `test_flag_off_returns_503_and_pulse_output_is_byte_identical` |
+| M8b: no mid-run cancel test | cancel fires while a tool is in flight → CANCELLED in < 1.5 s | `test_cancellation_while_a_tool_is_running` |
+| L1: KeyboardInterrupt/SystemExit retried | catches `Exception` and `CancelledError` only | `test_keyboard_interrupt_not_retried` |
+| L2: local RPM/TPM exhaustion reported as MODEL_UNAVAILABLE; a stale cooldown reason; no key reported as MODEL_UNAVAILABLE | RATE_LIMIT (retry_after 1 s); the reason is cleared on expiry; no key → AUTH | `test_local_rate_exhaustion_is_rate_limit_and_no_key_is_auth` |
+| L3: deque maxlen capped RPM at 1000 | unbounded deques, pruned to 60 s | same test (rpm 1500) |
+| L5: status stayed RECEIVED mid-run | state events update `status` | `test_status_follows_lifecycle` |
+| L7: blank, padded or key-form model, or a blank cap, crashed startup; env examples incomplete; parity test read the process env | tolerant validators; both `.env.example` files list `PULSE_ANALYST_AUDIT_DIR` and `PULSE_LLM_DAILY_SPEND_CAP_USD`; parity test clears env | `test_model_setting_tolerant`, `test_blank_spend_cap_is_no_cap`, parity test |
+| L8: POST /threads not rate-limited | rate-limited per client | (covered by the API scenario) |
+| L10: UI turn could hang if the stream dropped and the run outlived 30 s of polling | polls up to 10 min, then marks the turn FAILED `STREAM_LOST` | `npx tsc -b` clean; behaviour not exercised in Playwright |
+
+Recorded, not fixed:
+- **L4.** `with_retries` does not time-box a single attempt. The engine's `guarded` deadline bounds the whole execution.
+- **L6.** The deadline starts when the semaphore is acquired, not at submission. The queue is now bounded (32) and SSE waits for queued runs.
+- **L9.** The spend cap cannot count unpriced models. `.env.example` says so, and their cost is reported "unknown".
+
+## Phase 10 — Conversation layer: PASSED (backend). Explain buttons land with the Phase 11 UI (commit phase-11)
+
+- Code:
+  - `pulse/analyst/conversation/{thread,context,followups}.py`;
+  - `AnalystRequest.carry_intent/prior_claims`;
+  - `ExecutionRecord.stale_claims/followups` (in the public record);
+  - `Thread.turns`;
+  - `interpret` resolves follow-ups and treats cross-race questions as OUT_OF_SCOPE;
+  - the LLM executor prompt receives earlier turns' non-stale claims as context only.
+- Decision recorded: one thread = one run. Cross-race questions → ABSTAINED(OUT_OF_SCOPE). A seek, reset or switch makes the thread STALE (409).
+- Tests: `tests/test_analyst_conversation.py` **11 passed**. Scripted multi-turn conversations ran on the Las Vegas and Monaco fixtures with the validator green on every turn.
+- Design: CONVERSATION_DESIGN.md, MEMORY_AND_CONTEXT_DESIGN.md.
+- This commit also carries the Phase 7–8 review fixes listed above, because they touch the same service and protocol files. The UI part of L10 lands in phase-11. Full backend suite: **908 passed, 18 skipped**.

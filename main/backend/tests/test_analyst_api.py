@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import re
 from pathlib import Path
 
 import httpx
@@ -21,9 +22,18 @@ def _fingerprint(store, integrity) -> str:
         [(a.assessment_id, a.assessment_version, str(a.status)) for a in store.assessment_history],
         sorted((v["decision_instance_id"], v["integrity_state"], v.get("finality_status")) for v in integrity.get_all_verdicts()),
         store.processed_events_count,
+        # what the analyst reads and what the UI shows: projector race state, latest assessment bodies, UI feed
+        (store.projector.current_lap, store.projector.status, store.projector.active_event,
+         json.dumps(store.projector.drivers, sort_keys=True, default=str),
+         json.dumps(store.projector.official_notices, sort_keys=True, default=str)),
+        sorted((k, json.dumps(v.model_dump(mode="json"), sort_keys=True, default=str)) for k, v in store.latest_assessments.items()),
+        [(e.get("type"), e.get("event_type")) for e in store._history_events],
     ]
-    # run ids are random per run; everything else must be identical
-    return hashlib.sha256(json.dumps(parts, default=str).replace(store.current_run_id, "RUN").encode()).hexdigest()
+    # run ids are random per run, and finding ids hash them: replace each by its position; everything else must match
+    text = json.dumps(parts, default=str).replace(store.current_run_id, "RUN")
+    seen: dict[str, str] = {}  # finding and integrity-finding ids, renamed by order of first appearance
+    text = re.sub(r"(?:f-[a-z]+-[0-9a-f]{8}|integrity-[0-9a-f]{12})", lambda m: seen.setdefault(m.group(0), f"ID{len(seen)}"), text)
+    return hashlib.sha256(text.encode()).hexdigest()
 
 
 async def _wait(c: httpx.AsyncClient, eid: str, timeout: float = 15.0) -> dict:
@@ -52,8 +62,16 @@ async def _scenario(tmp: Path, enabled: bool, probe) -> tuple[str, dict]:
             await rc._process(rc._for_current_run(env), publish=True)
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as c:
             await probe(c, app, out)
-            for env in envs[N_EVENTS // 2:]:  # PULSE keeps processing after the analyst was used
+            pending = []
+            if enabled:  # questions in flight WHILE PULSE processes events: executions interleave with processing
+                for q in ("Give me a race overview", "Should Gasly pit now?", "Compare Verstappen and Norris pace"):
+                    r = await c.post(f"/api/analyst/threads/{out['thread_id']}/messages", json={"question": q})
+                    pending.append(r.json()["execution_id"])
+            for i, env in enumerate(envs[N_EVENTS // 2:]):  # PULSE keeps processing after the analyst was used
                 await rc._process(rc._for_current_run(env), publish=True)
+                if i % 50 == 0:
+                    await asyncio.sleep(0)  # yield so in-flight executions run between events
+            out["interleaved"] = [(await _wait(c, eid))["status"] for eid in pending]
             fp = _fingerprint(store, store.agents["agent-06-integrity"])
             if enabled:
                 await rc.switch_session("f1-2026-monaco-sim")  # session isolation: the old thread is now stale
@@ -147,6 +165,7 @@ def test_flag_off_returns_503_and_pulse_output_is_byte_identical(env):
 
     fp_on, on = _in_subprocess(env, True)
     assert fp_on == fp_off  # asking questions changes nothing PULSE or SIA produce
+    assert len(on["interleaved"]) == 3 and set(on["interleaved"]) <= {"COMPLETED", "ABSTAINED"}
 
     res = on["result"]
     assert res["status"] == "COMPLETED" and res["analysis_mode"] == "DETERMINISTIC" and res["validation_errors"] == []
@@ -183,10 +202,16 @@ def test_store_and_audit_are_bounded(tmp_path):
 
     clock = [0.0]
     st = ExecutionStore(cap=3, ttl_s=10, clock=lambda: clock[0])
-    recs = [ExecutionRecord(request_id=str(i), thread_id=None, session_id="s", run_id="r") for i in range(5)]
+    recs = [ExecutionRecord(request_id=str(i), thread_id=None, session_id="s", run_id="r", finished_at=1.0) for i in range(5)]
     for r in recs:
         st.add(r)
     assert [r.execution_id for r in st.executions.values()] == [r.execution_id for r in recs[2:]]
+    live = ExecutionRecord(request_id="live", thread_id=None, session_id="s", run_id="r")  # queued or running
+    st2 = ExecutionStore(cap=2, ttl_s=10, clock=lambda: clock[0])
+    st2.add(live)
+    for r in recs:
+        st2.add(r)
+    assert st2.get(live.execution_id) is live and len(st2.executions) == 2  # finished ones go, a live one never does
     clock[0] = 11
     assert st.get(recs[-1].execution_id) is None and len(st.executions) == 0
     log = AuditLog(tmp_path, max_bytes=200, keep=2)
