@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { ExplainButton } from '../analyst/ExplainButton';
 import { startLiveStream, stopLiveStream } from '../../api';
 import { FlagIcon, PlayIcon, PauseIcon, ShieldIcon, ZapIcon } from '../icons';
 
@@ -281,6 +282,10 @@ export const LiveTimingView: React.FC<LiveTimingViewProps> = ({
                               {sidx === r.stints.length - 1 && s.totalLaps != null ? <small>{s.totalLaps}</small> : null}
                             </span>
                           ))}
+                          {r.stints.length > 0 && (
+                            <ExplainButton subject={{ kind: 'stint', driver: r.number, stint: Math.min(10, r.stints.length) }}
+                              question={`How are car ${r.number}'s tyres degrading?`} label="?" />
+                          )}
                         </span>
                       </td>
                       <td className="num">{r.pits}</td>

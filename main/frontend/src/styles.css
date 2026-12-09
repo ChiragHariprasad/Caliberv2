@@ -7119,3 +7119,39 @@ section {
 .ask-evidence dd { margin: 0; word-break: break-all; }
 .ask-evidence__ref { border-top: 1px solid var(--border-subtle); padding-top: 8px; margin-top: 8px; }
 .ask-evidence__ref code { font-size: 0.72rem; color: var(--text-muted); word-break: break-all; }
+
+/* ---- Ask PULSE: full view (Phase 11) ---- */
+.ask-pulse--full { flex-direction: row; align-items: flex-start; max-width: 1240px; }
+.ask-pulse__main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; min-height: 70vh; }
+.ask-threads { width: 220px; flex-shrink: 0; position: sticky; top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.ask-threads ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.ask-threads__new { background: var(--bg-card-subtle); color: var(--text-main); border: 1px dashed var(--border-focus); border-radius: 8px; padding: 8px; cursor: pointer; font-size: 0.82rem; }
+.ask-threads__item { width: 100%; text-align: left; background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 6px 8px; color: var(--text-muted); cursor: pointer; display: flex; flex-direction: column; gap: 2px; font-size: 0.82rem; }
+.ask-threads__item small { color: var(--text-dim); font-size: 0.7rem; }
+.ask-threads__item.is-active, .ask-threads__item:hover, .ask-threads__item:focus-visible { border-color: var(--border-subtle); background: var(--bg-card); color: var(--text-main); }
+.ask-trace { margin: 0 0 10px; font-size: 0.78rem; color: var(--text-muted); }
+.ask-trace summary { cursor: pointer; color: var(--text-dim); margin-bottom: 6px; }
+.ask-trace__state { font-family: var(--font-mono); color: var(--text-main); }
+.ask-trace__plan, .ask-trace__tools { margin: 4px 0; padding-left: 18px; font-family: var(--font-mono); font-size: 0.72rem; }
+.ask-seg { }
+.ask-class { display: inline-block; font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.03em; border-radius: 3px; padding: 0 4px; margin: 0 2px 0 4px; vertical-align: 2px; border: 1px solid var(--border-subtle); color: var(--text-muted); }
+.ask-class--direct_observation { color: var(--f1-green); border-color: rgba(34, 197, 94, 0.4); }
+.ask-class--deterministic_calculation { color: var(--f1-blue); border-color: rgba(59, 130, 246, 0.4); }
+.ask-class--integrity_verified { color: var(--f1-green); border-color: rgba(34, 197, 94, 0.6); font-weight: 700; }
+.ask-class--inference, .ask-class--hypothesis { color: var(--f1-purple); border-color: rgba(168, 85, 247, 0.45); }
+.ask-class--uncertain, .ask-class--unavailable { color: var(--f1-caution); border-color: rgba(234, 179, 8, 0.45); }
+.ask-cite.is-stale { border-style: dashed; color: var(--f1-caution); border-color: var(--f1-caution); }
+.ask-badge--stale { color: var(--f1-caution); border-color: var(--f1-caution); font-weight: 700; }
+.ask-badge--pin { margin-left: 8px; color: var(--f1-purple); }
+.ask-stale { margin: 0 0 8px; font-size: 0.8rem; color: var(--text-muted); }
+.ask-table { border-collapse: collapse; font-size: 0.76rem; margin: 6px 0; }
+.ask-table th, .ask-table td { text-align: left; padding: 2px 10px 2px 0; border-bottom: 1px solid var(--border-subtle); }
+.ask-table th { color: var(--text-dim); font-weight: 500; }
+.ask-followups { margin-top: 10px; }
+.ask-evidence__links { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 0; }
+.ask-evidence__links button, .ask-explain { background: transparent; border: 1px solid var(--border-subtle); color: var(--f1-blue); border-radius: 4px; padding: 1px 7px; font-size: 0.7rem; cursor: pointer; }
+.ask-evidence__links button:hover, .ask-explain:hover, .ask-explain:focus-visible { border-color: var(--f1-blue); background: rgba(59, 130, 246, 0.12); }
+.ask-explain { margin-left: 6px; vertical-align: middle; }
+.chart-explain { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 0; }
+.chart-explain .ask-explain { margin-left: 0; }
+@media (max-width: 860px) { .ask-pulse--full { flex-direction: column; } .ask-threads { width: 100%; position: static; } }

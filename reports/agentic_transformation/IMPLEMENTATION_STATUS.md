@@ -11,6 +11,6 @@ Updated at each phase commit. Status values: NOT_STARTED, IN_PROGRESS, PASSED, F
 | 8 Deterministic engine, API, minimal UI | PASSED | 143 tests + Playwright smoke |
 | 9 LLM engine | PASSED | 28 offline tests (FunctionModel/TestModel) |
 | 10 Conversation layer | PASSED | 11 multi-turn tests (LV + Monaco); Explain buttons in phase 11 |
-| 11 Full UI | NOT_STARTED | |
+| 11 Full UI | PASSED | tsc clean; Playwright 13/13 + flag-off 1/1 + phase-8 5/5 |
 | 12 Security review | NOT_STARTED | |
 | 13 Agentic benchmark | NOT_STARTED | |

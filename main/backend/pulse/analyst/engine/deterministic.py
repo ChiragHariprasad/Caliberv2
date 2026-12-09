@@ -208,7 +208,8 @@ def render(intent: IntentClass, results: dict[str, ToolResult], b: Builder) -> N
             b.say(f"The recorded reasons are {', '.join(dict.fromkeys(str(x).split(':')[0] for x in d['reasons']))}.", r)
     if (r := R("get_fusion_findings")) and r.data.get("items"):
         types = sorted({i["type"] for i in r.data["items"]})
-        b.say(f"It is built from {r.data['total_items']} agent findings ({', '.join(types)}).", r, values={"total_items": r.data["total_items"]})
+        noun = "agent finding" if r.data["total_items"] == 1 else "agent findings"
+        b.say(f"It is built from {r.data['total_items']} {noun} ({', '.join(types)}).", r, values={"total_items": r.data["total_items"]})
     if (r := R("get_sia_verdict")):
         c = r.data.get("state_counts") or {}
         if c:

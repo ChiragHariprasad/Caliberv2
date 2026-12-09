@@ -1,5 +1,6 @@
 import type { Assessment, Driver } from '../types';
 import { SparkleIcon } from './icons';
+import { ExplainButton } from './analyst/ExplainButton';
 
 interface ImpactCardProps {
   assessment: Assessment;
@@ -50,6 +51,10 @@ export function ImpactCard({ assessment, driver, onEvidence }: ImpactCardProps) 
             </span>
           )}
         </div>
+        <ExplainButton
+          subject={{ kind: 'assessment', driver: assessment.driverNumber }}
+          question={`Why is car ${assessment.driverNumber}'s card ${String(assessment.status).toLowerCase()}?`}
+        />
         <button
           type="button"
           className="evidence-trigger-btn"

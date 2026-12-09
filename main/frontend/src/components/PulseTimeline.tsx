@@ -1,4 +1,5 @@
 import type { RaceEvent } from '../types';
+import { ExplainButton } from './analyst/ExplainButton';
 
 interface PulseTimelineProps {
   events: RaceEvent[];
@@ -20,7 +21,12 @@ export function PulseTimeline({ events }: PulseTimelineProps) {
             <time>{event.time}</time>
             <span className="timeline-node" aria-hidden="true" />
             <div>
-              <div className="timeline-title-row"><h3>{event.title}</h3>{event.active && <span>active now</span>}</div>
+              <div className="timeline-title-row"><h3>{event.title}</h3>{event.active && <span>active now</span>}
+                <ExplainButton
+                  subject={{ kind: 'race_control_event' }}
+                  question={/safety car|vsc|virtual/i.test(`${event.title} ${event.detail}`) ? 'What happened with the safety car?' : 'Show race control flags'}
+                />
+              </div>
               <p>{event.detail}</p>
             </div>
           </article>

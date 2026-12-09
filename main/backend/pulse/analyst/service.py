@@ -157,7 +157,8 @@ class AnalystService:
             rec.finished_at = time.time()
         finally:
             try:
-                rec.followups = suggest(snapshot, list((rec.entities or {}).get("drivers") or []))
+                asked = req.question.strip().lower()
+                rec.followups = [f for f in suggest(snapshot, list((rec.entities or {}).get("drivers") or [])) if f["question"].lower() != asked]
             except Exception:  # suggestions are optional; never fail an execution over them
                 logger.exception("follow-up suggestions failed for %s", rec.execution_id)
             if thread is not None:

@@ -38,6 +38,7 @@ import { ReplayAuditView } from './components/replay/ReplayAuditView';
 import { LiveTimingView } from './components/live/LiveTimingView';
 import { AskPulseView } from './components/analyst/AskPulseView';
 import { fallbackSnapshot } from './data';
+import { EXPLAIN_EVENT, type ExplainRequest } from './components/analyst/ExplainButton';
 import type {
   Assessment,
   CircuitGeometry,
@@ -73,6 +74,7 @@ export default function App() {
   const [selectedDecisionInstanceId, setSelectedDecisionInstanceId] = useState<string | null>(null);
   const [inspectingAssessment, setInspectingAssessment] = useState<SIAAssessment | null>(null);
   const [inspectingExplanation, setInspectingExplanation] = useState<string | null>(null);
+  const [pendingExplain, setPendingExplain] = useState<ExplainRequest | null>(null);
 
   const isNoSessionData = sessionId === 'f1-2026-suzuka-preview' || snapshot.status === 'NO_SESSION_DATA';
 
@@ -365,6 +367,25 @@ export default function App() {
     return res;
   };
 
+  // "Explain this" anywhere opens Ask PULSE with a pinned subject; evidence links navigate back to the source views
+  useEffect(() => {
+    const onExplain = (e: Event) => {
+      setPendingExplain((e as CustomEvent<ExplainRequest>).detail);
+      setActiveView('ASK_PULSE');
+    };
+    const onNavigate = (e: Event) => {
+      const d = (e as CustomEvent<{ view: PulseView; decisionId?: string }>).detail;
+      setActiveView(d.view);
+      if (d.decisionId) handleSelectDecision(String(d.decisionId));
+    };
+    window.addEventListener(EXPLAIN_EVENT, onExplain);
+    window.addEventListener('pulse:navigate', onNavigate);
+    return () => {
+      window.removeEventListener(EXPLAIN_EVENT, onExplain);
+      window.removeEventListener('pulse:navigate', onNavigate);
+    };
+  });
+
   // Open 3-Click Decision Inspector
   const handleSelectDecision = async (instanceId: string) => {
     setSelectedDecisionInstanceId(instanceId);
@@ -621,7 +642,10 @@ export default function App() {
         )}
 
         {/* VIEW 6: ASK PULSE (Race Analyst; evidence-grounded answers) */}
-        {activeView === 'ASK_PULSE' && <AskPulseView />}
+        {/* kept mounted so the conversation survives switching views */}
+        <div hidden={activeView !== 'ASK_PULSE'}>
+          <AskPulseView pending={activeView === 'ASK_PULSE' ? pendingExplain : null} onPendingDone={() => setPendingExplain(null)} />
+        </div>
       </main>
 
       {/* Declared Baseline Survey & Uncertainty Guard Band Footer */}

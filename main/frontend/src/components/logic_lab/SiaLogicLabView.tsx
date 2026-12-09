@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { ExplainButton, integrityExplain } from '../analyst/ExplainButton';
 import type {
   ContractDefinition,
   DecisionInstance,
@@ -120,6 +121,7 @@ export const SiaLogicLabView: React.FC<SiaLogicLabViewProps> = ({
             <span>SIA CORE V3 FORMAL WORKBENCH</span>
           </div>
           <h1 className="logic-lab-main-heading">SIA Logic Lab</h1>
+          {(() => { const x = integrityExplain(activeVerdict as never); return x ? <ExplainButton {...x} label="Explain this decision" /> : null; })()}
           <p className="logic-lab-subheading">
             Deterministic integrity evaluation, evidence dependencies and epistemic analysis.
           </p>

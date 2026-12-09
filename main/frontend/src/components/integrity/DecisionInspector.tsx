@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { ExplainButton, integrityExplain } from '../analyst/ExplainButton';
 import { fetchVerdictHistory } from '../../api';
 import type { SIAAssessment } from '../../types/calibre';
 import { CloseIcon, InfoIcon, ShieldIcon } from '../icons';
@@ -110,6 +111,7 @@ export const DecisionInspector: React.FC<DecisionInspectorProps> = ({
             <div className="drawer-driver-subline">
               <strong className="driver-name-text">{driverDisplay}</strong>
               {driverTeam && <span className="driver-team-text"> &bull; {driverTeam}</span>}
+              {(() => { const x = integrityExplain(assessment as never); return x ? <ExplainButton {...x} /> : null; })()}
             </div>
           </div>
 

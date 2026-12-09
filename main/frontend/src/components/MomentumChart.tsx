@@ -1,4 +1,5 @@
 import type { Driver } from '../types';
+import { ExplainButton } from './analyst/ExplainButton';
 
 interface MomentumChartProps {
   drivers: Driver[];
@@ -83,6 +84,12 @@ export function MomentumChart({ drivers, currentLap = 1, activeEvent = 'Green Fl
           <span>{Math.max(startLap, Math.round((startLap + lapNum) * 0.5))}</span>
           <span>{lCurrent}</span>
         </div>
+      </div>
+      <div className="chart-explain" aria-label="Explain a driver's pace">
+        {drivers.slice(0, 5).map((d) => (
+          <ExplainButton key={d.number} subject={{ kind: 'driver', driver: d.number }}
+            question={`How is car ${d.number}'s pace?`} label={`Explain ${d.initials ?? d.number}`} />
+        ))}
       </div>
       <div className="chart-insight">
         <span className="insight-spark">·</span> Plotted strictly from observed driver momentumHistory samples (no interpolated synthetic points).

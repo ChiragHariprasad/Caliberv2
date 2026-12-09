@@ -42,6 +42,11 @@ export interface Execution {
   validation_errors: string[];
   tool_call_count: number;
   answer: Answer | null;
+  stale_claims?: Array<{ turn: string; claim: string; reason: string }>;
+  followups?: Array<{ question: string; intent: string; why: string }>;
+  model?: string;
+  token_usage?: { input: number; output: number; requests: number };
+  cost_usd?: number | string;
 }
 export interface ApiError { error: string; message: string; trace_id?: string }
 export interface StreamEvent { seq: number; type: 'state' | 'plan' | 'tool'; data: any; t: number }
@@ -96,11 +101,15 @@ export function streamExecution(id: string, onEvent: (e: StreamEvent) => void, o
   es.onerror = async () => {
     // The stream closes after `result`; on any other drop, fall back to polling once the run is terminal.
     es.close();
-    for (let i = 0; i < 200 && !done; i++) {
+    // A queued run may wait behind others: poll for up to 10 minutes, then give the turn a terminal state.
+    for (let i = 0; i < 600 && !done; i++) {
       const x = await getExecution(id);
       if (!isError(x) && TERMINAL.has(x.status)) return finish(x);
-      await new Promise((r) => setTimeout(r, 150));
+      if (isError(x) && x.error === 'EXECUTION_NOT_FOUND') break;
+      await new Promise((r) => setTimeout(r, i < 20 ? 150 : 1000));
     }
+    // shortcut: a synthetic record with only the fields the turn view reads; replace if Execution grows required UI fields.
+    if (!done) finish({ execution_id: id, status: 'FAILED', abstain_reason: 'STREAM_LOST', answer: null } as unknown as Execution);
   };
   return () => {
     done = true;

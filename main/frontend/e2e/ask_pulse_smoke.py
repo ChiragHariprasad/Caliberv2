@@ -1,7 +1,7 @@
 """Playwright smoke for Ask PULSE (Phases 8.6 and 11). Starts its own backend (analyst on, MEMORY transport, temp WAL
 and audit) and Vite dev server on spare ports, loads a Las Vegas replay, and drives the UI. No LLM, no network.
 
-    python main/frontend/e2e/ask_pulse_smoke.py [--phase 8|11] [--headed]
+    python main/frontend/e2e/ask_pulse_smoke.py [--phase 8|11|11off] [--headed]
 
 Screenshots go to reports/agentic_transformation/ui/. Exit code 0 only if every assertion held.
 """
@@ -87,10 +87,10 @@ def load_replay(min_lap: int = 3) -> int:
 
 
 def phase8(page, checks: list[str]) -> None:
-    page.get_by_role("button", name="Ask PULSE").click()
+    page.locator("header").get_by_role("button", name="Ask PULSE").first.click()
     page.get_by_role("button", name="Compare Verstappen and Norris pace").click()
     page.locator(".ask-cite").first.wait_for(timeout=20000)
-    steps = page.locator(".ask-turn__steps").first.inner_text()
+    steps = page.locator(".ask-trace").first.text_content() or ""  # the trace collapses once finished
     assert "compare_driver_pace" in steps and "COMPLETED" in steps, steps
     checks.append("plan/tool trace shows compare_driver_pace and COMPLETED")
     assert page.locator(".ask-badge--mode-deterministic").count() >= 1
@@ -105,7 +105,8 @@ def phase8(page, checks: list[str]) -> None:
     assert "content_hash" in text and "source" in text, text
     checks.append("citation opens the evidence drawer with ref fields and provenance")
     SHOTS.mkdir(parents=True, exist_ok=True)
-    page.screenshot(path=str(SHOTS / "phase8_ask_pulse_smoke.png"), full_page=True)
+    shot = SHOTS / "phase8_ask_pulse_smoke.png"
+    page.screenshot(path=str(shot if not shot.exists() else SHOTS / "phase8_ask_pulse_smoke_rerun.png"), full_page=True)  # never overwrite
 
 
 def main() -> int:
@@ -116,17 +117,22 @@ def main() -> int:
     from playwright.sync_api import sync_playwright
 
     tmp = Path(tempfile.mkdtemp(prefix="ask-pulse-e2e-"))
-    procs = start_servers(tmp)
+    procs = start_servers(tmp, analyst=args.phase != "11off")
     checks: list[str] = []
     try:
-        lap = load_replay()
-        checks.append(f"replay loaded to lap {lap}")
+        if args.phase != "11off":
+            lap = load_replay()
+            checks.append(f"replay loaded to lap {lap}")
         with sync_playwright() as pw:
             browser = pw.chromium.launch(headless=not args.headed)
             page = browser.new_page(viewport={"width": 1440, "height": 900})
             page.goto(f"http://127.0.0.1:{UI_PORT}/")
             if args.phase == "8":
                 phase8(page, checks)
+            elif args.phase == "11off":
+                from ask_pulse_full import phase11_flag_off
+
+                phase11_flag_off(page, checks, SHOTS)
             else:
                 from ask_pulse_full import phase11  # Phase 11 scenario
 

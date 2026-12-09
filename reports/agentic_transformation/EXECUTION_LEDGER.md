@@ -169,3 +169,40 @@ Recorded, not fixed:
 - Tests: `tests/test_analyst_conversation.py` **11 passed**. Scripted multi-turn conversations ran on the Las Vegas and Monaco fixtures with the validator green on every turn.
 - Design: CONVERSATION_DESIGN.md, MEMORY_AND_CONTEXT_DESIGN.md.
 - This commit also carries the Phase 7–8 review fixes listed above, because they touch the same service and protocol files. The UI part of L10 lands in phase-11. Full backend suite: **908 passed, 18 skipped**.
+
+## Phase 11 — Full UI: PASSED (commit phase-11)
+
+- `AskPulseView`:
+  - thread list ("+ New conversation"; turn count; stale flag);
+  - a per-sentence evidence-class badge (from `answer.segments`) and numbered citations;
+  - a values table built from claim values (tool data);
+  - a plan/tool trace panel (live lifecycle, plan steps with dependencies, tool calls with ok/failed/cached and latency);
+  - mode badge, fallback reason, confidence, as-of;
+  - caveats in plain language (raw code as tooltip), unanswered list, clarification chips, suggested follow-ups;
+  - STALE markers, both per thread (run changed) and per claim (evidence changed);
+  - Cancel; disabled state with the reason.
+- Evidence drawer: Escape closes it, focus moves to Close, and links lead to the SIA decision, the assessment cards or the replay audit.
+- The view stays mounted, so the conversation survives switching views.
+- Explain buttons (Phase 10.2):
+  - assessment cards (ImpactCard);
+  - the SIA decision inspector, which the integrity matrix cells open (so the button is not inside each cell);
+  - the SIA Logic Lab header;
+  - race-control timeline items;
+  - the pace chart (MomentumChart, per driver);
+  - stint cells in Live Timing.
+  Each sends a typed SubjectRef.
+- The Phase 1 disposition breakdown and the Phase 3 "n/a — insufficient calibrated evidence" were already rendered; Playwright now asserts both.
+- Checks:
+  - `npx tsc -b` clean.
+  - Playwright `python main/frontend/e2e/ask_pulse_smoke.py --phase 11`: **13/13 PASS**.
+  - `--phase 11off`: **1/1 PASS** (flag-off disabled state).
+  - `--phase 8`: **5/5 PASS** (smoke updated for the new trace panel; reruns never overwrite the committed phase-8 screenshot).
+  - Screenshots: `ui/phase11_01…09_*.png`.
+- What the UI cancel check does and does not show: it holds the SSE stream, so the UI stays in the running state. It then verifies that Cancel is shown and that POST `/cancel` returns 200. The deterministic run finished first (`COMPLETED`), so this UI test does not show a cancelled run. Cancellation itself is proven in `test_cancellation_while_a_tool_is_running` and the API cancel test.
+- Only the assessment-card Explain button is exercised in Playwright. The other Explain buttons are typechecked, not clicked.
+- Fixes found from screenshots:
+  - a space before full stops (display tidy);
+  - raw caveat codes;
+  - a suggestion repeating the question just asked (filtered in the service);
+  - the drawer left open after navigating;
+  - "1 agent findings".
